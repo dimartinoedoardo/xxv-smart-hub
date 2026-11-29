@@ -559,6 +559,9 @@ let syncState=GC.updated?"ok":"off",syncMsg="";
 // combinato Storia+Filosofia, quando il titolo da solo non basta a capire
 // di quale delle due si tratta. Chiave: id dell'elemento (es. "gc12345").
 let SUBJ_OVERRIDE={};try{SUBJ_OVERRIDE=JSON.parse(ls("ssh-subjov")||"{}")}catch(e){}
+// Pop-up "Storia o Filosofia?": id rimandati con "Più tardi" in questa sessione
+// (solo in memoria: si ripresentano alla prossima apertura dell'app).
+let subjAskDismissed=new Set();
 function saveSubjOverride(){ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE))}
 // Riapplica subito eventuali correzioni (anche a dati già sincronizzati prima
 // di questa versione, salvati nel telefono con la materia ancora unita).
@@ -1244,7 +1247,6 @@ function renderSubjAsk(){
   $("subjAskBody").innerHTML=items.map(it=>`<div class="nt"><time>${it.d?fmt(String(it.d).slice(0,10)):""}</time><p>${it.label}</p><div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(it.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(it.id)}" data-to="Filosofia">Filosofia</button></div></div>`).join("");
   return true;
 }
-let subjAskDismissed=new Set();
 function maybeAskSubj(){
   if($("subjAskDlg").open)return;
   const{grades,events}=pendingAmbiguous();
