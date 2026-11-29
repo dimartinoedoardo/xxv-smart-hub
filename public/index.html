@@ -92,8 +92,8 @@ textarea{min-height:70px;resize:vertical}
 .cell b{display:block;color:#16171b;font-weight:700;font-size:12px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell time{display:block;font-size:10.5px;font-weight:600;color:#16171b;opacity:.72;margin-top:2px}
 .cell:active{filter:brightness(.94)}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(2.5vw,6px) calc(6px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;color:var(--mute);font-weight:600;font-size:10.5px;min-height:54px;display:grid;justify-items:center;gap:3px;cursor:pointer;border-radius:10px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(1.5vw,4px) calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:var(--mute);font-weight:600;font-size:9.5px;min-height:54px;display:grid;justify-items:center;gap:3px;cursor:pointer;border-radius:10px;padding:0 1px}
 nav button svg{width:22px;height:22px}
 nav button[aria-current=true]{color:var(--ink)}
 .sync{border:0;background:var(--chip);color:var(--mute);font-size:13px;font-weight:600;padding:6px 11px;border-radius:99px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
@@ -226,6 +226,21 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .reglink span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 .reglink .chev{margin-left:auto;width:18px;height:18px;color:var(--mute);flex-shrink:0}
 .pcur{outline:2px solid var(--accent);outline-offset:-2px}
+.pillwarn{color:var(--red);font-weight:700}
+.calmonth{margin:20px 0}
+.calmonth h3{font-size:15px;margin:0 0 8px;text-transform:capitalize}
+.calwk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:11px;color:var(--mute);text-align:center;margin-bottom:4px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calday{aspect-ratio:1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.calday.pad{visibility:hidden}
+.calday.green{background:#30a46c}
+.calday.red{background:var(--red)}
+.calday.orange{background:#f5a623}
+.calday.weekend{background:transparent;color:var(--mute);font-weight:400}
+.calday.future{background:var(--chip);color:var(--mute);font-weight:400}
+.calkey{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mute)}
+.calkey span{display:inline-flex;align-items:center;gap:5px}
+.calkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
 #datePickDlg{max-width:min(470px,94vw);padding:22px 18px}
 .dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
 .dpgrid .dow{font-size:11px;color:var(--mute);padding:4px 0;font-weight:700}
@@ -259,6 +274,11 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div class="cverr" id="cverr" hidden></div>
     <div class="alert" id="alert" hidden></div>
     <div class="nowbar" id="nowbar" hidden></div>
+    <button class="reglink" type="button" id="oggiAbsBtn" hidden>
+      <div class="ricon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
+      <div><b id="oggiAbsB"></b><span id="oggiAbsSpan"></span></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
     <div class="tabs" id="tabs" role="group" aria-label="Giorno"></div>
     <p class="lbl" id="lbl"></p>
     <ol class="ls" id="list"></ol>
@@ -322,6 +342,18 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div class="up" id="note" style="margin-top:12px"></div>
   </section>
 
+  <section class="view" id="v-reg">
+    <h1>Registro</h1>
+    <div class="seg seg3" id="regSeg" role="group" aria-label="Sezione registro">
+      <button type="button" data-t="ass" aria-pressed="true">Assenze</button>
+      <button type="button" data-t="circ" aria-pressed="false">Circolari</button>
+      <button type="button" data-t="note" aria-pressed="false">Note</button>
+    </div>
+    <div id="reg-ass"></div>
+    <div id="reg-circ" hidden></div>
+    <div id="reg-note" hidden></div>
+  </section>
+
   <section class="view" id="v-chat">
     <div class="chatHead">
       <div><h1>Assistente</h1><p class="lbl">Parla con XXV AI: conosce voti e agenda, ma puoi chiedergli davvero qualsiasi cosa.</p></div>
@@ -347,12 +379,6 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div class="pcard"><div class="avatar" id="pav">S</div><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">4Csa · Liceo XXV Aprile</div></div></div>
     <p class="lbl" id="accinfo"></p>
 
-    <button class="reglink" type="button" id="regLinkBtn">
-      <div class="ricon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
-      <div><b>Registro</b><span id="regLinkSub">Assenze e periodo scolastico</span></div>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-    </button>
-
     <div class="sect"><h2>Impostazioni</h2></div>
     <p class="lbl" style="margin-top:-8px">Tema</p>
     <div class="seg" id="themeSeg" role="group" aria-label="Tema">
@@ -373,9 +399,11 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
 
     <p class="lbl" style="margin-top:18px">Periodo scolastico</p>
-    <button class="customField" type="button" id="termCutBtn"></button>
-    <input type="hidden" id="termCut">
-    <p class="note">Data dello scrutinio del primo trimestre: serve per dividere i voti tra Trimestre e Pentamestre.</p>
+    <div class="row">
+      <label>Fine Trimestre<button class="customField" type="button" id="termCutBtn"></button><input type="hidden" id="termCut"></label>
+      <label>Fine Pentamestre<button class="customField" type="button" id="pentEndBtn"></button><input type="hidden" id="pentEnd"></label>
+    </div>
+    <p class="note">Ultimo giorno di Trimestre e ultimo di Pentamestre: servono per dividere voti e assenze tra i due periodi.</p>
 
     <p class="lbl" style="margin-top:18px">Calendario</p>
     <button class="ghost" type="button" id="icsBtn" style="width:100%">Esporta agenda (.ics)</button>
@@ -402,6 +430,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
   <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Agenda</button>
   <button data-v="voti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Voti</button>
   <button data-v="quad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.2 2.2L16 9"/></svg>Compiti</button>
+  <button data-v="reg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Registro</button>
   <button data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg>Chat</button>
   <button data-v="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profilo</button>
 </nav>
@@ -457,10 +486,6 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
   <div class="sheetbody" id="subjBody"></div>
 </div>
 
-<div class="sheet" id="regSheet" hidden>
-  <div class="sheetbar"><button class="iconbtn" type="button" id="regBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19 8 12l7-7"/></svg></button></div>
-  <div class="sheetbody" id="regBody"></div>
-</div>
 <script>
 {
 const C={"Storia/Filosofia":"#ea6ff0","Storia":"#ea6ff0","Filosofia":"#b56fef","Italiano":"#ec79b4","Scienze":"#a59bf5","Scienze motorie":"#c9c59a","Inglese":"#ef5a4e","Fisica":"#8fecf2","Disegno":"#f7f39a","Matematica":"#a8f08d","IRC":"#5fb85a","Informatica":"#ec7468"};
@@ -577,7 +602,7 @@ const subjOfItem=(courseName,title)=>splitCombinedSubj(courseName,title);
 // la fonte esterna non ne fornisce uno già suo (serve solo per ricordare le
 // assegnazioni manuali Storia/Filosofia, non deve essere univoco nel mondo).
 function hashId(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return "cv"+(h>>>0).toString(36)}
-let CV={events:[],grades:[],absences:[],periods:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
+let CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
 let GC={events:[],grades:[],updated:null};try{GC=JSON.parse(ls("ssh-gc")||"null")||GC}catch(e){}
 let syncState=GC.updated?"ok":"off",syncMsg="";
 // Materia scelta a mano dall'utente per un singolo voto/compito del corso
@@ -610,10 +635,28 @@ let PROFILE={name:"",classe:"4Csa",scuola:"Liceo XXV Aprile"};try{PROFILE={...PR
 // Divisione trimestre/pentamestre: una sola data di confine (lo scrutinio del
 // primo trimestre), modificabile in Profilo. Finché l'utente non la cambia,
 // una stima ragionevole (10 gennaio dell'anno scolastico in corso).
-function defaultTermCutoff(){const n=new Date(),y=n.getMonth()>=8?n.getFullYear()+1:n.getFullYear();return `${y}-01-10`}
+// Anno scolastico in corso oggi, come anno di inizio (es. per nov 2026 o mar 2027 è
+// comunque 2026, cioè l'anno in cui è iniziato: settembre-dicembre è lo stesso anno,
+// gennaio-agosto è l'anno precedente).
+function schoolYearStartYear(){const n=new Date();return n.getMonth()>=8?n.getFullYear():n.getFullYear()-1}
+// Trimestre: dall'inizio dell'anno scolastico (1 settembre) al 23 dicembre.
+// Pentamestre: dal 1 gennaio al 10 giugno. Entrambe le date di confine sono
+// modificabili in Profilo (scrutini veri, non sempre identici ogni anno).
+function defaultTermCutoff(){return `${schoolYearStartYear()}-12-23`}
+function defaultPentEnd(){return `${schoolYearStartYear()+1}-06-10`}
 let TERM_CUTOFF=ls("ssh-termcut")||defaultTermCutoff();
+let PENT_END=ls("ssh-pentend")||defaultPentEnd();
 function termOf(d){return String(d)<=TERM_CUTOFF?"T":"P"}
+function termWindows(){
+  const y=schoolYearStartYear();
+  // Il Pentamestre si mostra "dal 1 gennaio" (come lo intende Edoardo) anche se,
+  // per la divisione vera e propria dei voti/assenze (termOf), tutto quello che
+  // viene dopo TERM_CUTOFF è già Pentamestre: nelle vacanze di Natale di mezzo
+  // comunque non ci sono voti né assenze, quindi non cambia nulla nella pratica.
+  return{T:{start:`${y}-09-01`,end:TERM_CUTOFF},P:{start:`${y+1}-01-01`,end:PENT_END}};
+}
 let votiTerm=termOf(iso(new Date())); // "T" trimestre, "P" pentamestre, "ALL" tutto l'anno
+let regTab="ass"; // sezione attiva nel Registro: "ass" assenze, "circ" circolari, "note" note
 let regFilter="all"; // filtro assenze nel Registro: "all" o "warn" (da giustificare)
 let HW=[];try{HW=JSON.parse(ls("ssh-hw")||"[]")}catch(e){HW=[]}
 let hwFilter="";
@@ -664,7 +707,7 @@ function cvFromHash(){
     const bin=atob(decodeURIComponent(m[1]));
     const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
     const data=JSON.parse(new TextDecoder("utf-8").decode(bytes));
-    CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],updated:data.updated||new Date().toISOString()};
+    CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],updated:data.updated||new Date().toISOString()};
     reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
   }catch(e){}
   history.replaceState(null,"",location.pathname);
@@ -682,7 +725,7 @@ async function cvSync(){
     if(!r.ok)return;
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
-      CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],updated:data.updated||new Date().toISOString()};
+      CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],updated:data.updated||new Date().toISOString()};
       reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
       render();
     }
@@ -800,7 +843,7 @@ function render(){
   const cs=$("cvstat");
   if(CV.updated){const u=new Date(CV.updated);cs.hidden=false;cs.textContent=`ClasseViva aggiornato alle ${u.getHours()}.${String(u.getMinutes()).padStart(2,"0")} (via Scriptable)`}
   else cs.hidden=true;
-  renderConsigli();renderProfilo();renderNotes();
+  renderConsigli();renderProfilo();renderNotes();renderReg();renderOggiAbs();
   maybeAskSubj();
 }
 
@@ -905,12 +948,11 @@ function renderProfilo(){
   $("pnm").textContent=disp;
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
   $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
+  $("pentEnd").value=PENT_END;$("pentEndBtn").textContent=fmt(PENT_END);$("pentEndBtn").classList.remove("placeholder");
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
   $("accinfo").textContent=accinfo.join(" · ");
-  const nAbs=(CV.absences||[]).length,nWarn=(CV.absences||[]).filter(a=>!a.just).length;
-  $("regLinkSub").textContent=!CV.updated?"Sincronizza ClasseViva per vedere il registro":!nAbs?"Nessuna assenza":`${nAbs} assenz${nAbs===1?"a":"e"}${nWarn?` · ${nWarn} da giustificare`:""}`;
   const ns=$("notifStatus");
   if(ns&&typeof Notification!=="undefined"){
     if(Notification.permission==="granted")ns.textContent="Notifiche attive — avviso il giorno prima di una verifica o interrogazione (solo ad app aperta).";
@@ -1112,8 +1154,13 @@ $("termCutBtn").addEventListener("click",()=>openDatePicker("termCutBtn","termCu
   if(!d)return; // non è prevista la cancellazione: serve sempre una data di confine
   TERM_CUTOFF=d;ls("ssh-termcut",TERM_CUTOFF);
   const wasOpenM=!$("subjSheet").hidden&&$("subjBody").dataset.m;
-  renderVoti();renderConsigli();
+  renderVoti();renderConsigli();renderReg();renderOggiAbs();
   if(wasOpenM)openSubjectPage(wasOpenM);
+}));
+$("pentEndBtn").addEventListener("click",()=>openDatePicker("pentEndBtn","pentEnd",false,d=>{
+  if(!d)return;
+  PENT_END=d;ls("ssh-pentend",PENT_END);
+  renderReg();
 }));
 $("n_dBtn").addEventListener("click",()=>openDatePicker("n_dBtn","n_d",true));
 
@@ -1132,7 +1179,8 @@ document.querySelector("nav").addEventListener("click",e=>{const b=e.target.clos
   document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-current",x===b));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));window.scrollTo(0,0);
   $("subjSheet").hidden=true;
-  if(b.dataset.v==="chat")sizeChatArea()});
+  if(b.dataset.v==="chat")sizeChatArea();
+  if(b.dataset.v==="reg")renderReg();});
 
 $("sync").addEventListener("click",()=>{gcid()?gcSync(true):openKey()});
 $("kno")?.addEventListener("click",()=>$("dlg").close());
@@ -1225,7 +1273,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-term]");if(!b)return;
   votiTerm=b.dataset.term;
   const wasOpenM=!$("subjSheet").hidden&&$("subjBody").dataset.m;
-  renderVoti();renderConsigli();
+  renderVoti();renderConsigli();renderReg();
   if(wasOpenM)openSubjectPage(wasOpenM);
 });
 function sparkline(asc){
@@ -1273,14 +1321,19 @@ function openSubjectPage(m){
     <div class="up">${list.length?list.map((g,i)=>gradeCard(g,false,i)).join(""):`<p class="empty">Nessun voto registrato per ${esc(m)}${votiTerm!=="ALL"?" in questo periodo":""}.</p>`}</div>`;
   $("subjSheet").hidden=false;$("subjSheet").scrollTop=0;
 }
-// --- Registro: assenze e periodo scolastico, letti da ClasseViva (via bridge) ---
-function absLabel(code){
-  const c=String(code||"").toUpperCase();
-  if(c.startsWith("RIT"))return"Ritardo";
-  if(c.startsWith("USC"))return"Uscita anticipata";
-  if(c.startsWith("ABP"))return"Assenza parziale";
-  return"Assenza";
+// --- Registro: assenze, circolari e note, lette da ClasseViva (via bridge) ---
+// Codici osservati per questa scuola (dal bridge reale): "ABA0" = assenza per
+// l'intera giornata, "ABR0"/"ABR1" = assenza breve (ritardo o uscita anticipata,
+// ClasseViva non li distingue sempre col codice: guardiamo anche la descrizione).
+function absType(a){
+  const c=String(a&&a.k||"").toUpperCase(),n=String(a&&a.n||"").toLowerCase();
+  if(n.includes("uscita"))return"usc";
+  if(n.includes("ritardo"))return"rit";
+  if(c.startsWith("ABA"))return"ass";
+  if(c.startsWith("ABR"))return"rit";
+  return"ass";
 }
+function absLabel(t){return t==="rit"?"Ritardo":t==="usc"?"Uscita anticipata":"Assenza"}
 function fmtPeriodRange(p){return `${fmt(p.start)} – ${fmt(p.end)}`}
 // Le assenze sono sempre nel passato: rel() (fatta per l'agenda, solo futuro/oggi)
 // darebbe frasi assurde tipo "tra -9 giorni", quindi usiamo questa variante.
@@ -1289,40 +1342,132 @@ function relPast(s){
   return d===0?"oggi":d===1?"ieri":d>0&&d<7?`${d} giorni fa`:`${b.getDate()} ${MESI[b.getMonth()]}`;
 }
 function absRow(a){
-  return `<div class="ev"><i class="dot" style="background:${a.just?"#30a46c":"var(--red)"}"></i><div><strong>${esc(absLabel(a.k))}</strong><span>${a.n?esc(a.n):(a.just?"Giustificata":"Da giustificare")}</span></div><div class="when">${relPast(a.d)}<small>${fmt(a.d)}</small></div></div>`;
+  const t=absType(a),color=t==="ass"?"var(--red)":"#f5a623";
+  const sub=a.just?(a.n?esc(a.n):"Giustificata"):`<span class="pillwarn">Da giustificare</span>${a.n?" · "+esc(a.n):""}`;
+  return `<div class="ev"><i class="dot" style="background:${color}"></i><div><strong>${esc(absLabel(t))}</strong><span>${sub}</span></div><div class="when">${relPast(a.d)}<small>${fmt(a.d)}</small></div></div>`;
 }
-function renderRegistro(){
-  const abs=(CV.absences||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
-  const periods=(CV.periods||[]).slice().sort((x,y)=>String(x.start).localeCompare(String(y.start)));
-  const today=iso(new Date());
-  const curP=periods.find(p=>p.start<=today&&today<=p.end);
-  const nWarn=abs.filter(a=>!a.just).length;
-  const list=regFilter==="warn"?abs.filter(a=>!a.just):abs;
-  const periodHTML=periods.length?`
-    <h2 style="margin-top:22px">Periodo scolastico</h2>
+// Mesi dall'inizio dell'anno scolastico (settembre) fino al mese corrente incluso:
+// non mostriamo mesi futuri, di cui non abbiamo ancora dati di presenza reali.
+function schoolYearMonths(){
+  const y=schoolYearStartYear(),today=new Date();
+  const months=[];
+  let cur=new Date(y,8,1);
+  const cap=new Date(today.getFullYear(),today.getMonth(),1);
+  while(cur<=cap){months.push(new Date(cur));cur=new Date(cur.getFullYear(),cur.getMonth()+1,1)}
+  return months;
+}
+function absByDate(){const m={};(CV.absences||[]).forEach(a=>{m[a.d]=absType(a)});return m}
+function calMonthHTML(monthDate,absMap,todayIsoStr){
+  const y=monthDate.getFullYear(),mo=monthDate.getMonth();
+  const daysInMonth=new Date(y,mo+1,0).getDate();
+  const startOffset=(new Date(y,mo,1).getDay()+6)%7; // lunedì=0
+  let cells="";
+  for(let i=0;i<startOffset;i++)cells+='<div class="calday pad"></div>';
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const dow=new Date(y,mo,d).getDay();
+    let cls="calday";
+    if(dow===0||dow===6)cls+=" weekend";
+    else if(ds>todayIsoStr)cls+=" future";
+    else{const t=absMap[ds];cls+=t?(t==="ass"?" red":" orange"):" green"}
+    cells+=`<div class="${cls}">${d}</div>`;
+  }
+  return `<div class="calmonth"><h3>${esc(MESI_FULL[mo])} ${y}</h3><div class="calwk"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="calgrid">${cells}</div></div>`;
+}
+function attendanceStats(){
+  const todayIsoStr=iso(new Date());
+  let schoolDays=0;
+  schoolYearMonths().forEach(m=>{
+    const y=m.getFullYear(),mo=m.getMonth(),dim=new Date(y,mo+1,0).getDate();
+    for(let d=1;d<=dim;d++){
+      const ds=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      if(ds>todayIsoStr)continue;
+      const dow=new Date(y,mo,d).getDay();
+      if(dow===0||dow===6)continue;
+      schoolDays++;
+    }
+  });
+  const assDays=(CV.absences||[]).filter(a=>absType(a)==="ass").length;
+  const present=Math.max(0,schoolDays-assDays);
+  return{schoolDays,present,pct:schoolDays?present/schoolDays:1};
+}
+function renderRegAss(){
+  const box=$("reg-ass");if(!box)return;
+  if(!CV.updated){box.innerHTML=`<p class="empty" style="margin-top:14px">Sincronizza ClasseViva da Scriptable per vedere le assenze.</p>`;return}
+  const stats=attendanceStats(),pct=stats.pct;
+  const ringOff=RINGC*(1-pct),ringColor=pct>=0.95?"#30a46c":pct>=0.85?"#f5a623":"var(--red)";
+  const all=(CV.absences||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
+  const inTerm=votiTerm==="ALL"?all:all.filter(a=>termOf(a.d)===votiTerm);
+  const nAss=inTerm.filter(a=>absType(a)==="ass").length;
+  const nRit=inTerm.filter(a=>absType(a)!=="ass").length;
+  const nWarn=inTerm.filter(a=>!a.just).length;
+  const filtered=regFilter==="warn"?inTerm.filter(a=>!a.just):inTerm;
+  let advice;
+  if(!all.length)advice="Non ci sono ancora assenze registrate: appena arrivano da ClasseViva, qui trovi un riepilogo.";
+  else if(pct<0.85)advice="La frequenza è piuttosto bassa rispetto ai giorni di scuola fatti finora: vale la pena recuperare quello che è stato perso e parlarne con i tuoi insegnanti.";
+  else if(nWarn>0)advice=`Hai ${nWarn} assenz${nWarn>1?"e":"a"} ancora da giustificare: ricordati di farlo su ClasseViva prima che scada il tempo utile.`;
+  else advice="Frequenza regolare e tutto giustificato: continua così.";
+  const curNow=termOf(iso(new Date())),w=termWindows();
+  box.innerHTML=`
+    <div class="subjhead" style="margin-top:4px"><div class="ring-wrap" style="width:84px;height:84px"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" style="font-size:16px">${Math.round(pct*100)}%</div></div><div><h1 style="font-size:20px;margin:0">Frequenza</h1><span>${stats.present}/${stats.schoolDays} giorni di scuola finora</span></div></div>
     <div class="kv" style="grid-template-columns:1fr">
-      ${periods.map((p,i)=>`<div class="card${p===curP?" pcur":""}"><b style="font-size:16px">${esc(p.desc||(i===0?"1° periodo":"2° periodo"))}${p===curP?" · in corso":""}</b><span>${fmtPeriodRange(p)}</span></div>`).join("")}
-    </div>`:`<h2 style="margin-top:22px">Periodo scolastico</h2><p class="empty">Non ancora disponibile: sincronizza ClasseViva da Scriptable.</p>`;
-  const absHTML=!CV.updated?`<p class="empty">Sincronizza ClasseViva da Scriptable per vedere le assenze.</p>`:
-    !abs.length?`<p class="empty">Nessuna assenza registrata.</p>`:
-    `<div class="chips" style="margin-bottom:10px">
-       <button type="button" class="chip${regFilter==="all"?" on":""}" data-regf="all">Tutte (${abs.length})</button>
-       <button type="button" class="chip${regFilter==="warn"?" on":""}" data-regf="warn">Da giustificare (${nWarn})</button>
-     </div>
-     <div class="up">${list.length?list.map(a=>absRow(a)).join(""):`<p class="empty">Nessuna assenza da giustificare: tutto in regola.</p>`}</div>`;
-  $("regBody").innerHTML=`
-    <div class="subjhead"><div class="subjdot" style="background:var(--accent)"><svg class="sicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div><div><h1>Registro</h1><span>${abs.length} assenz${abs.length===1?"a":"e"}${nWarn?` · ${nWarn} da giustificare`:""}</span></div></div>
-    ${periodHTML}
-    <h2 style="margin-top:22px">Assenze</h2>
-    ${absHTML}`;
-  $("regSheet").hidden=false;$("regSheet").scrollTop=0;
+      <div class="card${curNow==="T"?" pcur":""}"><b style="font-size:16px">Trimestre</b><span>${fmtPeriodRange(w.T)}${curNow==="T"?" · in corso":""}</span></div>
+      <div class="card${curNow==="P"?" pcur":""}"><b style="font-size:16px">Pentamestre</b><span>${fmtPeriodRange(w.P)}${curNow==="P"?" · in corso":""}</span></div>
+    </div>
+    <div class="kv" style="margin-top:8px">
+      <div class="card"><b style="font-size:22px;color:var(--red)">${nAss}</b><span>Assenze</span></div>
+      <div class="card"><b style="font-size:22px;color:#f5a623">${nRit}</b><span>Ritardi/uscite</span></div>
+    </div>
+    <div class="adv ${nWarn?"warn":"good"}" style="margin-top:14px"><i></i><div><strong>Come va</strong><span>${esc(advice)}</span></div></div>
+    ${termSegHTML()}
+    <h2 style="margin-top:10px">Elenco</h2>
+    <div class="chips" style="margin-bottom:10px">
+      <button type="button" class="chip${regFilter==="all"?" on":""}" data-regf="all">Tutte (${inTerm.length})</button>
+      <button type="button" class="chip${regFilter==="warn"?" on":""}" data-regf="warn">Da giustificare (${nWarn})</button>
+    </div>
+    <div class="up">${filtered.length?filtered.map(a=>absRow(a)).join(""):`<p class="empty">Nessuna assenza${regFilter==="warn"?" da giustificare":""} in questo periodo.</p>`}</div>
+    <h2 style="margin-top:22px">Calendario</h2>
+    <div class="calkey"><span><i style="background:#30a46c"></i>presente</span><span><i style="background:var(--red)"></i>assenza</span><span><i style="background:#f5a623"></i>ritardo/uscita</span></div>
+    ${schoolYearMonths().map(m=>calMonthHTML(m,absByDate(),iso(new Date()))).join("")}`;
 }
-$("regLinkBtn").addEventListener("click",()=>renderRegistro());
-$("regBack").addEventListener("click",()=>{$("regSheet").hidden=true});
+function renderRegCirc(){
+  const box=$("reg-circ");if(!box)return;
+  const list=(CV.notices||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
+  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Sincronizza ClasseViva da Scriptable per vedere le circolari.</p>`:
+    !list.length?`<p class="empty" style="margin-top:14px">Nessuna circolare per ora.</p>`:
+    `<div class="up" style="margin-top:14px">${list.map(c=>`<div class="ev"><i class="dot" style="background:var(--accent)"></i><div><strong>${esc(c.title||"Circolare")}</strong><span>${c.cat?esc(c.cat):""}</span></div><div class="when">${fmt(c.d)}</div></div>`).join("")}</div>`;
+}
+function renderRegNote(){
+  const box=$("reg-note");if(!box)return;
+  const list=(CV.notes||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
+  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Sincronizza ClasseViva da Scriptable per vedere le note.</p>`:
+    !list.length?`<p class="empty" style="margin-top:14px">Nessuna nota disciplinare. 🎉</p>`:
+    `<div class="up" style="margin-top:14px">${list.map(n=>`<div class="ev"><i class="dot" style="background:var(--red)"></i><div><strong>${esc(n.k||"Nota")}</strong><span>${esc(n.n||"")}${n.author?" · "+esc(n.author):""}</span></div><div class="when">${fmt(n.d)}</div></div>`).join("")}</div>`;
+}
+function renderReg(){
+  if(regTab==="ass")renderRegAss();
+  else if(regTab==="circ")renderRegCirc();
+  else renderRegNote();
+}
+function renderOggiAbs(){
+  const btn=$("oggiAbsBtn");if(!btn)return;
+  if(!CV.updated||!(CV.absences||[]).length){btn.hidden=true;return}
+  const stats=attendanceStats();
+  const nWarn=(CV.absences||[]).filter(a=>!a.just).length;
+  btn.hidden=false;
+  $("oggiAbsB").textContent=`${Math.round(stats.pct*100)}% di frequenza`;
+  $("oggiAbsSpan").textContent=nWarn?`${nWarn} assenz${nWarn>1?"e":"a"} da giustificare`:"Tutto giustificato";
+}
+$("regSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  regTab=b.dataset.t;document.querySelectorAll("#regSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("reg-ass").hidden=regTab!=="ass";$("reg-circ").hidden=regTab!=="circ";$("reg-note").hidden=regTab!=="note";
+  renderReg();
+});
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-regf]");if(!b)return;
-  regFilter=b.dataset.regf;renderRegistro();
+  regFilter=b.dataset.regf;renderRegAss();
 });
+$("oggiAbsBtn").addEventListener("click",()=>{document.querySelector('nav button[data-v="reg"]').click()});
 $("syncAll").addEventListener("click",()=>{gcid()?gcSync(true):openKey();cvSync()});
 $("notifOn").addEventListener("click",async()=>{
   if(typeof Notification==="undefined"){$("notifStatus").textContent="Le notifiche non sono supportate da questo browser.";return}
@@ -1383,7 +1528,7 @@ $("themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if
 $("gcoff").addEventListener("click",()=>{if(!confirm("Disconnettere Google Classroom da questo telefono?"))return;
   ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render()});
 $("cvoff").addEventListener("click",()=>{if(!confirm("Dimenticare i dati ClasseViva già sincronizzati? Potrai risincronizzarli da Scriptable quando vuoi."))return;
-  CV={events:[],grades:[],absences:[],periods:[],updated:null};ls("ssh-cv",null);render()});
+  CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);render()});
 $("icsBtn").addEventListener("click",exportICS);
 $("expBtn").addEventListener("click",()=>{
   $("ex").value=JSON.stringify({agenda:E,compiti:HW,profile:PROFILE,theme},null,0);
