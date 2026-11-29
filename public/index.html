@@ -427,7 +427,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 
 <dialog id="subjAskDlg">
   <h3>Storia o Filosofia?</h3>
-  <p>Questi voti/compiti arrivano dal corso condiviso: di' a XXV Hub a quale materia appartengono, una volta sola.</p>
+  <p>Questi voti arrivano dal corso condiviso: di' a XXV Hub a quale materia appartengono, una volta sola.</p>
   <div class="up" id="subjAskBody" style="max-height:48vh;overflow-y:auto"></div>
   <div class="btns"><button class="ghost" type="button" id="subjAskLater" style="grid-column:1/-1">Più tardi</button></div>
 </dialog>
@@ -732,9 +732,10 @@ const KN={verifica:"Verifica di ",interrogazione:"Interrogazione di ",compito:"C
 const KL={verifica:"Verifica",interrogazione:"Interrogazione",compito:"Compito"};
 const isTest=k=>k==="verifica"||k==="interrogazione";
 function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"",ext=!!tag;
-  const needPick=e.m==="Storia/Filosofia"&&(e.src==="gc"||e.src==="cv");
-  const pick=needPick?`<div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(e.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(e.id)}" data-to="Filosofia">Filosofia</button></div>`:"";
-  return `<div class="ev ${isTest(e.k)?"vf":""}"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}${pick}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
+  // Per avvisi/verifiche/compiti non chiediamo mai Storia o Filosofia: il
+  // testo da Classroom/ClasseViva di solito la rende già chiara da sola, e
+  // il pop-up/le scelte manuali restano solo per i voti (vedi gradeCard).
+  return `<div class="ev ${isTest(e.k)?"vf":""}"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
 const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(b.d)||(isTest(a.k)?-1:1));
 
 function render(){
@@ -1230,18 +1231,18 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-assign]");if(!b)return;
   assignSubj(b.dataset.assign,b.dataset.to);
 });
-// Pop-up automatico: appena c'è un voto o un compito del corso combinato
-// Storia+Filosofia (da Classroom o da ClasseViva) non ancora assegnato,
-// lo chiede subito invece di lasciarlo "in disordine" nella lista voti.
+// Pop-up automatico: appena c'è un VOTO del corso combinato Storia+Filosofia
+// (da Classroom o da ClasseViva) non ancora assegnato, lo chiede subito invece
+// di lasciarlo "in disordine" nella lista voti. Solo i voti: per avvisi,
+// verifiche e compiti il testo di Classroom/ClasseViva di solito dice già
+// chiaramente di quale materia si tratta, quindi niente pop-up né richiesta.
 function pendingAmbiguous(){
   const grades=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.m==="Storia/Filosofia");
-  const events=(GC.events||[]).concat(CV.events||[]).filter(e=>e.m==="Storia/Filosofia");
-  return{grades,events};
+  return{grades};
 }
 function renderSubjAsk(){
-  const{grades,events}=pendingAmbiguous();
-  const items=grades.map(g=>({id:g.id,d:g.d,label:`Voto ${esc(g.show||g.v)}${g.n?" · "+esc(g.n):""}`}))
-    .concat(events.map(e=>({id:e.id,d:e.d,label:`${esc((KN[e.k]||"").trim())}${esc(e.n||fmt(e.d))}`})));
+  const{grades}=pendingAmbiguous();
+  const items=grades.map(g=>({id:g.id,d:g.d,label:`Voto ${esc(g.show||g.v)}${g.n?" · "+esc(g.n):""}`}));
   if(!items.length){try{$("subjAskDlg").close()}catch(e){$("subjAskDlg").removeAttribute("open")}return false}
   items.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
   $("subjAskBody").innerHTML=items.map(it=>`<div class="nt"><time>${it.d?fmt(String(it.d).slice(0,10)):""}</time><p>${it.label}</p><div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(it.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(it.id)}" data-to="Filosofia">Filosofia</button></div></div>`).join("");
@@ -1249,15 +1250,15 @@ function renderSubjAsk(){
 }
 function maybeAskSubj(){
   if($("subjAskDlg").open)return;
-  const{grades,events}=pendingAmbiguous();
-  const ids=grades.concat(events).map(it=>it.id);
+  const{grades}=pendingAmbiguous();
+  const ids=grades.map(it=>it.id);
   if(!ids.length)return;
   if(ids.every(id=>subjAskDismissed.has(id)))return;
   if(renderSubjAsk()){try{$("subjAskDlg").showModal()}catch(e){$("subjAskDlg").setAttribute("open","")}}
 }
 $("subjAskLater").addEventListener("click",()=>{
-  const{grades,events}=pendingAmbiguous();
-  grades.concat(events).forEach(it=>subjAskDismissed.add(it.id));
+  const{grades}=pendingAmbiguous();
+  grades.forEach(it=>subjAskDismissed.add(it.id));
   $("subjAskDlg").close();
 });
 $("votiSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
