@@ -219,6 +219,13 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .customField{font-size:16px;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .customField svg{width:16px;height:16px;color:var(--mute);flex-shrink:0}
 .customField.placeholder{color:var(--mute)}
+.reglink{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--chip);margin-top:14px;width:100%;border:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.reglink .ricon{width:46px;height:46px;border-radius:14px;flex-shrink:0;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff}
+.reglink .ricon svg{width:24px;height:24px}
+.reglink b{display:block;font-size:17px}
+.reglink span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.reglink .chev{margin-left:auto;width:18px;height:18px;color:var(--mute);flex-shrink:0}
+.pcur{outline:2px solid var(--accent);outline-offset:-2px}
 #datePickDlg{max-width:min(470px,94vw);padding:22px 18px}
 .dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
 .dpgrid .dow{font-size:11px;color:var(--mute);padding:4px 0;font-weight:700}
@@ -340,6 +347,12 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div class="pcard"><div class="avatar" id="pav">S</div><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">4Csa · Liceo XXV Aprile</div></div></div>
     <p class="lbl" id="accinfo"></p>
 
+    <button class="reglink" type="button" id="regLinkBtn">
+      <div class="ricon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
+      <div><b>Registro</b><span id="regLinkSub">Assenze e periodo scolastico</span></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+
     <div class="sect"><h2>Impostazioni</h2></div>
     <p class="lbl" style="margin-top:-8px">Tema</p>
     <div class="seg" id="themeSeg" role="group" aria-label="Tema">
@@ -442,6 +455,11 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 <div class="sheet" id="subjSheet" hidden>
   <div class="sheetbar"><button class="iconbtn" type="button" id="subjBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19 8 12l7-7"/></svg></button></div>
   <div class="sheetbody" id="subjBody"></div>
+</div>
+
+<div class="sheet" id="regSheet" hidden>
+  <div class="sheetbar"><button class="iconbtn" type="button" id="regBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19 8 12l7-7"/></svg></button></div>
+  <div class="sheetbody" id="regBody"></div>
 </div>
 <script>
 {
@@ -559,7 +577,7 @@ const subjOfItem=(courseName,title)=>splitCombinedSubj(courseName,title);
 // la fonte esterna non ne fornisce uno già suo (serve solo per ricordare le
 // assegnazioni manuali Storia/Filosofia, non deve essere univoco nel mondo).
 function hashId(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return "cv"+(h>>>0).toString(36)}
-let CV={events:[],grades:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
+let CV={events:[],grades:[],absences:[],periods:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
 let GC={events:[],grades:[],updated:null};try{GC=JSON.parse(ls("ssh-gc")||"null")||GC}catch(e){}
 let syncState=GC.updated?"ok":"off",syncMsg="";
 // Materia scelta a mano dall'utente per un singolo voto/compito del corso
@@ -596,6 +614,7 @@ function defaultTermCutoff(){const n=new Date(),y=n.getMonth()>=8?n.getFullYear(
 let TERM_CUTOFF=ls("ssh-termcut")||defaultTermCutoff();
 function termOf(d){return String(d)<=TERM_CUTOFF?"T":"P"}
 let votiTerm=termOf(iso(new Date())); // "T" trimestre, "P" pentamestre, "ALL" tutto l'anno
+let regFilter="all"; // filtro assenze nel Registro: "all" o "warn" (da giustificare)
 let HW=[];try{HW=JSON.parse(ls("ssh-hw")||"[]")}catch(e){HW=[]}
 let hwFilter="";
 const saveHW=()=>ls("ssh-hw",JSON.stringify(HW));
@@ -645,7 +664,7 @@ function cvFromHash(){
     const bin=atob(decodeURIComponent(m[1]));
     const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
     const data=JSON.parse(new TextDecoder("utf-8").decode(bytes));
-    CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],updated:data.updated||new Date().toISOString()};
+    CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],updated:data.updated||new Date().toISOString()};
     reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
   }catch(e){}
   history.replaceState(null,"",location.pathname);
@@ -663,7 +682,7 @@ async function cvSync(){
     if(!r.ok)return;
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
-      CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],updated:data.updated||new Date().toISOString()};
+      CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],updated:data.updated||new Date().toISOString()};
       reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
       render();
     }
@@ -890,6 +909,8 @@ function renderProfilo(){
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
   $("accinfo").textContent=accinfo.join(" · ");
+  const nAbs=(CV.absences||[]).length,nWarn=(CV.absences||[]).filter(a=>!a.just).length;
+  $("regLinkSub").textContent=!CV.updated?"Sincronizza ClasseViva per vedere il registro":!nAbs?"Nessuna assenza":`${nAbs} assenz${nAbs===1?"a":"e"}${nWarn?` · ${nWarn} da giustificare`:""}`;
   const ns=$("notifStatus");
   if(ns&&typeof Notification!=="undefined"){
     if(Notification.permission==="granted")ns.textContent="Notifiche attive — avviso il giorno prima di una verifica o interrogazione (solo ad app aperta).";
@@ -1252,6 +1273,56 @@ function openSubjectPage(m){
     <div class="up">${list.length?list.map((g,i)=>gradeCard(g,false,i)).join(""):`<p class="empty">Nessun voto registrato per ${esc(m)}${votiTerm!=="ALL"?" in questo periodo":""}.</p>`}</div>`;
   $("subjSheet").hidden=false;$("subjSheet").scrollTop=0;
 }
+// --- Registro: assenze e periodo scolastico, letti da ClasseViva (via bridge) ---
+function absLabel(code){
+  const c=String(code||"").toUpperCase();
+  if(c.startsWith("RIT"))return"Ritardo";
+  if(c.startsWith("USC"))return"Uscita anticipata";
+  if(c.startsWith("ABP"))return"Assenza parziale";
+  return"Assenza";
+}
+function fmtPeriodRange(p){return `${fmt(p.start)} – ${fmt(p.end)}`}
+// Le assenze sono sempre nel passato: rel() (fatta per l'agenda, solo futuro/oggi)
+// darebbe frasi assurde tipo "tra -9 giorni", quindi usiamo questa variante.
+function relPast(s){
+  const a=new Date(todayIso+"T12:00"),b=new Date(s+"T12:00"),d=Math.round((a-b)/864e5);
+  return d===0?"oggi":d===1?"ieri":d>0&&d<7?`${d} giorni fa`:`${b.getDate()} ${MESI[b.getMonth()]}`;
+}
+function absRow(a){
+  return `<div class="ev"><i class="dot" style="background:${a.just?"#30a46c":"var(--red)"}"></i><div><strong>${esc(absLabel(a.k))}</strong><span>${a.n?esc(a.n):(a.just?"Giustificata":"Da giustificare")}</span></div><div class="when">${relPast(a.d)}<small>${fmt(a.d)}</small></div></div>`;
+}
+function renderRegistro(){
+  const abs=(CV.absences||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
+  const periods=(CV.periods||[]).slice().sort((x,y)=>String(x.start).localeCompare(String(y.start)));
+  const today=iso(new Date());
+  const curP=periods.find(p=>p.start<=today&&today<=p.end);
+  const nWarn=abs.filter(a=>!a.just).length;
+  const list=regFilter==="warn"?abs.filter(a=>!a.just):abs;
+  const periodHTML=periods.length?`
+    <h2 style="margin-top:22px">Periodo scolastico</h2>
+    <div class="kv" style="grid-template-columns:1fr">
+      ${periods.map((p,i)=>`<div class="card${p===curP?" pcur":""}"><b style="font-size:16px">${esc(p.desc||(i===0?"1° periodo":"2° periodo"))}${p===curP?" · in corso":""}</b><span>${fmtPeriodRange(p)}</span></div>`).join("")}
+    </div>`:`<h2 style="margin-top:22px">Periodo scolastico</h2><p class="empty">Non ancora disponibile: sincronizza ClasseViva da Scriptable.</p>`;
+  const absHTML=!CV.updated?`<p class="empty">Sincronizza ClasseViva da Scriptable per vedere le assenze.</p>`:
+    !abs.length?`<p class="empty">Nessuna assenza registrata.</p>`:
+    `<div class="chips" style="margin-bottom:10px">
+       <button type="button" class="chip${regFilter==="all"?" on":""}" data-regf="all">Tutte (${abs.length})</button>
+       <button type="button" class="chip${regFilter==="warn"?" on":""}" data-regf="warn">Da giustificare (${nWarn})</button>
+     </div>
+     <div class="up">${list.length?list.map(a=>absRow(a)).join(""):`<p class="empty">Nessuna assenza da giustificare: tutto in regola.</p>`}</div>`;
+  $("regBody").innerHTML=`
+    <div class="subjhead"><div class="subjdot" style="background:var(--accent)"><svg class="sicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div><div><h1>Registro</h1><span>${abs.length} assenz${abs.length===1?"a":"e"}${nWarn?` · ${nWarn} da giustificare`:""}</span></div></div>
+    ${periodHTML}
+    <h2 style="margin-top:22px">Assenze</h2>
+    ${absHTML}`;
+  $("regSheet").hidden=false;$("regSheet").scrollTop=0;
+}
+$("regLinkBtn").addEventListener("click",()=>renderRegistro());
+$("regBack").addEventListener("click",()=>{$("regSheet").hidden=true});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-regf]");if(!b)return;
+  regFilter=b.dataset.regf;renderRegistro();
+});
 $("syncAll").addEventListener("click",()=>{gcid()?gcSync(true):openKey();cvSync()});
 $("notifOn").addEventListener("click",async()=>{
   if(typeof Notification==="undefined"){$("notifStatus").textContent="Le notifiche non sono supportate da questo browser.";return}
@@ -1312,7 +1383,7 @@ $("themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if
 $("gcoff").addEventListener("click",()=>{if(!confirm("Disconnettere Google Classroom da questo telefono?"))return;
   ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render()});
 $("cvoff").addEventListener("click",()=>{if(!confirm("Dimenticare i dati ClasseViva già sincronizzati? Potrai risincronizzarli da Scriptable quando vuoi."))return;
-  CV={events:[],grades:[],updated:null};ls("ssh-cv",null);render()});
+  CV={events:[],grades:[],absences:[],periods:[],updated:null};ls("ssh-cv",null);render()});
 $("icsBtn").addEventListener("click",exportICS);
 $("expBtn").addEventListener("click",()=>{
   $("ex").value=JSON.stringify({agenda:E,compiti:HW,profile:PROFILE,theme},null,0);
