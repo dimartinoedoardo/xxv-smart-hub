@@ -485,17 +485,31 @@ const GCID_DEFAULT="402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleuse
 const GSCOPE="https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly";
 const MAT=[[/FILOSOF/,"Filosofia"],[/STORIA/,"Storia"],[/ITALIAN/,"Italiano"],[/MOTORI|SPORTIV|EDUCAZIONE FISICA/,"Scienze motorie"],[/SCIENZE|BIOLOG|CHIMIC/,"Scienze"],[/INGLES|ENGLISH/,"Inglese"],[/FISICA|PHYSICS/,"Fisica"],[/DISEGNO|ARTE/,"Disegno"],[/MATEMAT/,"Matematica"],[/RELIGION|IRC/,"IRC"],[/INFORMAT/,"Informatica"]];
 const VER=/verific|compito in classe|test\b|interrogaz|prova|scritt[oa]\b|quiz|esame/i;
+// Sia Classroom che ClasseViva, per Edoardo, trattano Storia e Filosofia come
+// un'unica voce (stesso corso/stessa colonna nel registro, stesso prof). Questa
+// funzione individua quella situazione a prescindere dalla fonte dei dati: se un
+// nome di corso o una materia già pronta nominano entrambe, è un caso "combinato".
+const isCombinedName=s=>/STORIA/.test(s)&&/FILOSOF/.test(s);
 const subjOf=n=>{const s=String(n||"").toUpperCase();
-  if(/STORIA/.test(s)&&/FILOSOF/.test(s))return "Storia/Filosofia"; // corso unico per entrambe: non forzare su una sola
+  if(isCombinedName(s))return "Storia/Filosofia"; // corso unico per entrambe: non forzare su una sola
   for(const[r,m]of MAT)if(r.test(s))return m;return n||"Altro"};
-// Dentro un corso unico Storia+Filosofia, ogni singolo compito/voto va assegnato
-// leggendo il SUO titolo (es. "Verifica di Storia"), non il nome del corso intero.
-const subjOfItem=(courseName,title)=>{
-  const t=String(title||"").toUpperCase(),hasS=/STORIA/.test(t),hasF=/FILOSOF/.test(t);
+// Quando la materia è quella combinata, prova a capire di quale delle due si
+// tratta leggendo un testo più specifico (titolo del compito Classroom,
+// argomento/descrizione ClasseViva). Se neanche quello basta, resta combinata
+// finché l'utente non la assegna a mano (vedi reconcileSubj più sotto).
+const splitCombinedSubj=(rawM,text)=>{
+  const base=subjOf(rawM);
+  if(base!=="Storia/Filosofia")return base;
+  const t=String(text||"").toUpperCase(),hasS=/STORIA/.test(t),hasF=/FILOSOF/.test(t);
   if(hasS&&!hasF)return "Storia";
   if(hasF&&!hasS)return "Filosofia";
-  return subjOf(courseName);
+  return "Storia/Filosofia";
 };
+const subjOfItem=(courseName,title)=>splitCombinedSubj(courseName,title);
+// Hash breve e stabile, usato per dare un id ai voti/eventi ClasseViva quando
+// la fonte esterna non ne fornisce uno già suo (serve solo per ricordare le
+// assegnazioni manuali Storia/Filosofia, non deve essere univoco nel mondo).
+function hashId(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return "cv"+(h>>>0).toString(36)}
 let CV={events:[],grades:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
 let GC={events:[],grades:[],updated:null};try{GC=JSON.parse(ls("ssh-gc")||"null")||GC}catch(e){}
 let syncState=GC.updated?"ok":"off",syncMsg="";
@@ -506,17 +520,21 @@ let SUBJ_OVERRIDE={};try{SUBJ_OVERRIDE=JSON.parse(ls("ssh-subjov")||"{}")}catch(
 function saveSubjOverride(){ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE))}
 // Riapplica subito eventuali correzioni (anche a dati già sincronizzati prima
 // di questa versione, salvati nel telefono con la materia ancora unita).
+// Funziona sia sui dati Classroom (hanno già un id e il nome del corso) sia su
+// quelli ClasseViva (arrivano dal ponte esterno così come sono: diamo loro un
+// id stabile al volo se non ne hanno già uno, calcolato dal contenuto stesso).
 function reconcileSubj(store){
   (store.events||[]).forEach(e=>{
-    if(e.src!=="gc")return;
-    e.m=SUBJ_OVERRIDE[e.id]||subjOfItem(e.corso,e.n)||e.m;
+    if(!e.id)e.id=hashId("ev|"+e.m+"|"+e.d+"|"+(e.n||""));
+    e.m=SUBJ_OVERRIDE[e.id]||splitCombinedSubj(e.m,e.n||e.corso||"");
   });
   (store.grades||[]).forEach(g=>{
-    if(!g.id||g.tipo!=="Classroom")return;
-    g.m=SUBJ_OVERRIDE[g.id]||subjOfItem(g.corso,g.n)||g.m;
+    if(!g.id)g.id=hashId("gr|"+g.m+"|"+g.d+"|"+g.v+"|"+(g.n||""));
+    g.m=SUBJ_OVERRIDE[g.id]||splitCombinedSubj(g.m,g.n||g.corso||"");
   });
 }
 reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
+reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));
 // --- profilo, note, tema ---
 let PROFILE={name:"",classe:"4Csa",scuola:"Liceo XXV Aprile"};try{PROFILE={...PROFILE,...JSON.parse(ls("ssh-profile")||"null")}}catch(e){}
 let HW=[];try{HW=JSON.parse(ls("ssh-hw")||"[]")}catch(e){HW=[]}
@@ -569,7 +587,7 @@ function cvFromHash(){
     const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
     const data=JSON.parse(new TextDecoder("utf-8").decode(bytes));
     CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],updated:data.updated||new Date().toISOString()};
-    ls("ssh-cv",JSON.stringify(CV));
+    reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
   }catch(e){}
   history.replaceState(null,"",location.pathname);
   return true;
@@ -587,7 +605,7 @@ async function cvSync(){
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
       CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],updated:data.updated||new Date().toISOString()};
-      ls("ssh-cv",JSON.stringify(CV));
+      reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
       render();
     }
   }catch(e){/* offline o ponte non raggiungibile: nessun problema, si riprova dopo */}
@@ -669,7 +687,7 @@ const KN={verifica:"Verifica di ",interrogazione:"Interrogazione di ",compito:"C
 const KL={verifica:"Verifica",interrogazione:"Interrogazione",compito:"Compito"};
 const isTest=k=>k==="verifica"||k==="interrogazione";
 function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"",ext=!!tag;
-  const needPick=e.m==="Storia/Filosofia"&&e.src==="gc";
+  const needPick=e.m==="Storia/Filosofia"&&(e.src==="gc"||e.src==="cv");
   const pick=needPick?`<div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(e.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(e.id)}" data-to="Filosofia">Filosofia</button></div>`:"";
   return `<div class="ev ${isTest(e.k)?"vf":""}"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}${pick}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
 const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(b.d)||(isTest(a.k)?-1:1));
@@ -1148,6 +1166,7 @@ $("voti").addEventListener("click",e=>{const b=e.target.closest(".sr");if(!b)ret
 function assignSubj(id,to){
   SUBJ_OVERRIDE[id]=to;saveSubjOverride();
   reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
+  reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));
   const wasOpen=!$("subjSheet").hidden;
   render();
   if(wasOpen)openSubjectPage("Storia/Filosofia");
