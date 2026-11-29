@@ -75,6 +75,8 @@ input,select,textarea{font-size:16px;min-height:46px;padding:10px 12px;border-ra
 input[type=date]{font-size:15px}
 textarea{min-height:70px;resize:vertical}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3{margin:2px 0 20px}
+.seg3 button{font-size:12.5px;padding:0 2px;min-height:42px}
 .seg button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer;font-size:14px;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:-2px}
@@ -357,6 +359,11 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
     <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
 
+    <p class="lbl" style="margin-top:18px">Periodo scolastico</p>
+    <button class="customField" type="button" id="termCutBtn"></button>
+    <input type="hidden" id="termCut">
+    <p class="note">Data dello scrutinio del primo trimestre: serve per dividere i voti tra Trimestre e Pentamestre.</p>
+
     <p class="lbl" style="margin-top:18px">Calendario</p>
     <button class="ghost" type="button" id="icsBtn" style="width:100%">Esporta agenda (.ics)</button>
     <p class="note">Scarica un file .ics con verifiche, interrogazioni e compiti: aprilo per importarlo nel Calendario di iPhone, oppure caricalo su Google Calendar da Impostazioni → Importa.</p>
@@ -582,6 +589,13 @@ reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
 reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));
 // --- profilo, note, tema ---
 let PROFILE={name:"",classe:"4Csa",scuola:"Liceo XXV Aprile"};try{PROFILE={...PROFILE,...JSON.parse(ls("ssh-profile")||"null")}}catch(e){}
+// Divisione trimestre/pentamestre: una sola data di confine (lo scrutinio del
+// primo trimestre), modificabile in Profilo. Finché l'utente non la cambia,
+// una stima ragionevole (10 gennaio dell'anno scolastico in corso).
+function defaultTermCutoff(){const n=new Date(),y=n.getMonth()>=8?n.getFullYear()+1:n.getFullYear();return `${y}-01-10`}
+let TERM_CUTOFF=ls("ssh-termcut")||defaultTermCutoff();
+function termOf(d){return String(d)<=TERM_CUTOFF?"T":"P"}
+let votiTerm=termOf(iso(new Date())); // "T" trimestre, "P" pentamestre, "ALL" tutto l'anno
 let HW=[];try{HW=JSON.parse(ls("ssh-hw")||"[]")}catch(e){HW=[]}
 let hwFilter="";
 const saveHW=()=>ls("ssh-hw",JSON.stringify(HW));
@@ -801,11 +815,12 @@ function gradeCard(g,withSubj,i){const{c,fg}=gscale(g.v);
   const delay=i!=null?` style="animation-delay:${Math.min(i,10)*35}ms"`:"";
   return `<div class="gr"${delay}><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span>${pick}</div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
 function renderVoti(){
-  const G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
-  if(!GC.updated&&!CV.updated&&!G.length){$("voti").innerHTML=`<p class="empty">Collega Classroom dal pulsante in alto, o sincronizza ClasseViva da Scriptable, per vedere i voti.</p>`;return}
-  if(!G.length){$("voti").innerHTML=`<p class="empty">Nessun voto per ora.</p>`;return}
+  const ALLG=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
+  if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=`<p class="empty">Collega Classroom dal pulsante in alto, o sincronizza ClasseViva da Scriptable, per vedere i voti.</p>`;return}
+  if(!ALLG.length){$("voti").innerHTML=`<p class="empty">Nessun voto per ora.</p>`;return}
+  const{G,by}=getGradesBySubject();
+  if(!G.length){$("voti").innerHTML=termSegHTML()+`<p class="empty" style="margin-top:14px">Nessun voto in questo periodo.</p>`;return}
   const f=x=>x.toFixed(2).replace(".",",");
-  const by={};G.forEach(g=>(by[g.m]=by[g.m]||[]).push(g));
   let rows=Object.entries(by).map(([m,a])=>[m,avg(a),a.length,trendOf(a)]).sort((a,b)=>a[1]-b[1]);
   const all=avg(rows.map(r=>({v:r[1]})));
   const q=votiQuery.trim().toLowerCase();
@@ -815,7 +830,7 @@ function renderVoti(){
   const pct=Math.max(0,Math.min(1,all/10)),target=RINGC*(1-pct);
   const start=lastAvgOffset==null||reduced()?target:lastAvgOffset;
   const ringColor=gscale(all).c;
-  $("voti").innerHTML=`<div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="src">media delle medie di ${rows.length} materie</div></div></div>
+  $("voti").innerHTML=termSegHTML()+`<div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="src">media delle medie di ${rows.length} materie</div></div></div>
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
     return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b style="color:${gcol(a)}">${f(a)}${t?` <span class="trend ${t[1]}" title="${t[2]}">${t[0]}</span>`:""}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
@@ -843,9 +858,8 @@ function renderVoti(){
 // --- consigli automatici (calcolati sul telefono, nessun dato esce da qui) ---
 function renderConsigli(){
   const box=$("consigli");if(!box)return;
-  const G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
-  if(!G.length){box.innerHTML=`<p class="empty">Appena ci saranno dei voti, qui trovi consigli su cosa ripassare.</p>`;return}
-  const by={};G.forEach(g=>(by[g.m]=by[g.m]||[]).push(g));
+  const{G,by}=getGradesBySubject();
+  if(!G.length){box.innerHTML=`<p class="empty">${votiTerm==="ALL"?"Appena ci saranno dei voti, qui trovi consigli su cosa ripassare.":"Nessun voto in questo periodo."}</p>`;return}
   const rows=Object.entries(by).map(([m,a])=>({m,avg:avg(a),n:a.length,tr:trendOf(a)}));
   const cards=[];
   const weak=rows.filter(r=>r.avg<6).sort((a,b)=>a.avg-b.avg);
@@ -871,6 +885,7 @@ function renderProfilo(){
   $("pav").textContent=disp[0].toUpperCase();
   $("pnm").textContent=disp;
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
+  $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
@@ -1031,8 +1046,8 @@ $("fmBtn").addEventListener("click",()=>openSubjPicker("fmBtn","fm",false));
 $("n_mBtn").addEventListener("click",()=>openSubjPicker("n_mBtn","n_m",true));
 
 let dpState={};
-function openDatePicker(btnId,hiddenId,allowClear){
-  dpState={btn:btnId,hidden:hiddenId,allowClear};
+function openDatePicker(btnId,hiddenId,allowClear,cb){
+  dpState={btn:btnId,hidden:hiddenId,allowClear,cb};
   const cur=$(hiddenId).value;
   const base=cur?new Date(cur+"T12:00"):new Date();
   dpState.y=base.getFullYear();dpState.m=base.getMonth();
@@ -1062,14 +1077,23 @@ $("dpGrid").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if
   $(dpState.hidden).value=b.dataset.d;
   const btn=$(dpState.btn);btn.textContent=fmt(b.dataset.d);btn.classList.remove("placeholder");
   $("datePickDlg").close();
+  dpState.cb&&dpState.cb(b.dataset.d);
 });
 $("dpClear").addEventListener("click",()=>{
   $(dpState.hidden).value="";
   const btn=$(dpState.btn);btn.textContent="Nessuna data";btn.classList.add("placeholder");
   $("datePickDlg").close();
+  dpState.cb&&dpState.cb("");
 });
 $("dpClose").addEventListener("click",()=>$("datePickDlg").close());
 $("fdBtn").addEventListener("click",()=>openDatePicker("fdBtn","fd",false));
+$("termCutBtn").addEventListener("click",()=>openDatePicker("termCutBtn","termCut",false,d=>{
+  if(!d)return; // non è prevista la cancellazione: serve sempre una data di confine
+  TERM_CUTOFF=d;ls("ssh-termcut",TERM_CUTOFF);
+  const wasOpenM=!$("subjSheet").hidden&&$("subjBody").dataset.m;
+  renderVoti();renderConsigli();
+  if(wasOpenM)openSubjectPage(wasOpenM);
+}));
 $("n_dBtn").addEventListener("click",()=>openDatePicker("n_dBtn","n_d",true));
 
 $("editNameBtn").addEventListener("click",()=>{
@@ -1164,10 +1188,25 @@ $("list").addEventListener("click",e=>{const b=e.target.closest(".b[data-m]");if
 $("soon").addEventListener("click",e=>{const b=e.target.closest(".ev");if(!b||e.target.closest("a"))return;document.querySelector('nav button[data-v="agenda"]').click()});
 $("subjBack").addEventListener("click",()=>{$("subjSheet").hidden=true});
 function getGradesBySubject(){
-  const G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
+  let G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
+  if(votiTerm!=="ALL")G=G.filter(g=>termOf(g.d)===votiTerm);
   const by={};G.forEach(g=>(by[g.m]=by[g.m]||[]).push(g));
   return{G,by};
 }
+function termSegHTML(){
+  return `<div class="seg seg3" id="termSeg" role="group" aria-label="Periodo">
+    <button type="button" data-term="T" aria-pressed="${votiTerm==="T"}">Trimestre</button>
+    <button type="button" data-term="P" aria-pressed="${votiTerm==="P"}">Pentamestre</button>
+    <button type="button" data-term="ALL" aria-pressed="${votiTerm==="ALL"}">Tutto l'anno</button>
+  </div>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-term]");if(!b)return;
+  votiTerm=b.dataset.term;
+  const wasOpenM=!$("subjSheet").hidden&&$("subjBody").dataset.m;
+  renderVoti();renderConsigli();
+  if(wasOpenM)openSubjectPage(wasOpenM);
+});
 function sparkline(asc){
   if(asc.length<2)return "";
   const W=300,H=96,PAD=10;
@@ -1197,8 +1236,10 @@ function openSubjectPage(m){
   else if(tr==="down")advice="Gli ultimi voti sono più bassi dei precedenti: un ripasso extra questa settimana può aiutare a invertire la tendenza.";
   else if(a>=8)advice="Media solida: qui puoi permetterti di andare un po' più spedito e dedicare tempo alle materie più deboli.";
   else advice="Andamento regolare: continua così, senza cali di attenzione prima delle verifiche.";
+  $("subjBody").dataset.m=m;
   $("subjBody").innerHTML=`
     <div class="subjhead"><div class="subjdot" style="background:${C[m]}">${subjIcon(m)}</div><div><h1>${esc(m)}</h1><span>${esc(TEACH[m]||"")}${TEACH[m]?" · ":""}${SIBLING[m]?`stesso slot di ${esc(SIBLING[m])}`:`${ore} ore/sett.`}</span></div></div>
+    ${termSegHTML()}
     <div class="avg" style="margin:6px 0 16px"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num">${list.length?a.toFixed(2).replace(".",","):"—"}</div></div><div><div class="avglbl">Media di ${esc(m)}</div><div class="src">${list.length?`${list.length} vot${list.length>1?"i":"o"}`:"nessun voto"}${t?` · ${t[2]} ${t[0]}`:""}</div></div></div>
     <div class="kv">
       <div class="card"><b style="font-size:16px">${esc(nlTxt)}</b><span>Prossima lezione</span></div>
@@ -1208,7 +1249,7 @@ function openSubjectPage(m){
     <div class="kv" style="grid-template-columns:1fr"><div class="card">${sparkline(asc)||`<p class="empty" style="margin:0">Serve almeno un altro voto per vedere l'andamento nel tempo.</p>`}</div></div>
     <div class="adv info" style="margin-top:14px"><i></i><div><strong>Come andare meglio</strong><span>${esc(advice)}</span></div></div>
     <h2 style="margin-top:22px">Voti</h2>
-    <div class="up">${list.length?list.map((g,i)=>gradeCard(g,false,i)).join(""):`<p class="empty">Nessun voto registrato per ${esc(m)}.</p>`}</div>`;
+    <div class="up">${list.length?list.map((g,i)=>gradeCard(g,false,i)).join(""):`<p class="empty">Nessun voto registrato per ${esc(m)}${votiTerm!=="ALL"?" in questo periodo":""}.</p>`}</div>`;
   $("subjSheet").hidden=false;$("subjSheet").scrollTop=0;
 }
 $("syncAll").addEventListener("click",()=>{gcid()?gcSync(true):openKey();cvSync()});
