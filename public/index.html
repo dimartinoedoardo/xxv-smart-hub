@@ -136,8 +136,10 @@ nav button[aria-current=true]{color:var(--ink)}
 .sendbtn{width:40px;height:40px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .sendbtn svg{width:17px;height:17px}
 .sendbtn:disabled{opacity:.35}
-.ttsbtn{border:0;background:none;color:var(--mute);cursor:pointer;padding:6px 0 0;display:inline-flex;align-items:center}
-.ttsbtn.playing{color:var(--accent)}
+.micbtn{border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.micbtn svg{width:19px;height:19px}
+.micbtn.rec{color:var(--red);animation:micpulse 1.1s ease-in-out infinite}
+@keyframes micpulse{0%,100%{opacity:1}50%{opacity:.45}}
 .chatHead .btnrow{display:flex;gap:6px;flex-shrink:0}
 .chatHead>div:first-child{flex:1;min-width:0}
 #cf{background:none;padding:0;gap:8px}
@@ -217,6 +219,8 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .dphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .dphead b{font-size:16px}
 .dphead button{border:0;background:var(--chip);color:var(--ink);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+.assignRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mute)}
+.assignRow .chip{min-height:30px;padding:4px 12px;font-size:12px}
 .pname{display:flex;align-items:center;gap:6px}
 .editNameBtn{border:0;background:none;color:var(--mute);cursor:pointer;padding:3px;display:inline-flex;flex-shrink:0}
 .editNameBtn svg{width:14px;height:14px}
@@ -306,6 +310,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
       <div class="chatlog" id="chatlog"></div>
       <form id="cf" autocomplete="off">
         <div class="composer">
+          <button class="micbtn" type="button" id="micBtn" aria-label="Detta un messaggio" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg></button>
           <textarea id="c_in" rows="1" placeholder="Scrivi un messaggio…" aria-label="Messaggio" required></textarea>
           <button class="sendbtn" type="submit" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
@@ -494,6 +499,24 @@ const subjOfItem=(courseName,title)=>{
 let CV={events:[],grades:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
 let GC={events:[],grades:[],updated:null};try{GC=JSON.parse(ls("ssh-gc")||"null")||GC}catch(e){}
 let syncState=GC.updated?"ok":"off",syncMsg="";
+// Materia scelta a mano dall'utente per un singolo voto/compito del corso
+// combinato Storia+Filosofia, quando il titolo da solo non basta a capire
+// di quale delle due si tratta. Chiave: id dell'elemento (es. "gc12345").
+let SUBJ_OVERRIDE={};try{SUBJ_OVERRIDE=JSON.parse(ls("ssh-subjov")||"{}")}catch(e){}
+function saveSubjOverride(){ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE))}
+// Riapplica subito eventuali correzioni (anche a dati già sincronizzati prima
+// di questa versione, salvati nel telefono con la materia ancora unita).
+function reconcileSubj(store){
+  (store.events||[]).forEach(e=>{
+    if(e.src!=="gc")return;
+    e.m=SUBJ_OVERRIDE[e.id]||subjOfItem(e.corso,e.n)||e.m;
+  });
+  (store.grades||[]).forEach(g=>{
+    if(!g.id||g.tipo!=="Classroom")return;
+    g.m=SUBJ_OVERRIDE[g.id]||subjOfItem(g.corso,g.n)||g.m;
+  });
+}
+reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
 // --- profilo, note, tema ---
 let PROFILE={name:"",classe:"4Csa",scuola:"Liceo XXV Aprile"};try{PROFILE={...PROFILE,...JSON.parse(ls("ssh-profile")||"null")}}catch(e){}
 let HW=[];try{HW=JSON.parse(ls("ssh-hw")||"[]")}catch(e){HW=[]}
@@ -609,9 +632,9 @@ async function gcSync(interactive){
       const S={};(sb.studentSubmissions||[]).forEach(s=>S[s.courseWorkId]=s);
       (cw.courseWork||[]).forEach(w=>{
         const s=S[w.id]||{},done=s.state==="TURNED_IN"||s.state==="RETURNED";
-        const im=subjOfItem(c.name,w.title);
-        if(w.dueDate)ev.push({id:"gc"+w.id,src:"gc",k:VER.test(w.title)?"verifica":"compito",m:im,d:dueIso(w),n:w.title,done,url:w.alternateLink,corso:c.name});
-        if(s.assignedGrade!=null&&w.maxPoints)gr.push({m:im,d:String(s.updateTime||w.updateTime||"").slice(0,10),v:Math.round(s.assignedGrade/w.maxPoints*100)/10,show:`${s.assignedGrade}/${w.maxPoints}`,tipo:"Classroom",n:w.title});
+        const id0="gc"+w.id,im=SUBJ_OVERRIDE[id0]||subjOfItem(c.name,w.title);
+        if(w.dueDate)ev.push({id:id0,src:"gc",k:VER.test(w.title)?"verifica":"compito",m:im,d:dueIso(w),n:w.title,done,url:w.alternateLink,corso:c.name});
+        if(s.assignedGrade!=null&&w.maxPoints)gr.push({id:id0,m:im,d:String(s.updateTime||w.updateTime||"").slice(0,10),v:Math.round(s.assignedGrade/w.maxPoints*100)/10,show:`${s.assignedGrade}/${w.maxPoints}`,tipo:"Classroom",n:w.title,corso:c.name});
       });
     }));
     GC={events:ev,grades:gr,updated:new Date().toISOString(),corsi:courses.length};ls("ssh-gc",JSON.stringify(GC));syncState="ok";
@@ -645,7 +668,10 @@ const fmt=s=>{const b=new Date(s+"T12:00");return `${["dom","lun","mar","mer","g
 const KN={verifica:"Verifica di ",interrogazione:"Interrogazione di ",compito:"Compito di ",avviso:"Avviso · "};
 const KL={verifica:"Verifica",interrogazione:"Interrogazione",compito:"Compito"};
 const isTest=k=>k==="verifica"||k==="interrogazione";
-function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"",ext=!!tag;return `<div class="ev ${isTest(e.k)?"vf":""}"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
+function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"",ext=!!tag;
+  const needPick=e.m==="Storia/Filosofia"&&e.src==="gc";
+  const pick=needPick?`<div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(e.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(e.id)}" data-to="Filosofia">Filosofia</button></div>`:"";
+  return `<div class="ev ${isTest(e.k)?"vf":""}"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}${pick}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
 const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(b.d)||(isTest(a.k)?-1:1));
 
 function render(){
@@ -705,7 +731,9 @@ const RINGC=2*Math.PI*52;
 function gradeCard(g,withSubj){const{c,fg}=gscale(g.v);
   const title=withSubj?g.m:(g.tipo||"Voto");
   const sub=withSubj?[g.tipo,g.n].filter(Boolean).join(" · "):(g.n||"");
-  return `<div class="gr"><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span></div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
+  const needPick=g.m==="Storia/Filosofia"&&g.id;
+  const pick=needPick?`<div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(g.id)}" data-to="Filosofia">Filosofia</button></div>`:"";
+  return `<div class="gr"><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span>${pick}</div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
 function renderVoti(){
   const G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
   if(!GC.updated&&!CV.updated&&!G.length){$("voti").innerHTML=`<p class="empty">Collega Classroom dal pulsante in alto, o sincronizza ClasseViva da Scriptable, per vedere i voti.</p>`;return}
@@ -835,8 +863,6 @@ function checkReminders(){
 const CHAT_API="https://smarthub-assistant.edoardodimartinomusic.workers.dev/ask";
 const CHAT_SUGGEST=["Come butto in matematica?","Cosa ho in agenda questa settimana?","Aiutami a ripassare per la prossima verifica"];
 const BOT_AV=`<div class="av" style="background:var(--accent);color:#fff"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></svg></div>`;
-const TTS_ICON=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>`;
-const canTTS=typeof window!=="undefined"&&"speechSynthesis" in window;
 function renderChat(){
   const box=$("chatlog");if(!box)return;
   if(!CHAT.length){
@@ -845,7 +871,7 @@ function renderChat(){
   }
   box.innerHTML=CHAT.map((m,i)=>m.role==="user"
     ?`<div class="msg user">${esc(m.text).replace(/\n/g,"<br>")}</div>`
-    :`<div class="msg bot">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':esc(m.text).replace(/\n/g,"<br>")+(canTTS?`<button class="ttsbtn" type="button" data-tts="${i}" aria-label="Ascolta">${TTS_ICON}</button>`:"")}</div></div>`
+    :`<div class="msg bot">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':esc(m.text).replace(/\n/g,"<br>")}</div></div>`
   ).join("");
   box.scrollTop=box.scrollHeight;
 }
@@ -1007,6 +1033,27 @@ $("qFilter").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!
 $("cf").addEventListener("submit",e=>{e.preventDefault();const t=$("c_in").value.trim();if(!t)return;$("c_in").value="";$("c_in").style.height="";askBot(t)});
 $("c_in").addEventListener("input",e=>{e.target.style.height="";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
 $("c_in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cf").requestSubmit()}});
+// Dettatura vocale per scrivere il messaggio (solo dove il browser la supporta
+// davvero: su iPhone/Safari non c'è, ma lì la tastiera di sistema ha già il
+// suo microfono per dettare in qualsiasi campo di testo, incluso questo).
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recActive=false;
+if(SR){
+  $("micBtn").hidden=false;
+  rec=new SR();rec.lang="it-IT";rec.interimResults=false;rec.continuous=false;
+  rec.onresult=ev=>{
+    const txt=[...ev.results].map(r=>r[0].transcript).join(" ").trim();
+    if(txt){const ta=$("c_in"),cur=ta.value;ta.value=(cur&&!/\s$/.test(cur)?cur+" ":cur)+txt;
+      ta.dispatchEvent(new Event("input"));ta.focus()}
+  };
+  rec.onend=()=>{recActive=false;$("micBtn").classList.remove("rec")};
+  rec.onerror=()=>{recActive=false;$("micBtn").classList.remove("rec")};
+  $("micBtn").addEventListener("click",()=>{
+    if(recActive){rec.stop();return}
+    try{recActive=true;$("micBtn").classList.add("rec");rec.start()}
+    catch(e){recActive=false;$("micBtn").classList.remove("rec")}
+  });
+}
 $("cNew").addEventListener("click",()=>{if(!CHAT.length)return;newChat()});
 $("cHist").addEventListener("click",()=>{renderChatHistList();try{$("chatHistDlg").showModal()}catch(e){$("chatHistDlg").setAttribute("open","")}});
 $("chatHistClose").addEventListener("click",()=>$("chatHistDlg").close());
@@ -1023,15 +1070,6 @@ $("chatHistList").addEventListener("click",e=>{
 });
 $("chatlog").addEventListener("click",e=>{
   const q=e.target.closest("[data-q]");if(q){askBot(q.dataset.q);return}
-  const t=e.target.closest("[data-tts]");if(t){
-    const m=CHAT[+t.dataset.tts];if(!m)return;
-    try{
-      speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(m.text);u.lang="it-IT";
-      const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang&&v.lang.toLowerCase().startsWith("it"));if(v)u.voice=v;
-      speechSynthesis.speak(u);
-    }catch(err){}
-  }
 });
 $("settBtn").addEventListener("click",()=>{
   document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-current","false"));
@@ -1106,6 +1144,18 @@ $("notifOn").addEventListener("click",async()=>{
   const p=await Notification.requestPermission();renderProfilo();if(p==="granted")checkReminders();});
 $("voti").addEventListener("click",e=>{const b=e.target.closest(".sr");if(!b)return;
   openSubjectPage(b.dataset.m)});
+// Assegnazione manuale Storia/Filosofia per un singolo voto/compito del corso combinato
+function assignSubj(id,to){
+  SUBJ_OVERRIDE[id]=to;saveSubjOverride();
+  reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
+  const wasOpen=!$("subjSheet").hidden;
+  render();
+  if(wasOpen)openSubjectPage("Storia/Filosofia");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-assign]");if(!b)return;
+  assignSubj(b.dataset.assign,b.dataset.to);
+});
 $("votiSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   votiTab=b.dataset.t;document.querySelectorAll("#votiSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   $("voti-and").hidden=votiTab!=="and";$("voti-cons").hidden=votiTab!=="cons"});
