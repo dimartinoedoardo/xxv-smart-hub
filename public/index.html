@@ -76,6 +76,8 @@ input[type=date]{font-size:15px}
 textarea{min-height:70px;resize:vertical}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .seg3{margin:2px 0 20px}
+.seg4{grid-template-columns:repeat(4,1fr);margin:2px 0 20px}
+.seg4 button{font-size:12.5px;padding:0 2px}
 .seg3 button{font-size:12.5px;padding:0 2px;min-height:42px}
 .seg button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer;font-size:14px;padding:0 4px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -92,8 +94,8 @@ textarea{min-height:70px;resize:vertical}
 .cell b{display:block;color:#16171b;font-weight:700;font-size:12px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell time{display:block;font-size:10.5px;font-weight:600;color:#16171b;opacity:.72;margin-top:2px}
 .cell:active{filter:brightness(.94)}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(7,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(1.5vw,4px) calc(6px + env(safe-area-inset-bottom))}
-nav button{border:0;background:none;color:var(--mute);font-weight:600;font-size:9.5px;min-height:54px;display:grid;justify-items:center;gap:3px;cursor:pointer;border-radius:10px;padding:0 1px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(1.5vw,4px) calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;color:var(--mute);font-weight:600;font-size:10.5px;min-height:54px;display:grid;justify-items:center;gap:3px;cursor:pointer;border-radius:10px;padding:0 1px}
 nav button svg{width:22px;height:22px}
 nav button[aria-current=true]{color:var(--ink)}
 .sync{border:0;background:var(--chip);color:var(--mute);font-size:13px;font-weight:600;padding:6px 11px;border-radius:99px;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
@@ -238,9 +240,14 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .calday.orange{background:#f5a623}
 .calday.weekend{background:transparent;color:var(--mute);font-weight:400}
 .calday.future{background:var(--chip);color:var(--mute);font-weight:400}
+.calday.red,.calday.orange{cursor:pointer}
+.ev[data-ev]{cursor:pointer}
+.ev.flash{animation:evflash 1.6s ease}
+@keyframes evflash{0%,100%{background:var(--chip)}15%,55%{background:color-mix(in srgb,var(--accent) 30%,var(--chip))}}
 .calkey{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mute)}
 .calkey span{display:inline-flex;align-items:center;gap:5px}
 .calkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#regSeg{margin-top:16px}
 #datePickDlg{max-width:min(470px,94vw);padding:22px 18px}
 .dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
 .dpgrid .dow{font-size:11px;color:var(--mute);padding:4px 0;font-weight:700}
@@ -330,28 +337,27 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div class="grid" id="grid" style="margin-top:18px"></div>
   </section>
 
-  <section class="view" id="v-quad">
-    <h1>Compiti</h1>
-    <p class="lbl">Compiti per casa: quelli sincronizzati da Classroom/ClasseViva arrivano da soli (e restano visibili anche in Agenda). Aggiungi qui quelli dati a voce.</p>
-    <form id="nf" autocomplete="off">
-      <div class="row"><label>Materia (opz.)<button type="button" class="customField placeholder" id="n_mBtn">—</button><input type="hidden" id="n_m"></label><label>Per quando (opz.)<button type="button" class="customField placeholder" id="n_dBtn">Nessuna data</button><input type="hidden" id="n_d"></label></div>
-      <label>Cosa c'è da fare<textarea id="n_b" placeholder="Es. pag. 45-50, esercizi 1-10" required></textarea></label>
-      <button class="go" type="submit">Aggiungi compito</button>
-    </form>
-    <div class="chips" id="qFilter" style="margin-top:16px"></div>
-    <div class="up" id="note" style="margin-top:12px"></div>
-  </section>
-
   <section class="view" id="v-reg">
     <h1>Registro</h1>
-    <div class="seg seg3" id="regSeg" role="group" aria-label="Sezione registro">
+    <div class="seg seg4" id="regSeg" role="group" aria-label="Sezione registro">
       <button type="button" data-t="ass" aria-pressed="true">Assenze</button>
       <button type="button" data-t="circ" aria-pressed="false">Circolari</button>
       <button type="button" data-t="note" aria-pressed="false">Note</button>
+      <button type="button" data-t="compiti" aria-pressed="false">Compiti</button>
     </div>
     <div id="reg-ass"></div>
     <div id="reg-circ" hidden></div>
     <div id="reg-note" hidden></div>
+    <div id="reg-compiti" hidden>
+      <p class="lbl" style="margin-top:14px">Compiti per casa: quelli sincronizzati da Classroom/ClasseViva arrivano da soli (e restano visibili anche in Agenda). Aggiungi qui quelli dati a voce.</p>
+      <form id="nf" autocomplete="off">
+        <div class="row"><label>Materia (opz.)<button type="button" class="customField placeholder" id="n_mBtn">—</button><input type="hidden" id="n_m"></label><label>Per quando (opz.)<button type="button" class="customField placeholder" id="n_dBtn">Nessuna data</button><input type="hidden" id="n_d"></label></div>
+        <label>Cosa c'è da fare<textarea id="n_b" placeholder="Es. pag. 45-50, esercizi 1-10" required></textarea></label>
+        <button class="go" type="submit">Aggiungi compito</button>
+      </form>
+      <div class="chips" id="qFilter" style="margin-top:16px"></div>
+      <div class="up" id="note" style="margin-top:12px"></div>
+    </div>
   </section>
 
   <section class="view" id="v-chat">
@@ -429,7 +435,6 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
   <button data-v="oggi" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oggi</button>
   <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Agenda</button>
   <button data-v="voti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Voti</button>
-  <button data-v="quad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.2 2.2L16 9"/></svg>Compiti</button>
   <button data-v="reg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Registro</button>
   <button data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg>Chat</button>
   <button data-v="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profilo</button>
@@ -484,6 +489,11 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 <div class="sheet" id="subjSheet" hidden>
   <div class="sheetbar"><button class="iconbtn" type="button" id="subjBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19 8 12l7-7"/></svg></button></div>
   <div class="sheetbody" id="subjBody"></div>
+</div>
+
+<div class="sheet" id="evSheet" hidden>
+  <div class="sheetbar"><button class="iconbtn" type="button" id="evBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19 8 12l7-7"/></svg></button></div>
+  <div class="sheetbody" id="evBody"></div>
 </div>
 
 <script>
@@ -613,6 +623,10 @@ let SUBJ_OVERRIDE={};try{SUBJ_OVERRIDE=JSON.parse(ls("ssh-subjov")||"{}")}catch(
 // (solo in memoria: si ripresentano alla prossima apertura dell'app).
 let subjAskDismissed=new Set();
 function saveSubjOverride(){ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE))}
+// Note personali su avvisi/verifiche/compiti (anche quelli sincronizzati, che
+// non si possono modificare alla fonte). Chiave: id dell'evento.
+let EV_NOTE={};try{EV_NOTE=JSON.parse(ls("ssh-evnote")||"{}")}catch(e){}
+function saveEvNote(){ls("ssh-evnote",JSON.stringify(EV_NOTE))}
 // Riapplica subito eventuali correzioni (anche a dati già sincronizzati prima
 // di questa versione, salvati nel telefono con la materia ancora unita).
 // Funziona sia sui dati Classroom (hanno già un id e il nome del corso) sia su
@@ -811,8 +825,65 @@ function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViv
   // Per avvisi/verifiche/compiti non chiediamo mai Storia o Filosofia: il
   // testo da Classroom/ClasseViva di solito la rende già chiara da sola, e
   // il pop-up/le scelte manuali restano solo per i voti (vedi gradeCard).
-  return `<div class="ev ${isTest(e.k)?"vf":""}"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
+  const hasNote=!!(EV_NOTE[e.id]&&EV_NOTE[e.id].trim());
+  return `<div class="ev ${isTest(e.k)?"vf":""}" data-ev="${esc(e.id)}" role="button" tabindex="0"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}${hasNote?" · 📝":""}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
 const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(b.d)||(isTest(a.k)?-1:1));
+
+// --- Dettaglio di un avviso/verifica/compito in agenda: apre un foglio con
+// più info, permette di correggere materia (sempre, come per i voti ambigui)
+// e data/testo (solo per quelli aggiunti a mano) e di scrivere una nota
+// personale (sempre, anche su quelli sincronizzati, senza toccare la fonte).
+function findEvent(id){return ALL().find(e=>e.id===id)}
+function openEventSheet(id){
+  const e=findEvent(id);if(!e)return;
+  const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"",ext=!!tag,local=!ext;
+  $("evBody").dataset.id=id;
+  $("evBody").innerHTML=`
+    <div class="subjhead"><div class="subjdot" style="background:${C[e.m]||"#999"}">${subjIcon(e.m)}</div><div><h1 style="font-size:22px">${KN[e.k]||""}${esc(e.m)}</h1><span>${fmt(e.d)}${ext?` · da ${tag}`:" · aggiunto a mano"}</span></div></div>
+    <p class="lbl" style="margin-top:18px">Materia</p>
+    <button type="button" class="customField" id="evMBtn">${esc(e.m||"—")}</button><input type="hidden" id="evM" value="${esc(e.m||"")}">
+    <p class="lbl" style="margin-top:16px">Giorno</p>
+    ${local?`<button type="button" class="customField" id="evDBtn">${fmt(e.d)}</button><input type="hidden" id="evD" value="${esc(e.d)}">`:`<p class="note" style="margin:0">${fmt(e.d)} (data da ${tag}, non modificabile qui)</p>`}
+    <p class="lbl" style="margin-top:16px">${local?"Testo":"Testo originale"}</p>
+    ${local?`<textarea id="evN" style="width:100%;min-height:80px">${esc(e.n||"")}</textarea>`:`<p class="note" style="margin:0">${esc(e.n||"Nessun testo.")}</p>`}
+    <p class="lbl" style="margin-top:16px">La tua nota personale</p>
+    <textarea id="evPNote" placeholder="Es. promemoria, cosa studiare, a che punto sei..." style="width:100%;min-height:80px">${esc(EV_NOTE[id]||"")}</textarea>
+    <button class="go" type="button" id="evSave" style="margin-top:18px">Salva</button>`;
+  $("evSheet").hidden=false;$("evSheet").scrollTop=0;
+}
+$("evBody").addEventListener("click",e=>{
+  if(e.target.closest("#evMBtn"))openSubjPicker("evMBtn","evM",true);
+  if(e.target.closest("#evDBtn"))openDatePicker("evDBtn","evD",false,d=>{if(d)$("evDBtn").textContent=fmt(d)});
+  if(e.target.closest("#evSave")){
+    const id=$("evBody").dataset.id,ev=findEvent(id);if(!ev)return;
+    const newM=$("evM").value||ev.m;
+    const pnote=$("evPNote").value.trim();
+    if(pnote)EV_NOTE[id]=pnote;else delete EV_NOTE[id];
+    saveEvNote();
+    if(!ev.src){ // elemento aggiunto a mano: modifichiamo direttamente
+      const i=E.findIndex(x=>x.id===id);
+      if(i>=0){E[i].m=newM;E[i].d=$("evD").value||E[i].d;E[i].n=$("evN").value.trim();save()}
+    } else if(newM!==ev.m){ // sincronizzato: solo la materia si può correggere, via override
+      SUBJ_OVERRIDE[id]=newM;saveSubjOverride();
+      reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
+      reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));
+    }
+    $("evSheet").hidden=true;render();
+  }
+});
+$("evBack").addEventListener("click",()=>{$("evSheet").hidden=true});
+// Solo nella lista "Prossimi" dell'Agenda: nella preview di Oggi (#soon) un tap
+// continua a portare all'Agenda, invariato, per non far scontrare i due comportamenti.
+$("all").addEventListener("click",e=>{
+  const row=e.target.closest("[data-ev]");
+  if(!row||e.target.closest("[data-del]")||e.target.closest("a"))return;
+  openEventSheet(row.dataset.ev);
+});
+$("all").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const row=e.target.closest("[data-ev]");if(!row)return;
+  e.preventDefault();openEventSheet(row.dataset.ev);
+});
 
 function render(){
   const dIso=dateOf(sel),evs=ALL().filter(e=>e.d===dIso);
@@ -1092,8 +1163,8 @@ $("f").addEventListener("submit",e=>{e.preventDefault();const d=$("fd").value;if
 
 // --- campi custom: selettore materia e calendario, a tema con l'app ---
 let pickerTarget=null;
-function openSubjPicker(btnId,hiddenId,allowEmpty){
-  pickerTarget={btn:btnId,hidden:hiddenId};
+function openSubjPicker(btnId,hiddenId,allowEmpty,cb){
+  pickerTarget={btn:btnId,hidden:hiddenId,cb};
   const cur=$(hiddenId).value;
   const opts=(allowEmpty?[""]:[]).concat(subjects);
   $("subjPickList").innerHTML=opts.map(m=>`<button type="button" class="chip${cur===m?" on":""}" data-m="${esc(m)}">${esc(m||"—")}</button>`).join("");
@@ -1103,6 +1174,7 @@ $("subjPickList").addEventListener("click",e=>{const b=e.target.closest("[data-m
   const m=b.dataset.m;$(pickerTarget.hidden).value=m;
   const btn=$(pickerTarget.btn);btn.textContent=m||"—";btn.classList.toggle("placeholder",!m);
   $("subjPickDlg").close();
+  pickerTarget.cb&&pickerTarget.cb(m);
 });
 $("subjPickClose").addEventListener("click",()=>$("subjPickDlg").close());
 $("fmBtn").addEventListener("click",()=>openSubjPicker("fmBtn","fm",false));
@@ -1344,7 +1416,7 @@ function relPast(s){
 function absRow(a){
   const t=absType(a),color=t==="ass"?"var(--red)":"#f5a623";
   const sub=a.just?(a.n?esc(a.n):"Giustificata"):`<span class="pillwarn">Da giustificare</span>${a.n?" · "+esc(a.n):""}`;
-  return `<div class="ev"><i class="dot" style="background:${color}"></i><div><strong>${esc(absLabel(t))}</strong><span>${sub}</span></div><div class="when">${relPast(a.d)}<small>${fmt(a.d)}</small></div></div>`;
+  return `<div class="ev" id="absrow-${esc(a.id)}"><i class="dot" style="background:${color}"></i><div><strong>${esc(absLabel(t))}</strong><span>${sub}</span></div><div class="when">${relPast(a.d)}<small>${fmt(a.d)}</small></div></div>`;
 }
 // Mesi dall'inizio dell'anno scolastico (settembre) fino al mese corrente incluso:
 // non mostriamo mesi futuri, di cui non abbiamo ancora dati di presenza reali.
@@ -1356,7 +1428,7 @@ function schoolYearMonths(){
   while(cur<=cap){months.push(new Date(cur));cur=new Date(cur.getFullYear(),cur.getMonth()+1,1)}
   return months;
 }
-function absByDate(){const m={};(CV.absences||[]).forEach(a=>{m[a.d]=absType(a)});return m}
+function absByDate(){const m={};(CV.absences||[]).forEach(a=>{if(!m[a.d])m[a.d]=a});return m}
 function calMonthHTML(monthDate,absMap,todayIsoStr){
   const y=monthDate.getFullYear(),mo=monthDate.getMonth();
   const daysInMonth=new Date(y,mo+1,0).getDate();
@@ -1366,11 +1438,11 @@ function calMonthHTML(monthDate,absMap,todayIsoStr){
   for(let d=1;d<=daysInMonth;d++){
     const ds=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     const dow=new Date(y,mo,d).getDay();
-    let cls="calday";
+    let cls="calday",rec=null;
     if(dow===0||dow===6)cls+=" weekend";
     else if(ds>todayIsoStr)cls+=" future";
-    else{const t=absMap[ds];cls+=t?(t==="ass"?" red":" orange"):" green"}
-    cells+=`<div class="${cls}">${d}</div>`;
+    else{rec=absMap[ds]||null;cls+=rec?(absType(rec)==="ass"?" red":" orange"):" green"}
+    cells+=`<div class="${cls}"${rec?` data-absid="${esc(rec.id)}" role="button" tabindex="0"`:""}>${d}</div>`;
   }
   return `<div class="calmonth"><h3>${esc(MESI_FULL[mo])} ${y}</h3><div class="calwk"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="calgrid">${cells}</div></div>`;
 }
@@ -1419,7 +1491,7 @@ function renderRegAss(){
       <div class="card"><b style="font-size:22px;color:#f5a623">${nRit}</b><span>Ritardi/uscite</span></div>
     </div>
     <div class="adv ${nWarn?"warn":"good"}" style="margin-top:14px"><i></i><div><strong>Come va</strong><span>${esc(advice)}</span></div></div>
-    ${termSegHTML()}
+    <div style="margin-top:18px">${termSegHTML()}</div>
     <h2 style="margin-top:10px">Elenco</h2>
     <div class="chips" style="margin-bottom:10px">
       <button type="button" class="chip${regFilter==="all"?" on":""}" data-regf="all">Tutte (${inTerm.length})</button>
@@ -1447,7 +1519,8 @@ function renderRegNote(){
 function renderReg(){
   if(regTab==="ass")renderRegAss();
   else if(regTab==="circ")renderRegCirc();
-  else renderRegNote();
+  else if(regTab==="note")renderRegNote();
+  // "compiti" è già tenuto aggiornato da renderNotes(), chiamata da render() a ogni giro.
 }
 function renderOggiAbs(){
   const btn=$("oggiAbsBtn");if(!btn)return;
@@ -1460,12 +1533,28 @@ function renderOggiAbs(){
 }
 $("regSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   regTab=b.dataset.t;document.querySelectorAll("#regSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("reg-ass").hidden=regTab!=="ass";$("reg-circ").hidden=regTab!=="circ";$("reg-note").hidden=regTab!=="note";
+  $("reg-ass").hidden=regTab!=="ass";$("reg-circ").hidden=regTab!=="circ";$("reg-note").hidden=regTab!=="note";$("reg-compiti").hidden=regTab!=="compiti";
   renderReg();
 });
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-regf]");if(!b)return;
   regFilter=b.dataset.regf;renderRegAss();
+});
+$("reg-ass").addEventListener("click",e=>{
+  const cell=e.target.closest(".calday[data-absid]");if(!cell)return;
+  const id=cell.dataset.absid;
+  if(regFilter!=="all"){regFilter="all";renderRegAss();}
+  requestAnimationFrame(()=>{
+    const row=document.getElementById("absrow-"+id);if(!row)return;
+    row.scrollIntoView({behavior:"smooth",block:"center"});
+    row.classList.remove("flash");void row.offsetWidth;row.classList.add("flash");
+    setTimeout(()=>row.classList.remove("flash"),1600);
+  });
+});
+$("reg-ass").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"&&e.key!==" ")return;
+  const cell=e.target.closest(".calday[data-absid]");if(!cell)return;
+  e.preventDefault();cell.click();
 });
 $("oggiAbsBtn").addEventListener("click",()=>{document.querySelector('nav button[data-v="reg"]').click()});
 $("syncAll").addEventListener("click",()=>{gcid()?gcSync(true):openKey();cvSync()});
