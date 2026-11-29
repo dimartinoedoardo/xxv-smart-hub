@@ -120,13 +120,14 @@ nav button[aria-current=true]{color:var(--ink)}
 .iconbtn{border:0;background:var(--chip);color:var(--mute);width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;margin-top:8px}
 .iconbtn svg{width:18px;height:18px}
 .chatArea{display:flex;flex-direction:column;min-height:0}
-.chatlog{display:flex;flex-direction:column;gap:16px;margin:18px 0 0;flex:1;min-height:0;overflow-y:auto;padding:4px 2px 8px}
+.chatlog{display:flex;flex-direction:column;gap:16px;margin:18px 0 0;flex:1;min-height:0;max-width:100%;overflow-y:auto;overflow-x:hidden;padding:4px 2px 8px}
 .chatArea form{flex-shrink:0;padding-top:4px}
-.msg{font-size:15px;line-height:1.48}
+.chatArea,.chatlog,.composer{min-width:0;max-width:100%}
+.msg{font-size:15px;line-height:1.48;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 .msg.user{align-self:flex-end;max-width:86%;padding:11px 16px;border-radius:18px;border-bottom-right-radius:6px;background:var(--chip);color:var(--ink)}
-.msg.bot{align-self:stretch;display:flex;gap:10px;max-width:100%}
+.msg.bot{align-self:stretch;display:flex;gap:10px;max-width:100%;min-width:0}
 .msg.bot .av{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-.msg.bot .bubble{padding-top:3px;white-space:pre-wrap}
+.msg.bot .bubble{padding-top:3px;white-space:pre-wrap;flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .dots{display:inline-flex;gap:4px;padding:6px 0}
 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
 .composer{display:flex;align-items:flex-end;gap:8px;padding:7px 7px 7px 16px;border-radius:24px;background:var(--chip)}
@@ -137,7 +138,8 @@ nav button[aria-current=true]{color:var(--ink)}
 .sendbtn:disabled{opacity:.35}
 .ttsbtn{border:0;background:none;color:var(--mute);cursor:pointer;padding:6px 0 0;display:inline-flex;align-items:center}
 .ttsbtn.playing{color:var(--accent)}
-.chatHead .btnrow{display:flex;gap:6px}
+.chatHead .btnrow{display:flex;gap:6px;flex-shrink:0}
+.chatHead>div:first-child{flex:1;min-width:0}
 #cf{background:none;padding:0;gap:8px}
 .gr strong{display:block;font-size:16px}.gr span{font-size:14px;color:var(--mute)}.gr time{font-size:13px;color:var(--mute);white-space:nowrap}
 dialog{border:0;border-radius:20px;padding:22px;max-width:min(420px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
@@ -205,9 +207,10 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .customField{font-size:16px;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .customField svg{width:16px;height:16px;color:var(--mute);flex-shrink:0}
 .customField.placeholder{color:var(--mute)}
-.dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+#datePickDlg{max-width:min(470px,94vw);padding:22px 18px}
+.dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
 .dpgrid .dow{font-size:11px;color:var(--mute);padding:4px 0;font-weight:700}
-.dpgrid button{min-height:38px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer;font:inherit;font-size:14px;padding:0}
+.dpgrid button{min-height:44px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer;font:inherit;font-size:15px;padding:0}
 .dpgrid button.today{box-shadow:inset 0 0 0 2px var(--ink)}
 .dpgrid button.sel{background:var(--ink);color:var(--bg)}
 .dpgrid button.other{opacity:.25;cursor:default}
@@ -399,7 +402,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 <dialog id="subjChoice">
   <h3>Quale materia?</h3>
   <p>Questo blocco dell'orario è condiviso tra Storia e Filosofia.</p>
-  <div class="btns"><button class="ghost" type="button" data-pick="Storia">Storia</button><button class="go" type="button" data-pick="Filosofia">Filosofia</button></div>
+  <div class="btns"><button class="ghost" type="button" data-pick="Storia">Storia</button><button class="ghost" type="button" data-pick="Filosofia">Filosofia</button></div>
 </dialog>
 
 <div class="sheet" id="subjSheet" hidden>
@@ -477,7 +480,17 @@ const GCID_DEFAULT="402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleuse
 const GSCOPE="https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly";
 const MAT=[[/FILOSOF/,"Filosofia"],[/STORIA/,"Storia"],[/ITALIAN/,"Italiano"],[/MOTORI|SPORTIV|EDUCAZIONE FISICA/,"Scienze motorie"],[/SCIENZE|BIOLOG|CHIMIC/,"Scienze"],[/INGLES|ENGLISH/,"Inglese"],[/FISICA|PHYSICS/,"Fisica"],[/DISEGNO|ARTE/,"Disegno"],[/MATEMAT/,"Matematica"],[/RELIGION|IRC/,"IRC"],[/INFORMAT/,"Informatica"]];
 const VER=/verific|compito in classe|test\b|interrogaz|prova|scritt[oa]\b|quiz|esame/i;
-const subjOf=n=>{const s=String(n||"").toUpperCase();for(const[r,m]of MAT)if(r.test(s))return m;return n||"Altro"};
+const subjOf=n=>{const s=String(n||"").toUpperCase();
+  if(/STORIA/.test(s)&&/FILOSOF/.test(s))return "Storia/Filosofia"; // corso unico per entrambe: non forzare su una sola
+  for(const[r,m]of MAT)if(r.test(s))return m;return n||"Altro"};
+// Dentro un corso unico Storia+Filosofia, ogni singolo compito/voto va assegnato
+// leggendo il SUO titolo (es. "Verifica di Storia"), non il nome del corso intero.
+const subjOfItem=(courseName,title)=>{
+  const t=String(title||"").toUpperCase(),hasS=/STORIA/.test(t),hasF=/FILOSOF/.test(t);
+  if(hasS&&!hasF)return "Storia";
+  if(hasF&&!hasS)return "Filosofia";
+  return subjOf(courseName);
+};
 let CV={events:[],grades:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
 let GC={events:[],grades:[],updated:null};try{GC=JSON.parse(ls("ssh-gc")||"null")||GC}catch(e){}
 let syncState=GC.updated?"ok":"off",syncMsg="";
@@ -590,15 +603,15 @@ async function gcSync(interactive){
     const {courses=[]}=await gapi("courses?studentId=me&courseStates=ACTIVE&pageSize=100");
     const ev=[],gr=[];
     await Promise.all(courses.map(async c=>{
-      const m=subjOf(c.name);
       const [cw,sb]=await Promise.all([
         gapi(`courses/${c.id}/courseWork?pageSize=100`).catch(()=>({})),
         gapi(`courses/${c.id}/courseWork/-/studentSubmissions?userId=me&pageSize=300`).catch(()=>({}))]);
       const S={};(sb.studentSubmissions||[]).forEach(s=>S[s.courseWorkId]=s);
       (cw.courseWork||[]).forEach(w=>{
         const s=S[w.id]||{},done=s.state==="TURNED_IN"||s.state==="RETURNED";
-        if(w.dueDate)ev.push({id:"gc"+w.id,src:"gc",k:VER.test(w.title)?"verifica":"compito",m,d:dueIso(w),n:w.title,done,url:w.alternateLink,corso:c.name});
-        if(s.assignedGrade!=null&&w.maxPoints)gr.push({m,d:String(s.updateTime||w.updateTime||"").slice(0,10),v:Math.round(s.assignedGrade/w.maxPoints*100)/10,show:`${s.assignedGrade}/${w.maxPoints}`,tipo:"Classroom",n:w.title});
+        const im=subjOfItem(c.name,w.title);
+        if(w.dueDate)ev.push({id:"gc"+w.id,src:"gc",k:VER.test(w.title)?"verifica":"compito",m:im,d:dueIso(w),n:w.title,done,url:w.alternateLink,corso:c.name});
+        if(s.assignedGrade!=null&&w.maxPoints)gr.push({m:im,d:String(s.updateTime||w.updateTime||"").slice(0,10),v:Math.round(s.assignedGrade/w.maxPoints*100)/10,show:`${s.assignedGrade}/${w.maxPoints}`,tipo:"Classroom",n:w.title});
       });
     }));
     GC={events:ev,grades:gr,updated:new Date().toISOString(),corsi:courses.length};ls("ssh-gc",JSON.stringify(GC));syncState="ok";
