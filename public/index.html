@@ -404,6 +404,19 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <input type="url" id="cvSyncUrl" placeholder="https://..." style="width:100%" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
     <p class="note">Incolla qui l'indirizzo di risveglio (dalle istruzioni per il nuovo worker): se impostato, ogni volta che apri l'app lo chiama in background, così ClasseViva si aggiorna da solo, senza bisogno del telefono o di Scriptable.</p>
 
+    <p class="lbl" style="margin-top:18px">Il tuo ClasseViva</p>
+    <div id="cvRegForm">
+      <div class="row">
+        <label>Nome utente<input type="text" id="cvRegUid" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>Password<input type="password" id="cvRegPass" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      </div>
+      <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Collega il mio ClasseViva</button>
+    </div>
+    <div id="cvRegDone" hidden>
+      <button class="ghost" type="button" id="cvRegOff" style="width:100%">Scollega il mio ClasseViva da questo dispositivo</button>
+    </div>
+    <p class="note">Qui ognuno può collegare il proprio account ClasseViva (diverso da quello di Edoardo qui sopra): nome utente e password restano salvati sul server, separati per ciascuno, e servono solo per far arrivare i tuoi voti, verifiche e assenze in questa app.</p>
+
     <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
     <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
@@ -734,25 +747,38 @@ function cvFromHash(){
 // Ponte Cloudflare: legge i dati ClasseViva via rete (funziona sia da Safari
 // che dalla web app installata in Home, perché non dipende da localStorage condiviso)
 const CV_BRIDGE="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/cv";
+const CV_REGISTER="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/register";
+const CV_SYNC_USER="https://xxv-cv-sync.edoardodimartinomusic.workers.dev/sync-user";
 let cvSyncing=false;
 // URL del "worker di risveglio" (facoltativo, impostato da Profilo): se presente,
 // lo chiamiamo ad ogni apertura dell'app così la sincronizzazione con ClasseViva
 // avviene da sola in background, lato server, senza bisogno del telefono.
 let CV_SYNC_URL=ls("ssh-cvsyncurl")||"";
+// Multi-utente: se questo dispositivo ha collegato un proprio account
+// ClasseViva (diverso da quello originale di Edoardo), questo id individua
+// la sua area dati separata sul ponte, e basta da solo a far partire il sync
+// automatico ad ogni apertura (nessun indirizzo da incollare a mano).
+let CV_USER_ID=ls("ssh-cvuserid")||"";
+const cvBridgeUrl=()=>CV_USER_ID?CV_BRIDGE+"?user="+encodeURIComponent(CV_USER_ID):CV_BRIDGE;
 let cvWokenAt=0;
 function cvWake(){
-  if(!CV_SYNC_URL)return;
   const now=Date.now();
   if(now-cvWokenAt<5*60*1000)return; // non più di una volta ogni 5 minuti
-  cvWokenAt=now;
-  fetch(CV_SYNC_URL,{mode:"no-cors",cache:"no-store"}).catch(()=>{});
-  setTimeout(cvSync,5000); // dà tempo al worker di finire, poi ricontrolla il ponte
+  if(CV_SYNC_URL){
+    cvWokenAt=now;
+    fetch(CV_SYNC_URL,{mode:"no-cors",cache:"no-store"}).catch(()=>{});
+    setTimeout(cvSync,5000); // dà tempo al worker di finire, poi ricontrolla il ponte
+  }else if(CV_USER_ID){
+    cvWokenAt=now;
+    fetch(CV_SYNC_USER+"?id="+encodeURIComponent(CV_USER_ID),{mode:"no-cors",cache:"no-store"}).catch(()=>{});
+    setTimeout(cvSync,5000);
+  }
 }
 async function cvSync(){
   if(cvSyncing)return;
   cvSyncing=true;
   try{
-    const r=await fetch(CV_BRIDGE,{cache:"no-store"});
+    const r=await fetch(cvBridgeUrl(),{cache:"no-store"});
     if(!r.ok)return;
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
@@ -1038,6 +1064,8 @@ function renderProfilo(){
   $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
   $("pentEnd").value=PENT_END;$("pentEndBtn").textContent=fmt(PENT_END);$("pentEndBtn").classList.remove("placeholder");
   $("cvSyncUrl").value=CV_SYNC_URL;
+  $("cvRegForm").hidden=!!CV_USER_ID;
+  $("cvRegDone").hidden=!CV_USER_ID;
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
@@ -1640,6 +1668,27 @@ $("gcoff").addEventListener("click",()=>{if(!confirm("Disconnettere Google Class
   ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render()});
 $("cvoff").addEventListener("click",()=>{if(!confirm("Dimenticare i dati ClasseViva già sincronizzati? Potrai risincronizzarli da Scriptable quando vuoi."))return;
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);render()});
+$("cvRegGo").addEventListener("click",async()=>{
+  const cvUid=$("cvRegUid").value.trim(),cvPass=$("cvRegPass").value;
+  if(!cvUid||!cvPass){alert("Inserisci nome utente e password di ClasseViva.");return}
+  const btn=$("cvRegGo");btn.disabled=true;btn.textContent="Collegamento…";
+  try{
+    const r=await fetch(CV_REGISTER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cvUid,cvPass})});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d||!d.userId)throw new Error();
+    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);
+    $("cvRegUid").value="";$("cvRegPass").value="";
+    renderProfilo();
+    cvWokenAt=0;cvWake();
+  }catch(e){alert("Non sono riuscito a collegare l'account. Controlla nome utente e password e riprova.")}
+  finally{btn.disabled=false;btn.textContent="Collega il mio ClasseViva"}
+});
+$("cvRegOff").addEventListener("click",()=>{
+  if(!confirm("Scollegare il tuo account ClasseViva da questo dispositivo? I dati già arrivati verranno dimenticati."))return;
+  CV_USER_ID="";ls("ssh-cvuserid",null);
+  CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);
+  renderProfilo();render();
+});
 $("icsBtn").addEventListener("click",exportICS);
 $("expBtn").addEventListener("click",()=>{
   $("ex").value=JSON.stringify({agenda:E,compiti:HW,profile:PROFILE,theme},null,0);
