@@ -400,9 +400,11 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     </div>
     <button class="ghost" type="button" id="syncAll" style="width:100%;margin-top:8px">↻ Aggiorna tutto ora</button>
 
-    <p class="lbl" style="margin-top:18px">Sveglia sincronizzazione ClasseViva</p>
-    <input type="url" id="cvSyncUrl" placeholder="https://..." style="width:100%" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
-    <p class="note">Incolla qui l'indirizzo di risveglio (dalle istruzioni per il nuovo worker): se impostato, ogni volta che apri l'app lo chiama in background, così ClasseViva si aggiorna da solo, senza bisogno del telefono o di Scriptable.</p>
+    <div id="cvSyncUrlBox">
+      <p class="lbl" style="margin-top:18px">Sveglia sincronizzazione ClasseViva</p>
+      <input type="url" id="cvSyncUrl" placeholder="https://..." style="width:100%" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="note">Incolla qui l'indirizzo di risveglio (dalle istruzioni per il nuovo worker): se impostato, ogni volta che apri l'app lo chiama in background, così ClasseViva si aggiorna da solo, senza bisogno del telefono o di Scriptable.</p>
+    </div>
 
     <p class="lbl" style="margin-top:18px">Il tuo ClasseViva</p>
     <div id="cvRegForm">
@@ -441,7 +443,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <p class="note">XXV Smart Hub — creato da Edoardo per sé e (presto) per la 4Csa.</p>
+    <p class="note">XXV Smart Hub — creato da Edoardo per sé e per la 4Csa. Non c'è pubblicità né tracciamento: l'app usa la memoria del browser (non cookie) per ricordare l'accesso su questo dispositivo, e salva sul server solo quanto serve per sincronizzare ClasseViva, separato per ciascuno.</p>
 
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti da questo telefono</button>
@@ -456,6 +458,15 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
   <button data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg>Chat</button>
   <button data-v="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profilo</button>
 </nav>
+
+<dialog id="cvLoginDlg">
+  <h3>Accedi con ClasseViva</h3>
+  <p>Per usare XXV Hub su questo dispositivo, collega il tuo account ClasseViva: ogni persona ha i propri dati, separati da quelli di chiunque altro usi l'app.</p>
+  <label>Nome utente<input type="text" id="cvLoginUid" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+  <label>Password<input type="password" id="cvLoginPass" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+  <div class="btns"><button class="go" type="button" id="cvLoginGo" style="grid-column:1/-1">Accedi</button></div>
+  <p class="note" style="margin-top:10px">Nome utente e password restano salvati sul server (non su questo dispositivo) solo per sincronizzare i tuoi voti, verifiche e assenze qui dentro. XXV Smart Hub è un progetto personale creato da Edoardo per sé e la 4Csa.</p>
+</dialog>
 
 <dialog id="dlg">
   <form method="dialog" id="kf">
@@ -630,6 +641,17 @@ const subjOfItem=(courseName,title)=>splitCombinedSubj(courseName,title);
 // assegnazioni manuali Storia/Filosofia, non deve essere univoco nel mondo).
 function hashId(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return "cv"+(h>>>0).toString(36)}
 let CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
+// "Proprietario": questo è il dispositivo originale di Edoardo, riconosciuto
+// una volta sola (da dati/impostazioni già presenti prima di questo
+// aggiornamento) e poi ricordato. Un dispositivo nuovo (di un amico) non lo
+// è mai, quindi non eredita mai i dati di nessun altro appena apre il link.
+let CV_OWNER=ls("ssh-cv-owner");
+if(CV_OWNER===null){
+  CV_OWNER=!!(ls("ssh-cvsyncurl")||CV.updated);
+  ls("ssh-cv-owner",CV_OWNER?"1":"0");
+}else{
+  CV_OWNER=CV_OWNER==="1";
+}
 let GC={events:[],grades:[],updated:null};try{GC=JSON.parse(ls("ssh-gc")||"null")||GC}catch(e){}
 let syncState=GC.updated?"ok":"off",syncMsg="";
 // Materia scelta a mano dall'utente per un singolo voto/compito del corso
@@ -749,22 +771,32 @@ function cvFromHash(){
 const CV_BRIDGE="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/cv";
 const CV_REGISTER="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/register";
 const CV_SYNC_USER="https://xxv-cv-sync.edoardodimartinomusic.workers.dev/sync-user";
+// Id fisso (non segreto) dell'account originale di Edoardo sul ponte: stesso
+// valore usato lato server. Non è un segreto — serve solo a instradare la
+// richiesta ai dati giusti; a proteggere la scrittura resta la chiave HUB_KEY.
+const CV_OWNER_ID="fd8fcc42-31d7-4ed6-b3cc-b5c217850a4d";
 let cvSyncing=false;
 // URL del "worker di risveglio" (facoltativo, impostato da Profilo): se presente,
 // lo chiamiamo ad ogni apertura dell'app così la sincronizzazione con ClasseViva
 // avviene da sola in background, lato server, senza bisogno del telefono.
+// Riguarda solo il dispositivo originale di Edoardo (vedi CV_OWNER sopra).
 let CV_SYNC_URL=ls("ssh-cvsyncurl")||"";
 // Multi-utente: se questo dispositivo ha collegato un proprio account
 // ClasseViva (diverso da quello originale di Edoardo), questo id individua
 // la sua area dati separata sul ponte, e basta da solo a far partire il sync
 // automatico ad ogni apertura (nessun indirizzo da incollare a mano).
 let CV_USER_ID=ls("ssh-cvuserid")||"";
-const cvBridgeUrl=()=>CV_USER_ID?CV_BRIDGE+"?user="+encodeURIComponent(CV_USER_ID):CV_BRIDGE;
+// Nessuna chiamata "al buio": se il dispositivo non è né quello originale di
+// Edoardo né già registrato, non c'è nessuna identità da usare (torna null) e
+// l'app mostra la schermata di accesso invece di leggere/scrivere dati di
+// qualcun altro per sbaglio.
+const cvIdentity=()=>CV_USER_ID?CV_USER_ID:(CV_OWNER?CV_OWNER_ID:null);
+const cvBridgeUrl=()=>{const id=cvIdentity();return id?CV_BRIDGE+"?user="+encodeURIComponent(id):null};
 let cvWokenAt=0;
 function cvWake(){
   const now=Date.now();
   if(now-cvWokenAt<5*60*1000)return; // non più di una volta ogni 5 minuti
-  if(CV_SYNC_URL){
+  if(CV_OWNER&&CV_SYNC_URL){
     cvWokenAt=now;
     fetch(CV_SYNC_URL,{mode:"no-cors",cache:"no-store"}).catch(()=>{});
     setTimeout(cvSync,5000); // dà tempo al worker di finire, poi ricontrolla il ponte
@@ -776,9 +808,11 @@ function cvWake(){
 }
 async function cvSync(){
   if(cvSyncing)return;
+  const url=cvBridgeUrl();
+  if(!url)return; // nessuna identità: niente da leggere finché non si collega un account
   cvSyncing=true;
   try{
-    const r=await fetch(cvBridgeUrl(),{cache:"no-store"});
+    const r=await fetch(url,{cache:"no-store"});
     if(!r.ok)return;
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
@@ -1064,6 +1098,7 @@ function renderProfilo(){
   $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
   $("pentEnd").value=PENT_END;$("pentEndBtn").textContent=fmt(PENT_END);$("pentEndBtn").classList.remove("placeholder");
   $("cvSyncUrl").value=CV_SYNC_URL;
+  $("cvSyncUrlBox").hidden=!CV_OWNER; // riguarda solo il dispositivo originale di Edoardo
   $("cvRegForm").hidden=!!CV_USER_ID;
   $("cvRegDone").hidden=!CV_USER_ID;
   const accinfo=[];
@@ -1689,6 +1724,29 @@ $("cvRegOff").addEventListener("click",()=>{
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);
   renderProfilo();render();
 });
+// Schermata di accesso a tutto schermo: un dispositivo nuovo (non quello di
+// Edoardo, non già collegato) la vede subito all'apertura e non può chiuderla
+// senza prima collegare un account ClasseViva — niente dati mostrati "alla
+// cieca" prima che l'identità sia nota.
+function cvLoginNeeded(){return !CV_OWNER&&!CV_USER_ID}
+function cvShowLoginIfNeeded(){
+  if(cvLoginNeeded()&&!$("cvLoginDlg").open){try{$("cvLoginDlg").showModal()}catch(e){$("cvLoginDlg").setAttribute("open","")}}
+}
+$("cvLoginGo").addEventListener("click",async()=>{
+  const cvUid=$("cvLoginUid").value.trim(),cvPass=$("cvLoginPass").value;
+  if(!cvUid||!cvPass){alert("Inserisci nome utente e password di ClasseViva.");return}
+  const btn=$("cvLoginGo");btn.disabled=true;btn.textContent="Accesso…";
+  try{
+    const r=await fetch(CV_REGISTER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cvUid,cvPass})});
+    const d=await r.json().catch(()=>null);
+    if(!r.ok||!d||!d.userId)throw new Error();
+    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);
+    try{$("cvLoginDlg").close()}catch(e){$("cvLoginDlg").removeAttribute("open")}
+    renderProfilo();render();
+    cvWokenAt=0;cvWake();
+  }catch(e){alert("Non sono riuscito a collegare l'account. Controlla nome utente e password e riprova.")}
+  finally{btn.disabled=false;btn.textContent="Accedi"}
+});
 $("icsBtn").addEventListener("click",exportICS);
 $("expBtn").addEventListener("click",()=>{
   $("ex").value=JSON.stringify({agenda:E,compiti:HW,profile:PROFILE,theme},null,0);
@@ -1712,6 +1770,7 @@ $("kf").addEventListener("submit",e=>{const v=$("gcid").value.trim();if(!/apps\.
 cvFromHash();
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
 paintSync();sync(false);render();renderChat();
+cvShowLoginIfNeeded();
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
 setInterval(tick,30000);
