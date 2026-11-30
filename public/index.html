@@ -400,6 +400,10 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     </div>
     <button class="ghost" type="button" id="syncAll" style="width:100%;margin-top:8px">↻ Aggiorna tutto ora</button>
 
+    <p class="lbl" style="margin-top:18px">Sveglia sincronizzazione ClasseViva</p>
+    <input type="url" id="cvSyncUrl" placeholder="https://..." style="width:100%" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="note">Incolla qui l'indirizzo di risveglio (dalle istruzioni per il nuovo worker): se impostato, ogni volta che apri l'app lo chiama in background, così ClasseViva si aggiorna da solo, senza bisogno del telefono o di Scriptable.</p>
+
     <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
     <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
@@ -731,6 +735,19 @@ function cvFromHash(){
 // che dalla web app installata in Home, perché non dipende da localStorage condiviso)
 const CV_BRIDGE="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/cv";
 let cvSyncing=false;
+// URL del "worker di risveglio" (facoltativo, impostato da Profilo): se presente,
+// lo chiamiamo ad ogni apertura dell'app così la sincronizzazione con ClasseViva
+// avviene da sola in background, lato server, senza bisogno del telefono.
+let CV_SYNC_URL=ls("ssh-cvsyncurl")||"";
+let cvWokenAt=0;
+function cvWake(){
+  if(!CV_SYNC_URL)return;
+  const now=Date.now();
+  if(now-cvWokenAt<5*60*1000)return; // non più di una volta ogni 5 minuti
+  cvWokenAt=now;
+  fetch(CV_SYNC_URL,{mode:"no-cors",cache:"no-store"}).catch(()=>{});
+  setTimeout(cvSync,5000); // dà tempo al worker di finire, poi ricontrolla il ponte
+}
 async function cvSync(){
   if(cvSyncing)return;
   cvSyncing=true;
@@ -1020,6 +1037,7 @@ function renderProfilo(){
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
   $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
   $("pentEnd").value=PENT_END;$("pentEndBtn").textContent=fmt(PENT_END);$("pentEndBtn").classList.remove("placeholder");
+  $("cvSyncUrl").value=CV_SYNC_URL;
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
@@ -1235,6 +1253,10 @@ $("pentEndBtn").addEventListener("click",()=>openDatePicker("pentEndBtn","pentEn
   renderReg();
 }));
 $("n_dBtn").addEventListener("click",()=>openDatePicker("n_dBtn","n_d",true));
+$("cvSyncUrl").addEventListener("change",()=>{
+  CV_SYNC_URL=$("cvSyncUrl").value.trim();ls("ssh-cvsyncurl",CV_SYNC_URL);
+  if(CV_SYNC_URL){cvWokenAt=0;cvWake()} // provala subito, così si vede se funziona
+});
 
 $("editNameBtn").addEventListener("click",()=>{
   $("editNameInput").value=PROFILE.name||"";
@@ -1641,8 +1663,8 @@ $("kf").addEventListener("submit",e=>{const v=$("gcid").value.trim();if(!/apps\.
 cvFromHash();
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
 paintSync();sync(false);render();renderChat();
-cvSync();checkReminders();
-function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvSync();checkReminders()}
+cvWake();cvSync();checkReminders();
+function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
 setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 window.addEventListener("pageshow",tick);
