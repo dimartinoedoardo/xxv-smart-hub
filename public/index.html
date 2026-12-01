@@ -1920,7 +1920,7 @@ window.addEventListener("pageshow",tick);
     let prev=g.id&&lastPos.get(g.id)||null;
     function place(){
       const a=g.querySelector('button[aria-pressed="true"],button[aria-current="true"]');
-      if(!a||!g.offsetParent){th.classList.toggle("off",!a);return}
+      if(!a||!g.getClientRects().length){th.classList.toggle("off",!a);return}
       th.classList.remove("off");
       const p={x:a.offsetLeft,y:a.offsetTop,w:a.offsetWidth,h:a.offsetHeight};
       if(!p.w)return;
