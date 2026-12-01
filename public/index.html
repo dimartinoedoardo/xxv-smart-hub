@@ -1599,7 +1599,7 @@ function sparkline(asc){
   return `<div class="sparkwrap"><svg viewBox="0 0 ${W} ${H}" class="spark" preserveAspectRatio="none">
     <defs><linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
     ${grid}<polygon points="${area}" fill="url(#sparkfill)"/>
-    <polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${pts}" fill="none" stroke="var(--mute)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${dots}
   </svg><p class="sparkcap" id="sparkCap">Tocca un punto per vedere voto e data.</p></div>`;
 }
