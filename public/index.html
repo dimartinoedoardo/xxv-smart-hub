@@ -302,9 +302,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .wrap{padding-top:0;padding-bottom:calc(122px + env(safe-area-inset-bottom))}
 .top{position:sticky;top:0;z-index:30;isolation:isolate;margin:0 calc(-1*max(5vw,16px));padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px) 14px}
 .top::before{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(var(--bg) 0%,color-mix(in srgb,var(--bg) 60%,transparent) 100%);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+  background:linear-gradient(var(--bg) 0%,var(--bg) 55%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
 .brand img{width:28px;height:28px;border-radius:8px}
 .brand .settbtn{width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;color:var(--ink);padding:0;margin-left:4px}
 .brand .settbtn svg{width:17px;height:17px}
@@ -366,9 +364,13 @@ dialog{border-radius:30px;padding:24px;background:color-mix(in srgb,var(--bg) 78
 dialog::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 dialog form{background:none;padding:0}
 .sheetbar{position:sticky;top:0;z-index:5;isolation:isolate;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px) 10px}
-.sheetbar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 40%,transparent));
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.sheetbar::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 0%,var(--bg) 55%,color-mix(in srgb,var(--bg) 0%,transparent) 100%)}
 [hidden]{display:none!important}
+/* ritmo verticale coerente tra schede impilate (12px) */
+.avg{margin-bottom:12px}
+.kv{margin-bottom:12px}
+.avgbrief{font-size:14px;color:var(--mute);line-height:1.35;margin-top:4px;transition:opacity .25s}
+
 
 /* --- Movimento ---------------------------------------------------------- */
 @media(prefers-reduced-motion:no-preference){
@@ -1147,6 +1149,40 @@ function gradeCard(g,withSubj,i){const{c,fg}=gscale(g.v);
   const pick=needPick?`<div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(g.id)}" data-to="Filosofia">Filosofia</button></div>`:"";
   const delay=i!=null?` style="animation-delay:${Math.min(i,10)*35}ms"`:"";
   return `<div class="gr"${delay}><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span>${pick}</div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
+// Colore dell'anello della media generale (stesso calcolo di renderVoti):
+// la frequenza "regolare" usa lo stesso verde, per coerenza tra le due viste.
+function mediaRingColor(){
+  const{by}=getGradesBySubject();const ms=Object.values(by).map(a=>avg(a));
+  if(!ms.length)return gcol(10);
+  const a=avg(ms.map(v=>({v})));
+  return a>=6?gscale(a).c:gcol(10);
+}
+// Breve commento alla media generale scritto dall'assistente AI, modulato sul
+// valore. Si mostra subito un testo locale, poi arriva quello dell'AI; il
+// risultato è salvato per media+numero materie+periodo, così non si richiama
+// l'AI a ogni apertura.
+function avgBriefLocal(a){
+  if(a<5)return "Media sotto la sufficienza: serve un recupero mirato.";
+  if(a<6)return "Quasi alla sufficienza: punta sulle materie più deboli.";
+  if(a<7)return "Media sufficiente, con margine per crescere.";
+  if(a<8)return "Buona media: continua così.";
+  return "Ottima media, ottimo lavoro!";
+}
+function avgBrief(a,rows){
+  const key=a.toFixed(1)+"|"+rows.length+"|"+votiTerm;
+  let c=null;try{c=JSON.parse(ls("ssh-avgbrief")||"null")}catch(e){}
+  if(c&&c.k===key)return c.t;
+  const weak=rows[0],strong=rows[rows.length-1];
+  const prompt=`Scrivi una sola frase breve (massimo 14 parole), in italiano, rivolta allo studente, che commenti la sua media generale di ${a.toFixed(2)} su ${rows.length} materie. Materia più debole: ${weak[0]} (${weak[1].toFixed(1)}); più forte: ${strong[0]} (${strong[1].toFixed(1)}). Tono onesto e incoraggiante. Niente virgolette, niente emoji, niente saluti.`;
+  fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:prompt,context:"",history:[]})})
+    .then(r=>r.json()).then(j=>{
+      const txt=String(j&&j.reply||"").replace(/^["'«“\s]+|["'»”\s]+$/g,"").split("\n")[0].trim();
+      if(!txt||txt.length>160)return;
+      ls("ssh-avgbrief",JSON.stringify({k:key,t:txt}));
+      const el=$("avgBrief");if(el&&el.dataset.k===key){el.style.opacity=0;setTimeout(()=>{el.textContent=txt;el.style.opacity=1},200)}
+    }).catch(()=>{});
+  return avgBriefLocal(a);
+}
 function renderVoti(){
   const ALLG=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
   if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=`<p class="empty">Collega Classroom dal pulsante in alto, o accedi con ClasseViva, per vedere i voti.</p>`;return}
@@ -1163,7 +1199,7 @@ function renderVoti(){
   const pct=Math.max(0,Math.min(1,all/10)),target=RINGC*(1-pct);
   const start=lastAvgOffset==null||reduced()?target:lastAvgOffset;
   const ringColor=gscale(all).c;
-  $("voti").innerHTML=termSegHTML()+`<div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="src">media delle medie di ${rows.length} materie</div></div></div>
+  $("voti").innerHTML=termSegHTML()+`<div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="avgbrief" id="avgBrief" data-k="${all.toFixed(1)}|${rows.length}|${votiTerm}">${esc(avgBrief(all,rows))}</div></div></div>
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
     return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b style="color:${gcol(a)}">${f(a)}${t?` <span class="trend ${t[1]}" title="${t[2]}">${t[0]}</span>`:""}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
@@ -1675,7 +1711,7 @@ function renderRegAss(){
   const stats=attendanceStats(),pct=stats.pct;
   // Il limite di legge è un terzo di assenze (pct minima ≈0,667): verde finché
   // si è lontani da quel limite, arancione solo quando ci si avvicina davvero.
-  const ringOff=RINGC*(1-pct),ringColor=pct>=0.75?gcol(10):pct>=0.667?gcol(5.5):gcol(4); // stessa scala colori della media
+  const ringOff=RINGC*(1-pct),ringColor=pct>=0.75?mediaRingColor():pct>=0.667?gcol(5.5):gcol(4); // stesso verde dell'anello della media
   const all=(CV.absences||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
   const inTerm=votiTerm==="ALL"?all:all.filter(a=>termOf(a.d)===votiTerm);
   const nAss=inTerm.filter(a=>absType(a)==="ass").length;
@@ -1695,11 +1731,11 @@ function renderRegAss(){
       <div class="card${curNow==="T"?" pcur":""}"><b style="font-size:16px">Trimestre</b><span>${fmtPeriodRange(w.T)}${curNow==="T"?" · in corso":""}</span></div>
       <div class="card${curNow==="P"?" pcur":""}"><b style="font-size:16px">Pentamestre</b><span>${fmtPeriodRange(w.P)}${curNow==="P"?" · in corso":""}</span></div>
     </div>
-    <div class="kv" style="margin-top:8px">
+    <div class="kv">
       <div class="card"><b style="font-size:22px;color:var(--red)">${nAss}</b><span>Assenze</span></div>
       <div class="card"><b style="font-size:22px;color:#f5a623">${nRit}</b><span>Ritardi/uscite</span></div>
     </div>
-    <div class="adv ${nWarn?"warn":"good"}" style="margin-top:14px"><i></i><div><strong>Come va</strong><span>${esc(advice)}</span></div></div>
+    <div class="adv ${nWarn?"warn":"good"}"><i></i><div><strong>Come va</strong><span>${esc(advice)}</span></div></div>
     <div style="margin-top:18px">${termSegHTML()}</div>
     <h2 style="margin-top:10px">Elenco</h2>
     <div class="chips" style="margin-bottom:10px">
