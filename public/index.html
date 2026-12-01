@@ -1196,11 +1196,14 @@ function chatContext(){
   return `Medie per materia di ${PROFILE.name||"questo studente"}: ${medie}. Prossimi impegni: ${soon}.`;
 }
 async function askBot(msg){
+  // Storico della conversazione corrente (senza i messaggi ancora in sospeso),
+  // inviato al server così l'assistente ricorda cosa è stato già detto.
+  const history=CHAT.filter(m=>!m.pending).slice(-16).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}));
   CHAT.push({role:"user",text:msg});
   CHAT.push({role:"bot",text:"",pending:true});
   saveChat();renderChat();
   try{
-    const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:msg,context:chatContext()})});
+    const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:msg,context:chatContext(),history})});
     const j=await r.json().catch(()=>({}));
     CHAT.pop();
     if(j.reply)CHAT.push({role:"bot",text:j.reply});
