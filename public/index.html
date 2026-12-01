@@ -7,19 +7,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="XXV Hub">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#17151c">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-64.png">
-<title>XXV Smart Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<title>XXV Hub</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--accent:#9a5b36;--red:#e5484d}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#86868b,#98989f);--line:light-dark(rgba(60,60,67,.14),rgba(84,84,88,.5));--chip:light-dark(#fff,#1c1c1e);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--fill2:light-dark(rgba(118,118,128,.07),rgba(118,118,128,.16));--segsel:light-dark(#fff,#636366);--accent:light-dark(#007aff,#0a84ff);--accent2:light-dark(#5856d6,#5e5ce6);--red:light-dark(#ff3b30,#ff453a);--green:light-dark(#34c759,#30d158);--orange:light-dark(#ff9500,#ff9f0a);--glass:light-dark(rgba(255,255,255,.56),rgba(36,36,40,.5));--glass-strong:light-dark(rgba(250,250,252,.8),rgba(30,30,32,.8));--glass-edge:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.13));--glass-hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.22));--shade:light-dark(rgba(0,0,0,.10),rgba(0,0,0,.55));--sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",Inter,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{touch-action:manipulation}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font:17px/1.47 var(--sf);letter-spacing:-.022em;-webkit-font-smoothing:antialiased;overflow-x:clip;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) calc(110px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
@@ -188,8 +187,8 @@ dialog h3{margin:0 0 6px;font-size:22px}dialog p{margin:0 0 14px;color:var(--mut
 }
 @media(prefers-reduced-motion:reduce){.ring-fg{stroke-dashoffset:var(--final-offset,0)}}
 button:active,.chip:active{transform:scale(.96)}
-:root[data-theme=light]{color-scheme:light;--bg:#faf9f6;--ink:#201c16;--mute:#868074;--line:#e9e6df;--chip:#f1efe9}
-:root[data-theme=dark]{color-scheme:dark;--bg:#17151c;--ink:#f3efe6;--mute:#a6a095;--line:#2d2a26;--chip:#211e22}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 .pcard{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--chip);margin-top:14px}
 .avatar{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex-shrink:0}
 .pcard .pname{font-weight:800;font-size:19px}
@@ -267,6 +266,168 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .b-icon{position:absolute;top:10px;right:12px;width:18px;height:18px;opacity:.38}
 .editNameBtn{border:0;background:none;color:var(--mute);cursor:pointer;padding:3px;display:inline-flex;flex-shrink:0}
 .editNameBtn svg{width:14px;height:14px}
+/* ==========================================================================
+   XXV Hub — Design layer iOS 27 / Liquid Glass
+   Griglia a 8pt, superfici raggruppate stile iOS, vetro solo sui livelli
+   funzionali che galleggiano sopra i contenuti (barra schede, intestazione,
+   pulsanti icona, composer, fogli e finestre). I contenuti restano su
+   superfici solide per massima leggibilità.
+   ========================================================================== */
+
+/* Sfondo ambientale: dà al vetro qualcosa da rifrangere, senza disturbare */
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(40vmax 34vmax at 12% 8%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),
+    radial-gradient(36vmax 30vmax at 92% 22%,color-mix(in srgb,var(--accent2) 13%,transparent),transparent 70%),
+    radial-gradient(44vmax 36vmax at 70% 104%,color-mix(in srgb,#ff9f0a 9%,transparent),transparent 70%)}
+
+/* Materiale vetro condiviso */
+nav,.top::before,.iconbtn,.sync,.composer,dialog,.sheetbar::before,.brand .settbtn{
+  -webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%)}
+
+/* --- Tipografia ------------------------------------------------------- */
+h1{font-size:clamp(32px,8.4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:6px 0 0}
+h2{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.2;margin:32px 0 12px}
+.lbl{font-size:15px;letter-spacing:-.012em;margin:12px 0 8px}
+.note,.src,.ev span,.ev .when small,.daygrp-h span,.calkey,.kv .card span,.tabs small,label{letter-spacing:-.006em}
+.top b,.t,.ev .when,.ring-num,.go,.avatar,.pcard .pname,.gv,.reglink b,.nowbar strong,.kv .card b,dialog h3,.subjhead h1{font-weight:700}
+.t,.ring-num,.kv .card b,.ev .when{letter-spacing:-.02em}
+.ev strong,.b strong,.reglink b{letter-spacing:-.022em;font-weight:600}
+.ev strong{font-size:17px}
+dialog h3{font-size:22px;letter-spacing:-.025em;margin:0 0 8px}
+
+/* --- Intestazione: vetro con effetto bordo di scorrimento ------------- */
+.wrap{padding-top:0;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:30;isolation:isolate;margin:0 calc(-1*max(5vw,16px));padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px) 14px}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 100%);
+  -webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 1px 3px var(--shade)}
+.top b{font-size:17px;letter-spacing:-.022em}
+.brand .settbtn{width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:var(--glass);color:var(--ink);
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),0 2px 10px var(--shade);margin-left:4px;padding:0}
+.brand .settbtn svg{width:17px;height:17px}
+.sync{min-height:34px;padding:0 14px;background:var(--glass);color:var(--ink);font-size:13px;letter-spacing:-.006em;
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),0 2px 10px var(--shade)}
+.sync.ok i{background:var(--green)}.sync.err i{background:var(--red)}.sync.load i{background:var(--orange)}
+
+/* --- Barra schede fluttuante (Liquid Glass) --------------------------- */
+nav{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
+  max-width:560px;margin:0 auto;padding:6px;gap:2px;border:0;border-radius:32px;z-index:40;
+  background:var(--glass);
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),inset 0 -1px 1px color-mix(in srgb,var(--glass-hi) 40%,transparent),0 12px 40px var(--shade),0 2px 6px var(--shade)}
+nav button{min-height:52px;border-radius:26px;font-size:10px;font-weight:600;letter-spacing:-.004em;gap:2px;align-content:center;color:var(--ink);opacity:.72;
+  transition:background .3s cubic-bezier(.2,.9,.3,1),color .2s,opacity .2s}
+nav button svg{width:23px;height:23px}
+nav button[aria-current=true]{color:var(--accent);opacity:1;background:var(--fill);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glass-hi) 60%,transparent)}
+
+/* --- Superfici e spaziature ------------------------------------------ */
+.ev,.sr,.gr,.adv,.nt,.kv .card,.reglink,.pcard,form{border-radius:20px}
+.ev,.sr,.adv,.nt{padding:14px 16px}
+.gr{padding:12px 16px}
+.up,.subj,.daygrp{gap:10px}
+.avg{border-radius:26px;padding:22px;gap:22px;margin-top:20px}
+.kv{gap:12px}
+.kv .card{padding:16px}
+.pcard{padding:18px;margin-top:16px}
+.reglink{padding:14px 16px;margin-top:16px}
+.reglink .ricon{border-radius:12px;background:linear-gradient(145deg,var(--accent),var(--accent2))}
+.avatar{background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff}
+.dot{width:6px;height:36px;border-radius:3px}
+.bar{height:6px;border-radius:3px;background:var(--fill)}
+.ring-bg{stroke:var(--fill)}
+.sd .gr{background:var(--fill2);border:0}
+.empty{padding:16px 2px}
+.b{border-radius:16px;padding:12px 16px}
+.daywrap{border-radius:16px}
+.cell{border-radius:10px}
+.nowbar{border-radius:20px;padding:16px 18px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 28%,transparent)}
+.alert{border-radius:18px;padding:14px 16px}
+.cverr{border-radius:18px;border:0;background:color-mix(in srgb,var(--red) 12%,var(--chip))}
+.adv.warn i{background:var(--red)}.adv.good i{background:var(--green)}.adv.info i{background:var(--orange)}
+.trend.up{color:var(--green)}.trend.down{color:var(--red)}
+.calday.green{background:var(--green)}.calday.orange{background:var(--orange)}.calday{border-radius:8px}
+.calday.future{background:var(--fill2)}
+.sect{margin:36px 0 12px}
+
+/* --- Controlli -------------------------------------------------------- */
+.seg{gap:0;padding:3px;border-radius:999px;background:var(--fill)}
+.seg button{border:0;background:transparent;border-radius:999px;min-height:36px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);
+  transition:background .25s cubic-bezier(.2,.9,.3,1),box-shadow .25s}
+.seg button[aria-pressed=true]{background:var(--segsel);color:var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.seg3 button,.seg4 button{min-height:34px;font-size:13px}
+.seg2{margin-top:20px}
+.tabs{gap:6px;margin:20px 0 8px}
+.tabs button{border-radius:16px;min-height:52px;background:var(--chip);font-size:15px;letter-spacing:-.015em}
+.tabs button[aria-pressed=true]{background:var(--accent);color:#fff}
+.chips{gap:8px}
+.chip{border:0;background:var(--fill);color:var(--ink);min-height:34px;padding:0 14px;font-size:14px;letter-spacing:-.01em}
+.chip.on{background:var(--accent);color:#fff}
+.go{border-radius:999px;background:var(--accent);color:#fff;min-height:50px;font-size:17px;letter-spacing:-.022em;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+.ghost{border:0;border-radius:999px;background:var(--fill);color:var(--accent);min-height:50px;font-size:16px;letter-spacing:-.018em}
+.danger{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.btns{gap:10px;margin-top:16px}
+input,select,textarea,.customField{border:0;border-radius:12px;background:var(--fill);min-height:48px;padding:12px 14px;font-size:17px;letter-spacing:-.022em}
+form input,form textarea,form .customField{background:var(--fill)}
+textarea{min-height:84px}
+label{font-size:13px;gap:6px}
+form{padding:16px;gap:12px;background:var(--chip)}
+.srch input{padding-left:40px;border-radius:12px}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:var(--glass);color:var(--ink);
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),0 4px 14px var(--shade)}
+.iconbtn svg{width:19px;height:19px}
+.fold{color:var(--accent)}
+.x{color:var(--mute)}
+.editNameBtn{color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+
+/* --- Chat -------------------------------------------------------------- */
+.msg.user{background:var(--accent);color:#fff;border-radius:20px;border-bottom-right-radius:6px;padding:10px 15px}
+.msg.bot .av{background:linear-gradient(145deg,var(--accent),var(--accent2));color:#fff;width:28px;height:28px}
+.msg{font-size:16px;letter-spacing:-.018em}
+.composer{background:var(--glass);border-radius:26px;padding:6px 6px 6px 18px;
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),0 8px 26px var(--shade)}
+.composer textarea{background:none;min-height:24px;padding:9px 0;font-size:17px}
+.sendbtn{background:var(--accent);color:#fff;width:38px;height:38px}
+
+/* --- Finestre e fogli: vetro che si "materializza" --------------------- */
+dialog{border-radius:30px;padding:24px;background:var(--glass-strong);
+  box-shadow:inset 0 0 0 .5px var(--glass-edge),inset 0 1px 0 var(--glass-hi),0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog p{font-size:15px;letter-spacing:-.012em;line-height:1.42}
+dialog .ev{background:var(--fill2)}
+.sheet{background:var(--bg)}
+.sheetbar{position:sticky;top:0;z-index:5;isolation:isolate;padding:calc(10px + env(safe-area-inset-top)) max(5vw,16px) 10px}
+.sheetbar::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 50%,transparent);
+  -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.subjdot{border-radius:14px}
+.dpgrid button{background:var(--fill2);border-radius:12px}
+.dpgrid button.sel{background:var(--accent);color:#fff}
+.dpgrid button.today{box-shadow:inset 0 0 0 2px var(--accent)}
+.dphead button{background:var(--fill);border-radius:50%;color:var(--accent)}
+
+@media(prefers-reduced-motion:no-preference){
+  dialog[open]{animation:glassIn .42s cubic-bezier(.2,.9,.25,1) both}
+  dialog[open]::backdrop{animation:fadeIn .3s ease both}
+  @keyframes glassIn{from{opacity:0;transform:scale(.94) translateY(8px);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+  @keyframes fadeIn{from{opacity:0}}
+  .sheet:not([hidden]){animation:sheetIn .42s cubic-bezier(.2,.9,.25,1) both}
+  @keyframes sheetIn{from{opacity:0;transform:translateY(24px)}}
+  button:active,.chip:active,.b:active,.ev:active{transform:scale(.97)}
+  button,.chip,.b,.ev{transition:transform .18s cubic-bezier(.2,.9,.3,1)}
+}
+@media(prefers-reduced-transparency:reduce){
+  nav,.iconbtn,.sync,.composer,dialog,.brand .settbtn{background:var(--chip);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .top::before,.sheetbar::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body::before{display:none}
+}
+@media(prefers-contrast:more){
+  nav,.iconbtn,.sync,.composer,dialog{background:var(--chip);box-shadow:0 0 0 1px var(--ink)}
+}
+@media(max-width:600px){h1{font-size:34px}}
+.about{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--chip)}
+.about img{width:52px;height:52px;border-radius:12px;box-shadow:0 2px 8px var(--shade)}
+.about b{display:block;font-size:17px;font-weight:700;letter-spacing:-.022em}.about span{display:block;color:var(--mute);font-size:14px;letter-spacing:-.01em;margin-top:2px}
+dialog form{background:none;padding:0}
 </style>
 </head>
 <body>
@@ -378,7 +539,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 
   <section class="view" id="v-prof">
     <h1>Profilo</h1>
-    <div class="pcard"><div class="avatar" id="pav">S</div><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">4Csa · Liceo XXV Aprile</div></div></div>
+    <div class="pcard"><div class="avatar" id="pav">S</div><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">Liceo XXV Aprile</div></div></div>
     <p class="lbl" id="accinfo"></p>
 
     <div class="sect"><h2>Impostazioni</h2></div>
@@ -399,7 +560,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div id="cvSyncUrlBox">
       <p class="lbl" style="margin-top:18px">Sveglia sincronizzazione ClasseViva</p>
       <input type="url" id="cvSyncUrl" placeholder="https://..." style="width:100%" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <p class="note">Incolla qui l'indirizzo di risveglio (dalle istruzioni per il nuovo worker): se impostato, ogni volta che apri l'app lo chiama in background, così ClasseViva si aggiorna da solo, senza bisogno del telefono o di Scriptable.</p>
+      <p class="note">Indirizzo di aggiornamento automatico: quando è impostato, XXV Hub aggiorna ClasseViva in background ogni volta che apri l'app.</p>
     </div>
 
     <p class="lbl" style="margin-top:18px">Il tuo ClasseViva</p>
@@ -413,7 +574,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div id="cvRegDone" hidden>
       <button class="ghost" type="button" id="cvRegOff" style="width:100%">Scollega il mio ClasseViva da questo dispositivo</button>
     </div>
-    <p class="note">Qui ognuno può collegare il proprio account ClasseViva (diverso da quello di Edoardo qui sopra): nome utente e password restano salvati sul server, separati per ciascuno, e servono solo per far arrivare i tuoi voti, verifiche e assenze in questa app.</p>
+    <p class="note">Collega il tuo account ClasseViva per ricevere voti, verifiche e assenze. Le credenziali sono conservate sul server, separate per ogni utente, e usate esclusivamente per la sincronizzazione.</p>
 
     <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
@@ -439,7 +600,9 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <p class="note">XXV Smart Hub — creato da Edoardo per sé e per la 4Csa. Non c'è pubblicità né tracciamento: l'app usa la memoria del browser (non cookie) per ricordare l'accesso su questo dispositivo, e salva sul server solo quanto serve per sincronizzare ClasseViva, separato per ciascuno.</p>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div>
+    <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
+    <p class="note">Privacy: nessuna pubblicità e nessun tracciamento. XXV Hub non usa cookie: la memoria locale del browser serve solo a ricordare l'accesso su questo dispositivo. Sul server vengono conservati unicamente i dati necessari alla sincronizzazione con ClasseViva, separati per ogni utente.</p>
 
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti da questo telefono</button>
@@ -457,11 +620,11 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 
 <dialog id="cvLoginDlg">
   <h3>Accedi con ClasseViva</h3>
-  <p>Per usare XXV Hub su questo dispositivo, collega il tuo account ClasseViva: ogni persona ha i propri dati, separati da quelli di chiunque altro usi l'app.</p>
+  <p>Accedi con le credenziali del registro elettronico. I tuoi dati restano tuoi: ogni account è separato da quello degli altri utenti.</p>
   <label>Nome utente<input type="text" id="cvLoginUid" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <label>Password<input type="password" id="cvLoginPass" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <div class="btns"><button class="go" type="button" id="cvLoginGo" style="grid-column:1/-1">Accedi</button></div>
-  <p class="note" style="margin-top:10px">Nome utente e password restano salvati sul server (non su questo dispositivo) solo per sincronizzare i tuoi voti, verifiche e assenze qui dentro. XXV Smart Hub è un progetto personale creato da Edoardo per sé e la 4Csa.</p>
+  <p class="note" style="margin-top:12px">Le credenziali sono conservate in modo protetto sul server e usate esclusivamente per sincronizzare voti, verifiche e assenze. Nessuna pubblicità, nessun tracciamento.</p>
 </dialog>
 
 <dialog id="dlg">
@@ -487,7 +650,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 
 <dialog id="editNameDlg">
   <h3>Il tuo nome</h3>
-  <label>Nome<input id="editNameInput" maxlength="30" placeholder="Es. Edoardo" autocomplete="off"></label>
+  <label>Nome<input id="editNameInput" maxlength="30" placeholder="Il tuo nome" autocomplete="off"></label>
   <div class="btns"><button class="ghost" type="button" id="editNameCancel">Annulla</button><button class="go" type="button" id="editNameSave">Salva</button></div>
 </dialog>
 
@@ -579,16 +742,16 @@ function sizeWeekGrid(){
   const g=$("grid");if(!g||!g.offsetParent)return;
   const nav=document.querySelector("nav");
   const top=g.getBoundingClientRect().top;
-  const navH=nav?nav.getBoundingClientRect().height:90;
-  const avail=window.innerHeight-top-navH-14;
+  const navTop=nav?nav.getBoundingClientRect().top:window.innerHeight-90;
+  const avail=navTop-top-14;
   g.style.height=Math.max(360,avail)+"px";
 }
 function sizeChatArea(){
   const el=$("chatArea");if(!el||!el.offsetParent)return;
   const nav=document.querySelector("nav");
   const top=el.getBoundingClientRect().top;
-  const navH=nav?nav.getBoundingClientRect().height:90;
-  const avail=window.innerHeight-top-navH-14;
+  const navTop=nav?nav.getBoundingClientRect().top:window.innerHeight-90;
+  const avail=navTop-top-14;
   el.style.height=Math.max(280,avail)+"px";
 }
 function nextLesson(m){
@@ -989,7 +1152,7 @@ function render(){
   const byDay=[];{const map=new Map();up.forEach(e=>{if(!map.has(e.d))map.set(e.d,[]);map.get(e.d).push(e)});for(const[d,es]of map)byDay.push([d,es])}
   $("all").innerHTML=byDay.length?byDay.map(([d,es])=>`<div class="daygrp"><div class="daygrp-h"><b>${fmt(d)}</b><span>${rel(d)}</span></div>${es.map(e=>evRow(e,true)).join("")}</div>`).join(""):`<p class="empty">Ancora niente.</p>`;
   const cs=$("cvstat");
-  if(CV.updated){const u=new Date(CV.updated);cs.hidden=false;cs.textContent=`ClasseViva aggiornato alle ${u.getHours()}.${String(u.getMinutes()).padStart(2,"0")} (via Scriptable)`}
+  if(CV.updated){const u=new Date(CV.updated);cs.hidden=false;cs.textContent=`ClasseViva aggiornato alle ${u.getHours()}.${String(u.getMinutes()).padStart(2,"0")} `}
   else cs.hidden=true;
   renderConsigli();renderProfilo();renderNotes();renderReg();renderOggiAbs();
   maybeAskSubj();
@@ -1026,7 +1189,7 @@ function gradeCard(g,withSubj,i){const{c,fg}=gscale(g.v);
   return `<div class="gr"${delay}><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span>${pick}</div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
 function renderVoti(){
   const ALLG=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
-  if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=`<p class="empty">Collega Classroom dal pulsante in alto, o sincronizza ClasseViva da Scriptable, per vedere i voti.</p>`;return}
+  if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=`<p class="empty">Collega Classroom dal pulsante in alto, o accedi con ClasseViva, per vedere i voti.</p>`;return}
   if(!ALLG.length){$("voti").innerHTML=`<p class="empty">Nessun voto per ora.</p>`;return}
   const{G,by}=getGradesBySubject();
   if(!G.length){$("voti").innerHTML=termSegHTML()+`<p class="empty" style="margin-top:14px">Nessun voto in questo periodo.</p>`;return}
@@ -1128,7 +1291,7 @@ function renderNotes(){
 function toICS(events){
   const esc2=s=>String(s||"").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
   const stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//XXV Smart Hub//IT","CALSCALE:GREGORIAN"];
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//XXV Hub//IT","CALSCALE:GREGORIAN"];
   events.forEach(e=>{
     const d=e.d.replace(/-/g,"");
     const nd=new Date(e.d+"T12:00");nd.setDate(nd.getDate()+1);
@@ -1548,7 +1711,7 @@ function attendanceStats(){
 }
 function renderRegAss(){
   const box=$("reg-ass");if(!box)return;
-  if(!CV.updated){box.innerHTML=`<p class="empty" style="margin-top:14px">Sincronizza ClasseViva da Scriptable per vedere le assenze.</p>`;return}
+  if(!CV.updated){box.innerHTML=`<p class="empty" style="margin-top:14px">Le assenze compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`;return}
   const stats=attendanceStats(),pct=stats.pct;
   // Il limite di legge è un terzo di assenze (pct minima ≈0,667): verde finché
   // si è lontani da quel limite, arancione solo quando ci si avvicina davvero.
@@ -1591,14 +1754,14 @@ function renderRegAss(){
 function renderRegCirc(){
   const box=$("reg-circ");if(!box)return;
   const list=(CV.notices||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
-  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Sincronizza ClasseViva da Scriptable per vedere le circolari.</p>`:
+  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Le circolari compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`:
     !list.length?`<p class="empty" style="margin-top:14px">Nessuna circolare per ora.</p>`:
     `<div class="up" style="margin-top:14px">${list.map(c=>`<div class="ev"><i class="dot" style="background:var(--accent)"></i><div><strong>${esc(c.title||"Circolare")}</strong><span>${c.cat?esc(c.cat):""}</span></div><div class="when">${fmt(c.d)}</div></div>`).join("")}</div>`;
 }
 function renderRegNote(){
   const box=$("reg-note");if(!box)return;
   const list=(CV.notes||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
-  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Sincronizza ClasseViva da Scriptable per vedere le note.</p>`:
+  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Le note compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`:
     !list.length?`<p class="empty" style="margin-top:14px">Nessuna nota disciplinare. 🎉</p>`:
     `<div class="up" style="margin-top:14px">${list.map(n=>`<div class="ev"><i class="dot" style="background:var(--red)"></i><div><strong>${esc(n.k||"Nota")}</strong><span>${esc(n.n||"")}${n.author?" · "+esc(n.author):""}</span></div><div class="when">${fmt(n.d)}</div></div>`).join("")}</div>`;
 }
@@ -1702,7 +1865,7 @@ $("themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if
   document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("gcoff").addEventListener("click",()=>{if(!confirm("Disconnettere Google Classroom da questo telefono?"))return;
   ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render()});
-$("cvoff").addEventListener("click",()=>{if(!confirm("Dimenticare i dati ClasseViva già sincronizzati? Potrai risincronizzarli da Scriptable quando vuoi."))return;
+$("cvoff").addEventListener("click",()=>{if(!confirm("Dimenticare i dati ClasseViva già sincronizzati? Verranno riscaricati alla prossima sincronizzazione."))return;
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);render()});
 $("cvRegGo").addEventListener("click",async()=>{
   const cvUid=$("cvRegUid").value.trim(),cvPass=$("cvRegPass").value;
