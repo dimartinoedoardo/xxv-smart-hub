@@ -428,6 +428,8 @@ dialog .ev{background:var(--fill2)}
 .about img{width:52px;height:52px;border-radius:12px;box-shadow:0 2px 8px var(--shade)}
 .about b{display:block;font-size:17px;font-weight:700;letter-spacing:-.022em}.about span{display:block;color:var(--mute);font-size:14px;letter-spacing:-.01em;margin-top:2px}
 dialog form{background:none;padding:0}
+[hidden]{display:none!important}
+.ghost{border-radius:16px;padding:10px 16px;line-height:1.25;font-size:15px;font-weight:600}
 </style>
 </head>
 <body>
@@ -520,7 +522,7 @@ dialog form{background:none;padding:0}
 
   <section class="view" id="v-chat">
     <div class="chatHead">
-      <div><h1>Assistente</h1><p class="lbl">Parla con XXV AI: conosce voti e agenda, ma puoi chiedergli davvero qualsiasi cosa.</p></div>
+      <div><h1>Assistente</h1><p class="lbl">Il tuo assistente di studio. Conosce voti e agenda e risponde a qualsiasi domanda.</p></div>
       <div class="btnrow">
         <button class="iconbtn" type="button" id="cHist" aria-label="Chat recenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></button>
         <button class="iconbtn" type="button" id="cNew" aria-label="Nuova chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -569,10 +571,10 @@ dialog form{background:none;padding:0}
         <label>Nome utente<input type="text" id="cvRegUid" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
         <label>Password<input type="password" id="cvRegPass" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
       </div>
-      <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Collega il mio ClasseViva</button>
+      <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Collega ClasseViva</button>
     </div>
     <div id="cvRegDone" hidden>
-      <button class="ghost" type="button" id="cvRegOff" style="width:100%">Scollega il mio ClasseViva da questo dispositivo</button>
+      <button class="ghost" type="button" id="cvRegOff" style="width:100%">Scollega ClasseViva</button>
     </div>
     <p class="note">Collega il tuo account ClasseViva per ricevere voti, verifiche e assenze. Le credenziali sono conservate sul server, separate per ogni utente, e usate esclusivamente per la sincronizzazione.</p>
 
@@ -605,7 +607,7 @@ dialog form{background:none;padding:0}
     <p class="note">Privacy: nessuna pubblicità e nessun tracciamento. XXV Hub non usa cookie: la memoria locale del browser serve solo a ricordare l'accesso su questo dispositivo. Sul server vengono conservati unicamente i dati necessari alla sincronizzazione con ClasseViva, separati per ogni utente.</p>
 
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
-    <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti da questo telefono</button>
+    <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
   </section>
 </div>
 
@@ -1880,7 +1882,7 @@ $("cvRegGo").addEventListener("click",async()=>{
     renderProfilo();
     cvWokenAt=0;cvWake();
   }catch(e){alert("Non sono riuscito a collegare l'account. Controlla nome utente e password e riprova.")}
-  finally{btn.disabled=false;btn.textContent="Collega il mio ClasseViva"}
+  finally{btn.disabled=false;btn.textContent="Collega ClasseViva"}
 });
 $("cvRegOff").addEventListener("click",()=>{
   if(!confirm("Scollegare il tuo account ClasseViva da questo dispositivo? I dati già arrivati verranno dimenticati."))return;
