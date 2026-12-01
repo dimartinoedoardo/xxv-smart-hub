@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--accent:#9a5b36;--red:#e5484d;--green:#30a46c;--orange:#f5a623;--lg-tint:light-dark(rgba(255,255,255,.34),rgba(38,34,40,.38));--lg-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--lg-shade:light-dark(rgba(32,28,22,.13),rgba(0,0,0,.5));--thumb-nav:light-dark(rgba(32,28,22,.07),rgba(243,239,230,.11))}
+:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--accent:#9a5b36;--red:#e5484d;--green:#30a46c;--orange:#f5a623;--lg-tint:light-dark(rgba(255,255,255,.5),rgba(44,40,46,.46));--lg-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--lg-shade:light-dark(rgba(32,28,22,.15),rgba(0,0,0,.55));--thumb-nav:light-dark(rgba(32,28,22,.07),rgba(243,239,230,.11))}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{touch-action:manipulation}
@@ -278,7 +278,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
    ========================================================================== */
 
 /* --- Materiale ---------------------------------------------------------- */
-.lg{position:relative;isolation:isolate;background:var(--lg-tint);
+.lg{isolation:isolate;background:var(--lg-tint);
   -webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.06);backdrop-filter:blur(10px) saturate(190%) brightness(1.06);
   box-shadow:
     inset 0 1px 1px var(--lg-rim),
@@ -286,6 +286,7 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
     inset 0 0 18px color-mix(in srgb,var(--lg-rim) 16%,transparent),
     0 1px 2px var(--lg-shade),
     0 12px 34px var(--lg-shade)}
+.lg:not(nav){position:relative}
 /* bordo che "cattura la luce": più chiaro in alto a sinistra e in basso a destra */
 .lg::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;
   background:linear-gradient(135deg,var(--lg-rim) 0%,transparent 32%,transparent 62%,color-mix(in srgb,var(--lg-rim) 55%,transparent) 100%);
