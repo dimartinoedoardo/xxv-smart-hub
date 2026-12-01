@@ -459,14 +459,12 @@ dialog form{background:none;padding:0}
 
   <section class="view" id="v-reg">
     <h1>Registro</h1>
-    <div class="seg seg4" id="regSeg" role="group" aria-label="Sezione registro">
+    <div class="seg seg3" id="regSeg" role="group" aria-label="Sezione registro">
       <button type="button" data-t="ass" aria-pressed="true">Assenze</button>
-      <button type="button" data-t="circ" aria-pressed="false">Circolari</button>
       <button type="button" data-t="note" aria-pressed="false">Note</button>
       <button type="button" data-t="compiti" aria-pressed="false">Compiti</button>
     </div>
     <div id="reg-ass"></div>
-    <div id="reg-circ" hidden></div>
     <div id="reg-note" hidden></div>
     <div id="reg-compiti" hidden>
       <p class="lbl" style="margin-top:14px">Compiti per casa: quelli sincronizzati da Classroom/ClasseViva arrivano da soli (e restano visibili anche in Agenda). Aggiungi qui quelli dati a voce.</p>
@@ -1677,7 +1675,7 @@ function renderRegAss(){
   const stats=attendanceStats(),pct=stats.pct;
   // Il limite di legge è un terzo di assenze (pct minima ≈0,667): verde finché
   // si è lontani da quel limite, arancione solo quando ci si avvicina davvero.
-  const ringOff=RINGC*(1-pct),ringColor=pct>=0.75?"#30a46c":pct>=0.667?"#f5a623":"var(--red)";
+  const ringOff=RINGC*(1-pct),ringColor=pct>=0.75?gcol(10):pct>=0.667?gcol(5.5):gcol(4); // stessa scala colori della media
   const all=(CV.absences||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
   const inTerm=votiTerm==="ALL"?all:all.filter(a=>termOf(a.d)===votiTerm);
   const nAss=inTerm.filter(a=>absType(a)==="ass").length;
@@ -1692,7 +1690,7 @@ function renderRegAss(){
   else advice="Frequenza regolare e tutto giustificato: continua così.";
   const curNow=termOf(iso(new Date())),w=termWindows();
   box.innerHTML=`
-    <div class="subjhead" style="margin-top:4px"><div class="ring-wrap" style="width:84px;height:84px"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" style="font-size:16px">${Math.round(pct*100)}%</div></div><div><h1 style="font-size:20px;margin:0">Frequenza</h1><span>${stats.present}/${stats.schoolDays} giorni di scuola finora</span></div></div>
+    <div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num">${Math.round(pct*100)}%</div></div><div><div class="avglbl">Frequenza</div><div class="src">${stats.present}/${stats.schoolDays} giorni di scuola finora</div></div></div>
     <div class="kv" style="grid-template-columns:1fr">
       <div class="card${curNow==="T"?" pcur":""}"><b style="font-size:16px">Trimestre</b><span>${fmtPeriodRange(w.T)}${curNow==="T"?" · in corso":""}</span></div>
       <div class="card${curNow==="P"?" pcur":""}"><b style="font-size:16px">Pentamestre</b><span>${fmtPeriodRange(w.P)}${curNow==="P"?" · in corso":""}</span></div>
@@ -1729,7 +1727,6 @@ function renderRegNote(){
 }
 function renderReg(){
   if(regTab==="ass")renderRegAss();
-  else if(regTab==="circ")renderRegCirc();
   else if(regTab==="note")renderRegNote();
   // "compiti" è già tenuto aggiornato da renderNotes(), chiamata da render() a ogni giro.
 }
@@ -1744,7 +1741,7 @@ function renderOggiAbs(){
 }
 $("regSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   regTab=b.dataset.t;document.querySelectorAll("#regSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("reg-ass").hidden=regTab!=="ass";$("reg-circ").hidden=regTab!=="circ";$("reg-note").hidden=regTab!=="note";$("reg-compiti").hidden=regTab!=="compiti";
+  $("reg-ass").hidden=regTab!=="ass";$("reg-note").hidden=regTab!=="note";$("reg-compiti").hidden=regTab!=="compiti";
   renderReg();
 });
 document.addEventListener("click",e=>{
