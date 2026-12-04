@@ -1968,17 +1968,6 @@ $("imGo").addEventListener("click",()=>{
 $("wipeBtn").addEventListener("click",()=>{if(!confirm("Cancellare tutta l'agenda e i compiti salvati su questo telefono? Non si può annullare."))return;
   E=[];HW=[];save();saveHW();render()});
 $("kf").addEventListener("submit",e=>{const v=$("gcid").value.trim();if(!/apps\.googleusercontent\.com$/.test(v)){e.preventDefault();$("gcid").setCustomValidity("Deve finire con apps.googleusercontent.com");$("gcid").reportValidity();return}$("gcid").setCustomValidity("");ls("ssh-gcid",v);setTimeout(gcAuth,50)});
-cvFromHash();
-if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
-paintSync();sync(false);render();renderChat();
-cvShowLoginIfNeeded();
-cvWake();cvSync();checkReminders();
-function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
-setInterval(tick,30000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
-window.addEventListener("pageshow",tick);
-}
-
 // --- immagine del profilo: colore a scelta oppure foto ---------------------
 // Salvata solo su questo dispositivo (memoria del browser). La foto viene
 // ritagliata al centro e ridotta a 256px, così occupa pochi KB.
@@ -2074,6 +2063,17 @@ document.addEventListener("input",e=>{
   lezQuery=e.target.value;const pos=e.target.selectionStart;renderRegLez();
   const n=$("lezQ");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}
 });
+
+cvFromHash();
+if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
+paintSync();sync(false);render();renderChat();
+cvShowLoginIfNeeded();
+cvWake();cvSync();checkReminders();
+function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
+setInterval(tick,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+window.addEventListener("pageshow",tick);
+}
 
 // --- Indicatore scorrevole (controlli segmentati e barra schede) -----------
 // Una "goccia" sotto il pulsante attivo che scivola verso il nuovo con una
