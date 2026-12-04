@@ -1982,11 +1982,12 @@ window.addEventListener("pageshow",tick);
 // --- immagine del profilo: colore a scelta oppure foto ---------------------
 // Salvata solo su questo dispositivo (memoria del browser). La foto viene
 // ritagliata al centro e ridotta a 256px, così occupa pochi KB.
-const AV_COLORS=["#201c16","#9a5b36","#1f8a4c","#3a6ea5","#7b5ea7","#c2416b","#e5484d","#f5a623","#2a9d8f","#6b7280"];
-let AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}
+var AV_COLORS=["#201c16","#9a5b36","#1f8a4c","#3a6ea5","#7b5ea7","#c2416b","#e5484d","#f5a623","#2a9d8f","#6b7280"];
+var AVATAR=AVATAR||null;if(!AVATAR){AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}}
 function saveAvatar(){try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){alert("Immagine troppo grande per essere salvata su questo dispositivo.")}}
 function inkOn(hex){const h=hex.replace("#","");const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>150?"#201c16":"#fff"}
 function paintAvatar(el,txt){
+  if(!AVATAR){AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}}
   if(AVATAR.img){el.style.background=`center/cover no-repeat url("${AVATAR.img}")`;txt.style.visibility="hidden"}
   else if(AVATAR.color){el.style.background=AVATAR.color;el.style.color=inkOn(AVATAR.color);txt.style.visibility=""}
   else{el.style.background="";el.style.color="";txt.style.visibility=""}
@@ -2020,7 +2021,7 @@ $("avFile").addEventListener("change",()=>{
 // consecutive della stessa materia nello stesso giorno con lo stesso argomento
 // vengono unite ("2 ore"). Con "Tutte" si vedono le ultime 3 per materia;
 // toccando una materia si apre il suo storico completo, diviso per mese.
-let lezSubj="",lezQuery="";
+var lezSubj="",lezQuery="";
 function lessonsMerged(){
   const L=(CV.lessons||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
   const out=[];
@@ -2062,7 +2063,7 @@ function renderRegLez(){
   }
   box.innerHTML=search+chips+body;
 }
-const MESI_LONG=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+var MESI_LONG=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-lezs]");if(!b)return;
   lezSubj=b.dataset.lezs;renderRegLez();
