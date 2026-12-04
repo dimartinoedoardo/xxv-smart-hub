@@ -2030,7 +2030,7 @@ function lezRow(l,showSubj){
   const ore=l.n>1?`${Math.min(l.h,l.hEnd)}ª–${Math.max(l.h,l.hEnd)}ª ora`:(l.h?`${l.h}ª ora`:"");
   const arg=l.a?esc(l.a):`<em class="lezna">Argomento non indicato</em>`;
   const sub=[showSubj?esc(l.m):"",l.t&&!/^lezione$/i.test(l.t)?esc(l.t):"",ore].filter(Boolean).join(" · ");
-  return `<div class="ev lez">${showSubj?subjIcon(l.m,"sicon sm"):`<i class="dot" style="background:${C[l.m]||"var(--mute)"}"></i>`}<div><strong>${arg}</strong><span>${sub}</span></div><div class="when">${fmt(l.d).replace(/^\S+ /,"")}</div></div>`;
+  return `<div class="ev lez">${showSubj?subjIcon(l.m,"sicon sm"):`<i class="dot" style="background:${C[l.m]||(/^(Storia|Filosofia)$/.test(l.m)?C["Storia/Filosofia"]:"var(--mute)")}"></i>`}<div><strong>${arg}</strong><span>${sub}</span></div><div class="when">${fmt(l.d).replace(/^\S+ /,"")}</div></div>`;
 }
 function renderRegLez(){
   const box=$("reg-lez");if(!box)return;
