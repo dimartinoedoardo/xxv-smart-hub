@@ -2013,7 +2013,9 @@ $("avFile").addEventListener("change",()=>{
 // toccando una materia si apre il suo storico completo, diviso per mese.
 var lezSubj="",lezQuery="";
 function lessonsMerged(){
-  const L=(CV.lessons||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
+  // nomi arrivati in maiuscolo da ClasseViva (es. "SUPPLENZA"): resi leggibili
+  const norm=m=>/^SUPPLENZ/i.test(m)?"Supplenze":(m&&m===m.toUpperCase()?m[0]+m.slice(1).toLowerCase():m);
+  const L=(CV.lessons||[]).map(l=>({...l,m:norm(l.m)})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
   const out=[];
   for(const l of L){
     const last=out[out.length-1];
