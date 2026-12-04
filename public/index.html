@@ -926,7 +926,7 @@ function cvFromHash(){
     const bin=atob(decodeURIComponent(m[1]));
     const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
     const data=JSON.parse(new TextDecoder("utf-8").decode(bytes));
-    CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],updated:data.updated||new Date().toISOString()};
+    CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],lessons:Array.isArray(data.lessons)?data.lessons:undefined,updated:data.updated||new Date().toISOString()};
     reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
   }catch(e){}
   history.replaceState(null,"",location.pathname);
@@ -982,7 +982,7 @@ async function cvSync(){
     if(!r.ok)return;
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
-      CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],updated:data.updated||new Date().toISOString()};
+      CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],lessons:Array.isArray(data.lessons)?data.lessons:undefined,updated:data.updated||new Date().toISOString()};
       reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
       render();
     }
