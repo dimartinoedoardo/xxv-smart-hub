@@ -370,6 +370,28 @@ dialog form{background:none;padding:0}
 .avg{margin-bottom:12px}
 .kv{margin-bottom:12px}
 .srname .src{margin-left:6px}
+/* avatar personalizzabile */
+.avatar{border:0;padding:0;position:relative;cursor:pointer;font-family:inherit;overflow:visible}
+.avatar .pavcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px var(--lg-shade)}
+.avatar .pavcam svg{width:13px;height:13px}
+.avatar.big{width:96px;height:96px;font-size:38px;cursor:default}
+.avprev{display:flex;justify-content:center;margin:6px 0 4px}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;justify-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+/* lezioni */
+.lezchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px));padding:4px max(5vw,16px)}
+.lezchips::-webkit-scrollbar{display:none}
+.lezchips .chip{flex-shrink:0}
+.lezgrp{margin-top:24px}
+.lezgrp-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.lezgrp-h b{font-size:17px;font-weight:800}
+.lezgrp-h span{color:var(--mute);font-size:13px;margin-left:auto}
+.ev.lez strong{font-weight:600;line-height:1.35}
+.lezna{color:var(--mute);font-weight:400}
+.lezmore{display:block;width:100%;margin-top:8px;border:0;background:none;color:var(--accent);font:inherit;font-weight:600;font-size:14px;padding:8px 0;cursor:pointer;text-align:left}
+.lezmonth{margin:24px 0 10px;font-size:17px}
+
 form .seg{background:var(--bg)}
 #v-prof .lbl[style*="margin-top:18px"]{margin-top:30px!important}
 #v-prof .sect{margin-top:32px}
@@ -465,12 +487,14 @@ form .seg{background:var(--bg)}
 
   <section class="view" id="v-reg">
     <h1>Registro</h1>
-    <div class="seg seg3" id="regSeg" role="group" aria-label="Sezione registro">
+    <div class="seg seg4" id="regSeg" role="group" aria-label="Sezione registro">
       <button type="button" data-t="ass" aria-pressed="true">Assenze</button>
+      <button type="button" data-t="lez" aria-pressed="false">Lezioni</button>
       <button type="button" data-t="note" aria-pressed="false">Note</button>
       <button type="button" data-t="compiti" aria-pressed="false">Compiti</button>
     </div>
     <div id="reg-ass"></div>
+    <div id="reg-lez" hidden></div>
     <div id="reg-note" hidden></div>
     <div id="reg-compiti" hidden>
       <p class="lbl" style="margin-top:14px">Compiti per casa: quelli sincronizzati da Classroom/ClasseViva arrivano da soli (e restano visibili anche in Agenda). Aggiungi qui quelli dati a voce.</p>
@@ -505,7 +529,7 @@ form .seg{background:var(--bg)}
 
   <section class="view" id="v-prof">
     <h1>Profilo</h1>
-    <div class="pcard"><div class="avatar" id="pav">S</div><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">Liceo XXV Aprile</div></div></div>
+    <div class="pcard"><button class="avatar" type="button" id="pav" aria-label="Cambia foto o colore del profilo"><span id="pavTxt">S</span><i class="pavcam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">Liceo XXV Aprile</div></div></div>
     <p class="lbl" id="accinfo"></p>
 
     <div class="sect"><h2>Impostazioni</h2></div>
@@ -618,6 +642,19 @@ form .seg{background:var(--bg)}
   <h3>Il tuo nome</h3>
   <label>Nome<input id="editNameInput" maxlength="30" placeholder="Il tuo nome" autocomplete="off"></label>
   <div class="btns"><button class="ghost" type="button" id="editNameCancel">Annulla</button><button class="go" type="button" id="editNameSave">Salva</button></div>
+</dialog>
+
+<dialog id="avatarDlg">
+  <h3>Immagine del profilo</h3>
+  <div class="avprev"><div class="avatar big" id="avPrev"><span id="avPrevTxt">S</span></div></div>
+  <p class="lbl" style="margin:14px 0 8px">Colore</p>
+  <div class="swatches" id="avSwatches"></div>
+  <div class="btns">
+    <button class="ghost" type="button" id="avPhoto">Scegli una foto</button>
+    <button class="ghost danger" type="button" id="avRemove">Rimuovi foto</button>
+  </div>
+  <input type="file" id="avFile" accept="image/*" hidden>
+  <div class="btns"><button class="go" type="button" id="avDone" style="grid-column:1/-1">Fatto</button></div>
 </dialog>
 
 <dialog id="chatHistDlg">
@@ -1255,7 +1292,7 @@ function renderConsigli(){
 function renderProfilo(){
   const nm=PROFILE.name.trim();
   const disp=nm||"Studente";
-  $("pav").textContent=disp[0].toUpperCase();
+  $("pavTxt").textContent=disp[0].toUpperCase();paintAvatar($("pav"),$("pavTxt"));
   $("pnm").textContent=disp;
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
   $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
@@ -1768,6 +1805,7 @@ function renderRegNote(){
 function renderReg(){
   if(regTab==="ass")renderRegAss();
   else if(regTab==="note")renderRegNote();
+  else if(regTab==="lez")renderRegLez();
   // "compiti" è già tenuto aggiornato da renderNotes(), chiamata da render() a ogni giro.
 }
 function renderOggiAbs(){
@@ -1781,7 +1819,7 @@ function renderOggiAbs(){
 }
 $("regSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   regTab=b.dataset.t;document.querySelectorAll("#regSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  $("reg-ass").hidden=regTab!=="ass";$("reg-note").hidden=regTab!=="note";$("reg-compiti").hidden=regTab!=="compiti";
+  $("reg-ass").hidden=regTab!=="ass";$("reg-lez").hidden=regTab!=="lez";$("reg-note").hidden=regTab!=="note";$("reg-compiti").hidden=regTab!=="compiti";
   renderReg();
 });
 document.addEventListener("click",e=>{
@@ -1940,6 +1978,101 @@ setInterval(tick,30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 window.addEventListener("pageshow",tick);
 }
+
+// --- immagine del profilo: colore a scelta oppure foto ---------------------
+// Salvata solo su questo dispositivo (memoria del browser). La foto viene
+// ritagliata al centro e ridotta a 256px, così occupa pochi KB.
+const AV_COLORS=["#201c16","#9a5b36","#1f8a4c","#3a6ea5","#7b5ea7","#c2416b","#e5484d","#f5a623","#2a9d8f","#6b7280"];
+let AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}
+function saveAvatar(){try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){alert("Immagine troppo grande per essere salvata su questo dispositivo.")}}
+function inkOn(hex){const h=hex.replace("#","");const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>150?"#201c16":"#fff"}
+function paintAvatar(el,txt){
+  if(AVATAR.img){el.style.background=`center/cover no-repeat url("${AVATAR.img}")`;txt.style.visibility="hidden"}
+  else if(AVATAR.color){el.style.background=AVATAR.color;el.style.color=inkOn(AVATAR.color);txt.style.visibility=""}
+  else{el.style.background="";el.style.color="";txt.style.visibility=""}
+}
+function renderAvatarDlg(){
+  $("avPrevTxt").textContent=$("pavTxt").textContent;paintAvatar($("avPrev"),$("avPrevTxt"));
+  $("avSwatches").innerHTML=AV_COLORS.map(c=>`<button type="button" class="sw${!AVATAR.img&&(AVATAR.color||AV_COLORS[0])===c?" on":""}" data-c="${c}" style="background:${c}" aria-label="Colore ${c}"></button>`).join("");
+  $("avRemove").hidden=!AVATAR.img;
+}
+$("pav").addEventListener("click",()=>{renderAvatarDlg();try{$("avatarDlg").showModal()}catch(e){$("avatarDlg").setAttribute("open","")}});
+$("avSwatches").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;AVATAR.color=b.dataset.c;AVATAR.img="";saveAvatar();renderAvatarDlg();renderProfilo()});
+$("avPhoto").addEventListener("click",()=>$("avFile").click());
+$("avRemove").addEventListener("click",()=>{AVATAR.img="";saveAvatar();renderAvatarDlg();renderProfilo()});
+$("avDone").addEventListener("click",()=>$("avatarDlg").close());
+$("avFile").addEventListener("change",()=>{
+  const f=$("avFile").files&&$("avFile").files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const S=256,c=document.createElement("canvas");c.width=c.height=S;
+    const s=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-s)/2,sy=(im.naturalHeight-s)/2;
+    c.getContext("2d").drawImage(im,sx,sy,s,s,0,0,S,S);
+    AVATAR.img=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(url);$("avFile").value="";
+    saveAvatar();renderAvatarDlg();renderProfilo();
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);alert("Non riesco ad aprire questa immagine. Prova con una foto JPG o PNG.")};
+  im.src=url;
+});
+
+// --- Lezioni: storico degli argomenti trattati, per materia ----------------
+// Arriva da ClasseViva insieme al resto (sincronizzazione automatica). Le ore
+// consecutive della stessa materia nello stesso giorno con lo stesso argomento
+// vengono unite ("2 ore"). Con "Tutte" si vedono le ultime 3 per materia;
+// toccando una materia si apre il suo storico completo, diviso per mese.
+let lezSubj="",lezQuery="";
+function lessonsMerged(){
+  const L=(CV.lessons||[]).slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
+  const out=[];
+  for(const l of L){
+    const last=out[out.length-1];
+    if(last&&last.d===l.d&&last.m===l.m&&last.a===l.a&&Math.abs(l.h-last.hEnd)===1){last.hEnd=l.h;last.n++;continue}
+    out.push({...l,hEnd:l.h,n:1});
+  }
+  return out;
+}
+function lezRow(l,showSubj){
+  const ore=l.n>1?`${Math.min(l.h,l.hEnd)}ª–${Math.max(l.h,l.hEnd)}ª ora`:(l.h?`${l.h}ª ora`:"");
+  const arg=l.a?esc(l.a):`<em class="lezna">Argomento non indicato</em>`;
+  const sub=[showSubj?esc(l.m):"",l.t&&!/^lezione$/i.test(l.t)?esc(l.t):"",ore].filter(Boolean).join(" · ");
+  return `<div class="ev lez">${showSubj?subjIcon(l.m,"sicon sm"):`<i class="dot" style="background:${C[l.m]||"var(--mute)"}"></i>`}<div><strong>${arg}</strong><span>${sub}</span></div><div class="when">${fmt(l.d).replace(/^\S+ /,"")}</div></div>`;
+}
+function renderRegLez(){
+  const box=$("reg-lez");if(!box)return;
+  if(!CV.updated){box.innerHTML=`<p class="empty" style="margin-top:14px">Le lezioni compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`;return}
+  if(!Array.isArray(CV.lessons)){box.innerHTML=`<p class="empty" style="margin-top:14px">Lo storico delle lezioni arriverà con la prossima sincronizzazione con ClasseViva.</p>`;return}
+  const all=lessonsMerged();
+  if(!all.length){box.innerHTML=`<p class="empty" style="margin-top:14px">Nessuna lezione registrata finora.</p>`;return}
+  const by={};all.forEach(l=>{(by[l.m]=by[l.m]||[]).push(l)});
+  const subs=Object.keys(by).sort((a,b)=>a.localeCompare(b,"it"));
+  if(lezSubj&&!by[lezSubj])lezSubj="";
+  const q=lezQuery.trim().toLowerCase();
+  const chips=`<div class="chips lezchips"><button type="button" class="chip${!lezSubj?" on":""}" data-lezs="">Tutte</button>${subs.map(m=>`<button type="button" class="chip${lezSubj===m?" on":""}" data-lezs="${esc(m)}">${esc(m)}</button>`).join("")}</div>`;
+  const search=`<div class="srch" style="margin:12px 0 4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="lezQ" type="search" placeholder="Cerca un argomento…" value="${esc(lezQuery)}" autocomplete="off"></div>`;
+  let body="";
+  if(q){
+    const hits=all.filter(l=>(!lezSubj||l.m===lezSubj)&&(l.a.toLowerCase().includes(q)||l.m.toLowerCase().includes(q)));
+    body=hits.length?`<div class="up" style="margin-top:12px">${hits.slice(0,80).map(l=>lezRow(l,!lezSubj)).join("")}</div>`:`<p class="empty">Nessuna lezione trovata.</p>`;
+  }else if(!lezSubj){
+    body=subs.map(m=>{const ls=by[m];return `<div class="lezgrp"><div class="lezgrp-h">${subjIcon(m,"sicon sm")}<b>${esc(m)}</b><span>${ls.length} lezion${ls.length>1?"i":"e"}</span></div><div class="up">${ls.slice(0,3).map(l=>lezRow(l,false)).join("")}</div>${ls.length>3?`<button type="button" class="lezmore" data-lezs="${esc(m)}">Vedi tutte le ${ls.length} lezioni</button>`:""}</div>`}).join("");
+  }else{
+    const ls=by[lezSubj],months={};
+    ls.forEach(l=>{const k=l.d.slice(0,7);(months[k]=months[k]||[]).push(l)});
+    body=Object.keys(months).sort().reverse().map(k=>{const[y,mo]=k.split("-");return `<h2 class="lezmonth">${MESI_LONG[+mo-1]} ${y}</h2><div class="up">${months[k].map(l=>lezRow(l,false)).join("")}</div>`}).join("");
+  }
+  box.innerHTML=search+chips+body;
+}
+const MESI_LONG=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-lezs]");if(!b)return;
+  lezSubj=b.dataset.lezs;renderRegLez();
+  if(b.classList.contains("lezmore"))$("reg-lez").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.addEventListener("input",e=>{
+  if(e.target.id!=="lezQ")return;
+  lezQuery=e.target.value;const pos=e.target.selectionStart;renderRegLez();
+  const n=$("lezQ");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}
+});
 
 // --- Indicatore scorrevole (controlli segmentati e barra schede) -----------
 // Una "goccia" sotto il pulsante attivo che scivola verso il nuovo con una
