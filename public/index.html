@@ -2015,7 +2015,9 @@ var lezSubj="",lezQuery="";
 function lessonsMerged(){
   // nomi arrivati in maiuscolo da ClasseViva (es. "SUPPLENZA"): resi leggibili
   const norm=m=>/^SUPPLENZ/i.test(m)?"Supplenze":(m&&m===m.toUpperCase()?m[0]+m.slice(1).toLowerCase():m);
-  const L=(CV.lessons||[]).map(l=>({...l,m:norm(l.m)})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
+  // Storia e Filosofia hanno lo stesso docente: le separa il nome materia di ClasseViva
+  const split=l=>l.m==="Storia/Filosofia"&&l.sd?(/FILOSOF/i.test(l.sd)?"Filosofia":/STORIA/i.test(l.sd)?"Storia":l.m):l.m;
+  const L=(CV.lessons||[]).map(l=>({...l,m:norm(split(l))})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
   const out=[];
   for(const l of L){
     const last=out[out.length-1];
