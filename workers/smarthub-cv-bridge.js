@@ -23,7 +23,7 @@
 // (gli utenti dovranno rifare l'accesso).
 
 const OWNER_ID = "fd8fcc42-31d7-4ed6-b3cc-b5c217850a4d";
-const APP_ORIGIN = "https://xxvhub.edoardodimartinomusic.workers.dev";
+const APP_ORIGINS = ["https://xxvhub.pages.dev", "https://xxvhub.edoardodimartinomusic.workers.dev"];
 const GOOGLE_CLIENT_ID = "402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleusercontent.com";
 // sha256("xxv-admin|" + email in minuscolo) — valori inseriti solo nella versione pubblicata
 const ADMIN_EMAIL_HASHES = [/*__ADMIN_HASHES__*/];
@@ -152,8 +152,9 @@ async function verifyGoogle(idToken, nonce) {
 
 export default {
   async fetch(req, env) {
+    const reqOrigin = req.headers.get("origin") || "";
     const CORS = {
-      "access-control-allow-origin": APP_ORIGIN,
+      "access-control-allow-origin": APP_ORIGINS.includes(reqOrigin) ? reqOrigin : APP_ORIGINS[0],
       "access-control-allow-methods": "GET,PUT,POST,OPTIONS",
       "access-control-allow-headers": "x-hub-key, content-type",
       "access-control-max-age": "86400",

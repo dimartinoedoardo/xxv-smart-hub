@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+<script>
+// Trasloco su xxvhub.pages.dev: il vecchio indirizzo passa al nuovo l'accesso e le
+// impostazioni (nel frammento #, che non arriva a nessun server) e il nuovo li salva.
+(function(){
+  var OLD="xxvhub.edoardodimartinomusic.workers.dev",NEW="https://xxvhub.pages.dev";
+  try{
+    if(location.hostname===OLD){
+      var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^ssh-/.test(k)&&!/^ssh-(cv|gc)$/.test(k)){var v=localStorage.getItem(k);if(v&&v.length<30000)o[k]=v}}
+      var h=Object.keys(o).length?"#mig="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o))))):"";
+      location.replace(NEW+location.pathname+(h||location.hash));document.documentElement.style.display="none";
+    }else if(location.hash.indexOf("#mig=")===0){
+      var d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(5))))));
+      for(var k2 in d)if(/^ssh-/.test(k2)&&localStorage.getItem(k2)==null)localStorage.setItem(k2,d[k2]);
+      history.replaceState(null,"",location.pathname);
+    }
+  }catch(e){}
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1004,6 +1023,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
 <script>
 // ritorno dalla verifica Google del pannello admin: passa subito il risultato a /admin
+if(location.hostname==="xxvhub.edoardodimartinomusic.workers.dev")throw new Error("trasloco");
 if(/[#&]state=xadm(&|$)/.test(location.hash)){location.replace("/admin/"+location.hash);throw new Error("redirect admin")}
 {
 const C={"Storia/Filosofia":"#ea6ff0","Storia":"#ea6ff0","Filosofia":"#b56fef","Italiano":"#ec79b4","Scienze":"#a59bf5","Scienze motorie":"#c9c59a","Inglese":"#ef5a4e","Fisica":"#8fecf2","Disegno":"#f7f39a","Matematica":"#a8f08d","IRC":"#5fb85a","Informatica":"#ec7468","Educazione civica":"#f4b27a"};
