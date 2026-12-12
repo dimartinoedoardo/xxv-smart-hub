@@ -521,6 +521,16 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .secout b{font-size:16px;word-break:break-all;user-select:all;-webkit-user-select:all}
 .top .brand img,.top .brand b,.navbrand{cursor:pointer;-webkit-user-select:none;user-select:none}
 .top .brand img:active,.top .brand b:active,.navbrand:active{opacity:.6}
+
+/* telefono: barra schede che si rimpicciolisce mentre scorri in giù (come Safari) */
+@media (max-width:1023px){
+  nav{transition:max-width .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),border-radius .45s}
+  nav button{transition:color .35s cubic-bezier(.2,.9,.3,1),min-height .45s cubic-bezier(.2,.8,.2,1),font-size .3s ease,gap .45s}
+  nav button svg{transition:transform .45s cubic-bezier(.34,1.4,.5,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
+  nav.mini{max-width:280px;padding:4px;bottom:calc(6px + env(safe-area-inset-bottom));border-radius:26px}
+  nav.mini button{min-height:38px;font-size:0;gap:0;border-radius:22px}
+  nav.mini button svg{width:19px;height:19px}
+}
 /* accesso / creazione account */
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
@@ -550,28 +560,29 @@ dialog:focus,dialog:focus-visible{outline:none}
 .navfoot,.dlabel{display:none}
 @media (min-width:1024px){
   :root{--side:232px;--gut:24px;--pad:clamp(32px,3.6vw,64px)}
-  .wrap{max-width:none;margin:0 0 0 calc(var(--side) + var(--gut));padding:30px var(--pad) 56px;min-height:100vh}
+  .wrap{max-width:none;margin:0;padding:104px var(--pad) 56px;min-height:100vh}
   .wrap>section{max-width:1200px;margin-left:auto;margin-right:auto}
   .top{display:none}
   h1{font-size:40px;margin:0 0 4px}
   h2{font-size:20px}
-  /* barra laterale */
-  nav{top:var(--gut);bottom:var(--gut);left:var(--gut);right:auto;width:var(--side);max-width:none;margin:0;
-    display:flex;flex-direction:column;gap:2px;padding:18px 12px 14px;border-radius:28px;grid-template-columns:none}
-  .navbrand{display:flex!important;align-items:center;gap:10px;padding:4px 12px 18px;font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink)}
-  .navbrand img{width:32px;height:32px;border-radius:9px}
-  nav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:46px;padding:0 16px;
-    font-size:15px;border-radius:16px;width:100%;flex:none}
-  nav button svg{width:21px;height:21px;flex:none}
+  /* barra in alto, centrata: logo a sinistra, sezioni al centro, Settimana e Classroom a destra */
+  nav{top:16px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(1200px,calc(100% - 2*var(--pad)));max-width:none;margin:0;
+    display:flex;flex-direction:row;align-items:center;gap:2px;padding:6px;border-radius:999px;grid-template-columns:none}
+  .navbrand{display:flex!important;align-items:center;gap:10px;padding:0 18px 0 10px;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink);margin-right:auto;white-space:nowrap}
+  .navbrand img{width:28px;height:28px;border-radius:8px}
+  nav>button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;
+    font-size:14.5px;border-radius:999px;width:auto;flex:none}
+  nav>button svg{width:19px;height:19px;flex:none}
   nav button:hover:not([aria-current=true]){color:var(--ink)}
-  .navfoot{display:flex;flex-direction:column;gap:8px;margin-top:auto;order:99;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
-  .navfoot #settBtn{width:100%;height:46px;border-radius:16px;margin:0;padding:0 16px;justify-content:flex-start;gap:14px;background:transparent!important;
-    box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--mute);font:600 15px Archivo,system-ui,sans-serif;display:flex}
-  .navfoot #settBtn svg{width:21px;height:21px}
+  .navfoot{display:flex;flex-direction:row;align-items:center;gap:6px;margin-left:auto;order:99;padding:0 0 0 10px;border:0}
+  .navfoot #settBtn{width:auto;height:42px;border-radius:999px;margin:0;padding:0 14px;justify-content:center;gap:8px;background:transparent!important;
+    box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--mute);font:600 14.5px Archivo,system-ui,sans-serif;display:flex;align-items:center}
+  .navfoot #settBtn svg{width:19px;height:19px}
   .navfoot #settBtn:hover,.navfoot #settBtn.cur{color:var(--ink)}
-  .navfoot #settBtn.cur{background:var(--thumb-nav)!important}
+  .navfoot #settBtn.cur{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
   .navfoot .dlabel{display:inline}
-  .navfoot #sync{width:100%;min-height:40px;justify-content:center;font-size:13px}
+  .navfoot #sync{width:auto;min-height:36px;padding:0 14px;font-size:13px;white-space:nowrap}
+  @media (max-width:1180px){.navbrand b,.navfoot .dlabel{display:none}.navbrand{padding-right:8px}nav>button{padding:0 12px}}
   /* intestazioni pagina: titolo a sinistra, comandi della pagina a destra sulla stessa riga */
   #v-voti.on,#v-reg.on{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
   #v-voti.on>*,#v-reg.on>*{grid-column:1/-1}
@@ -589,14 +600,14 @@ dialog:focus,dialog:focus-visible{outline:none}
   /* due colonne: Oggi e Agenda */
   #v-oggi.on,#v-agenda.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);column-gap:clamp(28px,3vw,48px);align-items:start}
   #v-oggi.on>h1,#v-agenda.on>h1{grid-column:1/-1;margin-bottom:18px}
-  .dside{position:sticky;top:30px}
+  .dside{position:sticky;top:96px}
   .dside>h2:first-child,#v-agenda .dmain>h2:first-of-type{margin-top:0}
   #v-agenda .dmain{display:flex;flex-direction:column}
   #v-agenda #cvstat{order:9;margin-top:14px}
   #v-oggi .dmain>*:first-child{margin-top:0}
   /* Voti: media e materie a sinistra, ultimi voti a destra */
   #voti .vcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);column-gap:clamp(28px,3vw,48px);align-items:start;margin-top:22px}
-  #voti .vside{position:sticky;top:30px}
+  #voti .vside{position:sticky;top:96px}
   #voti .vside>h2,#voti .vmain>.avg{margin-top:0}
   #voti .subj,#voti .vside .up{display:grid;grid-template-columns:1fr;gap:8px}
   #reg-ass .up:has(>:nth-child(2)),#reg-note .up:has(>:nth-child(2)),#note:has(>:nth-child(2)),#consigli:has(>:nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -628,8 +639,8 @@ dialog:focus,dialog:focus-visible{outline:none}
   .pillnew span{display:inline}
   .pillnew{padding:0 14px 0 10px}
   #v-chat .pillsep,#cHist{display:none!important}
-  .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:30px;align-self:start;
-    height:calc(100vh - 2*var(--gut) - 36px);border-radius:28px;padding:18px 10px 10px;overflow:hidden;margin-top:0;position:sticky!important}
+  .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:96px;align-self:start;
+    height:calc(100vh - 130px);border-radius:28px;padding:18px 10px 10px;overflow:hidden;margin-top:0;position:sticky!important}
   .chatsideHead{display:flex;align-items:center;padding:0 12px 10px}
   .chatsideHead b{font-size:17px;font-weight:800;letter-spacing:-.01em}
   #chatSideList{display:flex;flex-direction:column;overflow-y:auto;min-height:0;flex:1;gap:2px;padding:0 2px}
@@ -637,7 +648,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   /* Settimana */
   #v-sett #grid{margin-top:22px!important}
   /* pagine di dettaglio: pannello accanto alla barra, contenuto centrato */
-  .sheet{left:calc(var(--side) + var(--gut))}
+  .sheet{left:0}
   .sheetbar,.sheetbody{max-width:960px;margin-left:auto;margin-right:auto;padding-left:var(--pad);padding-right:var(--pad);box-sizing:content-box}
   dialog{max-width:480px}
 }
@@ -2667,6 +2678,23 @@ function goHome(){document.querySelectorAll("dialog[open]").forEach(d=>{if(d.id!
 document.querySelector(".top .brand").addEventListener("click",e=>{if(e.target.closest("#settBtn"))return;if(e.target.closest("img,b"))goHome()});
 document.querySelector(".navbrand").addEventListener("click",goHome);
 document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}});
+
+// Telefono: scorrendo in giù la barra schede si rimpicciolisce, appena torni su si riallarga.
+(function(){
+  const nav=document.querySelector("nav"),mq=matchMedia("(max-width:1023px)");
+  let last=window.scrollY,acc=0;
+  const set=m=>{if(nav.classList.contains("mini")!==m)nav.classList.toggle("mini",m)};
+  window.addEventListener("scroll",()=>{
+    const y=window.scrollY,d=y-last;last=y;
+    if(!mq.matches){set(false);return}
+    if(y<40){set(false);acc=0;return}
+    acc=(Math.sign(d)===Math.sign(acc))?acc+d:d;
+    if(acc>18)set(true);else if(acc<-14)set(false);
+    if(window.innerHeight+y>=document.documentElement.scrollHeight-4)set(false); // in fondo alla pagina torna normale
+  },{passive:true});
+  nav.addEventListener("click",()=>set(false));
+  mq.addEventListener?mq.addEventListener("change",()=>set(false)):0;
+})();
 consentThenLogin();udPull(false);
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
