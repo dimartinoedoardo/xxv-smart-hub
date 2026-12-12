@@ -520,7 +520,9 @@ dialog:focus,dialog:focus-visible{outline:none}
   .chatsideHead{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 12px}
   .chatsideHead b{font-size:17px;font-weight:800;letter-spacing:-.01em}
   .chatsideHead .iconbtn{width:34px;height:34px}
-  #chatSideList{overflow-y:auto;min-height:0;flex:1;gap:6px;padding:0 2px}
+  #chatSideList{overflow-y:auto;min-height:0;flex:1;gap:6px;padding:0 2px;align-content:start;grid-auto-rows:max-content}
+  #chatSideList .chatRow strong{font-size:14px;line-height:1.3}
+  #chatSideList .chatRow span{font-size:12px}
   #chatSideList::-webkit-scrollbar-track{margin:10px 0}
   /* pagine di dettaglio: pannello accanto alla barra, non sopra */
   .sheet{left:calc(var(--side) + 2*var(--gut))}
