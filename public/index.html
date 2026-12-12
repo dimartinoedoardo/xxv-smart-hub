@@ -376,14 +376,6 @@ dialog form{background:none;padding:0}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:10px}
 .pweye svg{width:20px;height:20px}
 .pweye:active{transform:translateY(-50%) scale(.92)}
-/* pannello admin */
-.admindlg{width:min(560px,94vw);max-height:88vh;overflow-y:auto}
-.admkv{grid-template-columns:repeat(3,1fr);margin:6px 0 12px}
-.admkv .card b{font-size:24px}
-.admkv .card span{font-size:12px}
-.admga{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;color:var(--ink)}
-.admrow strong{font-size:15px}
-.admrow span{font-size:12.5px}
 
 /* avatar personalizzabile */
 .avatar{border:0;padding:0;position:relative;cursor:pointer;font-family:inherit;overflow:visible}
@@ -615,11 +607,6 @@ form .seg{background:var(--bg)}
     <button class="ghost" type="button" id="ckManage" style="width:100%">Gestisci cookie</button>
     <p class="note" id="ckStatus"></p>
 
-    <div id="adminBox" hidden>
-      <p class="lbl" style="margin-top:18px">Amministrazione</p>
-      <button class="ghost" type="button" id="adminOpen" style="width:100%">Apri pannello admin</button>
-    </div>
-
     <p class="lbl" style="margin-top:18px">Informazioni</p>
     <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
@@ -656,17 +643,6 @@ form .seg{background:var(--bg)}
     <button class="go" type="button" id="ckNo">Rifiuta</button>
     <button class="go" type="button" id="ckYes">Accetta</button>
   </div>
-</dialog>
-
-<dialog id="adminDlg" class="admindlg">
-  <h3>Amministrazione</h3>
-  <div id="admLogin">
-    <p>Inserisci la chiave amministratore (la stessa impostata sul server come HUB_KEY).</p>
-    <label>Chiave amministratore<input type="password" id="admKey" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
-    <div class="btns"><button class="go" type="button" id="admGo" style="grid-column:1/-1">Entra</button></div>
-  </div>
-  <div id="admBody" hidden></div>
-  <div class="btns"><button class="ghost" type="button" id="admClose" style="grid-column:1/-1">Chiudi</button></div>
 </dialog>
 
 <dialog id="dlg">
@@ -1354,7 +1330,6 @@ function renderProfilo(){
   $("cvRegForm").hidden=!!CV_USER_ID;
   $("cvRegDone").hidden=!CV_USER_ID;
   $("acctWho").textContent=CV_USER_ID?`Connesso come ${ls("ssh-cvuname")||"utente ClasseViva"}.`:"";
-  $("adminBox").hidden=!(CV_OWNER||ls("ssh-adminkey"));
   $("ckStatus").textContent=!GA_ID?"Google Analytics non è attivo: l'app usa solo la memoria del browser strettamente necessaria.":ls("ssh-consent")==="yes"?"Hai accettato i cookie di Google Analytics.":"Hai rifiutato i cookie di Google Analytics: nessun dato di utilizzo viene inviato.";
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
@@ -2225,35 +2200,6 @@ function consentThenLogin(){
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v]");if(b&&gaLoaded&&window.gtag)gtag("event","screen_view",{screen_name:b.dataset.v})});
 
 // --- Pannello amministratore -------------------------------------------------
-// Elenco degli account collegati e loro attività, letto dal ponte con la chiave
-// amministratore (HUB_KEY). Visibile solo sul dispositivo principale o dove la
-// chiave è già stata inserita. Le statistiche di traffico sono su Google Analytics.
-var CV_ADMIN="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/admin";
-var when=t=>{if(!t)return "—";const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
-async function adminLoad(key){
-  const body=$("admBody");body.hidden=false;body.innerHTML=`<p class="empty">Caricamento…</p>`;$("admLogin").hidden=true;
-  try{
-    const r=await fetch(CV_ADMIN,{headers:{"x-hub-key":key},cache:"no-store"});
-    if(r.status===401){ls("ssh-adminkey",null);$("admLogin").hidden=false;body.hidden=true;alert("Chiave amministratore non valida.");return}
-    if(!r.ok)throw new Error();
-    ls("ssh-adminkey",key);
-    const{users}=await r.json();
-    const now=Date.now(),D=86400000;
-    const reg=users.filter(u=>u.id!=="owner");
-    const act7=users.filter(u=>u.seen&&now-u.seen<7*D).length;
-    const syncDay=users.filter(u=>u.updated&&now-Date.parse(u.updated)<D).length;
-    const rows=users.slice().sort((a,b)=>(b.seen||0)-(a.seen||0)).map(u=>`<div class="ev admrow"><div><strong>${esc(u.cvUid||"—")}</strong><span>Registrato ${u.created?when(u.created):"—"} · Ultimo accesso ${when(u.seen)} · Sincronizzato ${u.updated?when(Date.parse(u.updated)):"—"}</span></div></div>`).join("");
-    body.innerHTML=`<div class="kv admkv"><div class="card"><b>${reg.length}</b><span>Account registrati</span></div><div class="card"><b>${act7}</b><span>Attivi negli ultimi 7 giorni</span></div><div class="card"><b>${syncDay}</b><span>Sincronizzati nelle ultime 24 ore</span></div></div>
-      <a class="ghost admga" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener">Apri Google Analytics${GA_ID?"":" (non ancora configurato)"}</a>
-      <h2 class="lezmonth">Account collegati</h2><div class="up">${rows||'<p class="empty">Nessun account.</p>'}</div>`;
-  }catch(e){body.innerHTML=`<p class="empty">Non riesco a caricare i dati in questo momento.</p>`}
-}
-$("adminOpen").addEventListener("click",()=>{
-  try{$("adminDlg").showModal()}catch(e){$("adminDlg").setAttribute("open","")}
-  const k=ls("ssh-adminkey");if(k)adminLoad(k);else{$("admLogin").hidden=false;$("admBody").hidden=true}
-});
-$("admGo").addEventListener("click",()=>{const k=$("admKey").value.trim();if(!k)return;$("admKey").value="";adminLoad(k)});
-$("admClose").addEventListener("click",()=>$("adminDlg").close());
 cvFromHash();
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
 paintSync();sync(false);render();renderChat();
