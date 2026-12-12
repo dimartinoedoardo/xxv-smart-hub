@@ -757,6 +757,21 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .ev:has(>.star)>span:empty{display:none}
 .ev.starred{box-shadow:inset 3px 0 0 #f5a623}
 .mcchip.star::before{content:"★ ";color:#c98500}
+.es{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 16px 36px;max-width:440px;margin:6px auto 0;min-height:min(56vh,520px);box-sizing:border-box}
+.es.sm{min-height:0;padding:26px 12px 20px}
+.esart{width:168px;height:168px;margin-bottom:20px;overflow:visible}
+.es.sm .esart{width:116px;height:116px;margin-bottom:14px}
+.es h3{margin:0 0 6px;font-size:23px;font-weight:800;letter-spacing:-.015em;color:var(--ink)}
+.es.sm h3{font-size:18px}
+.es p{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:36ch}
+.es .ghost{margin-top:18px;width:auto;min-height:40px;padding:0 20px;border-radius:20px}
+.esring{transform-origin:80px 80px;animation:esspin 60s linear infinite}
+.escore{transform-origin:80px 80px;animation:esbreath 5s ease-in-out infinite}
+.esdot{animation:esfloat 5s ease-in-out infinite}.esdot.d2{animation-delay:-1.2s;animation-duration:6s}.esdot.d3{animation-delay:-2.4s;animation-duration:5.5s}.esdot.d4{animation-delay:-3.1s;animation-duration:6.5s}
+@keyframes esspin{to{transform:rotate(360deg)}}
+@keyframes esbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes esfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.esring,.escore,.esdot{animation:none}}
 .prprev{margin:14px 0 2px;height:240px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:18px;padding:14px}
 .prprev img{max-width:100%;max-height:100%;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.16)}
 #printSheet{display:none}
@@ -893,6 +908,9 @@ dialog:focus,dialog:focus-visible{outline:none}
   .pcol>.sect+.lbl{margin-top:0!important}
   .donly{display:block}
   .monly{display:none}
+  .es:not(.sm) .esart{width:200px;height:200px;margin-bottom:24px}
+  .es:not(.sm) h3{font-size:28px}
+  .es:not(.sm) p{font-size:16px}
   .pinfo{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
   .pinfo>.lbl{margin:0 0 12px}
   .pinfogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3vw,48px);align-items:start}
@@ -1824,10 +1842,10 @@ function avgBrief(a,rows){
 }
 function renderVoti(){
   const ALLG=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
-  if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=`<p class="empty">Collega Classroom dal pulsante in alto, o accedi con ClasseViva, per vedere i voti.</p>`;return}
-  if(!ALLG.length){$("voti").innerHTML=`<p class="empty">Nessun voto per ora.</p>`;return}
+  if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=emptyState("grade","Ancora nessun voto","Collega Classroom dal pulsante in alto o accedi con ClasseViva: i voti arrivano da soli, con medie e andamento.");return}
+  if(!ALLG.length){$("voti").innerHTML=emptyState("grade","Nessun voto per ora","Appena arriva il primo voto, qui trovi la media generale, le materie e l'andamento nel tempo.");return}
   const{G,by}=getGradesBySubject();
-  if(!G.length){$("voti").innerHTML=termSegHTML()+`<p class="empty" style="margin-top:14px">Nessun voto in questo periodo.</p>`;return}
+  if(!G.length){$("voti").innerHTML=termSegHTML()+emptyState("grade","Nessun voto in questo periodo","Prova l'altro periodo oppure «Tutto l'anno».");return}
   const f=x=>x.toFixed(2).replace(".",",");
   let rows=Object.entries(by).map(([m,a])=>[m,avg(a),a.length,trendOf(a)]).sort((a,b)=>a[1]-b[1]);
   const all=avg(rows.map(r=>({v:r[1]})));
@@ -1846,8 +1864,8 @@ function renderVoti(){
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
     return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b style="color:${gcol(a)}">${f(a)}${t?` <span class="trend ${t[1]}" title="${t[2]}">${t[0]}</span>`:""}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
-    </div>`}).join(""):`<p class="empty">${fsCount("voti")?"Nessuna materia con questi filtri.":"Nessuna materia trovata."}</p>`}</div>
-  </div><div class="vside"><h2>${fsCount("voti")?`Voti filtrati <span class="src">· ${lastAll.length}</span>`:"Ultimi voti"}</h2><div class="up">${lastF.length?lastF.map((g,i)=>gradeCard(g,true,i)).join(""):`<p class="empty">Nessun voto trovato.</p>`}</div></div></div>`;
+    </div>`}).join(""):emptyState("filter",fsCount("voti")?"Nessuna materia con questi filtri":"Nessuna materia trovata",votiQuery?"Controlla cosa hai scritto nella ricerca.":"",{sm:1,reset:fsCount("voti")?"voti":""})}</div>
+  </div><div class="vside"><h2>${fsCount("voti")?`Voti filtrati <span class="src">· ${lastAll.length}</span>`:"Ultimi voti"}</h2><div class="up">${lastF.length?lastF.map((g,i)=>gradeCard(g,true,i)).join(""):emptyState("filter","Nessun voto trovato",fsCount("voti")?"Nessun voto corrisponde ai filtri scelti.":"",{sm:1,reset:fsCount("voti")?"voti":""})}</div></div></div>`;
   // Le barre partono da zero e "crescono" fino al loro valore: tocco più vivo,
   // ma senza farlo se l'utente preferisce meno movimento sullo schermo.
   if(!reduced()){
@@ -1871,7 +1889,7 @@ function renderVoti(){
 function renderConsigli(){
   const box=$("consigli");if(!box)return;
   const{G,by}=getGradesBySubject();
-  if(!G.length){box.innerHTML=`<p class="empty">${votiTerm==="ALL"?"Appena ci saranno dei voti, qui trovi consigli su cosa ripassare.":"Nessun voto in questo periodo."}</p>`;return}
+  if(!G.length){box.innerHTML=emptyState("bulb",votiTerm==="ALL"?"Ancora niente da consigliare":"Nessun voto in questo periodo",votiTerm==="ALL"?"Appena ci saranno dei voti, qui trovi consigli su cosa ripassare e su cosa stai andando forte.":"Prova l'altro periodo oppure «Tutto l'anno».");return}
   const rows=Object.entries(by).map(([m,a])=>({m,avg:avg(a),n:a.length,tr:trendOf(a)}));
   const cards=[];
   const weak=rows.filter(r=>r.avg<6).sort((a,b)=>a.avg-b.avg);
@@ -1923,7 +1941,7 @@ function renderNotes(){
   const okS=m=>!CF.subj.length||CF.subj.includes(m||"Senza materia");
   const hwList=CF.src.length&&!CF.src.includes("me")?[]:HW.filter(n=>okS(n.m)&&(CF.stato==="any"||(CF.stato==="done")===!!n.done));
   const syncList=(CF.src.length&&!CF.src.includes("sync"))||CF.stato==="done"?[]:synced.filter(e=>okS(e.m));
-  if(!hwList.length&&!syncList.length){box.innerHTML=`<p class="empty">${HW.length||synced.length?"Nessun compito con questi filtri.":"Nessun compito per ora. Aggiungine uno a voce, o aspetta che arrivi da Classroom/ClasseViva."}</p>`;return}
+  if(!hwList.length&&!syncList.length){box.innerHTML=fsCount("comp")&&(HW.length||synced.length)?emptyState("filter","Nessun compito con questi filtri","",{sm:1,reset:"comp"}):emptyState("check","Tutto in pari","Nessun compito da fare. Quelli di Classroom e ClasseViva arrivano da soli; quelli dati a voce aggiungili qui sopra.",{sm:1});return}
   const due=(a,b)=>(a.d||"9999").localeCompare(b.d||"9999");
   const manual=[...hwList].sort((a,b)=>(a.done===b.done?0:a.done?1:-1)||(CF.sort==="due"?due(a,b):b.id.localeCompare(a.id)))
     .map(n=>`<div class="nt${n.done?" done":""}" style="border-left:4px solid ${n.m&&C[n.m]?C[n.m]:"var(--line)"}"><button class="x" type="button" data-delnote="${esc(n.id)}" aria-label="Elimina">×</button><time>${n.d?fmt(n.d):"senza data"}${n.m?" · "+esc(n.m):""}</time><label style="display:flex;gap:10px;align-items:flex-start;margin-top:2px;cursor:pointer"><input type="checkbox" data-donehw="${esc(n.id)}" ${n.done?"checked":""} style="min-height:auto;width:20px;height:20px;margin-top:2px;flex-shrink:0"><p style="margin:0">${esc(n.b)}</p></label></div>`).join("");
@@ -2474,7 +2492,7 @@ function attendanceStats(){
 }
 function renderRegAss(){
   const box=$("reg-ass");if(!box)return;
-  if(!CV.updated){box.innerHTML=`<p class="empty" style="margin-top:14px">Le assenze compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`;return}
+  if(!CV.updated){box.innerHTML=emptyState("sync","Assenze in arrivo","Compariranno qui dopo la prima sincronizzazione con ClasseViva, insieme alla percentuale di frequenza e al calendario.");return}
   const stats=attendanceStats(),pct=stats.pct;
   // Il limite di legge è un terzo di assenze (pct minima ≈0,667): verde finché
   // si è lontani da quel limite, arancione solo quando ci si avvicina davvero.
@@ -2507,7 +2525,7 @@ function renderRegAss(){
     <div class="adv ${nWarn?"warn":"good"}"><i></i><div><strong>Come va</strong><span>${esc(advice)}</span></div></div>
     <div style="margin-top:18px">${termSegHTML()}</div>
     <div class="lhd" style="margin-top:10px"><h2>Elenco <span class="src">· ${filtered.length}${filtered.length!==inTerm.length?" di "+inTerm.length:""}</span></h2>${fbtnHTML("ass")}</div>
-    <div class="up">${filtered.length?filtered.map(a=>absRow(a)).join(""):`<p class="empty">Nessuna assenza ${fsCount("ass")?"con questi filtri":"in questo periodo"}.</p>`}</div>
+    <div class="up">${filtered.length?filtered.map(a=>absRow(a)).join(""):(fsCount("ass")?emptyState("filter","Nessuna assenza con questi filtri","",{sm:1,reset:"ass"}):emptyState("shield","Nessuna assenza in questo periodo","Presenza perfetta.",{sm:1,good:1}))}</div>
     </div><div class="aside">
     <h2 style="margin-top:22px">Calendario</h2>
     <div class="calkey"><span><i style="background:#30a46c"></i>presente</span><span><i style="background:var(--red)"></i>assenza</span><span><i style="background:#f5a623"></i>ritardo/uscita</span></div>
@@ -2516,15 +2534,15 @@ function renderRegAss(){
 function renderRegCirc(){
   const box=$("reg-circ");if(!box)return;
   const list=(CV.notices||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
-  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Le circolari compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`:
-    !list.length?`<p class="empty" style="margin-top:14px">Nessuna circolare per ora.</p>`:
+  box.innerHTML=!CV.updated?emptyState("sync","Circolari in arrivo","Compariranno qui dopo la prima sincronizzazione con ClasseViva."):
+    !list.length?emptyState("bell","Nessuna circolare","Quando la scuola pubblica una circolare, la trovi qui."):
     `<div class="up" style="margin-top:14px">${list.map(c=>`<div class="ev"><i class="dot" style="background:var(--accent)"></i><div><strong>${esc(c.title||"Circolare")}</strong><span>${c.cat?esc(c.cat):""}</span></div><div class="when">${fmt(c.d)}</div></div>`).join("")}</div>`;
 }
 function renderRegNote(){
   const box=$("reg-note");if(!box)return;
   const list=(CV.notes||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
-  box.innerHTML=!CV.updated?`<p class="empty" style="margin-top:14px">Le note compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`:
-    !list.length?`<p class="empty" style="margin-top:14px">Nessuna nota disciplinare. 🎉</p>`:
+  box.innerHTML=!CV.updated?emptyState("sync","Note in arrivo","Compariranno qui dopo la prima sincronizzazione con ClasseViva."):
+    !list.length?emptyState("shield","Nessuna nota disciplinare","Registro pulito: nessuna nota a tuo nome. Continua così.",{good:1}):
     `<div class="up" style="margin-top:14px">${list.map(n=>`<div class="ev"><i class="dot" style="background:var(--red)"></i><div><strong>${esc(n.k||"Nota")}</strong><span>${esc(n.n||"")}${n.author?" · "+esc(n.author):""}</span></div><div class="when">${fmt(n.d)}</div></div>`).join("")}</div>`;
 }
 function renderReg(){
@@ -2800,10 +2818,10 @@ function lezRow(l,showSubj){
 }
 function renderRegLez(){
   const box=$("reg-lez");if(!box)return;
-  if(!CV.updated){box.innerHTML=`<p class="empty" style="margin-top:14px">Le lezioni compariranno qui dopo la prima sincronizzazione con ClasseViva.</p>`;return}
-  if(!Array.isArray(CV.lessons)){box.innerHTML=`<p class="empty" style="margin-top:14px">Lo storico delle lezioni arriverà con la prossima sincronizzazione con ClasseViva.</p>`;return}
+  if(!CV.updated){box.innerHTML=emptyState("sync","Lezioni in arrivo","Gli argomenti spiegati in classe compariranno qui dopo la prima sincronizzazione con ClasseViva.");return}
+  if(!Array.isArray(CV.lessons)){box.innerHTML=emptyState("sync","Lezioni in arrivo","Lo storico delle lezioni arriverà con la prossima sincronizzazione con ClasseViva.");return}
   const all=lessonsMerged();
-  if(!all.length){box.innerHTML=`<p class="empty" style="margin-top:14px">Nessuna lezione registrata finora.</p>`;return}
+  if(!all.length){box.innerHTML=emptyState("book","Nessuna lezione registrata","Appena i prof firmano le lezioni su ClasseViva, qui trovi gli argomenti spiegati, divisi per materia.");return}
   const by={};all.forEach(l=>{(by[l.m]=by[l.m]||[]).push(l)});
   const subs=Object.keys(by).sort((a,b)=>a.localeCompare(b,"it"));
   if(lezSubj&&!by[lezSubj])lezSubj="";
@@ -2813,7 +2831,7 @@ function renderRegLez(){
   let body="";
   if(q){
     const hits=all.filter(l=>(!lezSubj||l.m===lezSubj)&&(l.a.toLowerCase().includes(q)||l.m.toLowerCase().includes(q)));
-    body=hits.length?`<div class="up" style="margin-top:12px">${hits.slice(0,80).map(l=>lezRow(l,!lezSubj)).join("")}</div>`:`<p class="empty">Nessuna lezione trovata.</p>`;
+    body=hits.length?`<div class="up" style="margin-top:12px">${hits.slice(0,80).map(l=>lezRow(l,!lezSubj)).join("")}</div>`:emptyState("filter","Nessuna lezione trovata","Prova con un'altra parola o un'altra materia.",{sm:1});
   }else if(!lezSubj){
     body=subs.map(m=>{const ls=by[m];return `<div class="lezgrp"><div class="lezgrp-h">${subjIcon(m,"sicon sm")}<b>${esc(m)}</b><span>${ls.length} lezion${ls.length>1?"i":"e"}</span></div><div class="up">${ls.slice(0,3).map(l=>lezRow(l,false)).join("")}</div>${ls.length>3?`<button type="button" class="lezmore" data-lezs="${esc(m)}">Vedi tutte le ${ls.length} lezioni</button>`:""}</div>`}).join("");
   }else{
@@ -3219,6 +3237,34 @@ $("wkSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   document.querySelectorAll("#wkSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
   const cal=b.dataset.w==="cal";$("wkCal").hidden=!cal;$("wkOrario").hidden=cal;$("wkPrint").hidden=cal;
   if(cal)calRender(0);else renderWeek()});
+// --- Stati vuoti: illustrazione animata + titolo + spiegazione -------------
+function emptyState(kind,title,text,o){
+  o=o||{};
+  const IC={
+    shield:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="m8.6 12 2.4 2.4 4.4-4.6"/>',
+    sync:'<path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="M12 10.5V15m-2-2 2 2 2-2"/>',
+    grade:'<path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/>',
+    check:'<path d="M9 3.5h6v3H9z"/><path d="M8 5H6.5a1 1 0 0 0-1 1v13.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H16"/><path d="m9 13.5 2 2 4-4"/>',
+    cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.6"/>',
+    book:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+    filter:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    bulb:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9v.2h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/>'};
+  const core=o.good?"#1f8a4c":"var(--ink)";
+  const art=`<svg class="esart" viewBox="0 0 160 160" aria-hidden="true">
+    <circle class="esring" cx="80" cy="80" r="74" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round"/>
+    <circle cx="80" cy="80" r="56" fill="var(--chip)"/>
+    <g class="escore"><circle cx="80" cy="80" r="34" fill="${core}"/>
+    <g transform="translate(56 56) scale(2)" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[kind]||IC.filter}</g></g>
+    <circle class="esdot" cx="22" cy="54" r="6" fill="#f5a623"/>
+    <circle class="esdot d2" cx="136" cy="40" r="4.5" fill="#a99cf5"/>
+    <circle class="esdot d3" cx="132" cy="122" r="7" fill="#7fda93"/>
+    <circle class="esdot d4" cx="34" cy="128" r="3.5" fill="#e5484d"/>
+  </svg>`;
+  return `<div class="es${o.sm?" sm":""}">${art}<h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:""}${o.reset?`<button type="button" class="ghost" data-fsreset="${o.reset}">Azzera i filtri</button>`:""}</div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fsreset]");if(!b)return;fsKey=b.dataset.fsreset;delete FS[fsKey];fsApply()});
+
 // --- Filtra e ordina: un'unica finestra, usata da Agenda, Voti, Assenze e Compiti ---
 function fsSubjOpts(list){return [...new Set(list.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it")).map(m=>[m,m,C[m]])}
 function fsSpec(k){
@@ -3278,7 +3324,7 @@ function renderAgendaList(){
   const tst=(a,b)=>(isTest(a.k)?0:1)-(isTest(b.k)?0:1);
   const ttl={next:"Prossimi",week:"Prossimi 7 giorni",past:"Passati",all:"Tutti"}[F.when];
   $("agTitle").innerHTML=`${ttl}${fsCount("agenda")?` <span class="src">· ${L.length}</span>`:""}`;
-  if(!L.length){$("all").innerHTML=`<p class="empty">${fsCount("agenda")?"Niente con questi filtri.":"Ancora niente."}</p>`;return}
+  if(!L.length){$("all").innerHTML=fsCount("agenda")?emptyState("filter","Niente con questi filtri","",{sm:1,reset:"agenda"}):emptyState("cal","Agenda libera","Nessuna verifica, interrogazione o compito in arrivo. Aggiungili da «Aggiungi», oppure arriveranno da Classroom e ClasseViva.");return}
   if(F.sort==="date"){
     L.sort((a,b)=>byD(a,b)||(isStar(b.id)-isStar(a.id))||tst(a,b));
     const map=new Map();L.forEach(e=>{if(!map.has(e.d))map.set(e.d,[]);map.get(e.d).push(e)});
