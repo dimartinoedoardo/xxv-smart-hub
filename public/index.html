@@ -563,11 +563,6 @@ form .seg{background:var(--bg)}
     </div>
     <button class="ghost" type="button" id="syncAll" style="width:100%;margin-top:8px">↻ Aggiorna tutto ora</button>
 
-    <div id="cvSyncUrlBox">
-      <p class="lbl" style="margin-top:18px">Sveglia sincronizzazione ClasseViva</p>
-      <input type="url" id="cvSyncUrl" placeholder="https://..." style="width:100%" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <p class="note">Indirizzo di aggiornamento automatico: quando è impostato, XXV Hub aggiorna ClasseViva in background ogni volta che apri l'app.</p>
-    </div>
 
     <p class="lbl" style="margin-top:18px">Il tuo ClasseViva</p>
     <div id="cvRegForm">
@@ -726,6 +721,8 @@ form .seg{background:var(--bg)}
 </div>
 
 <script>
+// ritorno dalla verifica Google del pannello admin: passa subito il risultato a /admin
+if(/[#&]state=xadm(&|$)/.test(location.hash)){location.replace("/admin/"+location.hash);throw new Error("redirect admin")}
 {
 const C={"Storia/Filosofia":"#ea6ff0","Storia":"#ea6ff0","Filosofia":"#b56fef","Italiano":"#ec79b4","Scienze":"#a59bf5","Scienze motorie":"#c9c59a","Inglese":"#ef5a4e","Fisica":"#8fecf2","Disegno":"#f7f39a","Matematica":"#a8f08d","IRC":"#5fb85a","Informatica":"#ec7468","Educazione civica":"#f4b27a"};
 // Una piccola iconcina per materia, stesso stile lineare delle altre icone
@@ -843,17 +840,10 @@ const subjOfItem=(courseName,title)=>splitCombinedSubj(courseName,title);
 // assegnazioni manuali Storia/Filosofia, non deve essere univoco nel mondo).
 function hashId(str){let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return "cv"+(h>>>0).toString(36)}
 let CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};try{CV=JSON.parse(ls("ssh-cv")||"null")||CV}catch(e){}
-// "Proprietario": questo è il dispositivo originale di Edoardo, riconosciuto
-// una volta sola (da dati/impostazioni già presenti prima di questo
-// aggiornamento) e poi ricordato. Un dispositivo nuovo (di un amico) non lo
-// è mai, quindi non eredita mai i dati di nessun altro appena apre il link.
-let CV_OWNER=ls("ssh-cv-owner");
-if(CV_OWNER===null){
-  CV_OWNER=!!(ls("ssh-cvsyncurl")||CV.updated);
-  ls("ssh-cv-owner",CV_OWNER?"1":"0");
-}else{
-  CV_OWNER=CV_OWNER==="1";
-}
+// Il vecchio "dispositivo proprietario" non esiste più: ogni dispositivo accede
+// con il proprio account (credenziali ClasseViva). Ripulisce i residui vecchi,
+// tra cui l'indirizzo di sync che conteneva la chiave del server.
+try{localStorage.removeItem("ssh-cvsyncurl");localStorage.removeItem("ssh-cv-owner");localStorage.removeItem("ssh-adminkey")}catch(e){}
 let GC={events:[],grades:[],updated:null};try{GC=JSON.parse(ls("ssh-gc")||"null")||GC}catch(e){}
 let syncState=GC.updated?"ok":"off",syncMsg="";
 // Materia scelta a mano dall'utente per un singolo voto/compito del corso
@@ -955,34 +945,12 @@ const ALL=()=>E.concat((GC.events||[]).filter(e=>!e.done)).concat(CV.events||[])
 // Vecchio canale via hash: resta per compatibilità, ma su iPhone l'app aggiunta
 // alla Home e Safari hanno due "memorie" separate, quindi i dati arrivano
 // soprattutto dal ponte su Cloudflare (cvSync, sotto) che li legge dalla rete.
-function cvFromHash(){
-  const m=location.hash.match(/[#&]cv=([^&]+)/);
-  if(!m)return false;
-  try{
-    const bin=atob(decodeURIComponent(m[1]));
-    const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
-    const data=JSON.parse(new TextDecoder("utf-8").decode(bytes));
-    CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],lessons:Array.isArray(data.lessons)?data.lessons:undefined,updated:data.updated||new Date().toISOString()};
-    reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
-  }catch(e){}
-  history.replaceState(null,"",location.pathname);
-  return true;
-}
 // Ponte Cloudflare: legge i dati ClasseViva via rete (funziona sia da Safari
 // che dalla web app installata in Home, perché non dipende da localStorage condiviso)
 const CV_BRIDGE="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/cv";
 const CV_REGISTER="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/register";
 const CV_SYNC_USER="https://xxv-cv-sync.edoardodimartinomusic.workers.dev/sync-user";
-// Id fisso (non segreto) dell'account originale di Edoardo sul ponte: stesso
-// valore usato lato server. Non è un segreto — serve solo a instradare la
-// richiesta ai dati giusti; a proteggere la scrittura resta la chiave HUB_KEY.
-const CV_OWNER_ID="fd8fcc42-31d7-4ed6-b3cc-b5c217850a4d";
 let cvSyncing=false;
-// URL del "worker di risveglio" (facoltativo, impostato da Profilo): se presente,
-// lo chiamiamo ad ogni apertura dell'app così la sincronizzazione con ClasseViva
-// avviene da sola in background, lato server, senza bisogno del telefono.
-// Riguarda solo il dispositivo originale di Edoardo (vedi CV_OWNER sopra).
-let CV_SYNC_URL=ls("ssh-cvsyncurl")||"";
 // Multi-utente: se questo dispositivo ha collegato un proprio account
 // ClasseViva (diverso da quello originale di Edoardo), questo id individua
 // la sua area dati separata sul ponte, e basta da solo a far partire il sync
@@ -992,19 +960,15 @@ let CV_USER_ID=ls("ssh-cvuserid")||"";
 // Edoardo né già registrato, non c'è nessuna identità da usare (torna null) e
 // l'app mostra la schermata di accesso invece di leggere/scrivere dati di
 // qualcun altro per sbaglio.
-const cvIdentity=()=>CV_USER_ID?CV_USER_ID:(CV_OWNER?CV_OWNER_ID:null);
+const cvIdentity=()=>CV_USER_ID||null;
 const cvBridgeUrl=()=>{const id=cvIdentity();return id?CV_BRIDGE+"?user="+encodeURIComponent(id):null};
 let cvWokenAt=0;
 function cvWake(){
   const now=Date.now();
   if(now-cvWokenAt<5*60*1000)return; // non più di una volta ogni 5 minuti
-  if(CV_OWNER&&CV_SYNC_URL){
+  if(CV_USER_ID){
     cvWokenAt=now;
-    fetch(CV_SYNC_URL,{mode:"no-cors",cache:"no-store"}).catch(()=>{});
-    setTimeout(cvSync,5000); // dà tempo al worker di finire, poi ricontrolla il ponte
-  }else if(CV_USER_ID){
-    cvWokenAt=now;
-    fetch(CV_SYNC_USER+"?id="+encodeURIComponent(CV_USER_ID),{mode:"no-cors",cache:"no-store"}).catch(()=>{});
+    fetch(CV_SYNC_USER+"?id="+encodeURIComponent(CV_USER_ID),{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"}).catch(()=>{});
     setTimeout(cvSync,5000);
   }
 }
@@ -1014,7 +978,7 @@ async function cvSync(){
   if(!url)return; // nessuna identità: niente da leggere finché non si collega un account
   cvSyncing=true;
   try{
-    const r=await fetch(url,{cache:"no-store"});
+    const r=await fetch(url,{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"});
     if(!r.ok)return;
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
@@ -1333,8 +1297,6 @@ function renderProfilo(){
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
   $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
   $("pentEnd").value=PENT_END;$("pentEndBtn").textContent=fmt(PENT_END);$("pentEndBtn").classList.remove("placeholder");
-  $("cvSyncUrl").value=CV_SYNC_URL;
-  $("cvSyncUrlBox").hidden=!CV_OWNER; // riguarda solo il dispositivo originale di Edoardo
   $("cvRegForm").hidden=!!CV_USER_ID;
   $("cvRegDone").hidden=!CV_USER_ID;
   $("acctWho").textContent=CV_USER_ID?`Connesso come ${ls("ssh-cvuname")||"utente ClasseViva"}.`:"";
@@ -1559,10 +1521,6 @@ $("pentEndBtn").addEventListener("click",()=>openDatePicker("pentEndBtn","pentEn
   renderReg();
 }));
 $("n_dBtn").addEventListener("click",()=>openDatePicker("n_dBtn","n_d",true));
-$("cvSyncUrl").addEventListener("change",()=>{
-  CV_SYNC_URL=$("cvSyncUrl").value.trim();ls("ssh-cvsyncurl",CV_SYNC_URL);
-  if(CV_SYNC_URL){cvWokenAt=0;cvWake()} // provala subito, così si vede se funziona
-});
 
 $("editNameBtn").addEventListener("click",()=>{
   $("editNameInput").value=PROFILE.name||"";
@@ -1970,7 +1928,7 @@ $("cvRegOff").addEventListener("click",()=>{
 // Edoardo, non già collegato) la vede subito all'apertura e non può chiuderla
 // senza prima collegare un account ClasseViva — niente dati mostrati "alla
 // cieca" prima che l'identità sia nota.
-function cvLoginNeeded(){return !CV_OWNER&&!CV_USER_ID}
+function cvLoginNeeded(){return !CV_USER_ID}
 function cvShowLoginIfNeeded(){
   if(cvLoginNeeded()&&!$("cvLoginDlg").open){try{$("cvLoginDlg").showModal()}catch(e){$("cvLoginDlg").setAttribute("open","")}}
 }
@@ -2144,7 +2102,7 @@ function udPush(){
 async function udPull(isLogin){
   if(!CV_USER_ID)return;
   try{
-    const r=await fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{cache:"no-store"});
+    const r=await fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"});
     if(!r.ok)return;
     const d=await r.json();
     const localTs=+(ls("ssh-udts")||0);
@@ -2210,7 +2168,6 @@ function consentThenLogin(){
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v]");if(b&&gaLoaded&&window.gtag)gtag("event","screen_view",{screen_name:b.dataset.v})});
 
 // --- Pannello amministratore -------------------------------------------------
-cvFromHash();
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
 paintSync();sync(false);render();renderChat();
 consentThenLogin();udPull(false);

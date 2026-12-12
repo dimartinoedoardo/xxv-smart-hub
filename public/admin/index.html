@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <title>XXV Hub · Amministrazione</title>
 <link rel="icon" href="/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,21 +23,23 @@ h1{font-weight:800;font-size:clamp(30px,6vw,40px);line-height:1.05;letter-spacin
 .sub{color:var(--mute);margin:0 0 24px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:440px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 14px}
-input,select{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:14px;padding:13px 14px;outline:none}
-input,select{transition:border-color .35s cubic-bezier(.2,.8,.2,1),box-shadow .45s cubic-bezier(.2,.8,.2,1)}
-input:focus,select:focus{border-color:color-mix(in srgb,var(--ink) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),inset 0 1px 10px color-mix(in srgb,var(--ink) 9%,transparent),inset 0 0 22px color-mix(in srgb,var(--ink) 5%,transparent);animation:fieldGlow 2.6s ease-in-out .45s infinite alternate}
+input{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:14px;padding:13px 14px;outline:none}
+input{transition:border-color .35s cubic-bezier(.2,.8,.2,1),box-shadow .45s cubic-bezier(.2,.8,.2,1)}
+input:focus{border-color:color-mix(in srgb,var(--ink) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),inset 0 1px 10px color-mix(in srgb,var(--ink) 9%,transparent),inset 0 0 22px color-mix(in srgb,var(--ink) 5%,transparent);animation:fieldGlow 2.6s ease-in-out .45s infinite alternate}
 @keyframes fieldGlow{to{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent),inset 0 1px 14px color-mix(in srgb,var(--ink) 12%,transparent),inset 0 0 30px color-mix(in srgb,var(--ink) 8%,transparent)}}
-@media (prefers-reduced-motion:reduce){input,select{transition:none}input:focus,select:focus{animation:none}}
+@media (prefers-reduced-motion:reduce){input{transition:none}input:focus{animation:none}}
 .pw{position:relative}.pw input{padding-right:48px}
 .eye{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border:0;background:none;color:var(--mute);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .eye svg{width:20px;height:20px}
-button.go,a.go,button.ghost{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:14px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+button.go,a.go,button.ghost{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:14px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
 button.go,a.go{background:var(--ink);color:var(--bg);border:0}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button:disabled{opacity:.5}
 button.go:active,button.ghost:active{transform:scale(.98)}
+.gicon{width:18px;height:18px}
 .link{background:none;border:0;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:6px 0;margin-top:12px}
-.msg{font-size:14px;margin:4px 0 14px;min-height:0}
+.msg{font-size:14px;margin:4px 0 14px}
+.msg:empty{display:none}
 .msg.err{color:var(--red)}.msg.ok{color:var(--green)}
 .note{font-size:13px;color:var(--mute);margin:14px 0 0}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
@@ -70,32 +73,36 @@ h2{font-size:15px;font-weight:800;margin:28px 0 10px}
 
   <section id="vLogin" hidden>
     <h1>Accedi</h1>
-    <p class="sub">Area riservata all'amministratore.</p>
+    <p class="sub">Area riservata.</p>
     <div class="panel">
       <label>Email<input type="email" id="lEmail" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
       <label class="pw">Password<input type="password" id="lPass" autocomplete="current-password"></label>
       <p class="msg" id="lMsg"></p>
       <button class="go" type="button" id="lGo">Accedi</button>
-      <button class="link" type="button" id="toSet">Imposta o cambia la password</button>
+      <button class="link" type="button" id="toSet">Password dimenticata o da cambiare?</button>
+    </div>
+  </section>
+
+  <section id="vVerify" hidden>
+    <h1 id="vTitle">Imposta la password</h1>
+    <p class="sub">Prima conferma la tua identità con il tuo account Google.</p>
+    <div class="panel">
+      <p class="msg" id="vMsg"></p>
+      <button class="go" type="button" id="gGo"><svg class="gicon" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12Z"/></svg>Verifica con Google</button>
+      <button class="link" type="button" id="toLogin1">Torna all'accesso</button>
     </div>
   </section>
 
   <section id="vSet" hidden>
-    <h1 id="sTitle">Imposta la password</h1>
-    <p class="sub">Scegli una delle email autorizzate e una password di almeno 10 caratteri.</p>
+    <h1>Nuova password</h1>
+    <p class="sub">Identità verificata. Scrivi l'email con cui accederai e la nuova password (almeno 10 caratteri).</p>
     <div class="panel">
-      <label>Email<select id="sEmail">
-        <option value="edoardodimartinomusic@gmail.com">edoardodimartinomusic@gmail.com</option>
-        <option value="dimartinoedoardo@liceoxxv.edu.it">dimartinoedoardo@liceoxxv.edu.it</option>
-        <option value="edoardo.dimartino@libero.it">edoardo.dimartino@libero.it</option>
-      </select></label>
+      <label>Email di accesso<input type="email" id="sEmail" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
       <label class="pw">Nuova password<input type="password" id="sPass" autocomplete="new-password"></label>
       <label class="pw">Ripeti la password<input type="password" id="sPass2" autocomplete="new-password"></label>
-      <label class="pw">Chiave del server<input type="password" id="sKey" autocomplete="off"></label>
       <p class="msg" id="sMsg"></p>
       <button class="go" type="button" id="sGo">Salva password</button>
-      <button class="link" type="button" id="toLogin">Torna all'accesso</button>
-      <p class="note">La chiave del server è il valore HUB_KEY salvato nelle impostazioni del Worker smarthub-cv-bridge su Cloudflare. Serve solo per impostare o cambiare la password.</p>
+      <button class="link" type="button" id="toLogin2">Annulla</button>
     </div>
   </section>
 
@@ -104,7 +111,7 @@ h2{font-size:15px;font-weight:800;margin:28px 0 10px}
     <p class="sub" id="dUpd"></p>
     <div class="kpi" id="kpi"></div>
     <div class="tools">
-      <a class="go" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener">Apri Google Analytics</a>
+      <a class="go" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer">Apri Google Analytics</a>
       <a class="go" href="/" style="background:var(--chip);color:var(--ink)">Apri XXV Hub</a>
     </div>
     <h2>Account collegati</h2>
@@ -114,17 +121,21 @@ h2{font-size:15px;font-weight:800;margin:28px 0 10px}
 <script>
 (()=>{
 const B="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev";
+const GID="402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleusercontent.com";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
-const views=["vLoad","vLogin","vSet","vDash"];
+const views=["vLoad","vLogin","vVerify","vSet","vDash"];
 const show=v=>{views.forEach(x=>$(x).hidden=x!==v);$("topBtns").hidden=v!=="vDash"};
 const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||"";m.className="msg"+(t?(ok?" ok":" err"):"")};
+const offline=()=>{show("vLoad");$("vLoad").innerHTML='<p class="sub">Non riesco a raggiungere il server. Riprova tra poco.</p>'};
+const hm=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 document.querySelectorAll(".pw input").forEach(inp=>{const b=document.createElement("button");b.type="button";b.className="eye";b.setAttribute("aria-label","Mostra password");b.innerHTML=eyeOn;b.onclick=()=>{const v=inp.type==="password";inp.type=v?"text":"password";b.innerHTML=v?eyeOff:eyeOn;b.setAttribute("aria-label",v?"Nascondi password":"Mostra password")};inp.parentNode.appendChild(b)});
-const post=(p,body)=>fetch(B+p,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
-const when=t=>{if(!t)return "mai";const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})+", "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
+const post=(p,body,h)=>fetch(B+p,{method:"POST",headers:Object.assign({"content-type":"application/json"},h||{}),body:JSON.stringify(body||{})});
+const when=t=>{if(!t)return "mai";const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})+", "+hm(d)};
+let idToken=null;
 
 async function load(){
   const t=ss.get("xxv-adm");if(!t)return start();
@@ -134,26 +145,44 @@ async function load(){
     if(!r.ok)throw 0;
     const{users}=await r.json();const now=Date.now(),D=864e5;
     const reg=users.filter(u=>u.id!=="owner");
-    const a7=users.filter(u=>u.seen&&now-u.seen<7*D).length;
-    const s1=users.filter(u=>u.updated&&now-Date.parse(u.updated)<D).length;
+    const a7=reg.filter(u=>u.seen&&now-u.seen<7*D).length;
+    const s1=reg.filter(u=>u.updated&&now-Date.parse(u.updated)<D).length;
     $("kpi").innerHTML=`<div><b>${reg.length}</b><span>Account registrati</span></div><div><b>${a7}</b><span>Attivi negli ultimi 7 giorni</span></div><div><b>${s1}</b><span>Sincronizzati nelle ultime 24 ore</span></div>`;
     $("list").innerHTML=users.slice().sort((a,b)=>(b.seen||0)-(a.seen||0)).map(u=>`<div class="row"><strong><i class="dot${u.seen&&now-u.seen<7*D?" on":""}"></i>${esc(u.cvUid||"—")}</strong><span>Registrato: ${u.created?when(u.created):"—"} · Ultimo accesso: ${when(u.seen)} · Ultima sincronizzazione: ${u.updated?when(Date.parse(u.updated)):"mai"}</span></div>`).join("")||'<div class="row"><span>Nessun account.</span></div>';
-    $("dUpd").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+    $("dUpd").textContent="Aggiornato alle "+hm(Date.now());
     show("vDash");
-  }catch(e){show("vLoad");$("vLoad").innerHTML='<p class="sub">Non riesco a raggiungere il server. Riprova tra poco.</p>'}
+  }catch(e){offline()}
 }
 async function start(){
-  try{const r=await fetch(B+"/admin/status",{cache:"no-store"});const d=await r.json();if(d.set){show("vLogin");$("lEmail").focus()}else{$("sTitle").textContent="Imposta la password";show("vSet")}}
-  catch(e){$("vLoad").innerHTML='<p class="sub">Non riesco a raggiungere il server. Riprova tra poco.</p>'}
+  try{
+    const d=await (await fetch(B+"/admin/status",{cache:"no-store"})).json();
+    if(d.set){show("vLogin");$("lEmail").focus()}else{$("vTitle").textContent="Imposta la password";msg("vMsg","");show("vVerify")}
+  }catch(e){offline()}
 }
+// ritorno dalla verifica Google
+function fromGoogle(){
+  if(!/[#&]state=xadm(&|$)/.test(location.hash))return false;
+  const q=new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null,"",location.pathname);
+  const nonce=ss.get("xxv-adm-nonce");ss.set("xxv-adm-nonce",null);
+  if(q.get("id_token")&&nonce){idToken={t:q.get("id_token"),n:nonce};msg("sMsg","");show("vSet");$("sEmail").focus()}
+  else{show("vVerify");msg("vMsg",q.get("error")==="access_denied"?"Verifica annullata.":"Verifica con Google non riuscita. Riprova.")}
+  return true;
+}
+$("gGo").onclick=()=>{
+  const n=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  ss.set("xxv-adm-nonce",n);
+  const p=new URLSearchParams({client_id:GID,redirect_uri:location.origin+"/",response_type:"id_token",scope:"openid email",nonce:n,state:"xadm",prompt:"select_account"});
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+p;
+};
 $("lGo").onclick=async()=>{
   const email=$("lEmail").value.trim(),password=$("lPass").value;
   if(!email||!password)return msg("lMsg","Inserisci email e password.");
   $("lGo").disabled=true;msg("lMsg","");
   try{
     const r=await post("/admin/login",{email,password});const d=await r.json().catch(()=>({}));
-    if(r.status===429)return msg("lMsg","Troppi tentativi. Riprova dopo le "+new Date(d.until).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+".");
-    if(r.status===409){show("vSet");return}
+    if(r.status===429)return msg("lMsg","Troppi tentativi. Riprova dopo le "+hm(d.until)+".");
+    if(r.status===409){show("vVerify");return}
     if(!r.ok||!d.token)return msg("lMsg","Email o password non corrette.");
     ss.set("xxv-adm",d.token);$("lPass").value="";load();
   }catch(e){msg("lMsg","Non riesco a raggiungere il server.")}
@@ -161,25 +190,28 @@ $("lGo").onclick=async()=>{
 };
 $("lPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("lGo").click()});
 $("sGo").onclick=async()=>{
-  const email=$("sEmail").value,password=$("sPass").value,key=$("sKey").value.trim();
+  const email=$("sEmail").value.trim(),password=$("sPass").value;
+  if(!idToken){show("vVerify");return}
+  if(!email)return msg("sMsg","Scrivi l'email di accesso.");
   if(password.length<10)return msg("sMsg","La password deve avere almeno 10 caratteri.");
   if(password!==$("sPass2").value)return msg("sMsg","Le due password non coincidono.");
-  if(!key)return msg("sMsg","Inserisci la chiave del server.");
   $("sGo").disabled=true;msg("sMsg","");
   try{
-    const r=await post("/admin/setpw",{email,password,key});
-    if(r.status===401)return msg("sMsg","Chiave del server non valida.");
-    if(!r.ok)return msg("sMsg","Dati non validi. Controlla email e password.");
-    $("sPass").value=$("sPass2").value=$("sKey").value="";ss.set("xxv-adm",null);
+    const r=await post("/admin/setpw",{idToken:idToken.t,nonce:idToken.n,email,password});
+    const d=await r.json().catch(()=>({}));
+    if(r.status===400&&d.error==="bad_email")return msg("sMsg","Questa email non è autorizzata.");
+    if(r.status===429)return msg("sMsg","Troppi tentativi. Riprova più tardi.");
+    if(!r.ok){idToken=null;show("vVerify");msg("vMsg","Verifica scaduta o non valida. Riprova.");return}
+    idToken=null;$("sPass").value=$("sPass2").value="";ss.set("xxv-adm",null);
     $("lEmail").value=email;show("vLogin");msg("lMsg","Password salvata. Ora accedi.",true);$("lPass").focus();
   }catch(e){msg("sMsg","Non riesco a raggiungere il server.")}
   finally{$("sGo").disabled=false}
 };
-$("toSet").onclick=()=>{$("sTitle").textContent="Cambia la password";msg("sMsg","");show("vSet")};
-$("toLogin").onclick=()=>start();
+$("toSet").onclick=()=>{$("vTitle").textContent="Reimposta la password";msg("vMsg","");show("vVerify")};
+$("toLogin1").onclick=$("toLogin2").onclick=()=>{idToken=null;start()};
 $("refresh").onclick=load;
-$("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);try{await fetch(B+"/admin/logout",{method:"POST",headers:{"x-hub-key":"adm:"+t}})}catch(e){}start()};
-load();
+$("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};
+if(!fromGoogle())load();
 })();
 </script>
 </body>
