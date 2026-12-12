@@ -440,6 +440,8 @@ form .seg{background:var(--bg)}
 /* accesso / creazione account */
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
+.authdlg .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.authdlg .row label{min-width:0}
 .authdlg p{margin:0 0 6px}
 .ausub{margin:22px 0 2px!important;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent);font-size:16px!important;font-weight:800;color:var(--ink)!important;letter-spacing:-.01em;text-transform:none}
 .authdlg .pwhelp{opacity:1}
@@ -711,8 +713,8 @@ dialog:focus,dialog:focus-visible{outline:none}
   </div>
   <div id="auSignup" hidden>
     <h3>Crea il tuo account</h3>
-    <p>Scegli nome, email e password per XXV Hub, poi collega il tuo ClasseViva: voti, verifiche e lezioni arriveranno da soli.</p>
-    <label>Nome<input type="text" id="auSName" autocomplete="given-name" maxlength="60"></label>
+    <p>Inserisci nome, cognome, email e password per XXV Hub, poi collega il tuo ClasseViva: voti, verifiche e lezioni arriveranno da soli.</p>
+    <div class="row"><label>Nome<input type="text" id="auSName" autocomplete="given-name" maxlength="30"></label><label>Cognome<input type="text" id="auSSurname" autocomplete="family-name" maxlength="30"></label></div>
     <label>Email<input type="email" id="auSEmail" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Password (almeno 8 caratteri)<input type="password" id="auSPass" autocomplete="new-password"></label>
     <p class="lbl ausub">Credenziali ClasseViva</p>
@@ -2038,7 +2040,7 @@ $("auToSignup").addEventListener("click",()=>auShow("auSignup"));
 $("auToReset").addEventListener("click",()=>{$("auREmail").value=$("auLEmail").value;auShow("auReset")});
 $("auBack1").addEventListener("click",()=>auShow("auLogin"));
 $("auBack2").addEventListener("click",()=>auShow("auLogin"));
-const AU_ERR={bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi il tuo nome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
+const AU_ERR={bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi nome e cognome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
 async function auCall(btn,path,body){
   const old=btn.textContent;btn.disabled=true;btn.textContent="Attendi…";$("auMsg").textContent="";
   try{
@@ -2068,8 +2070,9 @@ $("auLGo").addEventListener("click",async()=>{
 });
 $("auLPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("auLGo").click()});
 $("auSGo").addEventListener("click",async()=>{
-  const b={name:$("auSName").value.trim(),email:$("auSEmail").value.trim(),password:$("auSPass").value,cvUid:$("auSCvUid").value.trim(),cvPass:$("auSCvPass").value};
-  if(!b.name){$("auMsg").textContent=AU_ERR.name;return}
+  const nm=$("auSName").value.trim(),sn=$("auSSurname").value.trim();
+  const b={name:(nm+" "+sn).trim(),email:$("auSEmail").value.trim(),password:$("auSPass").value,cvUid:$("auSCvUid").value.trim(),cvPass:$("auSCvPass").value};
+  if(!nm||!sn){$("auMsg").textContent="Scrivi nome e cognome.";return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)){$("auMsg").textContent=AU_ERR.email;return}
   if(b.password.length<8){$("auMsg").textContent=AU_ERR.weak;return}
   if(!b.cvUid||!b.cvPass){$("auMsg").textContent=AU_ERR.cv_missing;return}
