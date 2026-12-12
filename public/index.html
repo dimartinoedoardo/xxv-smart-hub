@@ -434,6 +434,58 @@ form .seg{background:var(--bg)}
 }
 @media(prefers-contrast:more){.lg,dialog{background:var(--chip);box-shadow:0 0 0 1px var(--ink)}}
 .pwhelp{font-size:13px;line-height:1.45;opacity:.75;margin:10px 0 0;text-align:center}.pwforgot{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:4px 0}
+
+
+/* accesso / creazione account */
+.authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
+.authdlg label{display:block;margin-top:10px}
+.authdlg p{margin:0 0 6px}
+.ausub{margin:16px 0 0!important}
+.linkbtn{background:none;border:0;font:inherit;cursor:pointer;color:inherit}
+.ausep{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--mute);font-size:13px}
+.ausep::before,.ausep::after{content:"";flex:1;height:1px;background:var(--line)}
+.aumsg{margin:12px 0 0;font-size:14px;color:var(--red);text-align:center}
+.aumsg:empty{display:none}
+.acctcard{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--chip)}
+.acctcard b{display:block;font-size:16px}.acctcard span{font-size:13px;color:var(--mute)}
+.cvupd{margin:6px 0 4px}.cvupd summary{cursor:pointer;font-weight:600;font-size:14px;padding:8px 0}
+/* ======================= VERSIONE DESKTOP (orizzontale) =======================
+   Solo da 1024px di larghezza in su: il telefono resta identico.
+   Barra laterale a sinistra al posto di quella in basso, contenuti su due colonne. */
+@media (min-width:1024px){
+  :root{--side:232px;--gut:28px}
+  .wrap{max-width:none;margin:0 0 0 calc(var(--side) + 2*var(--gut));padding:0 clamp(28px,4vw,64px) 48px 0;min-height:100vh}
+  .wrap>*{max-width:1240px}
+  .top{margin:0 calc(-1*clamp(28px,4vw,64px)) 0 0;padding:22px clamp(28px,4vw,64px) 16px 0}
+  .brand{visibility:hidden}
+  h1{font-size:44px}
+  /* barra laterale */
+  nav{top:var(--gut);bottom:var(--gut);left:var(--gut);right:auto;width:var(--side);max-width:none;margin:0;
+    display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-radius:30px;grid-template-columns:none}
+  nav::before{content:"XXV Hub";display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink);
+    padding:4px 12px 18px 52px;min-height:40px;background:url("icon-192.png") 12px 2px/32px 32px no-repeat}
+  nav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:48px;padding:0 16px;
+    font-size:15px;border-radius:18px;width:100%;flex:none}
+  nav button svg{width:22px;height:22px;flex:none}
+  nav button:hover:not([aria-current=true]){color:var(--ink)}
+  /* due colonne */
+  #v-oggi.on,#v-agenda.on{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);column-gap:clamp(28px,3.5vw,56px);align-items:start}
+  #v-agenda.on>h1{grid-column:1/-1}
+  .dside{position:sticky;top:96px}
+  #v-oggi .dside>h2:first-child,#v-agenda .dside>h2:first-child{margin-top:16px}
+  #v-agenda .dmain>h2:first-of-type{margin-top:16px}
+  #voti .subj,#voti .up,#reg-ass .up,#reg-note .up,#note,#consigli{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #v-voti>.seg,#v-reg>.seg,#v-voti .srch{max-width:560px}
+  #v-prof{max-width:760px}
+  #v-chat .chatArea{max-width:900px}
+  /* pagine di dettaglio: pannello accanto alla barra, non sopra */
+  .sheet{left:calc(var(--side) + 2*var(--gut))}
+  .sheetbar,.sheetbody{max-width:900px;margin-left:0;padding-left:0}
+  dialog{max-width:480px}
+}
+@media (min-width:1024px) and (hover:hover){
+  .ev:hover,.sr:hover,.b[data-m]:hover{filter:brightness(.98)}
+}
 </style>
 </head>
 <body>
@@ -441,6 +493,7 @@ form .seg{background:var(--bg)}
   <div class="top"><div class="brand"><img src="icon-192.png" alt=""><b>XXV Hub</b><button class="settbtn lg" id="settBtn" type="button" aria-label="Settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v16"/></svg></button></div><button class="sync lg" id="sync" type="button"><i></i><span id="synct">Classroom</span></button></div>
 
   <section class="view on" id="v-oggi">
+    <div class="dmain">
     <h1 id="title">Oggi</h1>
     <div class="cverr" id="cverr" hidden></div>
     <div class="alert" id="alert" hidden></div>
@@ -453,15 +506,21 @@ form .seg{background:var(--bg)}
     <div class="tabs" id="tabs" role="group" aria-label="Giorno"></div>
     <p class="lbl" id="lbl"></p>
     <ol class="ls" id="list"></ol>
+    </div>
+    <div class="dside">
     <h2>In arrivo</h2>
     <div class="up" id="soon"></div>
+    </div>
   </section>
 
   <section class="view" id="v-agenda">
     <h1>Agenda</h1>
+    <div class="dmain">
     <p class="lbl" id="cvstat" hidden></p>
     <h2>Prossimi</h2>
     <div class="up" id="all"></div>
+    </div>
+    <div class="dside">
     <h2>Aggiungi</h2>
     <form id="f" autocomplete="off">
       <div class="seg" role="group" aria-label="Tipo">
@@ -477,7 +536,8 @@ form .seg{background:var(--bg)}
       <div class="chips" id="chips"></div>
       <button class="go" type="submit">Salva</button>
     </form>
-    <p class="note">Compiti e scadenze di Classroom arrivano da soli. Quelli che aggiungi tu qui sono salvati su questo dispositivo.</p>
+    <p class="note">Compiti e scadenze di Classroom arrivano da soli. Quelli che aggiungi tu qui sono salvati con il tuo account.</p>
+    </div>
   </section>
 
   <section class="view" id="v-voti">
@@ -564,23 +624,24 @@ form .seg{background:var(--bg)}
     <button class="ghost" type="button" id="syncAll" style="width:100%;margin-top:8px">↻ Aggiorna tutto ora</button>
 
 
-    <p class="lbl" style="margin-top:18px">Il tuo ClasseViva</p>
-    <div id="cvRegForm">
+    <p class="lbl" style="margin-top:18px">Il tuo account</p>
+    <div class="acctcard"><div><b id="acctName">—</b><span id="acctMail"></span></div></div>
+    <p class="lbl" style="margin-top:18px">ClasseViva collegato</p>
+    <p class="note" id="acctCv" style="margin-top:0"></p>
+    <details class="cvupd">
+      <summary>Aggiorna credenziali ClasseViva</summary>
       <div class="row">
-        <label>Nome utente<input type="text" id="cvRegUid" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-        <label>Password<input type="password" id="cvRegPass" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>Nome utente<input type="text" id="cvRegUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+        <label>Password<input type="password" id="cvRegPass" autocomplete="off"></label>
       </div>
-      <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Collega ClasseViva</button>
-      <p class="pwhelp"><a class="pwforgot" href="https://web.spaggiari.eu/" target="_blank" rel="noopener">Password dimenticata?</a></p>
+      <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Salva credenziali</button>
+      <p class="note">Usalo se hai cambiato la password di ClasseViva: altrimenti la sincronizzazione si ferma.</p>
+    </details>
+    <div class="btns">
+      <button class="ghost" type="button" id="cvRegOff">Esci</button>
+      <button class="ghost danger" type="button" id="acctDel">Elimina account</button>
     </div>
-    <div id="cvRegDone" hidden>
-      <p class="note" id="acctWho" style="margin-top:0"></p>
-      <div class="btns">
-        <button class="ghost" type="button" id="cvRegOff">Esci</button>
-        <button class="ghost danger" type="button" id="acctDel">Elimina account</button>
-      </div>
-    </div>
-    <p class="note">Il tuo account XXV Hub è legato a ClasseViva: agenda, compiti, profilo e immagine vengono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server credenziali e dati in modo definitivo.</p>
+    <p class="note">Agenda, compiti, profilo e immagine sono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server account, credenziali e dati in modo definitivo.</p>
 
     <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
@@ -628,14 +689,41 @@ form .seg{background:var(--bg)}
   <button data-v="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>Profilo</button>
 </nav>
 
-<dialog id="cvLoginDlg">
-  <h3>Accedi a XXV Hub</h3>
-  <p>Usa le credenziali di ClasseViva: il tuo account XXV Hub viene creato al primo accesso e ritrovi agenda, compiti e profilo su ogni dispositivo con cui entri.</p>
-  <label>Nome utente<input type="text" id="cvLoginUid" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
-  <label>Password<input type="password" id="cvLoginPass" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
-  <div class="btns"><button class="go" type="button" id="cvLoginGo" style="grid-column:1/-1">Accedi</button></div>
-  <p class="pwhelp"><a class="pwforgot" href="https://web.spaggiari.eu/" target="_blank" rel="noopener">Password dimenticata?</a> Si reimposta da ClasseViva: tocca «Password dimenticata?» nella loro pagina di accesso e ricevi il link via email. Poi rientra qui con la nuova password.</p>
-  <p class="note" style="margin-top:12px">Le credenziali vengono verificate con ClasseViva, conservate sul server e usate esclusivamente per sincronizzare voti, verifiche, assenze e lezioni.</p>
+<dialog id="cvLoginDlg" class="authdlg">
+  <div id="auLogin">
+    <h3>Accedi a XXV Hub</h3>
+    <p>Entra con il tuo account XXV Hub.</p>
+    <label>Email<input type="email" id="auLEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Password<input type="password" id="auLPass" autocomplete="current-password"></label>
+    <div class="btns"><button class="go" type="button" id="auLGo" style="grid-column:1/-1">Accedi</button></div>
+    <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auToReset">Password dimenticata?</button></p>
+    <div class="ausep"><span>Prima volta qui?</span></div>
+    <button class="ghost" type="button" id="auToSignup" style="width:100%">Crea il tuo account</button>
+  </div>
+  <div id="auSignup" hidden>
+    <h3>Crea il tuo account</h3>
+    <p>Scegli nome, email e password per XXV Hub, poi collega il tuo ClasseViva: voti, verifiche e lezioni arriveranno da soli.</p>
+    <label>Nome<input type="text" id="auSName" autocomplete="given-name" maxlength="60"></label>
+    <label>Email<input type="email" id="auSEmail" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Password (almeno 8 caratteri)<input type="password" id="auSPass" autocomplete="new-password"></label>
+    <p class="lbl ausub">Credenziali ClasseViva</p>
+    <label>Nome utente ClasseViva<input type="text" id="auSCvUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Password ClasseViva<input type="password" id="auSCvPass" autocomplete="off"></label>
+    <div class="btns"><button class="go" type="button" id="auSGo" style="grid-column:1/-1">Crea account</button></div>
+    <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack1">Ho già un account</button></p>
+    <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici.</p>
+  </div>
+  <div id="auReset" hidden>
+    <h3>Reimposta la password</h3>
+    <p>Per dimostrare che l'account è tuo, inserisci le credenziali ClasseViva collegate. Se hai cambiato anche quella di ClasseViva, usa la nuova.</p>
+    <label>Email dell'account<input type="email" id="auREmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Nome utente ClasseViva<input type="text" id="auRCvUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Password ClasseViva<input type="password" id="auRCvPass" autocomplete="off"></label>
+    <label>Nuova password XXV Hub<input type="password" id="auRPass" autocomplete="new-password"></label>
+    <div class="btns"><button class="go" type="button" id="auRGo" style="grid-column:1/-1">Salva nuova password</button></div>
+    <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack2">Torna all'accesso</button> · <a class="pwforgot" href="https://web.spaggiari.eu/" target="_blank" rel="noopener">Recupera ClasseViva</a></p>
+  </div>
+  <p class="aumsg" id="auMsg" role="alert"></p>
 </dialog>
 
 <dialog id="cookieDlg">
@@ -778,7 +866,7 @@ function sizeWeekGrid(){
   const g=$("grid");if(!g||!g.offsetParent)return;
   const nav=document.querySelector("nav");
   const top=g.getBoundingClientRect().top;
-  const navTop=nav?nav.getBoundingClientRect().top:window.innerHeight-90;
+  const navTop=nav&&!matchMedia("(min-width:1024px)").matches?nav.getBoundingClientRect().top:window.innerHeight-24;
   const avail=navTop-top-14;
   g.style.height=Math.max(360,avail)+"px";
 }
@@ -786,7 +874,7 @@ function sizeChatArea(){
   const el=$("chatArea");if(!el||!el.offsetParent)return;
   const nav=document.querySelector("nav");
   const top=el.getBoundingClientRect().top;
-  const navTop=nav?nav.getBoundingClientRect().top:window.innerHeight-90;
+  const navTop=nav&&!matchMedia("(min-width:1024px)").matches?nav.getBoundingClientRect().top:window.innerHeight-24;
   const avail=navTop-top-14;
   el.style.height=Math.max(280,avail)+"px";
 }
@@ -948,7 +1036,7 @@ const ALL=()=>E.concat((GC.events||[]).filter(e=>!e.done)).concat(CV.events||[])
 // Ponte Cloudflare: legge i dati ClasseViva via rete (funziona sia da Safari
 // che dalla web app installata in Home, perché non dipende da localStorage condiviso)
 const CV_BRIDGE="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/cv";
-const CV_REGISTER="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/register";
+const CV_ACCT="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/account";
 const CV_SYNC_USER="https://xxv-cv-sync.edoardodimartinomusic.workers.dev/sync-user";
 let cvSyncing=false;
 // Multi-utente: se questo dispositivo ha collegato un proprio account
@@ -1297,9 +1385,9 @@ function renderProfilo(){
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
   $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
   $("pentEnd").value=PENT_END;$("pentEndBtn").textContent=fmt(PENT_END);$("pentEndBtn").classList.remove("placeholder");
-  $("cvRegForm").hidden=!!CV_USER_ID;
-  $("cvRegDone").hidden=!CV_USER_ID;
-  $("acctWho").textContent=CV_USER_ID?`Connesso come ${ls("ssh-cvuname")||"utente ClasseViva"}.`:"";
+  $("acctName").textContent=ls("ssh-acctname")||"—";
+  $("acctMail").textContent=ls("ssh-acctemail")||"";
+  $("acctCv").textContent=ls("ssh-cvuname")?`Utente ClasseViva: ${ls("ssh-cvuname")}`:"";
   $("ckStatus").textContent=!GA_ID?"Google Analytics non è attivo: l'app usa solo la memoria del browser strettamente necessaria.":ls("ssh-consent")==="yes"?"Hai accettato i cookie di Google Analytics.":"Hai rifiutato i cookie di Google Analytics: nessun dato di utilizzo viene inviato.";
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
@@ -1903,23 +1991,22 @@ $("cvoff").addEventListener("click",()=>{if(!confirm("Dimenticare i dati ClasseV
 $("cvRegGo").addEventListener("click",async()=>{
   const cvUid=$("cvRegUid").value.trim(),cvPass=$("cvRegPass").value;
   if(!cvUid||!cvPass){alert("Inserisci nome utente e password di ClasseViva.");return}
-  const btn=$("cvRegGo");btn.disabled=true;btn.textContent="Collegamento…";
+  const btn=$("cvRegGo");btn.disabled=true;btn.textContent="Verifica…";
   try{
-    const r=await fetch(CV_REGISTER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cvUid,cvPass})});
-    const d=await r.json().catch(()=>null);
-    if(r.status===401){alert("Nome utente o password di ClasseViva non corretti. Controllali e riprova.");return}
-    if(!r.ok||!d||!d.userId)throw new Error();
-    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);ls("ssh-cvuname",cvUid);
-    await udPull(true);
-    $("cvRegUid").value="";$("cvRegPass").value="";
-    renderProfilo();
-    cvWokenAt=0;cvWake();
-  }catch(e){alert("Non riesco a raggiungere il server in questo momento. Controlla la connessione e riprova.")}
-  finally{btn.disabled=false;btn.textContent="Collega ClasseViva"}
+    const r=await fetch(CV_ACCT+"/cv",{method:"POST",headers:{"Content-Type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({cvUid,cvPass})});
+    const d=await r.json().catch(()=>({}));
+    if(r.status===401&&d.error==="bad_credentials"){alert("Nome utente o password di ClasseViva non corretti.");return}
+    if(r.status===409){alert("Questo ClasseViva è già collegato a un altro account XXV Hub.");return}
+    if(r.status===429){alert("Troppi tentativi. Riprova più tardi.");return}
+    if(!r.ok)throw new Error();
+    ls("ssh-cvuname",cvUid);$("cvRegUid").value="";$("cvRegPass").value="";$("cvRegGo").closest("details").open=false;
+    renderProfilo();cvWokenAt=0;cvWake();alert("Credenziali ClasseViva aggiornate.");
+  }catch(e){alert("Non riesco a raggiungere il server in questo momento. Riprova.")}
+  finally{btn.disabled=false;btn.textContent="Salva credenziali"}
 });
 $("cvRegOff").addEventListener("click",()=>{
   if(!confirm("Uscire dall'account su questo dispositivo? Agenda, compiti e profilo restano salvati sul tuo account."))return;
-  CV_USER_ID="";ls("ssh-cvuserid",null);ls("ssh-cvuname",null);ls("ssh-udts",null);
+  CV_USER_ID="";["ssh-cvuserid","ssh-cvuname","ssh-udts","ssh-acct","ssh-acctname","ssh-acctemail"].forEach(k=>ls(k,null));
   E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);
   renderProfilo();render();cvShowLoginIfNeeded();
@@ -1928,26 +2015,63 @@ $("cvRegOff").addEventListener("click",()=>{
 // Edoardo, non già collegato) la vede subito all'apertura e non può chiuderla
 // senza prima collegare un account ClasseViva — niente dati mostrati "alla
 // cieca" prima che l'identità sia nota.
-function cvLoginNeeded(){return !CV_USER_ID}
+function cvLoginNeeded(){return !CV_USER_ID||ls("ssh-acct")!=="1"}
 function cvShowLoginIfNeeded(){
-  if(cvLoginNeeded()&&!$("cvLoginDlg").open){try{$("cvLoginDlg").showModal()}catch(e){$("cvLoginDlg").setAttribute("open","")}}
+  if(cvLoginNeeded()&&!$("cvLoginDlg").open){auShow(CV_USER_ID?"auSignup":"auLogin");try{$("cvLoginDlg").showModal()}catch(e){$("cvLoginDlg").setAttribute("open","")}}
 }
-$("cvLoginGo").addEventListener("click",async()=>{
-  const cvUid=$("cvLoginUid").value.trim(),cvPass=$("cvLoginPass").value;
-  if(!cvUid||!cvPass){alert("Inserisci nome utente e password di ClasseViva.");return}
-  const btn=$("cvLoginGo");btn.disabled=true;btn.textContent="Accesso…";
+// Accesso con account XXV Hub. Alla creazione si collegano le credenziali
+// ClasseViva (verificate dal server). Password dimenticata: si reimposta con
+// le credenziali ClasseViva collegate all'account.
+function auShow(id){["auLogin","auSignup","auReset"].forEach(x=>$(x).hidden=x!==id);$("auMsg").textContent="";
+  const f=$(id).querySelector("input");if(f)setTimeout(()=>f.focus(),60)}
+$("cvLoginDlg").addEventListener("cancel",e=>{if(cvLoginNeeded())e.preventDefault()});
+$("auToSignup").addEventListener("click",()=>auShow("auSignup"));
+$("auToReset").addEventListener("click",()=>{$("auREmail").value=$("auLEmail").value;auShow("auReset")});
+$("auBack1").addEventListener("click",()=>auShow("auLogin"));
+$("auBack2").addEventListener("click",()=>auShow("auLogin"));
+const AU_ERR={bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi il tuo nome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
+async function auCall(btn,path,body){
+  const old=btn.textContent;btn.disabled=true;btn.textContent="Attendi…";$("auMsg").textContent="";
   try{
-    const r=await fetch(CV_REGISTER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cvUid,cvPass})});
-    const d=await r.json().catch(()=>null);
-    if(r.status===401){alert("Nome utente o password di ClasseViva non corretti. Controllali e riprova.");return}
-    if(!r.ok||!d||!d.userId)throw new Error();
-    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);ls("ssh-cvuname",cvUid);
-    await udPull(true);
-    try{$("cvLoginDlg").close()}catch(e){$("cvLoginDlg").removeAttribute("open")}
-    renderProfilo();render();
-    cvWokenAt=0;cvWake();
-  }catch(e){alert("Non riesco a raggiungere il server in questo momento. Controlla la connessione e riprova.")}
-  finally{btn.disabled=false;btn.textContent="Accedi"}
+    const r=await fetch(CV_ACCT+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){$("auMsg").textContent=AU_ERR[d.error]||"Qualcosa non ha funzionato. Riprova.";return null}
+    return d;
+  }catch(e){$("auMsg").textContent="Non riesco a raggiungere il server. Controlla la connessione.";return null}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+async function auDone(d,cvUid){
+  const switching=CV_USER_ID&&CV_USER_ID!==d.userId;
+  if(switching){E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");ls("ssh-udts",null);CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null)}
+  CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
+  if(cvUid)ls("ssh-cvuname",cvUid);
+  if(d.name&&(!PROFILE.name||PROFILE.name==="Studente")){PROFILE.name=d.name.split(" ")[0];ls("ssh-profile",JSON.stringify(PROFILE))}
+  await udPull(true);
+  try{const m=await (await fetch(CV_ACCT+"/me",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"})).json();if(m&&m.cvUid)ls("ssh-cvuname",m.cvUid)}catch(e){}
+  document.querySelectorAll("#cvLoginDlg input").forEach(x=>x.value="");
+  try{$("cvLoginDlg").close()}catch(e){$("cvLoginDlg").removeAttribute("open")}
+  renderProfilo();render();cvWokenAt=0;cvWake();
+}
+$("auLGo").addEventListener("click",async()=>{
+  const email=$("auLEmail").value.trim(),password=$("auLPass").value;
+  if(!email||!password){$("auMsg").textContent="Inserisci email e password.";return}
+  const d=await auCall($("auLGo"),"/login",{email,password});if(d)auDone(d);
+});
+$("auLPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("auLGo").click()});
+$("auSGo").addEventListener("click",async()=>{
+  const b={name:$("auSName").value.trim(),email:$("auSEmail").value.trim(),password:$("auSPass").value,cvUid:$("auSCvUid").value.trim(),cvPass:$("auSCvPass").value};
+  if(!b.name){$("auMsg").textContent=AU_ERR.name;return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)){$("auMsg").textContent=AU_ERR.email;return}
+  if(b.password.length<8){$("auMsg").textContent=AU_ERR.weak;return}
+  if(!b.cvUid||!b.cvPass){$("auMsg").textContent=AU_ERR.cv_missing;return}
+  const d=await auCall($("auSGo"),"/signup",b);if(d)auDone(d,b.cvUid);
+});
+$("auRGo").addEventListener("click",async()=>{
+  const b={email:$("auREmail").value.trim(),cvUid:$("auRCvUid").value.trim(),cvPass:$("auRCvPass").value,password:$("auRPass").value};
+  if(!b.email||!b.cvUid||!b.cvPass){$("auMsg").textContent="Compila tutti i campi.";return}
+  if(b.password.length<8){$("auMsg").textContent=AU_ERR.weak;return}
+  const d=await auCall($("auRGo"),"/reset",b);
+  if(d){$("auLEmail").value=b.email;auShow("auLogin");$("auMsg").style.color="var(--green)";$("auMsg").textContent="Password aggiornata. Ora accedi.";setTimeout(()=>{$("auMsg").style.color=""},4000)}
 });
 $("icsBtn").addEventListener("click",exportICS);
 $("expBtn").addEventListener("click",()=>{
@@ -2126,7 +2250,7 @@ $("acctDel").addEventListener("click",async()=>{
     const r=await fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID)+"&del=1",{method:"POST",headers:{"x-hub-key":CV_USER_ID}});
     if(!r.ok)throw new Error();
   }catch(e){alert("Non sono riuscito a eliminare l'account. Riprova tra poco.");return}
-  ["ssh-cvuserid","ssh-cvuname","ssh-udts","ssh-cv","ssh-avatar"].forEach(k=>ls(k,null));
+  ["ssh-cvuserid","ssh-cvuname","ssh-udts","ssh-cv","ssh-avatar","ssh-acct","ssh-acctname","ssh-acctemail"].forEach(k=>ls(k,null));
   try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");
   location.reload();
 });

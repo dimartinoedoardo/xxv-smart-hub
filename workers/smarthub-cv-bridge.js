@@ -11,6 +11,9 @@
 // - Ogni lettura/scrittura dei dati di un account richiede il suo id segreto
 //   nell'header x-hub-key (mai solo nell'URL). La scrittura dei dati
 //   ClasseViva è riservata al worker di sync (HUB_KEY).
+// - Account XXV Hub: email + password (PBKDF2); alla creazione si collegano le
+//   credenziali ClasseViva. Password dimenticata: si reimposta dimostrando di
+//   avere le credenziali ClasseViva dell'account.
 // - Admin: email + password (PBKDF2), sessione a scadenza; la password si
 //   imposta/reimposta solo verificando l'identità con Google. Le email
 //   autorizzate non compaiono nel codice: ci sono solo i loro hash.
@@ -78,6 +81,30 @@ async function writeCreds(env, id, cvUid, cvPass, created) {
   await env.CVKV.put(await uidIndex(env, cvUid), id);
   await env.CVKV.delete("uid:" + String(cvUid).trim().toLowerCase()); // vecchio indice in chiaro
 }
+// Account XXV Hub: indice per email (HMAC), record cifrato con nome ed email.
+async function acctKey(env, email) {
+  const { mac } = await keys(env);
+  return "acct:" + hex(await crypto.subtle.sign("HMAC", mac, te.encode("email|" + String(email).trim().toLowerCase())));
+}
+async function cvLoginOk(cvUid, cvPass) {
+  const lr = await fetch("https://web.spaggiari.eu/rest/v1/auth/login", { method: "POST", headers: CV_HEAD, body: JSON.stringify({ ident: null, pass: cvPass, uid: cvUid }) });
+  const lj = await lr.json().catch(() => null);
+  return !!(lr.ok && lj && (lj.token || (Array.isArray(lj.choices) && lj.choices.length)));
+}
+async function findCvId(env, cvUid) {
+  let id = (await env.CVKV.get(await uidIndex(env, cvUid))) || (await env.CVKV.get("uid:" + cvUid.toLowerCase()));
+  if (id && !(await env.CVKV.get("creds:" + id))) id = null;
+  if (!id) await eachKey(env, "creds:", async (k) => { const cid = k.slice(6); const c = await readCreds(env, cid); if (c && String(c.cvUid).toLowerCase() === cvUid.toLowerCase()) { id = cid; return false; } });
+  return id;
+}
+async function readAcct(env, key) {
+  let a = null; try { a = JSON.parse(await env.CVKV.get(key) || "null"); } catch (e) {}
+  if (!a) return null;
+  let who = {}; try { who = JSON.parse(await dec(env, a.ne)); } catch (e) {}
+  return { ...a, name: who.name || "", email: who.email || "" };
+}
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
+
 async function eachKey(env, prefix, fn) {
   let cur;
   for (;;) {
@@ -147,23 +174,84 @@ export default {
     const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw new Error("too_big"); return JSON.parse(t || "{}"); };
 
     try {
-      // ---------- registrazione / accesso con ClasseViva ----------
-      if (path === "/register" && req.method === "POST") {
-        const until = await limited(env, "reg:" + ip, 10, 3600);
+      // ---------- account XXV Hub ----------
+      if (path === "/register") return J({ error: "gone" }, 410); // vecchio accesso solo-ClasseViva
+
+      if (path === "/account/signup" && req.method === "POST") {
+        const until = await limited(env, "signup:" + ip, 10, 3600);
         if (until) return J({ error: "rate_limited", until }, 429);
-        const p = await readJson(2000);
+        const p = await readJson(3000);
+        const name = String(p.name || "").trim().replace(/\s+/g, " "), email = String(p.email || "").trim().toLowerCase(), password = String(p.password || "");
         const cvUid = String(p.cvUid || "").trim(), cvPass = String(p.cvPass || "");
-        if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "missing" }, 400);
-        const lr = await fetch("https://web.spaggiari.eu/rest/v1/auth/login", { method: "POST", headers: CV_HEAD, body: JSON.stringify({ ident: null, pass: cvPass, uid: cvUid }) });
-        const lj = await lr.json().catch(() => null);
-        if (!(lr.ok && lj && (lj.token || (Array.isArray(lj.choices) && lj.choices.length)))) return J({ error: "bad_credentials" }, 401);
-        let id = (await env.CVKV.get(await uidIndex(env, cvUid))) || (await env.CVKV.get("uid:" + cvUid.toLowerCase()));
-        if (id && !(await env.CVKV.get("creds:" + id))) id = null;
-        if (!id) await eachKey(env, "creds:", async (k) => { const cid = k.slice(6); const c = await readCreds(env, cid); if (c && String(c.cvUid).toLowerCase() === cvUid.toLowerCase()) { id = cid; return false; } });
+        if (!name || name.length > 60) return J({ error: "name" }, 400);
+        if (!EMAIL_RE.test(email) || email.length > 254) return J({ error: "email" }, 400);
+        if (password.length < 8 || password.length > 200) return J({ error: "weak" }, 400);
+        if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "cv_missing" }, 400);
+        const ak = await acctKey(env, email);
+        if (await env.CVKV.get(ak)) return J({ error: "email_taken" }, 409);
+        if (!(await cvLoginOk(cvUid, cvPass))) return J({ error: "bad_credentials" }, 401);
+        let id = await findCvId(env, cvUid);
+        if (id && (await env.CVKV.get("acctof:" + id))) return J({ error: "cv_taken" }, 409);
         let created = Date.now();
         if (id) { const c = await readCreds(env, id); if (c && c.created) created = c.created; } else id = crypto.randomUUID();
         await writeCreds(env, id, cvUid, cvPass, created);
-        return J({ userId: id });
+        const salt = crypto.randomUUID();
+        await env.CVKV.put(ak, JSON.stringify({ id, salt, hash: await pwHash(password, salt), ne: await enc(env, JSON.stringify({ name, email })), created: Date.now() }));
+        await env.CVKV.put("acctof:" + id, ak);
+        return J({ userId: id, name, email });
+      }
+
+      if (path === "/account/login" && req.method === "POST") {
+        const until = await limited(env, "login:" + ip, 12, 900);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        const p = await readJson(2000);
+        const email = String(p.email || "").trim().toLowerCase(), password = String(p.password || "").slice(0, 200);
+        const a = EMAIL_RE.test(email) ? await readAcct(env, await acctKey(env, email)) : null;
+        const h = await pwHash(password, a ? a.salt : "nessun-account");
+        if (!a || !safeEq(h, a.hash) || !(await env.CVKV.get("creds:" + a.id))) return J({ error: "bad_login" }, 401);
+        return J({ userId: a.id, name: a.name, email: a.email });
+      }
+
+      if (path === "/account/reset" && req.method === "POST") {
+        const until = await limited(env, "reset:" + ip, 6, 3600);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        const p = await readJson(3000);
+        const email = String(p.email || "").trim().toLowerCase(), password = String(p.password || "");
+        const cvUid = String(p.cvUid || "").trim(), cvPass = String(p.cvPass || "");
+        if (password.length < 8 || password.length > 200) return J({ error: "weak" }, 400);
+        const ak = EMAIL_RE.test(email) ? await acctKey(env, email) : null;
+        const a = ak ? await readAcct(env, ak) : null;
+        const c = a ? await readCreds(env, a.id) : null;
+        if (!a || !c || !cvUid || String(c.cvUid).toLowerCase() !== cvUid.toLowerCase() || !(await cvLoginOk(cvUid, cvPass))) return J({ error: "reset_failed" }, 401);
+        const salt = crypto.randomUUID();
+        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(password, salt), ne: a.ne, created: a.created }));
+        await writeCreds(env, a.id, c.cvUid, cvPass, c.created);
+        return J({ ok: true });
+      }
+
+      if (path === "/account/me" && req.method === "GET") {
+        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        const ak = await env.CVKV.get("acctof:" + auth);
+        const a = ak ? await readAcct(env, ak) : null;
+        const c = await readCreds(env, auth);
+        return J({ hasAccount: !!a, name: a ? a.name : "", email: a ? a.email : "", cvUid: c ? c.cvUid : "" });
+      }
+
+      if (path === "/account/cv" && req.method === "POST") {
+        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        const until = await limited(env, "cvupd:" + ip, 10, 3600);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        const p = await readJson(2000);
+        const cvUid = String(p.cvUid || "").trim(), cvPass = String(p.cvPass || "");
+        if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "cv_missing" }, 400);
+        if (!(await cvLoginOk(cvUid, cvPass))) return J({ error: "bad_credentials" }, 401);
+        const other = await findCvId(env, cvUid);
+        if (other && other !== auth) return J({ error: "cv_taken" }, 409);
+        const old = await readCreds(env, auth);
+        if (old && old.cvUid && old.cvUid.toLowerCase() !== cvUid.toLowerCase()) await env.CVKV.delete(await uidIndex(env, old.cvUid));
+        await writeCreds(env, auth, cvUid, cvPass, old && old.created);
+        await env.CVKV.delete("rl:sync:" + auth);
+        return J({ ok: true });
       }
 
       // ---------- dati scolastici sincronizzati ----------
@@ -206,7 +294,9 @@ export default {
         if (req.method === "POST" && url.searchParams.get("del") === "1") {
           const c = await readCreds(env, uid);
           if (c && c.cvUid) { await env.CVKV.delete(await uidIndex(env, c.cvUid)); await env.CVKV.delete("uid:" + String(c.cvUid).toLowerCase()); }
-          for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:"]) await env.CVKV.delete(k + uid);
+          const ak = await env.CVKV.get("acctof:" + uid);
+          if (ak) await env.CVKV.delete(ak);
+          for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:"]) await env.CVKV.delete(k + uid);
           return J({ ok: true });
         }
         return J({ error: "method" }, 405);
@@ -266,7 +356,9 @@ export default {
         await eachKey(env, "creds:", async (k) => {
           const cid = k.slice(6);
           const c = await readCreds(env, cid); // migra anche le credenziali vecchie in chiaro
-          users.push({ id: cid.slice(0, 8), cvUid: (c && c.cvUid) || "—", created: (c && c.created) || null, seen: +(await env.CVKV.get("seen:" + cid)) || null, updated: await lastUpd("cv-data:" + cid) });
+          const ak = await env.CVKV.get("acctof:" + cid);
+          const a = ak ? await readAcct(env, ak) : null;
+          users.push({ id: cid.slice(0, 8), name: a ? a.name : "", email: a ? a.email : "", cvUid: (c && c.cvUid) || "—", created: (c && c.created) || null, seen: +(await env.CVKV.get("seen:" + cid)) || null, updated: await lastUpd("cv-data:" + cid) });
         });
         await eachKey(env, "uid:", (k) => env.CVKV.delete(k)); // vecchi indici in chiaro
         return J({ users });
