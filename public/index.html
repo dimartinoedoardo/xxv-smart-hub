@@ -441,7 +441,14 @@ form .seg{background:var(--bg)}
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
 .authdlg p{margin:0 0 6px}
-.ausub{margin:16px 0 0!important}
+.ausub{margin:22px 0 2px!important;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent);font-size:16px!important;font-weight:800;color:var(--ink)!important;letter-spacing:-.01em;text-transform:none}
+.authdlg .pwhelp{opacity:1}
+.authdlg .pwforgot{color:var(--ink);font-weight:700;font-size:14.5px}
+.authdlg #auToSignup{background:transparent;color:var(--ink);border:1.5px solid var(--ink);font-weight:700;min-height:48px;border-radius:14px}
+.authdlg #auToSignup:active{transform:scale(.98)}
+.ausep{color:color-mix(in srgb,var(--ink) 70%,transparent)!important}
+.ausep::before,.ausep::after{background:color-mix(in srgb,var(--ink) 18%,transparent)!important}
+dialog:focus,dialog:focus-visible{outline:none}
 .linkbtn{background:none;border:0;font:inherit;cursor:pointer;color:inherit}
 .ausep{display:flex;align-items:center;gap:10px;margin:16px 0 10px;color:var(--mute);font-size:13px}
 .ausep::before,.ausep::after{content:"";flex:1;height:1px;background:var(--line)}
