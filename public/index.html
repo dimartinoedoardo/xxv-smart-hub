@@ -2024,14 +2024,14 @@ function drawGradeChart(el,data,animate){
     ${xlab}
     <line class="gcguide" x1="0" x2="0" y1="${T}" y2="${T+ih}" opacity="0"/>
     ${dots}
-    <circle class="gcfocus" r="9" cx="-20" cy="-20"/>
+    <circle class="gcfocus" r="9" cx="0" cy="0" opacity="0"/>
   </svg><div class="gctip" hidden></div>`;
   const svg=el.querySelector("svg"),tip=el.querySelector(".gctip"),guide=el.querySelector(".gcguide"),focus=el.querySelector(".gcfocus");
   let cur=-1;
   const show=k=>{
     if(k<0||k>=pts.length)return;cur=k;const p=pts[k];
     guide.setAttribute("x1",p.x);guide.setAttribute("x2",p.x);guide.setAttribute("opacity","1");
-    focus.setAttribute("cx",p.x);focus.setAttribute("cy",p.y);focus.style.stroke=gcol(p.v);
+    const wasHidden=focus.getAttribute("opacity")==="0";if(wasHidden)focus.style.transition="none";focus.setAttribute("cx",p.x);focus.setAttribute("cy",p.y);focus.style.stroke=gcol(p.v);focus.setAttribute("opacity","1");if(wasHidden){focus.getBoundingClientRect();focus.style.transition=""}
     const dd=new Date(p.d+"T12:00");
     tip.innerHTML=`<b style="color:${gcol(p.v)}">${esc(String(p.s).replace(".",","))}</b><span>${esc(dd.getDate()+" "+MESI[dd.getMonth()])}${p.t?" · "+esc(p.t):""}</span>`;
     tip.hidden=false;
@@ -2040,7 +2040,7 @@ function drawGradeChart(el,data,animate){
     let ty=p.y-th-14;if(ty<2)ty=p.y+14;
     tip.style.transform=`translate(${tx}px,${ty}px)`;
   };
-  const hide=()=>{cur=-1;tip.hidden=true;guide.setAttribute("opacity","0");focus.setAttribute("cx",-20)};
+  const hide=()=>{cur=-1;tip.hidden=true;guide.setAttribute("opacity","0");focus.setAttribute("opacity","0")};
   const nearest=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left;let bi=0,bd=1e9;pts.forEach((p,k)=>{const d=Math.abs(p.x-x);if(d<bd){bd=d;bi=k}});return bi};
   svg.addEventListener("pointermove",e=>show(nearest(e)));
   svg.addEventListener("pointerdown",e=>show(nearest(e)));
