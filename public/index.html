@@ -701,6 +701,14 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
   .mcchip.hot{background:color-mix(in srgb,var(--red) 16%,transparent);border-left-color:var(--red)}
   .mcmore{font-size:11px;font-weight:700;color:var(--mute);padding-left:4px;text-align:left}
 }
+.prprev{margin:14px 0 2px;height:240px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:18px;padding:14px}
+.prprev img{max-width:100%;max-height:100%;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.16)}
+#printSheet{display:none}
+@media print{
+  html.pimg body>*:not(#printSheet){display:none!important}
+  html.pimg #printSheet{display:block!important}
+  html.pimg #printSheet img{display:block;max-width:100%;height:auto}
+}
 @media print{
   @page{size:A4 landscape;margin:10mm}
   html,body{background:#fff!important;color:#111!important}
@@ -948,6 +956,10 @@ dialog:focus,dialog:focus-visible{outline:none}
       </div>
     </div>
   </section>
+<dialog id="prDlg" class="authdlg"><h3>Stampa o PDF</h3><p>Scegli come disporre l'orario sul foglio A4.</p>
+<div class="seg" id="prOri" style="grid-template-columns:1fr 1fr" role="group" aria-label="Orientamento del foglio"><button type="button" data-o="l" aria-pressed="true">Orizzontale</button><button type="button" data-o="p" aria-pressed="false">Verticale</button></div>
+<div class="prprev"><img id="prImg" alt="Anteprima dell'orario da stampare"></div>
+<div class="btns"><button class="ghost" type="button" id="prPrint">Stampa</button><button class="go" type="button" id="prPdf">Scarica PDF</button><button class="ghost" type="button" id="prClose" style="grid-column:1/-1">Annulla</button></div></dialog>
 <dialog id="dayDlg" class="authdlg"><h3 id="dayTitle"></h3><div class="up" id="dayList"></div><div class="btns"><button class="ghost" type="button" id="dayClose" style="grid-column:1/-1">Chiudi</button></div></dialog>
 
   <section class="view" id="v-reg">
@@ -2954,7 +2966,101 @@ function renderWeek(){
   sizeWeekGrid();
 }
 $("wkLegend").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;wkFocus=wkFocus===b.dataset.f?"":b.dataset.f;renderWeek()});
-$("wkPrint").addEventListener("click",()=>{const f=wkFocus;wkFocus="";renderWeek();setTimeout(()=>{window.print();wkFocus=f;renderWeek()},60)});
+// --- Stampa / PDF brandizzato: l'orario viene disegnato su un foglio A4 ---
+// (orizzontale o verticale) e diventa un vero PDF, uguale su ogni browser.
+var prOri="l";
+function wkCanvas(o){
+  const P=o==="p",Wm=P?210:297,Hm=P?297:210,K=12;
+  const c=document.createElement("canvas");c.width=Wm*K;c.height=Hm*K;
+  const x=c.getContext("2d");x.scale(K,K);
+  const INK="#201c16",MUTE="#7a7468",LINE="#ebe7df",FF="Archivo,system-ui,sans-serif";
+  const f=(w,sz)=>x.font=`${w} ${sz}px ${FF}`;
+  const ell=(t,mw)=>{if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+"…").width>mw)t=t.slice(0,-1);return t.trimEnd()+"…"};
+  x.fillStyle="#fff";x.fillRect(0,0,Wm,Hm);
+  const M=P?11:12;
+  // intestazione: logo, titolo, studente
+  const ls=11/512;x.save();x.translate(M,M);x.scale(ls,ls);x.strokeStyle=INK;x.lineWidth=34;x.lineCap="round";x.lineJoin="round";
+  [[100,262,164],[224,202,288],[348,142,412]].forEach(([a,y,b])=>{x.beginPath();x.moveTo(a,392);x.lineTo(a,y);x.arc((a+b)/2,y,32,Math.PI,0);x.lineTo(b,392);x.stroke()});x.restore();
+  x.fillStyle=INK;f(800,6.4);x.textBaseline="alphabetic";x.fillText("XXV Hub",M+13.5,M+6.2);
+  x.fillStyle=MUTE;f(600,3.1);x.fillText("Orario settimanale",M+13.5,M+10.6);
+  const who=dispName(),cls=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
+  x.textAlign="right";
+  if(who){x.fillStyle=INK;f(800,3.9);x.fillText(who,Wm-M,M+5.8);x.fillStyle=MUTE;f(600,3.1);x.fillText(cls,Wm-M,M+10.6)}
+  else{x.fillStyle=INK;f(800,3.9);x.fillText(cls,Wm-M,M+5.8)}
+  x.textAlign="left";
+  x.fillStyle=LINE;x.fillRect(M,M+15,Wm-2*M,.35);
+  // legenda (misurata prima, per sapere quanto spazio resta alla griglia)
+  const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+"′":"")};
+  const subs=Object.keys(WEEKMIN).sort((a,b)=>WEEKMIN[b]-WEEKMIN[a]);
+  const chips=[];let cx=M,cy=0;
+  subs.forEach(m=>{f(700,2.9);const w1=x.measureText(m).width;f(600,2.9);const w2=x.measureText(fh(WEEKMIN[m])).width;const w=2+2.2+1.6+w1+1.6+w2+2.4;
+    if(cx+w>Wm-M){cx=M;cy++}chips.push({m,cx,cy,w,w1});cx+=w+1.8});
+  const rows=cy+1,FOOT=Hm-M,legTop=FOOT-6-rows*6-(rows-1)*1.8;
+  // griglia
+  const ax=P?10:11,gy=M+20,hdr=7,top=gy+hdr,bot=legTop-5,bh=bot-top;
+  const start=Math.floor(DAY_START/60)*60,end=Math.ceil(DAY_END/60)*60,span=end-start,yy=t=>top+(t-start)/span*bh;
+  const colW=(Wm-2*M-ax)/6,X0=M+ax;
+  f(800,P?3.1:3.4);x.fillStyle=INK;x.textAlign="center";
+  N.slice(0,6).forEach((n,i)=>x.fillText(P?n.slice(0,3):n,X0+i*colW+colW/2,gy+4.6));
+  x.textAlign="right";f(600,2.6);
+  for(let t=start;t<=end;t+=60){const y=yy(t);x.fillStyle=LINE;x.fillRect(X0,y,Wm-M-X0,.25);x.fillStyle=MUTE;x.fillText(String(t/60).padStart(2,"0")+":00",X0-1.8,y+(t===start?2.2:t===end?0:1))}
+  x.textAlign="left";
+  D.slice(0,6).forEach((day,i)=>day.forEach(([a,b,m,t])=>{
+    const cX=X0+i*colW+.8,cW=colW-1.6,cY=yy(mins(a))+.6,cH=yy(mins(b))-yy(mins(a))-1.2,pad=P?1.8:2.2,mw=cW-2*pad;
+    x.fillStyle=C[m]||"#ddd";x.beginPath();x.roundRect?x.roundRect(cX,cY,cW,cH,2.4):x.rect(cX,cY,cW,cH);x.fill();
+    x.fillStyle=INK;let fs=P?3.3:3.6;f(800,fs);while(x.measureText(m).width>mw&&fs>2.6){fs-=.1;f(800,fs)}
+    const nm=x.measureText(m).width>mw?(AB[m]||m):m;x.fillText(ell(nm,mw),cX+pad,cY+pad+fs*.8);
+    const tea=String(t).split(" · ")[0],tm=`${a}–${b}`,ly=cY+pad+fs*.8;
+    f(600,2.6);x.globalAlpha=.78;
+    if(cH>=11.5){x.fillText(ell(tm,mw),cX+pad,ly+3.6);x.fillText(ell(tea,mw),cX+pad,ly+6.9)}
+    else x.fillText(ell(tm+" · "+tea,mw),cX+pad,ly+3.6);
+    x.globalAlpha=1;
+  }));
+  // legenda + piè di pagina
+  chips.forEach(({m,cx,cy,w,w1})=>{const y=legTop+cy*7.8;x.fillStyle="#f3f0ea";x.beginPath();x.roundRect?x.roundRect(cx,y,w,6,3):x.rect(cx,y,w,6);x.fill();
+    x.fillStyle=C[m];x.beginPath();x.arc(cx+3.1,y+3,1.1,0,7);x.fill();
+    x.fillStyle=INK;f(700,2.9);x.fillText(m,cx+5.8,y+4);x.fillStyle=MUTE;f(600,2.9);x.fillText(fh(WEEKMIN[m]),cx+5.8+w1+1.6,y+4)});
+  const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0),nw=new Date();
+  x.fillStyle=MUTE;f(600,2.6);x.fillText(`XXV Hub · xxvhub.pages.dev · Totale ${fh(tot)} a settimana`,M,FOOT);
+  x.textAlign="right";x.fillText(`Creato il ${nw.getDate()} ${MESI_FULL[nw.getMonth()].toLowerCase()} ${nw.getFullYear()}`,Wm-M,FOOT);
+  return c;
+}
+async function wkPdf(c,P){
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.92)),img=new Uint8Array(await b.arrayBuffer());
+  const W=P?595.28:841.89,H=P?841.89:595.28,te=new TextEncoder(),parts=[],xr=[];let off=0;
+  const push=v=>{const u=typeof v==="string"?te.encode(v):v;parts.push(u);off+=u.length};
+  const obj=(n,body)=>{xr[n]=off;push(n+" 0 obj\n");[].concat(body).forEach(push);push("\nendobj\n")};
+  const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n");
+  obj(1,"<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2,"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  obj(4,[`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`,img,"\nendstream"]);
+  obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  obj(6,"<< /Title (Orario - XXV Hub) /Producer (XXV Hub) >>");
+  const xo=off;let t="xref\n0 7\n0000000000 65535 f \n";for(let i=1;i<=6;i++)t+=String(xr[i]).padStart(10,"0")+" 00000 n \n";
+  push(t+`trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xo}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+async function prPreview(){try{await document.fonts.load("800 12px Archivo");await document.fonts.ready}catch(e){}$("prImg").src=wkCanvas(prOri).toDataURL("image/jpeg",.8)}
+$("wkPrint").addEventListener("click",()=>{prPreview();try{$("prDlg").showModal()}catch(e){$("prDlg").setAttribute("open","")}});
+$("prOri").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b)return;prOri=b.dataset.o;$("prOri").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));prPreview()});
+$("prClose").addEventListener("click",()=>$("prDlg").close());
+$("prPdf").addEventListener("click",async()=>{
+  const P=prOri==="p",blob=await wkPdf(wkCanvas(prOri),P),name=`Orario XXV Hub (${P?"verticale":"orizzontale"}).pdf`;
+  const file=window.File?new File([blob],name,{type:"application/pdf"}):null;
+  if(file&&/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:"Orario XXV Hub"});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);
+});
+$("prPrint").addEventListener("click",async()=>{
+  const P=prOri==="p",im=$("printImg");im.src=wkCanvas(prOri).toDataURL("image/jpeg",.92);im.style.width=(P?209:296)+"mm";
+  try{await im.decode()}catch(e){}
+  let st=$("prPage");if(!st){st=document.createElement("style");st.id="prPage";document.head.appendChild(st)}
+  st.textContent=`@media print{@page{size:A4 ${P?"portrait":"landscape"};margin:0}}`;
+  document.documentElement.classList.add("pimg");$("prDlg").close();
+  setTimeout(()=>{window.print();},50);
+});
+window.addEventListener("afterprint",()=>{document.documentElement.classList.remove("pimg");const st=$("prPage");if(st)st.textContent=""});
 setInterval(()=>{if($("v-sett")?.classList.contains("on"))renderWeek()},60000);
 
 // --- Bollini sull'orario: compiti e verifiche di quella materia in quel giorno ---
@@ -3133,5 +3239,6 @@ window.addEventListener("pageshow",tick);
   all();
 })();
 </script>
+<div id="printSheet" aria-hidden="true"><img id="printImg" alt=""></div>
 </body>
 </html>
