@@ -537,61 +537,89 @@ dialog:focus,dialog:focus-visible{outline:none}
 .cvupd{margin:6px 0 4px}.cvupd summary{cursor:pointer;font-weight:600;font-size:14px;padding:8px 0}
 /* ======================= VERSIONE DESKTOP (orizzontale) =======================
    Solo da 1024px di larghezza in su: il telefono resta identico.
-   Barra laterale a sinistra al posto di quella in basso, contenuti su due colonne. */
+   Barra laterale a sinistra, contenuto centrato, controlli dimensionati
+   per il mouse (larghi quanto serve, non a tutta pagina), colonne equilibrate. */
+.navfoot,.dlabel{display:none}
 @media (min-width:1024px){
-  :root{--side:232px;--gut:28px}
-  .wrap{max-width:none;margin:0 0 0 calc(var(--side) + 2*var(--gut));padding:0 clamp(28px,4vw,64px) 48px 0;min-height:100vh}
-  .wrap>*{max-width:1240px}
-  .top{margin:0 calc(-1*clamp(28px,4vw,64px)) 0 0;padding:22px clamp(28px,4vw,64px) 16px 0}
-  .brand{visibility:hidden}
-  h1{font-size:44px}
+  :root{--side:232px;--gut:24px;--pad:clamp(32px,3.6vw,64px)}
+  .wrap{max-width:none;margin:0 0 0 calc(var(--side) + var(--gut));padding:30px var(--pad) 56px;min-height:100vh}
+  .wrap>section{max-width:1200px;margin-left:auto;margin-right:auto}
+  .top{display:none}
+  h1{font-size:40px;margin:0 0 4px}
+  h2{font-size:20px}
   /* barra laterale */
   nav{top:var(--gut);bottom:var(--gut);left:var(--gut);right:auto;width:var(--side);max-width:none;margin:0;
-    display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-radius:30px;grid-template-columns:none}
+    display:flex;flex-direction:column;gap:2px;padding:18px 12px 14px;border-radius:28px;grid-template-columns:none}
   .navbrand{display:flex!important;align-items:center;gap:10px;padding:4px 12px 18px;font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink)}
   .navbrand img{width:32px;height:32px;border-radius:9px}
-  nav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:48px;padding:0 16px;
-    font-size:15px;border-radius:18px;width:100%;flex:none}
-  nav button svg{width:22px;height:22px;flex:none}
+  nav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:46px;padding:0 16px;
+    font-size:15px;border-radius:16px;width:100%;flex:none}
+  nav button svg{width:21px;height:21px;flex:none}
   nav button:hover:not([aria-current=true]){color:var(--ink)}
-  /* due colonne */
-  #v-oggi.on,#v-agenda.on{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);column-gap:clamp(28px,3.5vw,56px);align-items:start}
-  #v-agenda.on>h1{grid-column:1/-1}
-  .dside{position:sticky;top:96px}
-  #v-oggi .dside>h2:first-child,#v-agenda .dside>h2:first-child{margin-top:16px}
-  #v-agenda .dmain>h2:first-of-type{margin-top:16px}
-  #voti .subj,#voti .up,#reg-ass .up,#reg-note .up,#note,#consigli{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  #v-voti>.seg,#v-reg>.seg,#v-voti .srch{max-width:560px}
+  .navfoot{display:flex;flex-direction:column;gap:8px;margin-top:auto;order:99;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+  .navfoot #settBtn{width:100%;height:46px;border-radius:16px;margin:0;padding:0 16px;justify-content:flex-start;gap:14px;background:transparent!important;
+    box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--mute);font:600 15px Archivo,system-ui,sans-serif;display:flex}
+  .navfoot #settBtn svg{width:21px;height:21px}
+  .navfoot #settBtn:hover{color:var(--ink)}
+  .navfoot .dlabel{display:inline}
+  .navfoot #sync{width:100%;min-height:40px;justify-content:center;font-size:13px}
+  /* intestazioni pagina: titolo a sinistra, comandi della pagina a destra sulla stessa riga */
+  #v-voti.on,#v-reg.on{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
+  #v-voti.on>*,#v-reg.on>*{grid-column:1/-1}
+  #v-voti.on>h1,#v-reg.on>h1{grid-column:1}
+  #votiSeg,#regSeg{grid-column:2!important;margin:0!important}
+  #voti-and{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center;margin-top:22px}
+  #voti-and>.srch{grid-column:1;margin:0;max-width:420px}
+  #voti{display:contents}
+  #voti>#termSeg{grid-column:2;margin:0}
+  #voti>*:not(#termSeg){grid-column:1/-1}
+  /* controlli segmentati: larghi quanto il contenuto */
+  .seg{width:fit-content;max-width:100%;grid-auto-columns:minmax(min-content,1fr)}
+  .seg button{min-height:38px;padding:0 22px;white-space:nowrap}
+  #f .seg{width:100%}
+  /* due colonne: Oggi e Agenda */
+  #v-oggi.on,#v-agenda.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);column-gap:clamp(28px,3vw,48px);align-items:start}
+  #v-oggi.on>h1,#v-agenda.on>h1{grid-column:1/-1;margin-bottom:18px}
+  .dside{position:sticky;top:30px}
+  .dside>h2:first-child,#v-agenda .dmain>h2:first-of-type{margin-top:0}
+  #v-oggi .dmain>*:first-child{margin-top:0}
   /* Voti: media e materie a sinistra, ultimi voti a destra */
-  #voti .vcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);column-gap:clamp(28px,3.5vw,56px);align-items:start}
-  #voti .vside{position:sticky;top:96px}
-  #voti .vside>h2{margin-top:8px}
-  #voti .subj{grid-template-columns:1fr}
-  #voti .vside .up{grid-template-columns:1fr}
-  /* Profilo: due colonne */
-  .pcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3.5vw,56px);align-items:start}
+  #voti .vcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);column-gap:clamp(28px,3vw,48px);align-items:start;margin-top:22px}
+  #voti .vside{position:sticky;top:30px}
+  #voti .vside>h2,#voti .vmain>.avg{margin-top:0}
+  #voti .subj,#voti .vside .up{display:grid;grid-template-columns:1fr;gap:8px}
+  #reg-ass .up,#reg-note .up,#note,#consigli{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #v-reg .srch{max-width:420px}
+  /* Profilo: due colonne, pulsanti dimensionati sul testo */
+  .pcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3vw,48px);align-items:start}
   .pcol>.sect:first-child h2,.pcol>.sect.donly h2{margin-top:24px}
   .donly{display:block}
   #v-prof .pcard{max-width:none}
-  /* Chat: conversazione al centro, cronologia in un pannello fluttuante a destra */
+  #v-prof button.ghost[style*="width:100%"]{width:auto!important;min-width:220px;padding:0 22px}
+  #v-prof .btns{display:flex;flex-wrap:wrap;gap:8px}
+  #v-prof .btns>button{flex:0 0 auto;min-width:180px;padding:0 20px}
+  #v-prof .row{max-width:520px}
+  /* Chat: conversazione al centro, cronologia in un pannello fluttuante a destra (solo se ci sono più chat) */
+  #v-chat.on{display:block}
   #v-chat.on.hasHist{display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:clamp(24px,3vw,44px);align-items:start}
   #v-chat.on:not(.hasHist) .chatside{display:none}
-  .pillnew span{display:inline}
-  .pillnew{padding:0 14px 0 10px}
-  #v-chat .pillsep{display:none}
   #v-chat .chatHead,#v-chat .chatArea{grid-column:1}
   #v-chat .chatArea{max-width:none}
-  #cHist{display:none!important}
-  .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:24px;align-self:start;
-    height:calc(100vh - 2*var(--gut) - 70px);border-radius:28px;padding:18px 10px 10px;overflow:hidden}
+  #v-chat.on:not(.hasHist) .chatHead,#v-chat.on:not(.hasHist) .chatArea{max-width:920px;margin-left:auto;margin-right:auto}
+  .pillnew span{display:inline}
+  .pillnew{padding:0 14px 0 10px}
+  #v-chat .pillsep,#cHist{display:none!important}
+  .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:30px;align-self:start;
+    height:calc(100vh - 2*var(--gut) - 36px);border-radius:28px;padding:18px 10px 10px;overflow:hidden}
   .chatsideHead{display:flex;align-items:center;padding:0 12px 10px}
   .chatsideHead b{font-size:17px;font-weight:800;letter-spacing:-.01em}
-  .chatsideHead .iconbtn{width:34px;height:34px}
   #chatSideList{display:flex;flex-direction:column;overflow-y:auto;min-height:0;flex:1;gap:2px;padding:0 2px}
   #chatSideList::-webkit-scrollbar-track{margin:10px 0}
-  /* pagine di dettaglio: pannello accanto alla barra, non sopra */
-  .sheet{left:calc(var(--side) + 2*var(--gut))}
-  .sheetbar,.sheetbody{max-width:900px;margin-left:0;padding-left:0}
+  /* Settimana */
+  #v-sett #grid{margin-top:22px!important}
+  /* pagine di dettaglio: pannello accanto alla barra, contenuto centrato */
+  .sheet{left:calc(var(--side) + var(--gut))}
+  .sheetbar,.sheetbody{max-width:960px;margin-left:auto;margin-right:auto;padding-left:var(--pad);padding-right:var(--pad);box-sizing:content-box}
   dialog{max-width:480px}
 }
 @media (min-width:1024px) and (hover:hover){
@@ -601,11 +629,11 @@ dialog:focus,dialog:focus-visible{outline:none}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="brand"><img src="icon-192.png" alt=""><b>XXV Hub</b><button class="settbtn lg" id="settBtn" type="button" aria-label="Settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v16"/></svg></button></div><button class="sync lg" id="sync" type="button"><i></i><span id="synct">Classroom</span></button></div>
+  <div class="top"><div class="brand"><img src="icon-192.png" alt=""><b>XXV Hub</b><button class="settbtn lg" id="settBtn" type="button" aria-label="Settimana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v16"/></svg><span class="dlabel">Settimana</span></button></div><button class="sync lg" id="sync" type="button"><i></i><span id="synct">Classroom</span></button></div>
 
   <section class="view on" id="v-oggi">
-    <div class="dmain">
     <h1 id="title">Oggi</h1>
+    <div class="dmain">
     <div class="cverr" id="cverr" hidden></div>
     <div class="alert" id="alert" hidden></div>
     <div class="nowbar" id="nowbar" hidden></div>
@@ -802,6 +830,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
 <nav class="lg" aria-label="Sezioni">
   <div class="navbrand" aria-hidden="true"><img src="icon-192.png" alt=""><b>XXV Hub</b></div>
+  <div class="navfoot" id="navFoot"></div>
   <button data-v="oggi" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oggi</button>
   <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Agenda</button>
   <button data-v="voti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Voti</button>
@@ -2546,6 +2575,17 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // --- Pannello amministratore -------------------------------------------------
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
 paintSync();sync(false);render();renderChat();
+
+// Desktop: "Settimana" e lo stato di Classroom vanno in fondo alla barra laterale.
+(function(){
+  const mq=matchMedia("(min-width:1024px)");
+  const place=()=>{
+    const foot=$("navFoot"),st=$("settBtn"),sy=$("sync");if(!foot||!st||!sy)return;
+    if(mq.matches){foot.append(st,sy)}else{document.querySelector(".top .brand").append(st);document.querySelector(".top").append(sy)}
+    if(typeof sizeChatArea==="function"){sizeChatArea();sizeWeekGrid()}
+  };
+  place();(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place));
+})();
 consentThenLogin();udPull(false);
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
