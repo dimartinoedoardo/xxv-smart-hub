@@ -1867,10 +1867,11 @@ function drawGradeChart(el,data,animate){
   const ticks=[];for(let v=Math.ceil(minV/2)*2;v<=10;v+=2)ticks.push(v);
   const grid=ticks.map(v=>`<line x1="${L}" x2="${L+iw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="gcgrid"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" class="gcy">${v}</text>`).join("");
   // etichette mesi sull'asse x
-  const mesi=[];const a=new Date(t0),b=new Date(t1);let c=new Date(a.getFullYear(),a.getMonth(),1);
-  while(c<=b){const tx=c.getTime()<t0?t0:c.getTime();mesi.push({x:L+iw*((tx-t0)/span),l:MESI[c.getMonth()]});c=new Date(c.getFullYear(),c.getMonth()+1,1)}
-  const minGap=W<520?34:44;const xl=[];mesi.forEach(mm=>{if(!xl.length||mm.x-xl[xl.length-1].x>=minGap)xl.push(mm)});
-  const xlab=xl.map(mm=>`<text x="${Math.min(L+iw-8,Math.max(L+8,mm.x)).toFixed(1)}" y="${H-8}" class="gcx">${mm.l}</text>`).join("");
+  const minGap=W<520?34:44;const xl=[];
+  let c=new Date(new Date(t0).getFullYear(),new Date(t0).getMonth()+1,1);
+  while(c.getTime()<=t1){const x=L+iw*((c.getTime()-t0)/span);if(!xl.length||x-xl[xl.length-1].x>=minGap)xl.push({x,l:MESI[c.getMonth()],a:"middle"});c=new Date(c.getFullYear(),c.getMonth()+1,1)}
+  if(!xl.length||xl[0].x-L>=minGap)xl.unshift({x:L,l:MESI[new Date(t0).getMonth()],a:"start"});
+  const xlab=xl.map(mm=>`<text x="${Math.min(L+iw-10,mm.x).toFixed(1)}" y="${H-8}" class="gcx" style="text-anchor:${mm.a}">${mm.l}</text>`).join("");
   const y6=Y(6);
   const uid="gc"+Math.random().toString(36).slice(2,7);
   const dots=pts.map(p=>`<g class="gcdot" style="--d:${(0.55+p.i*0.06).toFixed(2)}s"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${gcol(p.v)}"/></g>`).join("");
