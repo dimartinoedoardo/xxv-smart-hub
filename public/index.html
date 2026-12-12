@@ -436,6 +436,7 @@ form .seg{background:var(--bg)}
 .pwhelp{font-size:13px;line-height:1.45;opacity:.75;margin:10px 0 0;text-align:center}.pwforgot{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:4px 0}
 
 
+.navbrand{display:none}
 /* accesso / creazione account */
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
@@ -462,8 +463,8 @@ form .seg{background:var(--bg)}
   /* barra laterale */
   nav{top:var(--gut);bottom:var(--gut);left:var(--gut);right:auto;width:var(--side);max-width:none;margin:0;
     display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-radius:30px;grid-template-columns:none}
-  nav::before{content:"XXV Hub";display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink);
-    padding:4px 12px 18px 52px;min-height:40px;background:url("icon-192.png") 12px 2px/32px 32px no-repeat}
+  .navbrand{display:flex!important;align-items:center;gap:10px;padding:4px 12px 18px;font-weight:800;font-size:19px;letter-spacing:-.01em;color:var(--ink)}
+  .navbrand img{width:32px;height:32px;border-radius:9px}
   nav button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:48px;padding:0 16px;
     font-size:15px;border-radius:18px;width:100%;flex:none}
   nav button svg{width:22px;height:22px;flex:none}
@@ -681,6 +682,7 @@ form .seg{background:var(--bg)}
 </div>
 
 <nav class="lg" aria-label="Sezioni">
+  <div class="navbrand" aria-hidden="true"><img src="icon-192.png" alt=""><b>XXV Hub</b></div>
   <button data-v="oggi" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oggi</button>
   <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Agenda</button>
   <button data-v="voti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Voti</button>
