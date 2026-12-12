@@ -519,6 +519,8 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .secout div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--chip)}
 .secout span{font-size:12px;color:var(--mute);font-weight:600}
 .secout b{font-size:16px;word-break:break-all;user-select:all;-webkit-user-select:all}
+.top .brand img,.top .brand b,.navbrand{cursor:pointer;-webkit-user-select:none;user-select:none}
+.top .brand img:active,.top .brand b:active,.navbrand:active{opacity:.6}
 /* accesso / creazione account */
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
@@ -851,7 +853,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 </div>
 
 <nav class="lg" aria-label="Sezioni">
-  <div class="navbrand" aria-hidden="true"><img src="icon-192.png" alt=""><b>XXV Hub</b></div>
+  <div class="navbrand" role="link" tabindex="0" aria-label="XXV Hub, vai a Oggi"><img src="icon-192.png" alt=""><b>XXV Hub</b></div>
   <div class="navfoot" id="navFoot"></div>
   <button data-v="oggi" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Oggi</button>
   <button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Agenda</button>
@@ -2658,6 +2660,13 @@ $("secGo").addEventListener("click",async()=>{
   }catch(e){$("secMsg").textContent="Non riesco a raggiungere il server."}
   finally{b.disabled=false}
 });
+
+// Logo/nome "XXV Hub" (barra in alto su telefono, barra laterale su desktop): torna a Oggi.
+function goHome(){document.querySelectorAll("dialog[open]").forEach(d=>{if(d.id!=="cvLoginDlg"&&d.id!=="cookieDlg")try{d.close()}catch(e){}});
+  $("subjSheet").hidden=true;const eb=$("evSheet");if(eb)eb.hidden=true;document.querySelector('nav button[data-v="oggi"]').click()}
+document.querySelector(".top .brand").addEventListener("click",e=>{if(e.target.closest("#settBtn"))return;if(e.target.closest("img,b"))goHome()});
+document.querySelector(".navbrand").addEventListener("click",goHome);
+document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}});
 consentThenLogin();udPull(false);
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
