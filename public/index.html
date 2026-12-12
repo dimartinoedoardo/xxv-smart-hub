@@ -2722,12 +2722,14 @@ document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="E
     nav.dataset.resizing="1";const run=follow>performance.now();follow=performance.now()+520;
     nav.classList.toggle("mini",m);if(!run)requestAnimationFrame(track)};
   window.addEventListener("scroll",()=>{
-    const y=window.scrollY,d=y-last;last=y;
+    // il rimbalzo elastico di iOS (oltre l'inizio o la fine della pagina) non conta come scorrimento
+    const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+    const y=Math.min(Math.max(window.scrollY,0),max),d=y-last;last=y;
+    if(!d)return;
     if(!mq.matches){set(false);return}
     if(y<40){set(false);acc=0;return}
     acc=(Math.sign(d)===Math.sign(acc))?acc+d:d;
     if(acc>18)set(true);else if(acc<-14)set(false);
-    if(window.innerHeight+y>=document.documentElement.scrollHeight-4)set(false); // in fondo alla pagina torna normale
   },{passive:true});
   nav.addEventListener("click",()=>set(false));
   mq.addEventListener?mq.addEventListener("change",()=>set(false)):0;
