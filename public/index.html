@@ -437,6 +437,7 @@ form .seg{background:var(--bg)}
 
 
 .navbrand{display:none}
+.chatside,.donly{display:none}
 
 /* --- Barre di scorrimento: sottili, staccate dal bordo, mai fuori dagli angoli arrotondati --- */
 ::-webkit-scrollbar{width:12px;height:12px;background:transparent}
@@ -498,8 +499,29 @@ dialog:focus,dialog:focus-visible{outline:none}
   #v-agenda .dmain>h2:first-of-type{margin-top:16px}
   #voti .subj,#voti .up,#reg-ass .up,#reg-note .up,#note,#consigli{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #v-voti>.seg,#v-reg>.seg,#v-voti .srch{max-width:560px}
-  #v-prof{max-width:760px}
-  #v-chat .chatArea{max-width:900px}
+  /* Voti: media e materie a sinistra, ultimi voti a destra */
+  #voti .vcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);column-gap:clamp(28px,3.5vw,56px);align-items:start}
+  #voti .vside{position:sticky;top:96px}
+  #voti .vside>h2{margin-top:8px}
+  #voti .subj{grid-template-columns:1fr}
+  #voti .vside .up{grid-template-columns:1fr}
+  /* Profilo: due colonne */
+  .pcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3.5vw,56px);align-items:start}
+  .pcol>.sect:first-child h2,.pcol>.sect.donly h2{margin-top:24px}
+  .donly{display:block}
+  #v-prof .pcard{max-width:none}
+  /* Chat: conversazione al centro, cronologia in un pannello fluttuante a destra */
+  #v-chat.on{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:clamp(24px,3vw,44px);align-items:start}
+  #v-chat .chatHead,#v-chat .chatArea{grid-column:1}
+  #v-chat .chatArea{max-width:none}
+  #cHist{display:none}
+  .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:24px;align-self:start;
+    height:calc(100vh - 2*var(--gut) - 70px);border-radius:30px;padding:16px 12px;overflow:hidden}
+  .chatsideHead{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 12px}
+  .chatsideHead b{font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .chatsideHead .iconbtn{width:34px;height:34px}
+  #chatSideList{overflow-y:auto;min-height:0;flex:1;gap:6px;padding:0 2px}
+  #chatSideList::-webkit-scrollbar-track{margin:10px 0}
   /* pagine di dettaglio: pannello accanto alla barra, non sopra */
   .sheet{left:calc(var(--side) + 2*var(--gut))}
   .sheetbar,.sheetbody{max-width:900px;margin-left:0;padding-left:0}
@@ -614,6 +636,10 @@ dialog:focus,dialog:focus-visible{outline:none}
         <button class="iconbtn lg" type="button" id="cNew" aria-label="Nuova chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
     </div>
+    <aside class="chatside lg" id="chatSide" aria-label="Cronologia chat">
+      <div class="chatsideHead"><b>Cronologia</b><button class="iconbtn" type="button" id="chatSideNew" aria-label="Nuova chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="up" id="chatSideList"></div>
+    </aside>
     <div class="chatArea" id="chatArea">
       <div class="chatlog" id="chatlog"></div>
       <form id="cf" autocomplete="off">
@@ -630,6 +656,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <div class="pcard"><button class="avatar" type="button" id="pav" aria-label="Cambia foto o colore del profilo"><span id="pavTxt">S</span><i class="pavcam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">Liceo XXV Aprile</div></div></div>
     <p class="lbl" id="accinfo"></p>
 
+    <div class="pcols"><div class="pcol">
     <div class="sect"><h2>Impostazioni</h2></div>
     <p class="lbl" style="margin-top:-8px">Tema</p>
     <div class="seg" id="themeSeg" role="group" aria-label="Tema">
@@ -665,6 +692,8 @@ dialog:focus,dialog:focus-visible{outline:none}
     </div>
     <p class="note">Agenda, compiti, profilo e immagine sono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server account, credenziali e dati in modo definitivo.</p>
 
+    </div><div class="pcol">
+    <div class="sect donly"><h2>Strumenti</h2></div>
     <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
     <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
@@ -699,6 +728,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
+    </div></div>
   </section>
 </div>
 
@@ -1351,12 +1381,12 @@ function renderVoti(){
   const pct=Math.max(0,Math.min(1,all/10)),target=RINGC*(1-pct);
   const start=lastAvgOffset==null||reduced()?target:lastAvgOffset;
   const ringColor=gscale(all).c;
-  $("voti").innerHTML=termSegHTML()+`<div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="avgbrief" id="avgBrief" data-k="${all.toFixed(1)}|${rows.length}|${votiTerm}">${esc(avgBrief(all,rows))}</div></div></div>
+  $("voti").innerHTML=termSegHTML()+`<div class="vcols"><div class="vmain"><div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="avgbrief" id="avgBrief" data-k="${all.toFixed(1)}|${rows.length}|${votiTerm}">${esc(avgBrief(all,rows))}</div></div></div>
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
     return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b style="color:${gcol(a)}">${f(a)}${t?` <span class="trend ${t[1]}" title="${t[2]}">${t[0]}</span>`:""}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
     </div>`}).join(""):`<p class="empty">Nessuna materia trovata.</p>`}</div>
-  <h2>Ultimi voti</h2><div class="up">${lastF.length?lastF.map((g,i)=>gradeCard(g,true,i)).join(""):`<p class="empty">Nessun voto trovato.</p>`}</div>`;
+  </div><div class="vside"><h2>Ultimi voti</h2><div class="up">${lastF.length?lastF.map((g,i)=>gradeCard(g,true,i)).join(""):`<p class="empty">Nessun voto trovato.</p>`}</div></div></div>`;
   // Le barre partono da zero e "crescono" fino al loro valore: tocco più vivo,
   // ma senza farlo se l'utente preferisce meno movimento sullo schermo.
   if(!reduced()){
@@ -1478,6 +1508,7 @@ const CHAT_API="https://smarthub-assistant.edoardodimartinomusic.workers.dev/ask
 const CHAT_SUGGEST=["Come butto in matematica?","Cosa ho in agenda questa settimana?","Aiutami a ripassare per la prossima verifica"];
 const BOT_AV=`<div class="av" style="background:var(--accent);color:#fff"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></svg></div>`;
 function renderChat(){
+  renderChatHistList();
   const box=$("chatlog");if(!box)return;
   if(!CHAT.length){
     box.innerHTML=`<div class="chatEmpty"><p class="lbl" style="margin:0 0 10px">Qualche idea per iniziare:</p><div class="chips">${CHAT_SUGGEST.map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
@@ -1490,9 +1521,12 @@ function renderChat(){
   box.scrollTop=box.scrollHeight;
 }
 function renderChatHistList(){
-  const box=$("chatHistList");if(!box)return;
-  if(!CHATS.length){box.innerHTML=`<p class="empty">Nessuna chat salvata.</p>`;return}
-  box.innerHTML=[...CHATS].sort((a,b)=>b.updated.localeCompare(a.updated)).map(c=>{
+  const html=chatHistHTML();
+  ["chatHistList","chatSideList"].forEach(id=>{const b=$(id);if(b)b.innerHTML=html});
+}
+function chatHistHTML(){
+  if(!CHATS.length)return `<p class="empty">Nessuna chat salvata.</p>`;
+  return [...CHATS].sort((a,b)=>b.updated.localeCompare(a.updated)).map(c=>{
     const n=c.msgs.length,d=new Date(c.updated);
     const when=d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
     const trash=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
@@ -1672,7 +1706,7 @@ $("cNew").addEventListener("click",()=>{if(!CHAT.length)return;newChat()});
 $("cHist").addEventListener("click",()=>{renderChatHistList();try{$("chatHistDlg").showModal()}catch(e){$("chatHistDlg").setAttribute("open","")}});
 $("chatHistNew").addEventListener("click",()=>{if(CHAT.length)newChat();$("chatHistDlg").close()});
 $("chatHistClose").addEventListener("click",()=>$("chatHistDlg").close());
-$("chatHistList").addEventListener("click",e=>{
+function chatHistClick(e){
   const del=e.target.closest("[data-delchat]");
   if(del){
     if(CHATS.length<=1){alert("Non puoi eliminare l'unica chat.");return}
@@ -1682,7 +1716,10 @@ $("chatHistList").addEventListener("click",e=>{
   }
   const op=e.target.closest("[data-open]");if(!op)return;
   switchChat(op.dataset.open);$("chatHistDlg").close();
-});
+}
+$("chatHistList").addEventListener("click",chatHistClick);
+$("chatSideList").addEventListener("click",chatHistClick);
+$("chatSideNew").addEventListener("click",()=>{if(CHAT.length)newChat();$("c_in").focus()});
 $("chatlog").addEventListener("click",e=>{
   const q=e.target.closest("[data-q]");if(q){askBot(q.dataset.q);return}
 });
