@@ -855,11 +855,11 @@ let SUBJ_OVERRIDE={};try{SUBJ_OVERRIDE=JSON.parse(ls("ssh-subjov")||"{}")}catch(
 // Pop-up "Storia o Filosofia?": id rimandati con "Più tardi" in questa sessione
 // (solo in memoria: si ripresentano alla prossima apertura dell'app).
 let subjAskDismissed=new Set();
-function saveSubjOverride(){ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE))}
+function saveSubjOverride(){ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE));if(typeof udPush==="function")udPush()}
 // Note personali su avvisi/verifiche/compiti (anche quelli sincronizzati, che
 // non si possono modificare alla fonte). Chiave: id dell'evento.
 let EV_NOTE={};try{EV_NOTE=JSON.parse(ls("ssh-evnote")||"{}")}catch(e){}
-function saveEvNote(){ls("ssh-evnote",JSON.stringify(EV_NOTE))}
+function saveEvNote(){ls("ssh-evnote",JSON.stringify(EV_NOTE));if(typeof udPush==="function")udPush()}
 // Riapplica subito eventuali correzioni (anche a dati già sincronizzati prima
 // di questa versione, salvati nel telefono con la materia ancora unita).
 // Funziona sia sui dati Classroom (hanno già un id e il nome del corso) sia su
@@ -2128,7 +2128,7 @@ function udPush(){
   clearTimeout(udTimer);
   udTimer=setTimeout(()=>{
     const ts=Date.now();
-    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null});
+    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null,subjov:SUBJ_OVERRIDE,evnote:EV_NOTE});
     fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{method:"PUT",headers:{"x-hub-key":CV_USER_ID,"content-type":"application/json"},body})
       .then(r=>{if(r.ok)ls("ssh-udts",String(ts))}).catch(()=>{});
   },1500);
@@ -2147,6 +2147,8 @@ async function udPull(isLogin){
     if(d.profile){PROFILE={...PROFILE,...d.profile};ls("ssh-profile",JSON.stringify(PROFILE))}
     if(d.theme){theme=d.theme;ls("ssh-theme",theme);applyTheme();document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===theme))}
     if(d.avatar&&typeof d.avatar==="object"){AVATAR=Object.assign({color:"",img:""},d.avatar);try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){}}
+    if(d.subjov&&typeof d.subjov==="object"){SUBJ_OVERRIDE={...SUBJ_OVERRIDE,...d.subjov};ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE));reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV))}
+    if(d.evnote&&typeof d.evnote==="object"){EV_NOTE={...EV_NOTE,...d.evnote};ls("ssh-evnote",JSON.stringify(EV_NOTE))}
     ls("ssh-udts",String(d.ts));
     renderProfilo();render();
   }catch(e){}
