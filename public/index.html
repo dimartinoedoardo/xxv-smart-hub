@@ -492,6 +492,27 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 @keyframes gcFade{to{opacity:1}}
 @keyframes gcPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 @media (max-width:420px){.gcstats b{font-size:19px}.gccard{padding:14px 10px 12px}}
+
+/* assistente: pill azioni e cronologia */
+.chatpill{display:inline-flex;align-items:center;gap:2px;padding:4px;border-radius:999px;flex-shrink:0}
+.pillbtn{border:0;background:transparent;color:var(--ink);height:38px;min-width:38px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;font-weight:700;font-size:14px;padding:0 10px;transition:background .2s}
+.pillbtn svg{width:18px;height:18px;flex:none}
+.pillbtn:active{transform:scale(.96)}
+.pillnew span{display:none}
+.pillsep{width:1px;height:20px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.pillsep[hidden],.pillbtn[hidden]{display:none}
+@media (hover:hover){.pillbtn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}}
+.hrow{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 12px;border-radius:14px;cursor:pointer;transition:background .2s}
+.hrow:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.hrow.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.htxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.htxt b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htxt span{font-size:12px;color:var(--mute)}
+.hdel{border:0;background:none;color:var(--mute);width:30px;height:30px;border-radius:9px;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .2s,background .2s;flex:none}
+.hdel svg{width:16px;height:16px}
+.hrow:hover .hdel,.hrow:focus-within .hdel{opacity:1}
+.hdel:hover{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+@media (hover:none){.hdel{opacity:.7}}
 /* accesso / creazione account */
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
@@ -553,18 +574,20 @@ dialog:focus,dialog:focus-visible{outline:none}
   .donly{display:block}
   #v-prof .pcard{max-width:none}
   /* Chat: conversazione al centro, cronologia in un pannello fluttuante a destra */
-  #v-chat.on{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:clamp(24px,3vw,44px);align-items:start}
+  #v-chat.on.hasHist{display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:clamp(24px,3vw,44px);align-items:start}
+  #v-chat.on:not(.hasHist) .chatside{display:none}
+  .pillnew span{display:inline}
+  .pillnew{padding:0 14px 0 10px}
+  #v-chat .pillsep{display:none}
   #v-chat .chatHead,#v-chat .chatArea{grid-column:1}
   #v-chat .chatArea{max-width:none}
-  #cHist{display:none}
+  #cHist{display:none!important}
   .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:24px;align-self:start;
-    height:calc(100vh - 2*var(--gut) - 70px);border-radius:30px;padding:16px 12px;overflow:hidden}
-  .chatsideHead{display:flex;align-items:center;justify-content:space-between;padding:2px 8px 12px}
+    height:calc(100vh - 2*var(--gut) - 70px);border-radius:28px;padding:18px 10px 10px;overflow:hidden}
+  .chatsideHead{display:flex;align-items:center;padding:0 12px 10px}
   .chatsideHead b{font-size:17px;font-weight:800;letter-spacing:-.01em}
   .chatsideHead .iconbtn{width:34px;height:34px}
-  #chatSideList{overflow-y:auto;min-height:0;flex:1;gap:6px;padding:0 2px;align-content:start;grid-auto-rows:max-content}
-  #chatSideList .chatRow strong{font-size:14px;line-height:1.3}
-  #chatSideList .chatRow span{font-size:12px}
+  #chatSideList{display:flex;flex-direction:column;overflow-y:auto;min-height:0;flex:1;gap:2px;padding:0 2px}
   #chatSideList::-webkit-scrollbar-track{margin:10px 0}
   /* pagine di dettaglio: pannello accanto alla barra, non sopra */
   .sheet{left:calc(var(--side) + 2*var(--gut))}
@@ -675,13 +698,14 @@ dialog:focus,dialog:focus-visible{outline:none}
   <section class="view" id="v-chat">
     <div class="chatHead">
       <div><h1>Assistente</h1><p class="lbl">Il tuo assistente di studio. Conosce voti e agenda e risponde a qualsiasi domanda.</p></div>
-      <div class="btnrow">
-        <button class="iconbtn lg" type="button" id="cHist" aria-label="Chat recenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></button>
-        <button class="iconbtn lg" type="button" id="cNew" aria-label="Nuova chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <div class="chatpill lg">
+        <button class="pillbtn" type="button" id="cHist" aria-label="Chat recenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
+        <i class="pillsep" aria-hidden="true"></i>
+        <button class="pillbtn pillnew" type="button" id="cNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Nuova chat</span></button>
       </div>
     </div>
     <aside class="chatside lg" id="chatSide" aria-label="Cronologia chat">
-      <div class="chatsideHead"><b>Cronologia</b><button class="iconbtn" type="button" id="chatSideNew" aria-label="Nuova chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="chatsideHead"><b>Cronologia</b></div>
       <div class="up" id="chatSideList"></div>
     </aside>
     <div class="chatArea" id="chatArea">
@@ -1564,9 +1588,44 @@ function renderChat(){
   ).join("");
   box.scrollTop=box.scrollHeight;
 }
+function chatHasHistory(){return CHATS.filter(c=>c.msgs.length||c.id===activeChatId).length>=2}
 function renderChatHistList(){
-  const html=chatHistHTML();
-  ["chatHistList","chatSideList"].forEach(id=>{const b=$(id);if(b)b.innerHTML=html});
+  const b=$("chatHistList");if(b)b.innerHTML=chatHistHTML();
+  const side=$("chatSideList");if(side)side.innerHTML=chatSideHTML();
+  const has=chatHasHistory();
+  $("v-chat").classList.toggle("hasHist",has);
+  $("cHist").hidden=!has;$("v-chat").querySelector(".pillsep").hidden=!has;
+  CHATS.forEach(c=>{if(!c.aiTitle&&c.msgs.some(m=>m.role==="bot"&&!m.pending&&m.text))aiChatTitle(c)});
+}
+function chatWhen(iso){
+  const d=new Date(iso),now=new Date(),day=86400000;
+  const t=d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+  const sd=new Date(d.getFullYear(),d.getMonth(),d.getDate()),sn=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const diff=Math.round((sn-sd)/day);
+  return diff===0?"Oggi, "+t:diff===1?"Ieri, "+t:diff<7?["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]:d.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+}
+function chatSideHTML(){
+  const trash=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
+  return [...CHATS].filter(c=>c.msgs.length||c.id===activeChatId).sort((a,b)=>b.updated.localeCompare(a.updated)).map(c=>`<div class="hrow${c.id===activeChatId?" on":""}" role="button" tabindex="0" data-open="${esc(c.id)}"><div class="htxt"><b>${esc(c.title&&c.title!=="Nuova chat"?c.title:(c.msgs.length?"Conversazione":"Nuova chat"))}</b><span>${chatWhen(c.updated)}</span></div><button class="hdel" type="button" data-delchat="${esc(c.id)}" aria-label="Elimina questa chat">${trash}</button></div>`).join("");
+}
+// Titolo della chat generato dall'assistente in base al contenuto (una volta
+// per chat, dopo la prima risposta); finché non arriva resta l'inizio della domanda.
+const aiTitling=new Set();
+function aiChatTitle(c){
+  if(aiTitling.has(c.id)||c.aiTitle)return;
+  const u=c.msgs.find(m=>m.role==="user"),b=c.msgs.find(m=>m.role==="bot"&&!m.pending&&m.text);
+  if(!u||!b)return;
+  aiTitling.add(c.id);
+  const prompt=`Dai un titolo a questa conversazione tra uno studente e l'assistente scolastico. Massimo 5 parole, in italiano, senza virgolette, senza punto finale, niente emoji. Rispondi solo con il titolo.\n\nStudente: ${u.text.slice(0,400)}\nAssistente: ${b.text.slice(0,400)}`;
+  fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:prompt,context:"",history:[]})})
+    .then(r=>r.json()).then(j=>{
+      let t=String(j&&j.reply||"").split("\n")[0].replace(/^(titolo\s*:\s*)/i,"").replace(/^["'«“*\s]+|["'»”*.\s]+$/g,"").trim();
+      if(!t||t.length>48)return;
+      t=t.charAt(0).toUpperCase()+t.slice(1);
+      const cc=CHATS.find(x=>x.id===c.id);if(!cc)return;
+      cc.title=t;cc.aiTitle=true;
+      ls("ssh-chats",JSON.stringify(CHATS.slice(0,25)));renderChatHistList();
+    }).catch(()=>{}).finally(()=>aiTitling.delete(c.id));
 }
 function chatHistHTML(){
   if(!CHATS.length)return `<p class="empty">Nessuna chat salvata.</p>`;
@@ -1763,7 +1822,7 @@ function chatHistClick(e){
 }
 $("chatHistList").addEventListener("click",chatHistClick);
 $("chatSideList").addEventListener("click",chatHistClick);
-$("chatSideNew").addEventListener("click",()=>{if(CHAT.length)newChat();$("c_in").focus()});
+
 $("chatlog").addEventListener("click",e=>{
   const q=e.target.closest("[data-q]");if(q){askBot(q.dataset.q);return}
 });
