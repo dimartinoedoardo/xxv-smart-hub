@@ -550,6 +550,103 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
   nav.mini button{min-height:38px;font-size:0;gap:0;border-radius:22px}
   nav.mini button svg{width:19px;height:19px}
 }
+
+/* --- Orario settimanale ------------------------------------------------------ */
+.wkhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wkhd h1{margin-bottom:0}
+.wkprint-sub{display:none}
+.wkbtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;flex:none}
+.wkbtn svg{width:18px;height:18px}
+@media (max-width:520px){.wkbtn span{display:none}.wkbtn{width:42px;height:42px;padding:0;justify-content:center}}
+.wklegend{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 14px;align-items:center}
+.wkchip{display:inline-flex;align-items:center;gap:7px;border:0;cursor:pointer;font:600 12.5px Archivo,system-ui,sans-serif;color:var(--ink);background:var(--chip);border-radius:999px;padding:6px 11px 6px 9px;transition:background .2s,box-shadow .2s,opacity .2s}
+.wkchip i{width:10px;height:10px;border-radius:50%;flex:none}
+.wkchip em{font-style:normal;color:var(--mute);font-weight:600}
+.wkchip.on{box-shadow:inset 0 0 0 1.5px var(--ink);background:var(--bg)}
+.wktot{font-size:12.5px;color:var(--mute);margin-left:4px}
+.wk{display:grid;grid-template-columns:40px repeat(6,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:6px;font-size:13px}
+.wkcorner{grid-column:1;grid-row:1}
+.wkdh{grid-row:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 0 10px;min-width:0}
+.wkdh b{font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wkdh span{font-size:11px;color:var(--mute);opacity:.8}
+.wkdh.today b,.wkdh.today span{color:var(--ink);opacity:1}
+.wkdh.today b{background:var(--ink);color:var(--bg);padding:2px 10px;border-radius:999px}
+.wkdh.today b span{color:var(--bg)}
+.wkaxis{grid-column:1;grid-row:2;position:relative}
+.wkaxis span{position:absolute;right:4px;transform:translateY(-50%);font-size:10.5px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.wkaxis span:first-child{transform:none}.wkaxis span:last-child{transform:translateY(-100%)}
+.wkbody{grid-column:2/-1;grid-row:2;position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:6px}
+.wklines{position:absolute;inset:0;pointer-events:none}
+.wklines i{position:absolute;left:0;right:0;height:1px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wkday{position:relative;border-radius:16px;background:color-mix(in srgb,var(--chip) 70%,transparent)}
+.wkday.today{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.wk .cell{position:absolute;left:3px;right:3px;margin-top:2px;border-radius:12px;padding:7px 9px;background:var(--c);color:#16171b;text-align:left;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;overflow:hidden;line-height:1.2;
+  transition:opacity .25s,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.wk .cell:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.wk .cell:active{transform:scale(.98)}
+.wk .cell .cn{font-weight:800;font-size:12.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk .cell .full,.wk .cell .mini{display:none}.wk .cell .short{display:inline}
+.wk .cell .ct{font-size:10.5px;font-weight:600;opacity:.72;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk .cell .cw{display:none;font-size:11px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wk .cell .ci{position:absolute;right:8px;bottom:7px;width:16px;height:16px;opacity:.45;display:none}
+.wk .cell.tall .cw,.wk .cell.tall .ci{display:block}
+.wk .cell.tiny .ct{display:none}
+.wk .cell.live{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.wk .cell.dim{opacity:.22}
+.wknow{position:absolute;left:-3px;right:-3px;height:2px;background:var(--red);border-radius:2px;z-index:2;pointer-events:none}
+.wknow::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.wknote{margin-top:12px}
+@media (min-width:700px){
+  .wk{grid-template-columns:52px repeat(6,minmax(0,1fr));column-gap:10px}
+  .wkbody{column-gap:10px}
+  .wk .cell .full{display:inline}.wk .cell .short{display:none}
+  .wk .cell .cn{font-size:13.5px}
+  .wk .cell{padding:9px 11px;border-radius:14px;left:4px;right:4px}
+}
+
+.wkdh .full,.wkaxis .full{display:none}.wkdh .short,.wkaxis .short{display:inline}
+.wkaxis span span{position:static;transform:none}
+@media (max-width:699px){
+  .wklegend{flex-wrap:nowrap;overflow-x:auto;margin:14px -5vw 12px;padding:0 5vw;scrollbar-width:none}
+  .wklegend::-webkit-scrollbar{display:none}
+  .wkchip,.wktot{flex:none;white-space:nowrap}
+  .wk{grid-template-columns:18px repeat(6,minmax(0,1fr));column-gap:4px}
+  .wkbody{column-gap:4px}
+  .wkaxis>span{right:2px;font-size:10px}
+  .wkdh b{font-size:12px}.wkdh.today b{padding:1px 7px}
+  .wkday{border-radius:12px}
+  .wk .cell{left:2px;right:2px;padding:5px 5px;border-radius:9px}
+  .wk .cell .cn{font-size:11.5px;letter-spacing:-.01em}
+  .wk .cell .short{display:none}.wk .cell .mini{display:inline}
+  .wk .cell .ct{display:none}
+  .wk .cell .cw,.wk .cell.tall .cw{display:none}
+  .wk .cell .ci{right:5px;bottom:5px;width:13px;height:13px}
+}
+@media (min-width:700px){.wkdh .full,.wkaxis .full{display:inline}.wkdh .short,.wkaxis .short{display:none}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  html,body{background:#fff!important;color:#111!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  nav,.top,.view:not(#v-sett),dialog,.sheet,#wkPrint,.wknote,.wknow,.navfoot,.chatside{display:none!important}
+  #v-sett{display:block!important}
+  .wrap{padding:0!important;margin:0!important;max-width:none!important}
+  .wrap>section{max-width:none!important}
+  .wkhd h1{font-size:22pt;color:#111}
+  .wkprint-sub{display:block;margin:2px 0 0;color:#555;font-size:11pt}
+  .wklegend{margin:8px 0 10px}
+  .wkchip{background:#f1efe9!important;color:#111!important;box-shadow:none!important}
+  .wk{height:140mm!important;grid-template-columns:44px repeat(6,minmax(0,1fr))!important}
+  .wkday{background:#f6f5f1!important}.wkday.today{background:#f6f5f1!important}
+  .wkdh.today b{background:none!important;color:#555!important;padding:0!important}
+  .wkdh.today b span{color:#555!important}
+  .wrap{min-height:0!important}
+  html,body{height:auto!important}
+  #v-sett{break-inside:avoid;page-break-inside:avoid}
+  .wk .cell{box-shadow:none!important;transform:none!important}
+  .wk .cell .full{display:inline!important}.wk .cell .short{display:none!important}
+  .wk .cell .cw{display:block!important}
+}
 /* accesso / creazione account */
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
@@ -672,7 +769,6 @@ dialog:focus,dialog:focus-visible{outline:none}
   #chatSideList{display:flex;flex-direction:column;overflow-y:auto;min-height:0;flex:1;gap:2px;padding:0 2px}
   #chatSideList::-webkit-scrollbar-track{margin:10px 0}
   /* Settimana */
-  #v-sett #grid{margin-top:22px!important}
   /* pagine di dettaglio: pannello accanto alla barra, contenuto centrato */
   .sheet{left:0}
   .sheetbar,.sheetbody{max-width:960px;margin-left:auto;margin-right:auto;padding-left:var(--pad);padding-right:var(--pad);box-sizing:content-box}
@@ -752,8 +848,13 @@ dialog:focus,dialog:focus-visible{outline:none}
   </section>
 
   <section class="view" id="v-sett">
-    <h1>Settimana</h1>
-    <div class="grid" id="grid" style="margin-top:18px"></div>
+    <div class="wkhd">
+      <div><h1>Settimana</h1><p class="wkprint-sub">Orario 4Csa · Liceo XXV Aprile</p></div>
+      <button class="ghost wkbtn" type="button" id="wkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><span>Stampa o PDF</span></button>
+    </div>
+    <div class="wklegend" id="wkLegend"></div>
+    <div class="wk" id="grid"></div>
+    <p class="note wknote">Tocca una materia nella legenda per evidenziarla, o una lezione per aprirne la pagina.</p>
   </section>
 
   <section class="view" id="v-reg">
@@ -1071,6 +1172,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mins=t=>{const[h,m]=t.split(":");return +h*60+ +m};
 const AB={"Storia/Filosofia":"St/Filo","Italiano":"Ital.","Scienze":"Scienze","Scienze motorie":"Sc.Mot.","Inglese":"Inglese","Fisica":"Fisica","Disegno":"Disegno","Matematica":"Matem.","IRC":"IRC","Informatica":"Inform.","Educazione civica":"Ed.Civica"};
+const AB3={"Storia/Filosofia":"St/F","Italiano":"Ita","Scienze":"Sci","Scienze motorie":"Mot","Inglese":"Ing","Fisica":"Fis","Disegno":"Dis","Matematica":"Mat","IRC":"IRC","Informatica":"Inf","Educazione civica":"Civ"};
 const TEACH={},WEEKMIN={};let DAY_START=24*60,DAY_END=0;
 D.forEach(day=>day.forEach(([a,b,m,t])=>{
   if(!TEACH[m])TEACH[m]=t;
@@ -1089,7 +1191,8 @@ function sizeWeekGrid(){
   const top=g.getBoundingClientRect().top;
   const navTop=nav&&!matchMedia("(min-width:1024px)").matches?nav.getBoundingClientRect().top:window.innerHeight-24;
   const avail=navTop-top-14;
-  g.style.height=Math.max(360,avail)+"px";
+  g.style.height=Math.max(420,avail)+"px";
+  g.querySelectorAll(".cell").forEach(c=>{const h=c.offsetHeight;c.classList.toggle("tall",h>=78);c.classList.toggle("tiny",h<46)});
 }
 function sizeChatArea(){
   const el=$("chatArea");if(!el||!el.offsetParent)return;
@@ -1470,12 +1573,12 @@ function render(){
   maybeAskSubj();
 }
 
-// Scala colori voti: <5 rosso, 5-6 arancione, 6-7.5 verde, 7.5+ verde scuro
+// Scala colori voti: <5 rosso, 5-6 arancione, 6-8 verde chiaro, da 8 verde scuro
 function gscale(v){
   if(v==null)return{c:"#d6d6dc",fg:"#16171b"};
   if(v<5)return{c:"#e5484d",fg:"#fff"};
   if(v<6)return{c:"#f5a623",fg:"#16171b"};
-  if(v<7.5)return{c:"#7fda93",fg:"#16171b"};
+  if(v<8)return{c:"#7fda93",fg:"#16171b"};
   return{c:"#1f8a4c",fg:"#fff"};
 }
 const gcol=v=>gscale(v).c;
@@ -1769,12 +1872,7 @@ clock();sel=def;lastDef=def;
 const subjects=Object.keys(C).filter(s=>s!=="Storia/Filosofia");
 $("fm").value=subjects[0];$("fmBtn").textContent=subjects[0];
 $("fd").value=dateOf(def);$("fdBtn").textContent=fmt(dateOf(def));
-const SPAN=DAY_END-DAY_START;
-$("grid").innerHTML=D.map((d,i)=>`<div class="col"><b>${S[i]}</b><div class="daywrap">${d.map(([a,b,m])=>{
-  const top=(mins(a)-DAY_START)/SPAN*100,h=(mins(b)-mins(a))/SPAN*100;
-  return `<button type="button" class="cell" data-m="${esc(m)}" style="background:${C[m]};top:${top}%;height:${h}%"><b>${esc(AB[m]||m)}</b><time>${a}–${b}</time></button>`;
-}).join("")}</div></div>`).join("");
-sizeWeekGrid();
+renderWeek();
 applyTheme();
 document.querySelectorAll("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===theme));
 render();
@@ -1930,7 +2028,7 @@ $("settBtn").addEventListener("click",()=>{
   document.querySelectorAll("nav button[data-v]").forEach(x=>x.setAttribute("aria-current","false"));
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-sett"));
   $("settBtn").classList.add("cur");
-  window.scrollTo(0,0);sizeWeekGrid();$("subjSheet").hidden=true});
+  window.scrollTo(0,0);renderWeek();$("subjSheet").hidden=true});
 window.addEventListener("resize",()=>{if($("v-sett")?.classList.contains("on"))sizeWeekGrid();if($("v-chat")?.classList.contains("on"))sizeChatArea()});
 function openSubjectOrChoice(m){
   const combo=COMBINED_SUBJ[m];
@@ -2188,7 +2286,7 @@ function renderRegAss(){
   const stats=attendanceStats(),pct=stats.pct;
   // Il limite di legge è un terzo di assenze (pct minima ≈0,667): verde finché
   // si è lontani da quel limite, arancione solo quando ci si avvicina davvero.
-  const ringOff=RINGC*(1-pct),ringColor=pct>=0.75?gcol(10):pct>=0.667?gcol(5.5):gcol(4); // verde scuro dei voti alti (≥7,5)
+  const ringOff=RINGC*(1-pct),ringColor=pct>=0.75?gcol(10):pct>=0.667?gcol(5.5):gcol(4); // verde scuro dei voti alti (≥8)
   const all=(CV.absences||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
   const inTerm=votiTerm==="ALL"?all:all.filter(a=>termOf(a.d)===votiTerm);
   const nAss=inTerm.filter(a=>absType(a)==="ass").length;
@@ -2734,6 +2832,35 @@ document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="E
   nav.addEventListener("click",()=>set(false));
   mq.addEventListener?mq.addEventListener("change",()=>set(false)):0;
 })();
+
+// --- Orario della settimana ---------------------------------------------------
+// Griglia con asse delle ore, intestazioni con la data, linea dell'ora attuale,
+// lezione in corso evidenziata, legenda con le ore settimanali (tocca per
+// evidenziare una materia) e stampa/PDF in orizzontale.
+var wkFocus="";
+function renderWeek(){
+  const g=$("grid");if(!g)return;
+  const start=Math.floor(DAY_START/60)*60,end=Math.ceil(DAY_END/60)*60,span=end-start;
+  const pct=t=>((t-start)/span*100).toFixed(3)+"%";
+  const now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow);mon.setHours(0,0,0,0);
+  const nm=now.getHours()*60+now.getMinutes();
+  let hours="",lines="";
+  for(let t=start;t<=end;t+=60){hours+=`<span style="top:${pct(t)}"><span class="full">${String(t/60).padStart(2,"0")}:00</span><span class="short">${t/60}</span></span>`;lines+=`<i style="top:${pct(t)}"></i>`}
+  const head=D.map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return `<div class="wkdh${i===dow?" today":""}"><b><span class="full">${N[i]}</span><span class="short">${S[i]}</span></b><span>${d.getDate()} ${MESI[d.getMonth()]}</span></div>`}).join("");
+  const cols=D.map((day,i)=>`<div class="wkday${i===dow?" today":""}">${day.map(([a,b,m,t])=>{
+    const live=i===dow&&nm>=mins(a)&&nm<mins(b);
+    return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
+      <span class="cn"><span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
+      <span class="ct">${a}–${b}</span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}</button>`}).join("")}${i===dow&&nm>=start&&nm<=end?`<div class="wknow" style="top:${pct(nm)}"></div>`:""}</div>`).join("");
+  g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
+  const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
+  const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+"′":"")};
+  $("wkLegend").innerHTML=Object.keys(WEEKMIN).sort((a,b)=>WEEKMIN[b]-WEEKMIN[a]).map(m=>`<button type="button" class="wkchip${wkFocus===m?" on":""}" data-f="${esc(m)}"><i style="background:${C[m]}"></i>${esc(m)}<em>${fh(WEEKMIN[m])}</em></button>`).join("")+`<span class="wktot">Totale ${fh(tot)} a settimana</span>`;
+  sizeWeekGrid();
+}
+$("wkLegend").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;wkFocus=wkFocus===b.dataset.f?"":b.dataset.f;renderWeek()});
+$("wkPrint").addEventListener("click",()=>{const f=wkFocus;wkFocus="";renderWeek();setTimeout(()=>{window.print();wkFocus=f;renderWeek()},60)});
+setInterval(()=>{if($("v-sett")?.classList.contains("on"))renderWeek()},60000);
 consentThenLogin();udPull(false);
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
