@@ -639,6 +639,11 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 
 /* intestazione Settimana: vista + stampa, stessi 40px di altezza */
 .wkacts{display:flex;align-items:center;gap:8px}
+/* Stampa: stessa altezza, raggio, fondo e testo del selettore Orario/Calendario, ma separato */
+#wkSeg{margin:0!important}
+#wkPrint{height:40px;min-height:40px;border:0;border-radius:20px;background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;padding:0 18px 0 15px;box-shadow:none}
+#wkPrint:hover{background:color-mix(in srgb,var(--ink) 9%,var(--chip))}
+@media (max-width:520px){#wkPrint{width:40px;height:40px;padding:0}}
 @media (max-width:699px){.wkhd{flex-wrap:wrap;row-gap:10px}.wkacts{flex:1 1 100%;justify-content:space-between}}
 #wkSeg button{min-height:34px;padding:0 16px}
 .wkbtn{min-height:40px}
@@ -822,7 +827,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   .navfoot #settBtn.cur{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
   .navfoot .dlabel{display:inline}
   .navfoot #sync{width:auto;height:42px;min-height:42px;margin:0;padding:0 18px 0 16px;border-radius:21px;font-size:13.5px;white-space:nowrap;
-    background:color-mix(in srgb,var(--ink) 7%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
+    background:var(--thumb-nav)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lg-rim) 55%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
   .navfoot #sync::before,.navfoot #sync::after{display:none!important}
   .navfoot #sync:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)!important}
   @media (max-width:1180px){.navbrand b,.navfoot .dlabel{display:none}.navbrand{padding-right:8px}nav>button{padding:0 12px}}
@@ -975,8 +980,9 @@ dialog:focus,dialog:focus-visible{outline:none}
     <div class="wkhd">
       <div><h1>Settimana</h1><p class="wkprint-sub">Orario 4Csa · Liceo XXV Aprile</p></div>
       <div class="wkacts">
-      <div class="seg seg2" id="wkSeg" role="group" aria-label="Vista"><button type="button" data-w="orario" aria-pressed="true">Orario</button><button type="button" data-w="cal" aria-pressed="false">Calendario</button></div>
       <button class="ghost wkbtn" type="button" id="wkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><span>Stampa o PDF</span></button>
+      <div class="seg seg2" id="wkSeg" role="group" aria-label="Vista"><button type="button" data-w="orario" aria-pressed="true">Orario</button><button type="button" data-w="cal" aria-pressed="false">Calendario</button></div>
+
       </div>
     </div>
     <div id="wkOrario">
