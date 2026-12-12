@@ -1794,8 +1794,10 @@ function renderConsigli(){
 }
 
 // --- profilo ---
+function dispName(){return (ls("ssh-acctname")||"").trim()||(PROFILE.name||"").trim()}
 function renderProfilo(){
-  const nm=PROFILE.name.trim();
+  const nm=dispName();
+  $("editNameBtn").hidden=!!(ls("ssh-acctname")||"").trim();
   const disp=nm||"Studente";
   $("pavTxt").textContent=disp[0].toUpperCase();paintAvatar($("pav"),$("pavTxt"));
   $("pnm").textContent=disp;
@@ -1937,7 +1939,7 @@ function chatContext(){
   const by={};G.forEach(g=>(by[g.m]=by[g.m]||[]).push(g));
   const medie=Object.entries(by).map(([m,a])=>`${m}: media ${avg(a).toFixed(2)} (${a.length} voti)`).join("; ")||"nessun voto ancora registrato";
   const soon=upcoming().slice(0,6).map(e=>`${e.m} - ${KL[e.k]||"impegno"} il ${fmt(e.d)}`).join("; ")||"niente in agenda nei prossimi giorni";
-  return `Medie per materia di ${PROFILE.name||"questo studente"}: ${medie}. Prossimi impegni: ${soon}.`;
+  return `Medie per materia di ${dispName()||"questo studente"}: ${medie}. Prossimi impegni: ${soon}.`;
 }
 async function askBot(msg){
   // Storico della conversazione corrente (senza i messaggi ancora in sospeso),
@@ -2590,7 +2592,7 @@ async function auDone(d,cvUid){
   if(cvUid)ls("ssh-cvuname",cvUid);
   if(d.name&&(!PROFILE.name||PROFILE.name==="Studente")){PROFILE.name=d.name.split(" ")[0];ls("ssh-profile",JSON.stringify(PROFILE))}
   await udPull(true);
-  try{const m=await (await fetch(CV_ACCT+"/me",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"})).json();if(m&&m.cvUid)ls("ssh-cvuname",m.cvUid)}catch(e){}
+  try{const m=await (await fetch(CV_ACCT+"/me",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"})).json();if(m&&m.cvUid)ls("ssh-cvuname",m.cvUid);if(m&&m.name){ls("ssh-acctname",m.name);renderProfilo()}}catch(e){}
   document.querySelectorAll("#cvLoginDlg input").forEach(x=>x.value="");
   try{$("cvLoginDlg").close()}catch(e){$("cvLoginDlg").removeAttribute("open")}
   renderProfilo();render();cvWokenAt=0;cvWake();
