@@ -727,7 +727,7 @@ form .seg{background:var(--bg)}
 
 <script>
 {
-const C={"Storia/Filosofia":"#ea6ff0","Storia":"#ea6ff0","Filosofia":"#b56fef","Italiano":"#ec79b4","Scienze":"#a59bf5","Scienze motorie":"#c9c59a","Inglese":"#ef5a4e","Fisica":"#8fecf2","Disegno":"#f7f39a","Matematica":"#a8f08d","IRC":"#5fb85a","Informatica":"#ec7468"};
+const C={"Storia/Filosofia":"#ea6ff0","Storia":"#ea6ff0","Filosofia":"#b56fef","Italiano":"#ec79b4","Scienze":"#a59bf5","Scienze motorie":"#c9c59a","Inglese":"#ef5a4e","Fisica":"#8fecf2","Disegno":"#f7f39a","Matematica":"#a8f08d","IRC":"#5fb85a","Informatica":"#ec7468","Educazione civica":"#f4b27a"};
 // Una piccola iconcina per materia, stesso stile lineare delle altre icone
 // dell'app, da riusare ovunque compaia il colore della materia.
 const SUBJ_ICON_PATHS={
@@ -742,6 +742,7 @@ const SUBJ_ICON_PATHS={
   "Fisica":'<circle cx="12" cy="12" r="1.5"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/>',
   "Disegno":'<path d="M4 20.2 5 16 17 4l3 3L8 19l-4 1.2Z"/><path d="M14.3 6.7l3 3"/>',
   "IRC":'<path d="M12 3.2c2 2.9 3.3 4.7 3.3 7.3a3.3 3.3 0 1 1-6.6 0c0-1 .3-1.8 1-2.7"/><path d="M8.5 20.8h7M10 14.5h4v6.3h-4Z"/>',
+  "Educazione civica":'<path d="M3 9.5 12 4l9 5.5M5 10.5v7.5M9.7 10.5v7.5M14.3 10.5v7.5M19 10.5v7.5M3 20.5h18"/>',
   "Informatica":'<rect x="3" y="4.5" width="18" height="12" rx="2.2"/><path d="M8 20.5h8M12 16.5v4"/>',
 };
 function subjIcon(m,cls){
@@ -763,7 +764,7 @@ const DOW=["L","M","M","G","V","S","D"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mins=t=>{const[h,m]=t.split(":");return +h*60+ +m};
-const AB={"Storia/Filosofia":"St/Filo","Italiano":"Ital.","Scienze":"Scienze","Scienze motorie":"Sc.Mot.","Inglese":"Inglese","Fisica":"Fisica","Disegno":"Disegno","Matematica":"Matem.","IRC":"IRC","Informatica":"Inform."};
+const AB={"Storia/Filosofia":"St/Filo","Italiano":"Ital.","Scienze":"Scienze","Scienze motorie":"Sc.Mot.","Inglese":"Inglese","Fisica":"Fisica","Disegno":"Disegno","Matematica":"Matem.","IRC":"IRC","Informatica":"Inform.","Educazione civica":"Ed.Civica"};
 const TEACH={},WEEKMIN={};let DAY_START=24*60,DAY_END=0;
 D.forEach(day=>day.forEach(([a,b,m,t])=>{
   if(!TEACH[m])TEACH[m]=t;
@@ -814,7 +815,7 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 // Client ID OAuth (pubblico, non è un segreto). Si può anche inserire dall'app.
 const GCID_DEFAULT="402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleusercontent.com";
 const GSCOPE="https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly";
-const MAT=[[/FILOSOF/,"Filosofia"],[/STORIA/,"Storia"],[/ITALIAN/,"Italiano"],[/MOTORI|SPORTIV|EDUCAZIONE FISICA/,"Scienze motorie"],[/SCIENZE|BIOLOG|CHIMIC/,"Scienze"],[/INGLES|ENGLISH/,"Inglese"],[/FISICA|PHYSICS/,"Fisica"],[/DISEGNO|ARTE/,"Disegno"],[/MATEMAT/,"Matematica"],[/RELIGION|IRC/,"IRC"],[/INFORMAT/,"Informatica"]];
+const MAT=[[/CIVIC/,"Educazione civica"],[/FILOSOF/,"Filosofia"],[/STORIA/,"Storia"],[/ITALIAN/,"Italiano"],[/MOTORI|SPORTIV|EDUCAZIONE FISICA/,"Scienze motorie"],[/SCIENZE|BIOLOG|CHIMIC/,"Scienze"],[/INGLES|ENGLISH/,"Inglese"],[/FISICA|PHYSICS/,"Fisica"],[/DISEGNO|ARTE/,"Disegno"],[/MATEMAT/,"Matematica"],[/RELIGION|IRC/,"IRC"],[/INFORMAT/,"Informatica"]];
 const VER=/verific|compito in classe|test\b|interrogaz|prova|scritt[oa]\b|quiz|esame/i;
 // Sia Classroom che ClasseViva, per Edoardo, trattano Storia e Filosofia come
 // un'unica voce (stesso corso/stessa colonna nel registro, stesso prof). Questa
@@ -1699,7 +1700,7 @@ function openSubjectPage(m){
   else advice="Andamento regolare: continua così, senza cali di attenzione prima delle verifiche.";
   $("subjBody").dataset.m=m;
   $("subjBody").innerHTML=`
-    <div class="subjhead"><div class="subjdot" style="background:${C[m]}">${subjIcon(m)}</div><div><h1>${esc(m)}</h1><span>${esc(TEACH[m]||"")}${TEACH[m]?" · ":""}${SIBLING[m]?`stesso slot di ${esc(SIBLING[m])}`:`${ore} ore/sett.`}</span></div></div>
+    <div class="subjhead"><div class="subjdot" style="background:${C[m]}">${subjIcon(m)}</div><div><h1>${esc(m)}</h1><span>${esc(TEACH[m]||"")}${TEACH[m]?" · ":""}${SIBLING[m]?`stesso slot di ${esc(SIBLING[m])}`:(m==="Educazione civica"?"insegnamento trasversale":`${ore} ore/sett.`)}</span></div></div>
     ${termSegHTML()}
     <div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num">${list.length?a.toFixed(2).replace(".",","):"—"}</div></div><div><div class="avglbl">Media di ${esc(m)}</div><div class="src">${list.length?`${list.length} vot${list.length>1?"i":"o"}`:"nessun voto"}${t?` · ${t[2]} ${t[0]}`:""}</div></div></div>
     <div class="kv">
@@ -2057,7 +2058,7 @@ function lessonsMerged(){
   // nomi arrivati in maiuscolo da ClasseViva (es. "SUPPLENZA"): resi leggibili
   const norm=m=>/^SUPPLENZ/i.test(m)?"Supplenze":(m&&m===m.toUpperCase()?m[0]+m.slice(1).toLowerCase():m);
   // Storia e Filosofia hanno lo stesso docente: le separa il nome materia di ClasseViva
-  const split=l=>l.m==="Storia/Filosofia"&&l.sd?(/FILOSOF/i.test(l.sd)?"Filosofia":/STORIA/i.test(l.sd)?"Storia":l.m):l.m;
+  const split=l=>l.sd&&/CIVIC/i.test(l.sd)?"Educazione civica":l.m==="Storia/Filosofia"&&l.sd?(/FILOSOF/i.test(l.sd)?"Filosofia":/STORIA/i.test(l.sd)?"Storia":l.m):l.m;
   const L=(CV.lessons||[]).map(l=>({...l,m:norm(split(l))})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
   const out=[];
   for(const l of L){
