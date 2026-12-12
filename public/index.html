@@ -57,7 +57,9 @@ button,input,select,textarea{font:inherit}
 .tabs button{font-weight:600;font-size:15px;min-height:48px;border:0;border-radius:12px;background:var(--chip);color:var(--ink);cursor:pointer;position:relative}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .tabs small{display:block;font-weight:400;font-size:12px;opacity:.75}
-.tabs i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.tabs i{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--chip)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.tabs button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--ink)}
 button:focus-visible{outline:2px solid color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:2px}
 /* campi: niente contorno esterno, alone morbido verso l'interno che "respira" */
 input,select,textarea{transition:border-color .35s cubic-bezier(.2,.8,.2,1),box-shadow .45s cubic-bezier(.2,.8,.2,1),background-color .35s ease}
@@ -90,6 +92,7 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .daygrp-h b{color:var(--ink);font-size:15px;font-weight:700;text-transform:capitalize}
 .daygrp-h span{color:var(--mute);font-size:13px}
 .dot{width:12px;height:40px;border-radius:6px}
+.ev>.dot{align-self:stretch;height:auto;min-height:40px}
 .ev strong{display:block;font-size:17px;line-height:1.2}
 .ev span{font-size:14px;color:var(--mute)}
 .ev .when{text-align:right;font-weight:800;font-size:15px;white-space:nowrap}
@@ -736,6 +739,19 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .star:hover{opacity:1}
 .star.on{color:#f5a623;opacity:1}
 .star.on svg{fill:currentColor}
+.star{position:relative;overflow:visible}
+.star.pop svg{animation:starpop .55s cubic-bezier(.3,1.6,.5,1)}
+.star.pop::before{content:"";position:absolute;inset:50% auto auto 50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+  background:radial-gradient(circle,#f5a623 0 2px,transparent 2.5px) 50% 0/6px 6px no-repeat,radial-gradient(circle,#f5a623 0 2px,transparent 2.5px) 100% 50%/6px 6px no-repeat,
+  radial-gradient(circle,#f5a623 0 2px,transparent 2.5px) 50% 100%/6px 6px no-repeat,radial-gradient(circle,#f5a623 0 2px,transparent 2.5px) 0 50%/6px 6px no-repeat,
+  radial-gradient(circle,#ffcf6b 0 1.6px,transparent 2px) 15% 15%/5px 5px no-repeat,radial-gradient(circle,#ffcf6b 0 1.6px,transparent 2px) 85% 15%/5px 5px no-repeat,
+  radial-gradient(circle,#ffcf6b 0 1.6px,transparent 2px) 85% 85%/5px 5px no-repeat,radial-gradient(circle,#ffcf6b 0 1.6px,transparent 2px) 15% 85%/5px 5px no-repeat;
+  animation:starburst .6s ease-out forwards;pointer-events:none}
+.star.unpop svg{animation:starunpop .3s ease}
+@keyframes starpop{0%{transform:scale(.6) rotate(-20deg)}55%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes starburst{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@keyframes starunpop{0%{transform:scale(1)}40%{transform:scale(.75)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.star.pop svg,.star.unpop svg,.star.pop::before{animation:none}}
 .evstar{display:flex;align-items:center;justify-content:center;gap:8px}.evstar svg{width:18px;height:18px}.evstar.on{color:#c98500}.evstar.on svg{fill:#f5a623;stroke:#f5a623}
 .ev:has(>.star){grid-template-columns:auto minmax(0,1fr) auto auto}
 .ev:has(>.star)>span:empty{display:none}
@@ -876,6 +892,15 @@ dialog:focus,dialog:focus-visible{outline:none}
   .pcol>.sect h2{margin:0!important}
   .pcol>.sect+.lbl{margin-top:0!important}
   .donly{display:block}
+  .monly{display:none}
+  .pinfo{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+  .pinfo>.lbl{margin:0 0 12px}
+  .pinfogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3vw,48px);align-items:start}
+  .pinfogrid .note{margin-top:10px}
+  .pinfogrid>div:last-child .note{margin-top:0}
+  /* pagine a colonne: intestazione ferma, ogni colonna scorre per conto suo */
+  html.fixv,html.fixv body{overflow:hidden}
+  html.fixv .dcol{-webkit-mask-image:linear-gradient(transparent 0,#000 14px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(transparent 0,#000 14px,#000 calc(100% - 24px),transparent);overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 28px;margin:-2px -8px 0;box-sizing:border-box;scrollbar-gutter:stable;position:relative;top:auto}
   #v-prof .pcard{max-width:none}
   #v-prof button.ghost[style*="width:100%"]{width:auto!important;min-width:220px;padding:0 22px}
   #v-prof .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -1130,14 +1155,17 @@ dialog:focus,dialog:focus-visible{outline:none}
     <button class="ghost" type="button" id="ckManage" style="width:100%">Gestisci cookie</button>
     <p class="note" id="ckStatus"></p>
 
+    <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
     <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server nome utente e password di ClasseViva, usati solo per scaricare i tuoi dati scolastici; insieme a questi vengono salvati agenda, compiti, profilo e la data dell'ultimo accesso. L'amministratore vede l'elenco degli account (nome utente, data di registrazione, ultimo accesso e sincronizzazione), mai le password né i tuoi voti. Google Analytics viene attivato solo se accetti i cookie, e raccoglie dati di utilizzo anonimi. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
+    </div>
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server nome utente e password di ClasseViva, usati solo per scaricare i tuoi dati scolastici; insieme a questi vengono salvati agenda, compiti, profilo e la data dell'ultimo accesso. L'amministratore vede l'elenco degli account (nome utente, data di registrazione, ultimo accesso e sincronizzazione), mai le password né i tuoi voti. Google Analytics viene attivato solo se accetti i cookie, e raccoglie dati di utilizzo anonimi. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1639,7 +1667,7 @@ function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViv
   // testo da Classroom/ClasseViva di solito la rende già chiara da sola, e
   // il pop-up/le scelte manuali restano solo per i voti (vedi gradeCard).
   const hasNote=!!(EV_NOTE[e.id]&&EV_NOTE[e.id].trim());
-  return `<div class="ev ${isTest(e.k)?"vf":""}${isStar(e.id)?" starred":""}" data-ev="${esc(e.id)}" role="button" tabindex="0"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}${hasNote?" · 📝":""}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${starBtn(e.id)}${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}</div>`}
+  return `<div class="ev ${isTest(e.k)?"vf":""}${isStar(e.id)?" starred":""}" data-ev="${esc(e.id)}" role="button" tabindex="0"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}${hasNote?" · 📝":""}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}${starBtn(e.id)}</div>`}
 const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(b.d)||(isTest(a.k)?-1:1));
 
 // --- Dettaglio di un avviso/verifica/compito in agenda: apre un foglio con
@@ -1702,7 +1730,7 @@ $("all").addEventListener("keydown",e=>{
 function render(){
   const dIso=dateOf(sel),evs=ALL().filter(e=>e.d===dIso);
   const vfDays=new Set(ALL().filter(e=>isTest(e.k)).map(e=>e.d));
-  $("tabs").innerHTML=S.map((s,i)=>`<button type="button" aria-pressed="${i===sel}" data-i="${i}">${s}<small>${label(i)||"&nbsp;"}</small>${vfDays.has(dateOf(i))?"<i></i>":""}</button>`).join("");
+  $("tabs").innerHTML=S.map((s,i)=>`<button type="button" aria-pressed="${i===sel}" data-i="${i}">${s}${label(i)?`<small>${label(i)}</small>`:""}${vfDays.has(dateOf(i))?"<i></i>":""}</button>`).join("");
   const l=label(sel);
   $("title").textContent=l?`${l}, ${N[sel].toLowerCase()}`:N[sel];
   const nvf=evs.filter(e=>isTest(e.k)).length;
@@ -3261,16 +3289,42 @@ function renderAgendaList(){
   L.sort(SO[F.sort]);
   $("all").innerHTML=`<div class="up">${L.map(e=>evRow(e,false)).join("")}</div>`;
 }
-// Stellina: mette in evidenza verifiche, compiti, avvisi (ovunque compaiano)
+// Stellina: mette in evidenza verifiche, compiti, avvisi (ovunque compaiano).
+// Aggiorna solo le stelline e le righe interessate (niente ridisegno della pagina).
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-star]");if(!b)return;
   e.preventDefault();e.stopPropagation();
-  const id=b.dataset.star;if(STAR[id])delete STAR[id];else STAR[id]=1;saveStar();
-  if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
-  render();if(!$("wkCal").hidden)calRender();
-  if(!$("evSheet").hidden&&$("evBody").dataset.id===id)openEventSheet(id);
+  const id=b.dataset.star,on=!STAR[id];if(on)STAR[id]=1;else delete STAR[id];saveStar();
+  if(navigator.vibrate)try{navigator.vibrate(on?[6,30,10]:6)}catch(x){}
+  document.querySelectorAll(`[data-star="${CSS.escape(id)}"]`).forEach(s=>{
+    s.classList.toggle("on",on);s.setAttribute("aria-pressed",on);
+    if(s.classList.contains("star")){s.setAttribute("aria-label",on?"Togli dall'evidenza":"Metti in evidenza");s.classList.remove("pop","unpop");void s.offsetWidth;s.classList.add(on?"pop":"unpop");setTimeout(()=>s.classList.remove("pop","unpop"),650)}
+    else{const t=s.querySelector("span");if(t)t.textContent=on?"In evidenza · tocca per togliere":"Metti in evidenza"}
+  });
+  document.querySelectorAll(`.ev[data-ev="${CSS.escape(id)}"]`).forEach(r=>r.classList.toggle("starred",on));
+  const F=fsGet("agenda");if(F.sort==="star"||F.star==="only")setTimeout(renderAgendaList,600);
+  if(!$("wkCal").hidden)setTimeout(()=>calRender(),600);
 },true);
 
+// Desktop: nelle pagine a due colonne l'intestazione (titolo, selettori, filtri) resta ferma
+// e ogni colonna scorre per conto suo, in base a dove si trova il puntatore.
+(function(){
+  const mq=matchMedia("(min-width:1024px)");let raf=0;
+  function fit(){
+    raf=0;const v=document.querySelector(".view.on");
+    const cols=v?[...v.querySelectorAll(".dmain,.dside,.vmain,.vside,.amain,.aside")].filter(c=>c.offsetParent):[];
+    const on=mq.matches&&cols.length>=2;
+    document.documentElement.classList.toggle("fixv",on);
+    document.querySelectorAll(".dcol").forEach(c=>{if(!on||!cols.includes(c)){c.classList.remove("dcol");c.style.maxHeight=""}});
+    if(!on)return;
+    if(window.scrollY)window.scrollTo(0,0);
+    cols.forEach(c=>{if(!c.classList.contains("dcol"))c.classList.add("dcol");const t=c.getBoundingClientRect().top;c.style.maxHeight=Math.max(220,window.innerHeight-t)+"px"});
+  }
+  const go=()=>{if(!raf)raf=requestAnimationFrame(fit)};
+  window.addEventListener("resize",go);mq.addEventListener?mq.addEventListener("change",go):mq.addListener(go);
+  new MutationObserver(go).observe(document.querySelector(".wrap")||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden"]});
+  go();
+})();
 consentThenLogin();udPull(false);
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
