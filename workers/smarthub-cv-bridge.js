@@ -180,8 +180,10 @@ export default {
           return J({ ok: true });
         }
         if (req.method === "GET") {
-          const okUser = isOwner ? isHub : (safeEq(auth, userId) && !!(await env.CVKV.get("creds:" + userId)));
+          const craw = isOwner ? null : await env.CVKV.get("creds:" + userId);
+          const okUser = isOwner ? isHub : (safeEq(auth, userId) && !!craw);
           if (!okUser) return J({ error: "unauthorized" }, 401);
+          if (craw && !craw.includes('"e":')) await readCreds(env, userId); // cifra le credenziali vecchie
           if (!isOwner) { const s = +(await env.CVKV.get("seen:" + userId)) || 0; if (Date.now() - s > 6 * 3600 * 1000) await env.CVKV.put("seen:" + userId, String(Date.now())); }
           return RAW((await getSealed(env, kvKey)) || "null");
         }
