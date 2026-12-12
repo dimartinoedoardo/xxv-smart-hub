@@ -2703,7 +2703,17 @@ document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="E
 (function(){
   const nav=document.querySelector("nav"),mq=matchMedia("(max-width:1023px)");
   let last=window.scrollY,acc=0;
-  const set=m=>{if(nav.classList.contains("mini")!==m)nav.classList.toggle("mini",m)};
+  // durante il cambio di dimensione l'indicatore segue la barra fotogramma per fotogramma
+  let follow=0;
+  const track=()=>{
+    const th=nav.querySelector(".thumb"),a=nav.querySelector('button[aria-current="true"]');
+    if(th&&a){th.style.transition="none";th.style.translate=`${a.offsetLeft}px ${a.offsetTop}px`;th.style.width=a.offsetWidth+"px";th.style.height=a.offsetHeight+"px"}
+    if(performance.now()<follow)requestAnimationFrame(track);
+    else{delete nav.dataset.resizing;if(th)requestAnimationFrame(()=>{th.style.transition=""})}
+  };
+  const set=m=>{if(nav.classList.contains("mini")===m)return;
+    nav.dataset.resizing="1";const run=follow>performance.now();follow=performance.now()+520;
+    nav.classList.toggle("mini",m);if(!run)requestAnimationFrame(track)};
   window.addEventListener("scroll",()=>{
     const y=window.scrollY,d=y-last;last=y;
     if(!mq.matches){set(false);return}
@@ -2750,6 +2760,7 @@ window.addEventListener("pageshow",tick);
         th.style.translate=`${s.x}px ${s.y}px`;th.style.width=s.w+"px";th.style.height=s.h+"px";
         th.offsetWidth;th.style.transition="";
       }
+      if(g.dataset.resizing){th.style.transition="none";th.style.translate=`${p.x}px ${p.y}px`;th.style.width=p.w+"px";th.style.height=p.h+"px";prev=p;return}
       if(moved&&!reduce()&&prev.x!==p.x&&th.animate){
         th.animate([{scale:"1 1"},{scale:"1.14 .9"},{scale:"1 1"}],{duration:480,easing:"cubic-bezier(.3,.7,.4,1)"});
       }
