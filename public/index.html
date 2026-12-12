@@ -370,6 +370,21 @@ dialog form{background:none;padding:0}
 .avg{margin-bottom:12px}
 .kv{margin-bottom:12px}
 .srname .src{margin-left:6px}
+/* campo password con occhio */
+.pwwrap{position:relative;display:block}
+.pwwrap input{width:100%;padding-right:48px}
+.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:10px}
+.pweye svg{width:20px;height:20px}
+.pweye:active{transform:translateY(-50%) scale(.92)}
+/* pannello admin */
+.admindlg{width:min(560px,94vw);max-height:88vh;overflow-y:auto}
+.admkv{grid-template-columns:repeat(3,1fr);margin:6px 0 12px}
+.admkv .card b{font-size:24px}
+.admkv .card span{font-size:12px}
+.admga{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px;color:var(--ink)}
+.admrow strong{font-size:15px}
+.admrow span{font-size:12.5px}
+
 /* avatar personalizzabile */
 .avatar{border:0;padding:0;position:relative;cursor:pointer;font-family:inherit;overflow:visible}
 .avatar .pavcam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px var(--lg-shade)}
@@ -563,9 +578,13 @@ form .seg{background:var(--bg)}
       <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Collega ClasseViva</button>
     </div>
     <div id="cvRegDone" hidden>
-      <button class="ghost" type="button" id="cvRegOff" style="width:100%">Scollega ClasseViva</button>
+      <p class="note" id="acctWho" style="margin-top:0"></p>
+      <div class="btns">
+        <button class="ghost" type="button" id="cvRegOff">Esci</button>
+        <button class="ghost danger" type="button" id="acctDel">Elimina account</button>
+      </div>
     </div>
-    <p class="note">Collega il tuo account ClasseViva per ricevere voti, verifiche e assenze. Le credenziali sono conservate sul server, separate per ogni utente, e usate esclusivamente per la sincronizzazione.</p>
+    <p class="note">Il tuo account XXV Hub è legato a ClasseViva: agenda, compiti, profilo e immagine vengono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server credenziali e dati in modo definitivo.</p>
 
     <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
@@ -590,10 +609,19 @@ form .seg{background:var(--bg)}
     <div id="expBox" hidden style="margin-top:10px"><textarea id="ex" readonly></textarea><div class="btns"><button class="ghost" type="button" id="exCopy">Copia</button><button class="ghost" type="button" id="exClose">Chiudi</button></div></div>
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
+    <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
+    <button class="ghost" type="button" id="ckManage" style="width:100%">Gestisci cookie</button>
+    <p class="note" id="ckStatus"></p>
+
+    <div id="adminBox" hidden>
+      <p class="lbl" style="margin-top:18px">Amministrazione</p>
+      <button class="ghost" type="button" id="adminOpen" style="width:100%">Apri pannello admin</button>
+    </div>
+
     <p class="lbl" style="margin-top:18px">Informazioni</p>
     <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
-    <p class="note">Privacy: nessuna pubblicità e nessun tracciamento. XXV Hub non usa cookie: la memoria locale del browser serve solo a ricordare l'accesso su questo dispositivo. Sul server vengono conservati unicamente i dati necessari alla sincronizzazione con ClasseViva, separati per ogni utente.</p>
+    <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server nome utente e password di ClasseViva, usati solo per scaricare i tuoi dati scolastici; insieme a questi vengono salvati agenda, compiti, profilo e la data dell'ultimo accesso. L'amministratore vede l'elenco degli account (nome utente, data di registrazione, ultimo accesso e sincronizzazione), mai le password né i tuoi voti. Google Analytics viene attivato solo se accetti i cookie, e raccoglie dati di utilizzo anonimi. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
@@ -610,12 +638,32 @@ form .seg{background:var(--bg)}
 </nav>
 
 <dialog id="cvLoginDlg">
-  <h3>Accedi con ClasseViva</h3>
-  <p>Accedi con le credenziali del registro elettronico. I tuoi dati restano tuoi: ogni account è separato da quello degli altri utenti.</p>
+  <h3>Accedi a XXV Hub</h3>
+  <p>Usa le credenziali di ClasseViva: il tuo account XXV Hub viene creato al primo accesso e ritrovi agenda, compiti e profilo su ogni dispositivo con cui entri.</p>
   <label>Nome utente<input type="text" id="cvLoginUid" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <label>Password<input type="password" id="cvLoginPass" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <div class="btns"><button class="go" type="button" id="cvLoginGo" style="grid-column:1/-1">Accedi</button></div>
-  <p class="note" style="margin-top:12px">Le credenziali sono conservate in modo protetto sul server e usate esclusivamente per sincronizzare voti, verifiche e assenze. Nessuna pubblicità, nessun tracciamento.</p>
+  <p class="note" style="margin-top:12px">Le credenziali vengono verificate con ClasseViva, conservate sul server e usate esclusivamente per sincronizzare voti, verifiche, assenze e lezioni.</p>
+</dialog>
+
+<dialog id="cookieDlg">
+  <h3>Cookie e privacy</h3>
+  <p>XXV Hub usa la memoria del browser solo per farti restare connesso e ricordare le tue impostazioni (strettamente necessario). Con il tuo consenso usa anche Google Analytics, in forma anonima, per capire quanto e come viene usata l'app. Puoi cambiare idea in qualsiasi momento da Profilo → Privacy e cookie.</p>
+  <div class="btns">
+    <button class="ghost" type="button" id="ckNo">Rifiuta</button>
+    <button class="go" type="button" id="ckYes">Accetta</button>
+  </div>
+</dialog>
+
+<dialog id="adminDlg" class="admindlg">
+  <h3>Amministrazione</h3>
+  <div id="admLogin">
+    <p>Inserisci la chiave amministratore (la stessa impostata sul server come HUB_KEY).</p>
+    <label>Chiave amministratore<input type="password" id="admKey" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+    <div class="btns"><button class="go" type="button" id="admGo" style="grid-column:1/-1">Entra</button></div>
+  </div>
+  <div id="admBody" hidden></div>
+  <div class="btns"><button class="ghost" type="button" id="admClose" style="grid-column:1/-1">Chiudi</button></div>
 </dialog>
 
 <dialog id="dlg">
@@ -774,7 +822,7 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${Str
 
 // --- agenda (locale) ---
 let E=[];try{E=JSON.parse(localStorage.getItem("ssh-agenda")||"[]")}catch(e){E=[]}
-const save=()=>{try{localStorage.setItem("ssh-agenda",JSON.stringify(E))}catch(e){}};
+const save=()=>{try{localStorage.setItem("ssh-agenda",JSON.stringify(E))}catch(e){};udPush()};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 // --- Google Classroom ---
 // Client ID OAuth (pubblico, non è un segreto). Si può anche inserire dall'app.
@@ -880,7 +928,7 @@ let regTab="ass"; // sezione attiva nel Registro: "ass" assenze, "circ" circolar
 let regFilter="all"; // filtro assenze nel Registro: "all" o "warn" (da giustificare)
 let HW=[];try{HW=JSON.parse(ls("ssh-hw")||"[]")}catch(e){HW=[]}
 let hwFilter="";
-const saveHW=()=>ls("ssh-hw",JSON.stringify(HW));
+const saveHW=()=>{ls("ssh-hw",JSON.stringify(HW));udPush()};
 // --- chat: più conversazioni salvate, come una cronologia ---
 let CHATS=[];try{CHATS=JSON.parse(ls("ssh-chats")||"[]")}catch(e){CHATS=[]}
 let activeChatId=ls("ssh-chats-active")||null;
@@ -1302,6 +1350,9 @@ function renderProfilo(){
   $("cvSyncUrlBox").hidden=!CV_OWNER; // riguarda solo il dispositivo originale di Edoardo
   $("cvRegForm").hidden=!!CV_USER_ID;
   $("cvRegDone").hidden=!CV_USER_ID;
+  $("acctWho").textContent=CV_USER_ID?`Connesso come ${ls("ssh-cvuname")||"utente ClasseViva"}.`:"";
+  $("adminBox").hidden=!(CV_OWNER||ls("ssh-adminkey"));
+  $("ckStatus").textContent=!GA_ID?"Google Analytics non è attivo: l'app usa solo la memoria del browser strettamente necessaria.":ls("ssh-consent")==="yes"?"Hai accettato i cookie di Google Analytics.":"Hai rifiutato i cookie di Google Analytics: nessun dato di utilizzo viene inviato.";
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
@@ -1534,7 +1585,7 @@ $("editNameBtn").addEventListener("click",()=>{
 });
 $("editNameCancel").addEventListener("click",()=>$("editNameDlg").close());
 $("editNameSave").addEventListener("click",()=>{
-  PROFILE.name=$("editNameInput").value.trim();ls("ssh-profile",JSON.stringify(PROFILE));
+  PROFILE.name=$("editNameInput").value.trim();ls("ssh-profile",JSON.stringify(PROFILE));udPush();
   $("editNameDlg").close();renderProfilo();
 });
 $("all").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;E=E.filter(x=>x.id!==b.dataset.del);save();render()});
@@ -1899,7 +1950,7 @@ $("votiSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(
   $("voti-and").hidden=votiTab!=="and";$("voti-cons").hidden=votiTab!=="cons"});
 $("votiSearch").addEventListener("input",e=>{votiQuery=e.target.value;renderVoti()});
 $("themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  theme=b.dataset.t;ls("ssh-theme",theme);applyTheme();
+  theme=b.dataset.t;ls("ssh-theme",theme);applyTheme();udPush();
   document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("gcoff").addEventListener("click",()=>{if(!confirm("Disconnettere Google Classroom da questo telefono?"))return;
   ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render()});
@@ -1912,19 +1963,22 @@ $("cvRegGo").addEventListener("click",async()=>{
   try{
     const r=await fetch(CV_REGISTER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cvUid,cvPass})});
     const d=await r.json().catch(()=>null);
+    if(r.status===401){alert("Nome utente o password di ClasseViva non corretti. Controllali e riprova.");return}
     if(!r.ok||!d||!d.userId)throw new Error();
-    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);
+    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);ls("ssh-cvuname",cvUid);
+    await udPull(true);
     $("cvRegUid").value="";$("cvRegPass").value="";
     renderProfilo();
     cvWokenAt=0;cvWake();
-  }catch(e){alert("Non sono riuscito a collegare l'account. Controlla nome utente e password e riprova.")}
+  }catch(e){alert("Non riesco a raggiungere il server in questo momento. Controlla la connessione e riprova.")}
   finally{btn.disabled=false;btn.textContent="Collega ClasseViva"}
 });
 $("cvRegOff").addEventListener("click",()=>{
-  if(!confirm("Scollegare il tuo account ClasseViva da questo dispositivo? I dati già arrivati verranno dimenticati."))return;
-  CV_USER_ID="";ls("ssh-cvuserid",null);
+  if(!confirm("Uscire dall'account su questo dispositivo? Agenda, compiti e profilo restano salvati sul tuo account."))return;
+  CV_USER_ID="";ls("ssh-cvuserid",null);ls("ssh-cvuname",null);ls("ssh-udts",null);
+  E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);
-  renderProfilo();render();
+  renderProfilo();render();cvShowLoginIfNeeded();
 });
 // Schermata di accesso a tutto schermo: un dispositivo nuovo (non quello di
 // Edoardo, non già collegato) la vede subito all'apertura e non può chiuderla
@@ -1941,12 +1995,14 @@ $("cvLoginGo").addEventListener("click",async()=>{
   try{
     const r=await fetch(CV_REGISTER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cvUid,cvPass})});
     const d=await r.json().catch(()=>null);
+    if(r.status===401){alert("Nome utente o password di ClasseViva non corretti. Controllali e riprova.");return}
     if(!r.ok||!d||!d.userId)throw new Error();
-    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);
+    CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);ls("ssh-cvuname",cvUid);
+    await udPull(true);
     try{$("cvLoginDlg").close()}catch(e){$("cvLoginDlg").removeAttribute("open")}
     renderProfilo();render();
     cvWokenAt=0;cvWake();
-  }catch(e){alert("Non sono riuscito a collegare l'account. Controlla nome utente e password e riprova.")}
+  }catch(e){alert("Non riesco a raggiungere il server in questo momento. Controlla la connessione e riprova.")}
   finally{btn.disabled=false;btn.textContent="Accedi"}
 });
 $("icsBtn").addEventListener("click",exportICS);
@@ -1974,7 +2030,7 @@ $("kf").addEventListener("submit",e=>{const v=$("gcid").value.trim();if(!/apps\.
 // ritagliata al centro e ridotta a 256px, così occupa pochi KB.
 var AV_COLORS=["#201c16","#9a5b36","#1f8a4c","#3a6ea5","#7b5ea7","#c2416b","#e5484d","#f5a623","#2a9d8f","#6b7280"];
 var AVATAR=AVATAR||null;if(!AVATAR){AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}}
-function saveAvatar(){try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){alert("Immagine troppo grande per essere salvata su questo dispositivo.")}}
+function saveAvatar(){try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){alert("Immagine troppo grande per essere salvata su questo dispositivo.")}udPush()}
 function inkOn(hex){const h=hex.replace("#","");const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>150?"#201c16":"#fff"}
 function paintAvatar(el,txt){
   if(!AVATAR){AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}}
@@ -2069,10 +2125,136 @@ document.addEventListener("input",e=>{
   const n=$("lezQ");n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}
 });
 
+// --- Mostra/nascondi password ---------------------------------------------
+// Ogni campo password ha un pulsante "occhio" per vedere cosa si sta scrivendo.
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5M9.9 5.2A9.6 9.6 0 0 1 12 5c6.4 0 10 7 10 7a18.2 18.2 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="m2 2 20 20"/></svg>';
+function pwEyes(){
+  document.querySelectorAll('input[type="password"]:not([data-eye])').forEach(inp=>{
+    inp.dataset.eye="1";
+    const w=document.createElement("span");w.className="pwwrap";inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+    const b=document.createElement("button");b.type="button";b.className="pweye";b.setAttribute("aria-label","Mostra password");b.innerHTML=EYE_ON;
+    b.addEventListener("click",()=>{const show=inp.type==="password";inp.type=show?"text":"password";b.innerHTML=show?EYE_OFF:EYE_ON;b.setAttribute("aria-label",show?"Nascondi password":"Mostra password");inp.focus()});
+    w.appendChild(b);
+  });
+}
+pwEyes();
+
+// --- Dati dell'account (agenda, compiti, profilo, tema, immagine) -----------
+// Salvati sul server sotto l'id dell'account, così chi entra da un altro
+// dispositivo li ritrova. Vince l'ultima modifica (marca temporale).
+const CV_UD="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/ud";
+let udTimer=null;
+function udPush(){
+  if(!CV_USER_ID)return;
+  clearTimeout(udTimer);
+  udTimer=setTimeout(()=>{
+    const ts=Date.now();
+    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null});
+    fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{method:"PUT",headers:{"x-hub-key":CV_USER_ID,"content-type":"application/json"},body})
+      .then(r=>{if(r.ok)ls("ssh-udts",String(ts))}).catch(()=>{});
+  },1500);
+}
+async function udPull(isLogin){
+  if(!CV_USER_ID)return;
+  try{
+    const r=await fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{cache:"no-store"});
+    if(!r.ok)return;
+    const d=await r.json();
+    const localTs=+(ls("ssh-udts")||0);
+    if(!d){if(isLogin)udPush();return}
+    if(!(d.ts>localTs))return;
+    if(Array.isArray(d.agenda)){E=d.agenda;try{localStorage.setItem("ssh-agenda",JSON.stringify(E))}catch(e){}}
+    if(Array.isArray(d.compiti)){HW=d.compiti;ls("ssh-hw",JSON.stringify(HW))}
+    if(d.profile){PROFILE={...PROFILE,...d.profile};ls("ssh-profile",JSON.stringify(PROFILE))}
+    if(d.theme){theme=d.theme;ls("ssh-theme",theme);applyTheme();document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===theme))}
+    if(d.avatar&&typeof d.avatar==="object"){AVATAR=Object.assign({color:"",img:""},d.avatar);try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){}}
+    ls("ssh-udts",String(d.ts));
+    renderProfilo();render();
+  }catch(e){}
+}
+$("acctDel").addEventListener("click",async()=>{
+  if(!CV_USER_ID)return;
+  if(!confirm("Eliminare definitivamente il tuo account XXV Hub? Verranno cancellati dal server credenziali, dati scolastici, agenda, compiti e profilo. L'operazione non si può annullare."))return;
+  try{
+    const r=await fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID)+"&del=1",{method:"POST",headers:{"x-hub-key":CV_USER_ID}});
+    if(!r.ok)throw new Error();
+  }catch(e){alert("Non sono riuscito a eliminare l'account. Riprova tra poco.");return}
+  ["ssh-cvuserid","ssh-cvuname","ssh-udts","ssh-cv","ssh-avatar"].forEach(k=>ls(k,null));
+  try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");
+  location.reload();
+});
+
+// --- Consenso cookie e Google Analytics ------------------------------------
+// Conforme alle linee guida del Garante: "Accetta" e "Rifiuta" con lo stesso
+// peso, nessun cookie di analisi prima del consenso, scelta modificabile.
+// GA_ID va impostato con l'ID di misurazione della proprietà GA4 (G-XXXXXXX);
+// finché è vuoto non viene caricato nulla e il banner non compare.
+const GA_ID="";
+let gaLoaded=false;
+function loadGA(){
+  if(gaLoaded||!GA_ID)return;gaLoaded=true;
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag("js",new Date());gtag("config",GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});
+  const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(GA_ID);document.head.appendChild(s);
+}
+function clearGACookies(){
+  document.cookie.split(";").map(c=>c.split("=")[0].trim()).filter(n=>/^_ga/.test(n)).forEach(n=>{
+    const h=location.hostname;
+    [h,"."+h,""].forEach(d=>{document.cookie=`${n}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${d?"; domain="+d:""}`});
+  });
+}
+function setConsent(yes){
+  ls("ssh-consent",yes?"yes":"no");
+  try{$("cookieDlg").close()}catch(e){$("cookieDlg").removeAttribute("open")}
+  if(yes)loadGA();else if(gaLoaded){clearGACookies();location.reload();return}
+  renderProfilo();cvShowLoginIfNeeded();
+}
+$("ckYes").addEventListener("click",()=>setConsent(true));
+$("ckNo").addEventListener("click",()=>setConsent(false));
+$("cookieDlg").addEventListener("cancel",e=>{e.preventDefault();setConsent(false)});
+$("ckManage").addEventListener("click",()=>{if(!GA_ID){alert("Al momento XXV Hub non usa cookie di analisi: c'è solo la memoria del browser strettamente necessaria all'accesso.");return}try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}});
+function consentThenLogin(){
+  if(GA_ID&&!ls("ssh-consent")){try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}return}
+  if(ls("ssh-consent")==="yes")loadGA();
+  cvShowLoginIfNeeded();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v]");if(b&&gaLoaded&&window.gtag)gtag("event","screen_view",{screen_name:b.dataset.v})});
+
+// --- Pannello amministratore -------------------------------------------------
+// Elenco degli account collegati e loro attività, letto dal ponte con la chiave
+// amministratore (HUB_KEY). Visibile solo sul dispositivo principale o dove la
+// chiave è già stata inserita. Le statistiche di traffico sono su Google Analytics.
+const CV_ADMIN="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/admin";
+const when=t=>{if(!t)return "—";const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
+async function adminLoad(key){
+  const body=$("admBody");body.hidden=false;body.innerHTML=`<p class="empty">Caricamento…</p>`;$("admLogin").hidden=true;
+  try{
+    const r=await fetch(CV_ADMIN,{headers:{"x-hub-key":key},cache:"no-store"});
+    if(r.status===401){ls("ssh-adminkey",null);$("admLogin").hidden=false;body.hidden=true;alert("Chiave amministratore non valida.");return}
+    if(!r.ok)throw new Error();
+    ls("ssh-adminkey",key);
+    const{users}=await r.json();
+    const now=Date.now(),D=86400000;
+    const reg=users.filter(u=>u.id!=="owner");
+    const act7=users.filter(u=>u.seen&&now-u.seen<7*D).length;
+    const syncDay=users.filter(u=>u.updated&&now-Date.parse(u.updated)<D).length;
+    const rows=users.slice().sort((a,b)=>(b.seen||0)-(a.seen||0)).map(u=>`<div class="ev admrow"><div><strong>${esc(u.cvUid||"—")}</strong><span>Registrato ${u.created?when(u.created):"—"} · Ultimo accesso ${when(u.seen)} · Sincronizzato ${u.updated?when(Date.parse(u.updated)):"—"}</span></div></div>`).join("");
+    body.innerHTML=`<div class="kv admkv"><div class="card"><b>${reg.length}</b><span>Account registrati</span></div><div class="card"><b>${act7}</b><span>Attivi negli ultimi 7 giorni</span></div><div class="card"><b>${syncDay}</b><span>Sincronizzati nelle ultime 24 ore</span></div></div>
+      <a class="ghost admga" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener">Apri Google Analytics${GA_ID?"":" (non ancora configurato)"}</a>
+      <h2 class="lezmonth">Account collegati</h2><div class="up">${rows||'<p class="empty">Nessun account.</p>'}</div>`;
+  }catch(e){body.innerHTML=`<p class="empty">Non riesco a caricare i dati in questo momento.</p>`}
+}
+$("adminOpen").addEventListener("click",()=>{
+  try{$("adminDlg").showModal()}catch(e){$("adminDlg").setAttribute("open","")}
+  const k=ls("ssh-adminkey");if(k)adminLoad(k);else{$("admLogin").hidden=false;$("admBody").hidden=true}
+});
+$("admGo").addEventListener("click",()=>{const k=$("admKey").value.trim();if(!k)return;$("admKey").value="";adminLoad(k)});
+$("admClose").addEventListener("click",()=>$("adminDlg").close());
 cvFromHash();
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
 paintSync();sync(false);render();renderChat();
-cvShowLoginIfNeeded();
+consentThenLogin();udPull(false);
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
 setInterval(tick,30000);
