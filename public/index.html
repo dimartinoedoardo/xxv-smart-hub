@@ -3071,7 +3071,7 @@ function wkBadge(i,m,mon){
   const hot=ev.some(e=>e.k==="verifica"||e.k==="interrogazione");
   return `<span class="cbadge${hot?" hot":""}" data-day="${iso(d)}" data-sm="${esc(m)}" title="${esc(ev.map(e=>(KN[e.k]||"")+e.m).join(" · "))}">${ev.length>1?ev.length:(hot?"!":"✓").replace("✓","")}${ev.length===1&&!hot?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h7"/></svg>`:""}</span>`;
 }
-function evRow(e){
+function calEvRow(e){
   const k=e.k==="verifica"||e.k==="interrogazione"?"hot":e.k==="compito"?"hw":"info";
   return `<button type="button" class="mcev ${k}" data-evid="${esc(e.id)}"><i style="background:${C[e.m]||"#999"}"></i><span><b>${esc((KN[e.k]||"")+e.m)}</b>${e.n?`<em>${esc(e.n)}</em>`:""}</span></button>`;
 }
@@ -3079,7 +3079,7 @@ function openDayList(dateStr,m){
   const ev=evOn(dateStr,m);if(!ev.length)return;
   if(ev.length===1){openEventSheet(ev[0].id);return}
   $("dayTitle").textContent=(m?m+" · ":"")+fmt(dateStr);
-  $("dayList").innerHTML=ev.map(evRow).join("");
+  $("dayList").innerHTML=ev.map(calEvRow).join("");
   try{$("dayDlg").showModal()}catch(e){$("dayDlg").setAttribute("open","")}
 }
 $("dayClose").addEventListener("click",()=>$("dayDlg").close());
@@ -3113,7 +3113,7 @@ function calDayRender(){
   const ev=ALL().filter(e=>e.d===ds);
   const les=wd<6?(D[wd]||[]):[];
   $("calDay").innerHTML=`<h3>${["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]} <span>${d.getDate()} ${MESI_FULL[d.getMonth()].toLowerCase()}</span></h3>
-    <p class="lbl">Impegni</p>${ev.length?`<div class="mcevs">${ev.map(evRow).join("")}</div>`:`<p class="empty" style="margin:0 0 6px">Nessun compito o verifica.</p>`}
+    <p class="lbl">Impegni</p>${ev.length?`<div class="mcevs">${ev.map(calEvRow).join("")}</div>`:`<p class="empty" style="margin:0 0 6px">Nessun compito o verifica.</p>`}
     ${les.length?`<p class="lbl" style="margin-top:16px">Lezioni</p><div class="mclessons">${les.map(([a,b,m])=>`<button type="button" class="mcles" data-m="${esc(m)}"><time>${a}</time><i style="background:${C[m]}"></i><span>${esc(m)}</span><em>${b}</em></button>`).join("")}</div>`:`<p class="empty" style="margin-top:12px">${d.getDay()===0?"Domenica, niente scuola.":""}</p>`}`;
 }
 function calShift(n){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+n,1,12);calRender(n)}
