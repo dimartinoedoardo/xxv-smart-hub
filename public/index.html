@@ -513,6 +513,12 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .hrow:hover .hdel,.hrow:focus-within .hdel{opacity:1}
 .hdel:hover{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
 @media (hover:none){.hdel{opacity:.7}}
+
+.cvmask:not(.cvshow){-webkit-text-security:disc;text-security:disc}
+.secout{display:grid;gap:8px;margin:12px 0 0}
+.secout div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--chip)}
+.secout span{font-size:12px;color:var(--mute);font-weight:600}
+.secout b{font-size:16px;word-break:break-all;user-select:all;-webkit-user-select:all}
 /* accesso / creazione account */
 .authdlg{width:min(440px,94vw);max-height:92vh;overflow-y:auto}
 .authdlg label{display:block;margin-top:10px}
@@ -788,11 +794,16 @@ dialog:focus,dialog:focus-visible{outline:none}
       <summary>Aggiorna credenziali ClasseViva</summary>
       <div class="row">
         <label>Nome utente<input type="text" id="cvRegUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-        <label>Password<input type="password" id="cvRegPass" autocomplete="off"></label>
+        <label>Password<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="cvRegPass"></label>
       </div>
       <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Salva credenziali</button>
       <p class="note">Usalo se hai cambiato la password di ClasseViva: altrimenti la sincronizzazione si ferma.</p>
     </details>
+    <p class="lbl" style="margin-top:18px">Sicurezza</p>
+    <div class="btns">
+      <button class="ghost" type="button" id="secPw">Cambia password</button>
+      <button class="ghost" type="button" id="secReveal">Mostra credenziali ClasseViva</button>
+    </div>
     <div class="btns">
       <button class="ghost" type="button" id="cvRegOff">Esci</button>
       <button class="ghost danger" type="button" id="acctDel">Elimina account</button>
@@ -865,11 +876,11 @@ dialog:focus,dialog:focus-visible{outline:none}
     <h3>Crea il tuo account</h3>
     <p>Inserisci nome, cognome, email e password per XXV Hub, poi collega il tuo ClasseViva: voti, verifiche e lezioni arriveranno da soli.</p>
     <div class="row"><label>Nome<input type="text" id="auSName" autocomplete="given-name" maxlength="30"></label><label>Cognome<input type="text" id="auSSurname" autocomplete="family-name" maxlength="30"></label></div>
-    <label>Email<input type="email" id="auSEmail" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Email<input type="email" id="auSEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Password (almeno 8 caratteri)<input type="password" id="auSPass" autocomplete="new-password"></label>
     <p class="lbl ausub">Credenziali ClasseViva</p>
     <label>Nome utente ClasseViva<input type="text" id="auSCvUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label>Password ClasseViva<input type="password" id="auSCvPass" autocomplete="off"></label>
+    <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auSCvPass"></label>
     <div class="btns"><button class="go" type="button" id="auSGo" style="grid-column:1/-1">Crea account</button></div>
     <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack1">Ho già un account</button></p>
     <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici.</p>
@@ -879,7 +890,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p>Per dimostrare che l'account è tuo, inserisci le credenziali ClasseViva collegate. Se hai cambiato anche quella di ClasseViva, usa la nuova.</p>
     <label>Email dell'account<input type="email" id="auREmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Nome utente ClasseViva<input type="text" id="auRCvUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <label>Password ClasseViva<input type="password" id="auRCvPass" autocomplete="off"></label>
+    <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auRCvPass"></label>
     <label>Nuova password XXV Hub<input type="password" id="auRPass" autocomplete="new-password"></label>
     <div class="btns"><button class="go" type="button" id="auRGo" style="grid-column:1/-1">Salva nuova password</button></div>
     <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack2">Torna all'accesso</button> · <a class="pwforgot" href="https://web.spaggiari.eu/" target="_blank" rel="noopener">Recupera ClasseViva</a></p>
@@ -887,6 +898,15 @@ dialog:focus,dialog:focus-visible{outline:none}
   <p class="aumsg" id="auMsg" role="alert"></p>
 </dialog>
 
+<dialog id="secDlg" class="authdlg">
+  <h3 id="secTitle">Conferma la tua identità</h3>
+  <p id="secText"></p>
+  <label>Password attuale di XXV Hub<input type="password" id="secCur" autocomplete="current-password"></label>
+  <label id="secNewL" hidden>Nuova password (almeno 8 caratteri)<input type="password" id="secNew" autocomplete="new-password"></label>
+  <div id="secOut" class="secout" hidden></div>
+  <p class="aumsg" id="secMsg" role="alert"></p>
+  <div class="btns"><button class="ghost" type="button" id="secClose">Chiudi</button><button class="go" type="button" id="secGo">Conferma</button></div>
+</dialog>
 <dialog id="cookieDlg">
   <h3>Cookie e privacy</h3>
   <p>XXV Hub usa la memoria del browser solo per farti restare connesso e ricordare le tue impostazioni (strettamente necessario). Con il tuo consenso usa anche Google Analytics, in forma anonima, per capire quanto e come viene usata l'app. Puoi cambiare idea in qualsiasi momento da Profilo → Privacy e cookie.</p>
@@ -2491,11 +2511,12 @@ document.addEventListener("input",e=>{
 var EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 var EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-5M9.9 5.2A9.6 9.6 0 0 1 12 5c6.4 0 10 7 10 7a18.2 18.2 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="m2 2 20 20"/></svg>';
 function pwEyes(){
-  document.querySelectorAll('input[type="password"]:not([data-eye])').forEach(inp=>{
+  document.querySelectorAll('input[type="password"]:not([data-eye]),input.cvmask:not([data-eye])').forEach(inp=>{
     inp.dataset.eye="1";
     const w=document.createElement("span");w.className="pwwrap";inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
     const b=document.createElement("button");b.type="button";b.className="pweye";b.setAttribute("aria-label","Mostra password");b.innerHTML=EYE_ON;
-    b.addEventListener("click",()=>{const show=inp.type==="password";inp.type=show?"text":"password";b.innerHTML=show?EYE_OFF:EYE_ON;b.setAttribute("aria-label",show?"Nascondi password":"Mostra password");inp.focus()});
+    b.addEventListener("click",()=>{if(inp.classList.contains("cvmask")){const show=!inp.classList.contains("cvshow");inp.classList.toggle("cvshow",show);b.innerHTML=show?EYE_OFF:EYE_ON;b.setAttribute("aria-label",show?"Nascondi password":"Mostra password");inp.focus();return}
+      const show=inp.type==="password";inp.type=show?"text":"password";b.innerHTML=show?EYE_OFF:EYE_ON;b.setAttribute("aria-label",show?"Nascondi password":"Mostra password");inp.focus()});
     w.appendChild(b);
   });
 }
@@ -2598,6 +2619,45 @@ paintSync();sync(false);render();renderChat();
   };
   place();(mq.addEventListener?mq.addEventListener("change",place):mq.addListener(place));
 })();
+
+// --- Sicurezza: cambio password e credenziali ClasseViva (con verifica) -----
+// La password di XXV Hub non è mai salvata in chiaro (solo un hash), quindi
+// non si può mostrare: si può solo cambiare. Quelle di ClasseViva sono salvate
+// cifrate e si possono rivedere dopo aver confermato la password dell'account.
+let secMode="";
+function secOpen(mode){
+  secMode=mode;$("secCur").value="";$("secNew").value="";$("secMsg").textContent="";$("secOut").hidden=true;$("secOut").innerHTML="";
+  $("secNewL").hidden=mode!=="pw";$("secGo").hidden=false;$("secCur").closest("label").hidden=false;
+  $("secTitle").textContent=mode==="pw"?"Cambia password":"Credenziali ClasseViva";
+  $("secText").textContent=mode==="pw"?"Inserisci la password attuale e quella nuova.":"Per vederle, conferma la password del tuo account XXV Hub. La password di XXV Hub invece non si può mostrare: è salvata solo in forma non leggibile, puoi cambiarla.";
+  try{$("secDlg").showModal()}catch(e){$("secDlg").setAttribute("open","")}
+  setTimeout(()=>$("secCur").focus(),60);
+}
+$("secPw").addEventListener("click",()=>secOpen("pw"));
+$("secReveal").addEventListener("click",()=>secOpen("reveal"));
+$("secClose").addEventListener("click",()=>{$("secOut").innerHTML="";$("secDlg").close()});
+$("secDlg").addEventListener("close",()=>{$("secOut").innerHTML="";$("secCur").value="";$("secNew").value=""});
+$("secCur").addEventListener("keydown",e=>{if(e.key==="Enter")$("secGo").click()});
+$("secGo").addEventListener("click",async()=>{
+  const current=$("secCur").value,password=$("secNew").value;
+  if(!current){$("secMsg").textContent="Inserisci la password attuale.";return}
+  if(secMode==="pw"&&password.length<8){$("secMsg").textContent="La nuova password deve avere almeno 8 caratteri.";return}
+  const b=$("secGo");b.disabled=true;$("secMsg").textContent="";
+  try{
+    const r=await fetch(CV_ACCT+(secMode==="pw"?"/password":"/reveal"),{method:"POST",headers:{"Content-Type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({current,password})});
+    const d=await r.json().catch(()=>({}));
+    if(r.status===401&&d.error==="bad_password"){$("secMsg").textContent="Password non corretta.";return}
+    if(r.status===429){$("secMsg").textContent="Troppi tentativi. Riprova più tardi.";return}
+    if(!r.ok){$("secMsg").textContent="Qualcosa non ha funzionato. Riprova.";return}
+    $("secCur").value="";$("secNew").value="";
+    if(secMode==="pw"){$("secMsg").style.color="var(--green)";$("secMsg").textContent="Password cambiata.";setTimeout(()=>{$("secMsg").style.color="";try{$("secDlg").close()}catch(e){}},1400);return}
+    $("secCur").closest("label").hidden=true;$("secGo").hidden=true;
+    $("secOut").innerHTML=`<div><span>Nome utente</span><b>${esc(d.cvUid||"—")}</b></div><div><span>Password</span><b>${esc(d.cvPass||"—")}</b></div>`;
+    $("secOut").hidden=false;
+    setTimeout(()=>{if($("secDlg").open){$("secOut").innerHTML="";try{$("secDlg").close()}catch(e){}}},60000);
+  }catch(e){$("secMsg").textContent="Non riesco a raggiungere il server."}
+  finally{b.disabled=false}
+});
 consentThenLogin();udPull(false);
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}

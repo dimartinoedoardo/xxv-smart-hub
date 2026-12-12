@@ -237,6 +237,27 @@ export default {
         return J({ hasAccount: !!a, name: a ? a.name : "", email: a ? a.email : "", cvUid: c ? c.cvUid : "" });
       }
 
+      if ((path === "/account/password" || path === "/account/reveal") && req.method === "POST") {
+        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        const until = await limited(env, "acctsec:" + auth, 6, 3600);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        const ak = await env.CVKV.get("acctof:" + auth);
+        const a = ak ? await readAcct(env, ak) : null;
+        if (!a) return J({ error: "no_account" }, 404);
+        const p = await readJson(2000);
+        const cur = String(p.current || "").slice(0, 200);
+        if (!safeEq(await pwHash(cur, a.salt), a.hash)) return J({ error: "bad_password" }, 401);
+        if (path === "/account/reveal") {
+          const c = await readCreds(env, auth);
+          return J({ cvUid: c ? c.cvUid : "", cvPass: c ? c.cvPass : "" });
+        }
+        const np = String(p.password || "");
+        if (np.length < 8 || np.length > 200) return J({ error: "weak" }, 400);
+        const salt = crypto.randomUUID();
+        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(np, salt), ne: a.ne, created: a.created }));
+        return J({ ok: true });
+      }
+
       if (path === "/account/cv" && req.method === "POST") {
         if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
         const until = await limited(env, "cvupd:" + ip, 10, 3600);
