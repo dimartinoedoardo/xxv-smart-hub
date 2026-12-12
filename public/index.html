@@ -434,6 +434,7 @@ form .seg{background:var(--bg)}
   .top::before,.sheetbar::before{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 @media(prefers-contrast:more){.lg,dialog{background:var(--chip);box-shadow:0 0 0 1px var(--ink)}}
+.pwhelp{font-size:13px;line-height:1.45;opacity:.75;margin:10px 0 0;text-align:center}.pwforgot{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:4px 0}
 </style>
 </head>
 <body>
@@ -576,6 +577,7 @@ form .seg{background:var(--bg)}
         <label>Password<input type="password" id="cvRegPass" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
       </div>
       <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Collega ClasseViva</button>
+      <p class="pwhelp"><a class="pwforgot" href="https://web.spaggiari.eu/" target="_blank" rel="noopener">Password dimenticata?</a></p>
     </div>
     <div id="cvRegDone" hidden>
       <p class="note" id="acctWho" style="margin-top:0"></p>
@@ -643,6 +645,7 @@ form .seg{background:var(--bg)}
   <label>Nome utente<input type="text" id="cvLoginUid" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <label>Password<input type="password" id="cvLoginPass" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>
   <div class="btns"><button class="go" type="button" id="cvLoginGo" style="grid-column:1/-1">Accedi</button></div>
+  <p class="pwhelp"><a class="pwforgot" href="https://web.spaggiari.eu/" target="_blank" rel="noopener">Password dimenticata?</a> Si reimposta da ClasseViva: tocca «Password dimenticata?» nella loro pagina di accesso e ricevi il link via email. Poi rientra qui con la nuova password.</p>
   <p class="note" style="margin-top:12px">Le credenziali vengono verificate con ClasseViva, conservate sul server e usate esclusivamente per sincronizzare voti, verifiche, assenze e lezioni.</p>
 </dialog>
 
