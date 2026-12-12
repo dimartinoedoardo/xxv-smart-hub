@@ -584,23 +584,30 @@ dialog:focus,dialog:focus-visible{outline:none}
   .top{display:none}
   h1{font-size:40px;margin:0 0 4px}
   h2{font-size:20px}
-  /* barra in alto, centrata: logo a sinistra, sezioni al centro, Settimana e Classroom a destra */
+  /* barra in alto, centrata: logo a sinistra, sezioni al centro, Settimana e Classroom a destra.
+     Forme concentriche (regola Apple): la barra è una capsula alta 54px con 6px di margine interno;
+     ogni elemento dentro è una capsula alta 42px (54 - 2*6), quindi raggio 21 = 27 - 6 e stesso
+     margine di 6px su tutti i lati, anche vicino alle curve. */
   nav{top:16px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(1200px,calc(100% - 2*var(--pad)));max-width:none;margin:0;
-    display:flex;flex-direction:row;align-items:center;gap:2px;padding:6px;border-radius:999px;grid-template-columns:none}
-  .navbrand{display:flex!important;align-items:center;gap:10px;padding:0 18px 0 10px;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink);margin-right:auto;white-space:nowrap}
-  .navbrand img{width:28px;height:28px;border-radius:8px}
-  nav>button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;
-    font-size:14.5px;border-radius:999px;width:auto;flex:none}
+    display:flex;flex-direction:row;align-items:center;gap:4px;padding:6px;height:54px;box-sizing:border-box;border-radius:27px;grid-template-columns:none}
+  nav .thumb{border-radius:21px}
+  .navbrand{display:flex!important;align-items:center;gap:10px;height:42px;padding:0 16px 0 0;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink);margin-right:auto;white-space:nowrap;border-radius:21px}
+  .navbrand img{width:42px;height:42px;border-radius:21px;object-fit:cover;flex:none}
+  nav>button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;height:42px;min-height:42px;padding:0 16px;
+    font-size:14.5px;border-radius:21px;width:auto;flex:none}
   nav>button svg{width:19px;height:19px;flex:none}
   nav button:hover:not([aria-current=true]){color:var(--ink)}
-  .navfoot{display:flex;flex-direction:row;align-items:center;gap:6px;margin-left:auto;order:99;padding:0 0 0 10px;border:0}
-  .navfoot #settBtn{width:auto;height:42px;border-radius:999px;margin:0;padding:0 14px;justify-content:center;gap:8px;background:transparent!important;
+  .navfoot{display:flex;flex-direction:row;align-items:center;gap:4px;margin-left:auto;order:99;padding:0;border:0;height:42px}
+  .navfoot #settBtn{width:auto;height:42px;border-radius:21px;margin:0;padding:0 16px;justify-content:center;gap:8px;background:transparent!important;
     box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--mute);font:600 14.5px Archivo,system-ui,sans-serif;display:flex;align-items:center}
   .navfoot #settBtn svg{width:19px;height:19px}
   .navfoot #settBtn:hover,.navfoot #settBtn.cur{color:var(--ink)}
   .navfoot #settBtn.cur{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
   .navfoot .dlabel{display:inline}
-  .navfoot #sync{width:auto;min-height:36px;padding:0 14px;font-size:13px;white-space:nowrap}
+  .navfoot #sync{width:auto;height:42px;min-height:42px;margin:0;padding:0 18px 0 16px;border-radius:21px;font-size:13.5px;white-space:nowrap;
+    background:color-mix(in srgb,var(--ink) 7%,transparent)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important}
+  .navfoot #sync::before,.navfoot #sync::after{display:none!important}
+  .navfoot #sync:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)!important}
   @media (max-width:1180px){.navbrand b,.navfoot .dlabel{display:none}.navbrand{padding-right:8px}nav>button{padding:0 12px}}
   /* intestazioni pagina: titolo a sinistra, comandi della pagina a destra sulla stessa riga */
   #v-voti.on,#v-reg.on{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
