@@ -13,6 +13,10 @@ on:
         description: "Solo prova: non pubblica"
         type: boolean
         default: false
+      rebuild:
+        description: "Ricostruisci la libreria delle forme dall'orario attuale (dopo una correzione a mano)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["scripts/orari/update.py", ".github/workflows/orari.yml"]
@@ -31,8 +35,9 @@ jobs:
         run: pip install -q pillow numpy
       - name: Controlla e legge gli orari
         env:
-          FORCE: ${{ (github.event_name == 'push' || inputs.force) && '1' || '0' }}
-          DRYRUN: ${{ (github.event_name == 'push' || inputs.dryrun) && '1' || '0' }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+          DRYRUN: ${{ inputs.dryrun && '1' || '0' }}
+          BUILD: ${{ inputs.rebuild && '1' || '0' }}
         run: python scripts/orari/update.py
       - name: Pubblica
         run: |

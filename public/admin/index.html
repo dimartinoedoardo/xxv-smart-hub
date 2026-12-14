@@ -150,6 +150,7 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sorts{display:flex;gap:8px}
 @media (max-width:699px){.sorts{display:grid;grid-template-columns:1fr 1fr;width:100%}.sorts .sort{width:100%;min-width:0}}
+.orfail{display:flex;flex-direction:column;gap:6px}.orfail a{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:10px 12px;border-radius:14px;background:var(--chip);color:var(--ink);text-decoration:none;font-size:13px}.orfail span{color:var(--mute)}
 .clsp{display:inline-block;vertical-align:2px;margin-left:7px;padding:2px 8px;border-radius:9px;background:var(--chip);font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink);letter-spacing:0}
 .nedit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.nedit input.f{margin:0;padding:11px 13px}.nedit .btn{padding:0 20px}
 .nhist{margin-top:12px;display:flex;flex-direction:column}
@@ -566,8 +567,21 @@ function renderDash(){
     card("s5","Sezioni più aperte","solo utenti che hanno accettato i cookie statistici",hbars(vItems))+
     card("s7","Stato della sincronizzazione ClasseViva","",hbars(Object.entries(sc).filter(x=>x[1]||x[0]==="Mai sincronizzati")))+
     card("s4","Browser","",hbars(Object.entries(brC).sort((a,b)=>b[1]-a[1])))+
-    card("s8","Aperture per giorno della settimana","ultimi 90 giorni",bars(wdc,wd,{unit:" aperture",W:WW(cw<1000?12:8),H:180,hl:false}));
+    card("s8","Aperture per giorno della settimana","ultimi 90 giorni",bars(wdc,wd,{unit:" aperture",W:WW(cw<1000?12:8),H:180,hl:false}))+
+    card("s12","Orari delle classi","controllati ogni mattina sul sito della scuola",orariCard());
   $("dUpd").textContent=`${n} account · aggiornato alle ${hm(AT)}`;
+}
+
+// --- orari automatici (public/orari-status.json, scritto da GitHub Actions) ---
+let ORST=null;
+fetch("/orari-status.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{ORST=j;if(USERS.length)renderDash()}).catch(()=>{});
+function orariCard(){
+  if(!ORST)return `<p class="empty">Il primo controllo automatico non è ancora stato fatto.</p>`;
+  const f=t=>{if(!t)return"—";const d=new Date(t);return `${d.getDate()} ${MESI[d.getMonth()]}, ${hm(+d)}`};
+  const F=ORST.failed||[],ch=ORST.changed||[];
+  return `<div class="kv"><div><span>Ultimo controllo</span><b>${f(ORST.checked)}</b></div><div><span>Ultima modifica pubblicata</span><b>${ORST.lastChange?f(ORST.lastChange):"nessuna"}${ch.length?` <small style="color:var(--mute);font-weight:600">(${ch.map(esc).join(", ")})</small>`:""}</b></div></div>`+
+    (F.length?`<p class="note" style="margin:12px 0 6px;color:var(--red)"><b>${F.length} class${F.length>1?"i":"e"} da controllare</b>: l'orario è cambiato ma non sono riuscito a leggerlo da solo, quindi resta quello vecchio.</p><div class="orfail">${F.map(x=>`<a href="https://cspace.spaggiari.eu/pub/VELG0005/ORARIO/Classi/${encodeURIComponent(x.class)}.html" target="_blank" rel="noopener"><b>${esc(x.class)}</b><span>${esc(x.reason)}</span></a>`).join("")}</div>`
+      :`<p class="note" style="margin:12px 0 0">Tutte le ${ORST.classes||43} classi sono aggiornate. Quando la scuola cambia un orario, l'app lo legge e lo pubblica da sola.</p>`);
 }
 
 // --- assistente AI: limiti e utilizzo ---
