@@ -232,6 +232,11 @@ nav button[aria-current=true]{color:var(--ink)}
 .ckcats input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .ckcats input:checked{background:#34c759}.ckcats input:checked::after{transform:translateX(18px)}.ckcats input:disabled{opacity:.55;cursor:default}
 .ckbtns{grid-template-columns:1fr 1fr}.ckbtns .ghost{border:1px solid var(--line);background:var(--bg);min-height:46px}.ckcats label,.ckcats span{color:var(--ink)}
+.icscard{display:grid;grid-template-columns:48px 1fr;gap:14px;margin-top:22px;padding:16px;border-radius:22px;background:var(--chip)}
+.icsic{width:48px;height:48px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center}.icsic svg{width:24px;height:24px}
+.icstx h3{margin:2px 0 2px;font-size:17px;font-weight:800;letter-spacing:-.01em}.icstx p{margin:0;font-size:13.5px;color:var(--mute)}
+.icschk{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}.icschk input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.icsbtns{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}.icsbtns button{min-height:46px;margin:0;padding:0 10px;white-space:nowrap;font-size:15px}.icsbtns .ghost{background:var(--bg)}
 .classdlg{max-width:520px}
 .classgrid{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px;max-height:min(56vh,460px);overflow-y:auto;overscroll-behavior:contain}
 .classrow{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
@@ -1266,6 +1271,11 @@ dialog:focus,dialog:focus-visible{outline:none}
         </div>
         <div class="mcday" id="calDay"></div>
       </div>
+      <section class="icscard"><div class="icsic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg></div>
+        <div class="icstx"><h3>Porta tutto nel tuo calendario</h3><p>Verifiche, interrogazioni e compiti nel Calendario di iPhone, Android o Google.</p>
+          <label class="icschk"><input type="checkbox" id="icsHol" checked> Includi vacanze e festività</label>
+</div>
+        <div class="icsbtns"><button class="go" type="button" id="icsCal">Esporta (.ics)</button><button class="ghost" type="button" id="icsHelp">Come importarlo</button></div></section>
       <section class="holsec" id="holSec"><div class="holhd"><h2>Vacanze e festività</h2><p class="lbl" id="holSub"></p></div><div class="hollist" id="holList"></div></section>
     </div>
   </section>
@@ -1288,6 +1298,18 @@ dialog:focus,dialog:focus-visible{outline:none}
 <div class="seg" id="prOri" style="grid-template-columns:1fr 1fr" role="group" aria-label="Orientamento del foglio"><button type="button" data-o="l" aria-pressed="true">Orizzontale</button><button type="button" data-o="p" aria-pressed="false">Verticale</button></div>
 <div class="prprev"><img id="prImg" alt="Anteprima dell'orario da stampare"></div>
 <div class="btns"><button class="ghost" type="button" id="prPrint">Stampa</button><button class="go" type="button" id="prPdf">Scarica PDF</button><button class="ghost" type="button" id="prClose" style="grid-column:1/-1">Annulla</button></div></dialog>
+<dialog id="icsDlg" class="authdlg">
+  <h3 style="text-align:center">Importare nel calendario</h3>
+  <p style="text-align:center">Il file .ics funziona con tutti i calendari.</p>
+  <div class="seg seg3" id="icsSeg" role="group" aria-label="Dispositivo" style="margin:10px 0 4px">
+    <button type="button" data-p="ios" aria-pressed="true">iPhone / iPad</button>
+    <button type="button" data-p="android" aria-pressed="false">Android</button>
+    <button type="button" data-p="pc" aria-pressed="false">Computer</button>
+  </div>
+  <ol class="a2hssteps" id="icsSteps"></ol>
+  <p class="note" id="icsNote"></p>
+  <div class="btns"><button class="go" type="button" id="icsClose" style="grid-column:1/-1">Fatto</button></div>
+</dialog>
 <dialog id="notifDlg" class="authdlg">
   <h3 style="text-align:center">Riattivare le notifiche</h3>
   <p style="text-align:center">Se le hai rifiutate, si riattivano solo dalle impostazioni.</p>
@@ -1441,7 +1463,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.8</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.9</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1449,7 +1471,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.8</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.9</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -2327,9 +2349,9 @@ function toICS(events){
   const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//XXV Hub//IT","CALSCALE:GREGORIAN"];
   events.forEach(e=>{
     const d=e.d.replace(/-/g,"");
-    const nd=new Date(e.d+"T12:00");nd.setDate(nd.getDate()+1);
+    const nd=new Date((e.end||e.d)+"T12:00");nd.setDate(nd.getDate()+1);
     const dEnd=iso(nd).replace(/-/g,"");
-    const title=`${KN[e.k]||""}${e.m}`.trim();
+    const title=e.title||`${KN[e.k]||""}${e.m}`.trim();
     lines.push("BEGIN:VEVENT",`UID:${e.id||Date.now()+Math.random()}@xxvhub`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${dEnd}`,`SUMMARY:${esc2(title)}`);
     if(e.n)lines.push(`DESCRIPTION:${esc2(e.n)}`);
     lines.push("END:VEVENT");
@@ -2337,8 +2359,9 @@ function toICS(events){
   lines.push("END:VCALENDAR");
   return lines.join("\r\n");
 }
-function exportICS(){
+function exportICS(withHol){
   const events=ALL().filter(e=>e.k!=="avviso");
+  if(withHol===true)SCHOOL_CAL.off.forEach(([a,b,n])=>{if(new Date(a+"T12:00").getDay()!==0||a!==b)events.push({id:"hol-"+a,d:a,end:b,title:`Niente scuola: ${n}`})});
   if(!events.length){alert("Nessun evento in agenda da esportare.");return}
   const blob=new Blob([toICS(events)],{type:"text/calendar;charset=utf-8"});
   const url=URL.createObjectURL(blob);
@@ -3241,7 +3264,20 @@ $("auRGo").addEventListener("click",async()=>{
   const d=await auCall($("auRGo"),"/reset",b);
   if(d){$("auLEmail").value=b.email;auShow("auLogin");$("auMsg").style.color="var(--green)";$("auMsg").textContent="Password aggiornata. Ora accedi.";setTimeout(()=>{$("auMsg").style.color=""},4000)}
 });
-$("icsBtn").addEventListener("click",exportICS);
+$("icsBtn").addEventListener("click",()=>exportICS(false));
+$("icsCal").addEventListener("click",()=>exportICS($("icsHol").checked));
+// Guida per importare il file nel calendario del telefono o del computer.
+const ICS_HELP={
+  ios:{s:["Tocca <b>Esporta</b>: si scarica il file <b>xxv-hub-agenda.ics</b>.","Tocca il file appena scaricato (in alto in Safari, oppure nell'app <b>File</b> → Download).","Tocca <b>Aggiungi tutto</b> e scegli il calendario dove metterli.","Fatto: verifiche, compiti e vacanze sono nel Calendario dell'iPhone."],
+    n:"Se lo importi di nuovo dopo qualche giorno, gli eventi già presenti vengono aggiornati, non duplicati."},
+  android:{s:["Tocca <b>Esporta</b>: il file <b>xxv-hub-agenda.ics</b> finisce in Download.","Su Samsung: apri il file da <b>I miei file</b> → Download, scegli <b>Calendario Samsung</b> e tocca <b>Salva</b>.","Con Google Calendar: da un computer apri calendar.google.com → ingranaggio → <b>Impostazioni</b> → <b>Importa ed esporta</b>.","Scegli il file, il calendario e premi <b>Importa</b>: arriva anche sul telefono."],
+    n:"L'app Google Calendar sul telefono non importa file .ics: serve il sito da computer (basta farlo una volta per ogni aggiornamento)."},
+  pc:{s:["Clicca <b>Esporta</b>: si scarica <b>xxv-hub-agenda.ics</b>.","Google Calendar: calendar.google.com → ingranaggio → <b>Impostazioni</b> → <b>Importa ed esporta</b> → scegli il file → <b>Importa</b>.","Mac: fai doppio clic sul file e scegli il calendario.","Outlook: <b>File</b> → <b>Apri ed esporta</b> → <b>Importa/Esporta</b> → scegli il file."],
+    n:"Il file contiene gli eventi di oggi: quando ne aggiungi di nuovi, esportalo di nuovo."}};
+function icsHelpRender(p){document.querySelectorAll("#icsSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===p));const h=ICS_HELP[p];$("icsSteps").innerHTML=h.s.map(x=>`<li><span>${x}</span></li>`).join("");$("icsNote").textContent=h.n}
+$("icsHelp").addEventListener("click",()=>{const ua=navigator.userAgent;icsHelpRender(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(ua)?"android":"pc");try{$("icsDlg").showModal()}catch(e){$("icsDlg").setAttribute("open","")}});
+$("icsSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)icsHelpRender(b.dataset.p)});
+$("icsClose").addEventListener("click",()=>$("icsDlg").close());
 $("expBtn").addEventListener("click",()=>{
   $("ex").value=JSON.stringify({agenda:E,compiti:HW,profile:PROFILE,theme},null,0);
   $("expBox").hidden=false;$("impBox").hidden=true});
@@ -3508,7 +3544,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.8";
+var APP_VER="0.9.9";
 function pvBump(k){if(!consentFor("pv")||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){

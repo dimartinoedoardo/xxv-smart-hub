@@ -1,7 +1,16 @@
 {
- "current": "0.9.8",
+ "current": "0.9.9",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.9",
+   "d": "2026-12-14",
+   "t": "Esporta dal Calendario",
+   "items": [
+    "In Settimana → Calendario si esporta l'agenda nel calendario di iPhone, Android o Google, anche con vacanze e festività",
+    "Guida passo passo per importare il file su iPhone, Android e computer"
+   ]
+  },
   {
    "v": "0.9.8",
    "d": "2026-12-14",
