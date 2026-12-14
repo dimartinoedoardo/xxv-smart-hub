@@ -1572,7 +1572,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.23</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.24</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1580,7 +1580,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.23</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.24</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3697,7 +3697,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.23";
+var APP_VER="0.9.24";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();

@@ -291,6 +291,35 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
   .login{margin-top:4vh}
   .tip{display:none}
 }
+
+/* --- Come nell'app (0.9.16–0.9.23) ------------------------------------------------------ */
+/* niente selezione tenendo premuto su titoli, pulsanti e schede; restano copiabili campi e valori */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,.kv b,.nh b,#dTempOut b,.sel,.sel *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* lente di vetro mentre tieni premuto sulle schede (telefono) */
+:root{--lensbg:light-dark(rgb(255 255 255/.86),rgb(58 54 64/.9))}
+.lgcopy{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;margin:0;border:0;background:var(--lensbg);opacity:0}
+.lgcopy *{pointer-events:none!important}
+.lgcopy button{color:var(--ink)!important;transform:none!important;transition:none!important}
+.lgcopy .thumb,.lgcopy .lensrim{display:none}
+.lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
+  box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
+@media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
+.tabs[data-drag]>button{color:var(--mute)!important}
+/* telefono: barra schede bassa come le barre native, che si rimpicciolisce scorrendo in giù
+   (--np 0 = grande, 1 = piccola, guidata da una molla) con l'indicatore sempre incollato */
+@property --np{syntax:"<number>";inherits:true;initial-value:0}
+@property --ti{syntax:"<number>";inherits:true;initial-value:0}
+@media (max-width:699px){
+  .tabs{--np:0;--nw:min(400px,calc(100vw - 32px));--pd:calc(6px - 2px*var(--np));touch-action:none;
+    width:calc(var(--nw) - (var(--nw) - 220px)*var(--np));padding:var(--pd);border-radius:calc(31px - 5px*var(--np));
+    bottom:calc(max(10px,env(safe-area-inset-bottom) - 12px) - 4px*var(--np));transition:--ti .5s cubic-bezier(.34,1.22,.5,1)}
+  .tabs button{height:calc(50px - 12px*var(--np));gap:calc(3px - 3px*var(--np));border-radius:calc(25px - 3px*var(--np))}
+  .tabs button svg{width:calc(22px - 3px*var(--np));height:calc(22px - 3px*var(--np))}
+  .tabs button .nl{display:block;font-size:calc(11.5px*(1 - var(--np)));line-height:1.15;opacity:calc(1 - 1.8*var(--np));transform:translateY(calc(3px*var(--np)));white-space:nowrap}
+  .tabs:not([data-drag])>.thumb{transform:none!important;left:calc(var(--pd) + var(--ti)*(100% - 2*var(--pd))/4)!important;top:var(--pd)!important;
+    width:calc((100% - 2*var(--pd))/4)!important;height:calc(50px - 12px*var(--np))!important;border-radius:calc(25px - 3px*var(--np))!important;transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -847,6 +876,75 @@ $("toLogin").onclick=()=>{idToken=null;start()};
 $("refresh").onclick=load;
 $("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);closeUser();try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};
 fromGoogle().then(done=>{if(!done)load()});
+
+// --- Come nell'app: barra schede che si rimpicciolisce e lente di vetro sotto il dito --------
+(function(){
+  const nav=$("tabs"),mq=matchMedia("(max-width:699px)");
+  nav.querySelectorAll(":scope>button").forEach(b=>{[...b.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==="SPAN")n.classList.add("nl");if(n.nodeType===3&&n.textContent.trim()){const sp=document.createElement("span");sp.className="nl";sp.textContent=n.textContent.trim();n.replaceWith(sp)}})});
+  const btns=()=>[...nav.children].filter(b=>b.tagName==="BUTTON");
+  // indice della scheda attiva: l'indicatore lo calcola il CSS con le stesse misure della barra
+  const setTi=()=>{const i=btns().findIndex(b=>b.hasAttribute("aria-current"));if(i<0)return;
+    if(nav.dataset.drag){nav.style.transition="none";nav.style.setProperty("--ti",i);nav.offsetWidth;nav.style.transition=""}else nav.style.setProperty("--ti",i)};
+  setTi();new MutationObserver(setTi).observe(nav,{attributes:true,subtree:true,attributeFilter:["aria-current"]});
+  // rimpicciolimento graduale: lo scorrimento decide il bersaglio, una molla smorzata lo raggiunge
+  const RANGE=90,W=2*Math.PI/.32;let last=window.scrollY,target=0,x=0,vel=0,raf=0,prevT=0,idle=0;
+  const step=t=>{const dt=Math.min(.05,prevT?(t-prevT)/1000:1/60);prevT=t;vel+=(-2*W*vel-W*W*(x-target))*dt;x+=vel*dt;
+    const done=Math.abs(x-target)<.002&&Math.abs(vel)<.01;if(done){x=target;vel=0}
+    nav.style.setProperty("--np",x.toFixed(4));if(done){raf=0;prevT=0}else raf=requestAnimationFrame(step)};
+  const aim=v=>{target=Math.min(1,Math.max(0,v));if(!raf&&target!==x)raf=requestAnimationFrame(step)};
+  window.addEventListener("scroll",()=>{const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+    const y=Math.min(Math.max(window.scrollY,0),max),d=y-last;last=y;if(!d)return;clearTimeout(idle);
+    if(!mq.matches||y<30){aim(0);return}
+    aim(target+(d>0?d/RANGE:d/(RANGE*.7)));idle=setTimeout(()=>aim(target>.5?1:0),140)},{passive:true});
+  nav.addEventListener("click",()=>{clearTimeout(idle);aim(0)});
+
+  // lente di vetro (solo dita): copia dei pulsanti piegata da lib/liquid-glass.js (MIT)
+  let LGE=null;import("/lib/liquid-glass.js").then(m=>{LGE=m}).catch(()=>{});
+  const B=16,th=$("thumb");let S=null;
+  const spring=(v,cb,k,c)=>{let x=v,vel=0,t=v,raf=0,last=0;
+    const st=n=>{let r=Math.min(.1,(n-last)/1000||1/60);last=n;while(r>1e-6){const dt=Math.min(1/120,r);vel+=(-k*(x-t)-c*vel)*dt;x+=vel*dt;r-=dt}
+      if(Math.abs(vel)<.02&&Math.abs(x-t)<.01){x=t;vel=0;raf=0;cb(x,0);return}cb(x,vel);raf=requestAnimationFrame(st)};
+    return{set(n){t=n;if(!raf){last=performance.now();raf=requestAnimationFrame(st)}},get value(){return x},get busy(){return!!raf},stop(){cancelAnimationFrame(raf);raf=0}}};
+  const nearest=(l,x)=>{let bi=0,bd=1e9;l.forEach((b,i)=>{const d=Math.abs(b.offsetLeft-x);if(d<bd){bd=d;bi=i}});return bi};
+  function makeCopy(){const cs=getComputedStyle(nav),c=document.createElement("div");c.className="lgcopy";c.setAttribute("aria-hidden","true");c.inert=true;
+    const px=k=>parseFloat(cs[k])||0;
+    Object.assign(c.style,{left:-B+"px",top:-B+"px",width:nav.offsetWidth+2*B+"px",height:nav.offsetHeight+2*B+"px",display:cs.display,gridTemplateColumns:cs.gridTemplateColumns,
+      alignItems:cs.alignItems,columnGap:cs.columnGap,padding:`${px("paddingTop")+B}px ${px("paddingRight")+B}px ${px("paddingBottom")+B}px ${px("paddingLeft")+B}px`});
+    btns().forEach(b=>{const k=b.cloneNode(true);k.removeAttribute("data-t");k.tabIndex=-1;c.appendChild(k)});return c}
+  function render(){if(!S)return;const{list,rim,copy}=S,p=S.ps.value,x=S.xs.value,a=list[0],w=a.offsetWidth,h0=a.offsetHeight,t0=a.offsetTop;
+    const st=Math.min(14,Math.abs(S.xv)*.02),Wd=w+w*.12*p+st,H=h0+h0*.26*p-st*.2,L=x+w/2-Wd/2,T=t0+h0/2-H/2;
+    Object.assign(th.style,{transform:`translate(${L}px,${T}px)`,left:"0",top:"0",width:Wd+"px",height:H+"px",borderRadius:H/2+"px",transition:"none"});
+    Object.assign(rim.style,{translate:`${L}px ${T}px`,width:Wd+"px",height:H+"px",borderRadius:H/2+"px",opacity:p});
+    const M=1+.14*p,cx=L+Wd/2+B,cy=T+H/2+B,lw=Wd/M,lh=H/M,lx=cx-lw/2,ly=cy-lh/2;
+    copy.style.opacity=Math.min(1,p*1.6);copy.style.transformOrigin=`${cx}px ${cy}px`;copy.style.transform=`scale(${M})`;
+    if(S.glass)S.glass.update({x:lx,y:ly,width:lw,height:lh,radius:lh/2});
+    else copy.style.clipPath=`inset(${ly}px ${copy.offsetWidth-lx-lw}px ${copy.offsetHeight-ly-lh}px ${lx}px round ${lh/2}px)`;
+    if(S.ending&&!S.ps.busy&&!S.xs.busy)finish()}
+  function finish(){const s=S;S=null;if(!s)return;s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();delete nav.dataset.drag;
+    ["transform","left","top","width","height","borderRadius","transition"].forEach(k=>th.style[k]="");moveThumb()}
+  nav.addEventListener("pointerdown",e=>{nav._noclick=0;
+    if(e.pointerType==="mouse"||!e.isPrimary||!mq.matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    let from=null;if(S){if(!S.ending)return;from=S.xs.value;S.xs.stop();S.ps.stop();finish()}
+    const b=e.target.closest("button");if(!b||b.parentElement!==nav)return;
+    const list=btns(),cur=list.find(x=>x.hasAttribute("aria-current"))||b;
+    nav.dataset.drag="1";const copy=makeCopy(),rim=document.createElement("span");rim.className="lensrim";rim.setAttribute("aria-hidden","true");nav.append(copy,rim);
+    S={list,copy,rim,pid:e.pointerId,sx:e.clientX,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
+    if(LGE)try{S.glass=LGE.createGlass(copy,{clip:true,refraction:9,bezel:.6,curvature:3,chroma:0,specular:.7,specularWidth:1.5})}catch(err){S.glass=null}
+    S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);S.ps=spring(0,()=>render(),600,36);
+    S.xs.set(b.offsetLeft);S.ps.set(1);render()});
+  nav.addEventListener("pointermove",e=>{if(!S||e.pointerId!==S.pid||S.ending)return;
+    if(!S.moved){if(Math.abs(e.clientX-S.sx)<7)return;S.moved=true;try{nav.setPointerCapture(e.pointerId)}catch(err){}}
+    const l=S.list,r=nav.getBoundingClientRect(),w=l[0].offsetWidth,x=e.clientX-r.left-nav.clientLeft-w/2;
+    S.xs.set(Math.min(l[l.length-1].offsetLeft,Math.max(l[0].offsetLeft,x)))});
+  const up=e=>{if(!S||e.pointerId!==S.pid||S.ending)return;S.ending=true;const cancel=e.type==="pointercancel";
+    const i=cancel?S.start:S.moved?nearest(S.list,S.xs.value):S.tap;S.xs.set(S.list[i].offsetLeft);S.ps.set(0);
+    // il click lo facciamo partire noi (Safari su iPhone non lo manda se al tocco compare la lente);
+    // quello nativo dello stesso tocco viene ignorato
+    if(!cancel){nav._noclick=1;clearTimeout(nav._nct);nav._nct=setTimeout(()=>{nav._noclick=0},600);S.list[i].click()}
+    render()};
+  nav.addEventListener("pointerup",up);nav.addEventListener("pointercancel",up);
+  nav.addEventListener("click",ev=>{if(nav._noclick&&ev.isTrusted){ev.stopImmediatePropagation();ev.preventDefault()}},true);
+})();
 })();
 </script>
 </body>
