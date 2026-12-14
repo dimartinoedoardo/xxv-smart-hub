@@ -1,7 +1,18 @@
 {
- "current": "0.8.20",
+ "current": "0.9.0",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.0",
+   "d": "2026-12-14",
+   "t": "Orari di tutte le classi",
+   "items": [
+    "Orario di tutte le 43 classi del Liceo XXV Aprile, preso dall'orario ufficiale della scuola",
+    "Al primo accesso l'app chiede la classe; si cambia dal Profilo in «Classe e orario»",
+    "La classe scelta si sincronizza tra i dispositivi",
+    "Nuovi colori e icone per le materie degli altri indirizzi (classico, musicale, scienze applicate)"
+   ]
+  },
   {
    "v": "0.8.20",
    "d": "2026-12-14",
