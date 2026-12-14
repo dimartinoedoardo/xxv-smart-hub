@@ -1,7 +1,18 @@
 {
- "current": "0.8.18",
+ "current": "0.8.19",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.8.19",
+   "d": "2026-12-14",
+   "t": "Assistente rinnovato",
+   "items": [
+    "Risolto l'errore «Non sono riuscito a rispondere» della chat",
+    "Nuovo logo dell'assistente: sfera viola e azzurra animata",
+    "Schermata iniziale della chat più piena, con saluto e domande che cambiano ogni volta",
+    "Da telefono la barra di scrittura resta sempre visibile mentre scorri la conversazione"
+   ]
+  },
   {
    "v": "0.8.18",
    "d": "2026-12-14",

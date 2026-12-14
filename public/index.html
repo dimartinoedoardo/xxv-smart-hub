@@ -179,11 +179,39 @@ nav button[aria-current=true]{color:var(--ink)}
 .chatArea{display:flex;flex-direction:column;min-height:0}
 .chatlog{display:flex;flex-direction:column;gap:16px;margin:18px 0 0;flex:1;min-height:0;max-width:100%;overflow-y:auto;overflow-x:hidden;padding:4px 2px 8px}
 .chatArea form{flex-shrink:0;padding-top:4px}
+/* Telefono e tablet: la barra di scrittura resta sempre ferma sopra il menu, la conversazione scorre con la pagina. */
+@media (max-width:1023px){
+  #v-chat .chatArea{height:auto!important}
+  #v-chat .chatlog{overflow:visible;flex:none;min-height:calc(100dvh - var(--chatTop,200px) - var(--chatBot,150px))}
+  #v-chat #cf{position:sticky;z-index:20;bottom:var(--chatNav,96px);margin:0 -4px;padding:18px 4px 6px;
+    background:linear-gradient(to bottom,transparent,var(--bg) 18px)}
+  #v-chat #cf::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--chatNav,96px);background:var(--bg);pointer-events:none}
+}
 .chatArea,.chatlog,.composer{min-width:0;max-width:100%}
 .msg{font-size:15px;line-height:1.48;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
 .msg.user{align-self:flex-end;max-width:86%;padding:11px 16px;border-radius:18px;border-bottom-right-radius:6px;background:var(--chip);color:var(--ink)}
 .msg.bot{align-self:stretch;display:flex;gap:10px;max-width:100%;min-width:0}
 .msg.bot .av{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.aiorb{position:relative;display:inline-grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle at 30% 25%,#c4b5fd,#7c3aed 55%,#4c1d95);box-shadow:0 2px 10px -2px rgba(124,58,237,.55),inset 0 1px 1px rgba(255,255,255,.45)}
+.aiorb i{position:absolute;inset:-30%;z-index:-1;border-radius:50%;filter:blur(3px);
+  background:conic-gradient(from 0deg,#7c3aed,#38bdf8,#a78bfa,#22d3ee,#6366f1,#7c3aed);animation:orbspin 6s linear infinite;opacity:.95}
+.aiorb svg{width:56%;height:56%;fill:#fff;filter:drop-shadow(0 1px 2px rgba(49,10,101,.4));animation:orbstar 3.2s ease-in-out infinite;transform-origin:50% 50%}
+.aiorb.sm{width:26px;height:26px;margin-top:1px}
+.aiorb.lg{width:72px;height:72px;box-shadow:0 14px 38px -10px rgba(99,102,241,.65),0 0 0 6px color-mix(in srgb,#8b5cf6 10%,transparent),inset 0 2px 3px rgba(255,255,255,.5)}
+.aiorb.lg i{filter:blur(6px)}
+.msg.bot.wait .aiorb i{animation-duration:1.4s}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+@keyframes orbstar{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.86) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.aiorb i,.aiorb svg{animation:none}}
+.chatEmpty{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
+.chatEmpty h2{margin:14px 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.chatEmpty .lbl{margin:0 0 12px;max-width:340px}
+.sugg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px}
+.sugg button{display:flex;align-items:flex-start;gap:8px;text-align:left;padding:12px 13px;border-radius:18px;border:1px solid var(--line);background:var(--card,var(--bg));color:var(--ink);font:600 13.5px/1.3 inherit;cursor:pointer;min-height:58px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
+.sugg button svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:#7c3aed}
+.sugg button:active{transform:scale(.97)}
+@media (hover:hover){.sugg button:hover{background:var(--chip)}}
 .msg.bot .bubble{padding-top:3px;white-space:pre-wrap;flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .dots{display:inline-flex;gap:4px;padding:6px 0}
 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
@@ -1330,7 +1358,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.18</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.19</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1338,7 +1366,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.18</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.19</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1578,6 +1606,11 @@ function sizeChatArea(){
   const navTop=nav&&!matchMedia("(min-width:1024px)").matches?nav.getBoundingClientRect().top:window.innerHeight-24;
   const avail=navTop-top-14;
   el.style.height=Math.max(280,avail)+"px";
+  if(!matchMedia("(min-width:1024px)").matches){
+    const cf=$("cf"),r=document.documentElement.style,navH=window.innerHeight-navTop;
+    r.setProperty("--chatNav",(navH+8)+"px");r.setProperty("--chatBot",(navH+8+(cf?cf.offsetHeight:90))+"px");
+    r.setProperty("--chatTop",(($("chatlog").getBoundingClientRect().top+window.scrollY)|0)+"px");
+  }
 }
 function nextLesson(m){
   for(let k=0;k<8;k++){
@@ -1729,7 +1762,7 @@ const saveChat=saveChats;
 function switchChat(id){activeChatId=id;CHAT=curChat().msgs;saveChats();renderChat()}
 function newChat(){
   const nc={id:Date.now().toString(36),title:"Nuova chat",msgs:[],updated:new Date().toISOString()};
-  CHATS=[nc,...CHATS];activeChatId=nc.id;CHAT=nc.msgs;saveChats();renderChat()
+  CHATS=[nc,...CHATS];activeChatId=nc.id;CHAT=nc.msgs;suggCache=null;saveChats();renderChat()
 }
 let NOTIFIED=new Set();try{NOTIFIED=new Set(JSON.parse(ls("ssh-notified")||"[]"))}catch(e){}
 let theme=ls("ssh-theme")||"auto";
@@ -2191,20 +2224,39 @@ function renderAiq(){
   el.innerHTML=h;el.classList.toggle("warn",warn);if(btn)btn.disabled=block;
 }
 function syncAiq(){if(!CV_USER_ID)return;fetch(AI_URL+"/quota",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j){aiSave(j);renderAiq()}}).catch(()=>{})}
-const CHAT_SUGGEST=["Come butto in matematica?","Cosa ho in agenda questa settimana?","Aiutami a ripassare per la prossima verifica"];
-const BOT_AV=`<div class="av" style="background:var(--accent);color:#fff"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></svg></div>`;
+// Domande di esempio: cambiano ogni volta, mescolando idee generali e i dati veri dello studente.
+let suggCache=null;
+function chatSuggest(){
+  if(suggCache)return suggCache;
+  const G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null),by={};G.forEach(g=>(by[g.m]=by[g.m]||[]).push(g));
+  const rows=Object.entries(by).map(([m,a])=>[m,avg(a)]).sort((a,b)=>a[1]-b[1]);
+  const pick=a=>a[Math.floor(Math.random()*a.length)],subj=rows.length?pick(rows)[0]:null;
+  const test=upcoming().find(e=>isTest(e.k)),dl=e=>{const d=new Date(e.d+"T12:00");return ["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][d.getDay()]};
+  const data=[];
+  if(rows.length){data.push(`Come posso migliorare in ${rows[0][0]}?`,`Cosa sto facendo bene in ${rows[rows.length-1][0]}?`,`Quanto devo prendere per arrivare a 7 in ${rows[0][0]}?`,"Come vado in generale questo periodo?","Qual è la materia su cui concentrarmi adesso?");}
+  if(subj)data.push(`Fammi 3 domande di ripasso di ${subj}`,`Spiegami un argomento di ${subj} in modo semplice`);
+  if(test)data.push(`Aiutami a prepararmi per la verifica di ${test.m} di ${dl(test)}`);
+  const gen=["Fammi un piano di studio per questa settimana","Cosa ho in agenda nei prossimi giorni?","Dammi un metodo per studiare meglio","Come organizzo i compiti di domani?","Un consiglio per l'ansia da verifica","Come preparo un'interrogazione in poco tempo?","Fammi uno schema per ripassare veloce","Come mi organizzo con lo studio dopo la scuola?"];
+  const pool=[...new Set(data)].sort(()=>Math.random()-.5).slice(0,2).concat([...gen].sort(()=>Math.random()-.5));
+  return suggCache=[...new Set(pool)].slice(0,4);
+}
+// Logo dell'assistente: sfera viola/azzurra con riflessi che ruotano e una stellina che "respira".
+const AI_ORB=(cls="")=>`<span class="aiorb ${cls}" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M12 3.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5Z"/><circle cx="18.2" cy="17.6" r="1.5"/></svg></span>`;
+const BOT_AV=AI_ORB("sm");
 function renderChat(){
   renderChatHistList();renderAiq();
   const box=$("chatlog");if(!box)return;
   if(!CHAT.length){
-    box.innerHTML=`<div class="chatEmpty"><p class="lbl" style="margin:0 0 10px">Qualche idea per iniziare:</p><div class="chips">${CHAT_SUGGEST.map(q=>`<button type="button" class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
+    const nm=(dispName()||"").split(" ")[0],SI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c.4 3.2 2.3 5.1 5.5 5.5-3.2.4-5.1 2.3-5.5 5.5-.4-3.2-2.3-5.1-5.5-5.5 3.2-.4 5.1-2.3 5.5-5.5Z"/></svg>`;
+    box.innerHTML=`<div class="chatEmpty">${AI_ORB("lg")}<h2>${nm?`Ciao ${esc(nm)}, come posso aiutarti?`:"Come posso aiutarti?"}</h2><p class="lbl">Conosco i tuoi voti e la tua agenda. Prova con una di queste:</p><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}">${SI}<span>${esc(q)}</span></button>`).join("")}</div></div>`;
     return;
   }
   box.innerHTML=CHAT.map((m,i)=>m.role==="user"
     ?`<div class="msg user">${esc(m.text).replace(/\n/g,"<br>")}</div>`
-    :`<div class="msg bot">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':esc(m.text).replace(/\n/g,"<br>")}</div></div>`
+    :`<div class="msg bot${m.pending?" wait":""}">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':esc(m.text).replace(/\n/g,"<br>")}</div></div>`
   ).join("");
   box.scrollTop=box.scrollHeight;
+  if(!matchMedia("(min-width:1024px)").matches&&$("v-chat").classList.contains("on"))requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight}));
 }
 function chatHasHistory(){return CHATS.filter(c=>c.msgs.length||c.id===activeChatId).length>=2}
 function renderChatHistList(){
@@ -2412,7 +2464,7 @@ document.querySelector("nav").addEventListener("click",e=>{const b=e.target.clos
   document.querySelectorAll("nav button[data-v]").forEach(x=>x.setAttribute("aria-current",x===b));$("settBtn").removeAttribute("aria-current");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));window.scrollTo(0,0);
   $("subjSheet").hidden=true;
-  if(b.dataset.v==="chat"){sizeChatArea();syncAiq()}
+  if(b.dataset.v==="chat"){suggCache=null;if(!CHAT.length)renderChat();sizeChatArea();syncAiq()}
   if(b.dataset.v==="reg")renderReg();});
 
 $("sync").addEventListener("click",()=>{gcid()?gcSync(true):openKey()});
@@ -2429,7 +2481,7 @@ $("note").addEventListener("click",e=>{const b=e.target.closest("[data-delnote]"
 $("note").addEventListener("change",e=>{const b=e.target.closest("[data-donehw]");if(!b)return;
   const it=HW.find(n=>n.id===b.dataset.donehw);if(it){it.done=b.checked;saveHW();renderNotes()}});
 $("cf").addEventListener("submit",e=>{e.preventDefault();const t=$("c_in").value.trim();if(!t)return;{const q=aiQuota();if(q.off||aiWords(t)>q.words||(!q.unl&&q.left<=0)){renderAiq();return}}$("c_in").value="";$("c_in").style.height="";askBot(t)});
-$("c_in").addEventListener("input",e=>{renderAiq();e.target.style.height="";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
+$("c_in").addEventListener("input",e=>{renderAiq();requestAnimationFrame(sizeChatArea);e.target.style.height="";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
 $("c_in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cf").requestSubmit()}});
 $("cNew").addEventListener("click",()=>{if(!CHAT.length)return;newChat()});
 $("cHist").addEventListener("click",()=>{renderChatHistList();try{$("chatHistDlg").showModal()}catch(e){$("chatHistDlg").setAttribute("open","")}});
@@ -3250,7 +3302,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.8.18";
+var APP_VER="0.8.19";
 function pvBump(k){if(ls("ssh-consent")!=="yes"||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){
