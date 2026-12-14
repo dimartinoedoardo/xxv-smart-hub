@@ -745,14 +745,18 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .top .brand img,.top .brand b,.navbrand{cursor:pointer;-webkit-user-select:none;user-select:none}
 .top .brand img:active,.top .brand b:active,.navbrand:active{opacity:.6}
 
-/* telefono: barra schede che si rimpicciolisce mentre scorri in giù (come Safari) */
+/* telefono: barra schede che si rimpicciolisce mentre scorri in giù (come Safari).
+   --np va da 0 (grande) a 1 (piccola) e segue il dito; quando ti fermi si assesta. */
+@property --np{syntax:"<number>";inherits:true;initial-value:0}
 @media (max-width:1023px){
-  nav{transition:max-width .45s cubic-bezier(.2,.8,.2,1),padding .45s cubic-bezier(.2,.8,.2,1),bottom .45s cubic-bezier(.2,.8,.2,1),border-radius .45s}
-  nav button{transition:color .35s cubic-bezier(.2,.9,.3,1),min-height .45s cubic-bezier(.2,.8,.2,1),font-size .3s ease,gap .45s}
-  nav button svg{transition:transform .45s cubic-bezier(.34,1.4,.5,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
-  nav.mini{max-width:280px;padding:4px;bottom:calc(6px + env(safe-area-inset-bottom));border-radius:26px}
-  nav.mini button{min-height:38px;font-size:0;gap:0;border-radius:22px}
-  nav.mini button svg{width:19px;height:19px}
+  nav{--np:0;--nw:min(560px,calc(100vw - 24px));max-width:calc(var(--nw) - (var(--nw) - 280px)*var(--np));
+    padding:calc(6px - 2px*var(--np));bottom:calc(10px - 4px*var(--np) + env(safe-area-inset-bottom));border-radius:calc(34px - 8px*var(--np))}
+  nav.settle{transition:--np .34s cubic-bezier(.22,.9,.3,1)}
+  nav button{min-height:calc(54px - 16px*var(--np));gap:calc(2px - 2px*var(--np));border-radius:calc(28px - 6px*var(--np));
+    transition:color .35s cubic-bezier(.2,.9,.3,1)}
+  nav button svg{width:calc(23px - 4px*var(--np));height:calc(23px - 4px*var(--np))}
+  nav button .nl{display:block;font-size:calc(10.5px*(1 - var(--np)));line-height:1.15;opacity:calc(1 - 1.8*var(--np));
+    transform:translateY(calc(3px*var(--np)));white-space:nowrap}
 }
 
 /* --- Orario settimanale ------------------------------------------------------ */
@@ -1538,7 +1542,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.16</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.17</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1546,7 +1550,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.16</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.17</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3663,7 +3667,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.16";
+var APP_VER="0.9.17";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -3764,33 +3768,41 @@ document.querySelector(".top .brand").addEventListener("click",e=>{if(e.target.c
 document.querySelector(".navbrand").addEventListener("click",goHome);
 document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}});
 
-// Telefono: scorrendo in giù la barra schede si rimpicciolisce, appena torni su si riallarga.
+// Telefono: scorrendo in giù la barra schede si rimpicciolisce in modo graduale, seguendo lo
+// scorrimento (--np da 0 a 1); quando smetti di scorrere si assesta sulla forma più vicina.
 (function(){
   const nav=document.querySelector("nav"),mq=matchMedia("(max-width:1023px)");
-  let last=window.scrollY,acc=0;
-  // durante il cambio di dimensione l'indicatore segue la barra fotogramma per fotogramma
-  let follow=0;
+  // l'etichetta di ogni scheda va in uno <span> così può sfumare separatamente dall'icona
+  nav.querySelectorAll(":scope>button").forEach(b=>{[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const sp=document.createElement("span");sp.className="nl";sp.textContent=n.textContent.trim();n.replaceWith(sp)}})});
+  const RANGE=90; // px di scorrimento per passare da grande a piccola
+  let last=window.scrollY,p=0,idle=0,follow=0;
+  // mentre la barra cambia dimensione l'indicatore la segue fotogramma per fotogramma
   const track=()=>{
     const th=nav.querySelector(".thumb"),a=nav.querySelector('button[aria-current="true"]');
     if(th&&a){th.style.transition="none";th.style.translate=`${a.offsetLeft}px ${a.offsetTop}px`;th.style.width=a.offsetWidth+"px";th.style.height=a.offsetHeight+"px"}
     if(performance.now()<follow)requestAnimationFrame(track);
     else{delete nav.dataset.resizing;if(th)requestAnimationFrame(()=>{th.style.transition=""})}
   };
-  const set=m=>{if(nav.classList.contains("mini")===m)return;
-    nav.dataset.resizing="1";const run=follow>performance.now();follow=performance.now()+520;
-    nav.classList.toggle("mini",m);if(!run)requestAnimationFrame(track)};
+  const kick=ms=>{const run=follow>performance.now();nav.dataset.resizing="1";follow=Math.max(follow,performance.now()+ms);if(!run)requestAnimationFrame(track)};
+  const apply=(v,settle)=>{v=Math.min(1,Math.max(0,v));
+    if(v===p&&!settle)return;p=v;
+    nav.classList.toggle("settle",!!settle);nav.style.setProperty("--np",v.toFixed(3));
+    nav.classList.toggle("mini",v>.5);kick(settle?420:120)};
+  const snap=()=>apply(p>.5?1:0,true);
   window.addEventListener("scroll",()=>{
     // il rimbalzo elastico di iOS (oltre l'inizio o la fine della pagina) non conta come scorrimento
     const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
     const y=Math.min(Math.max(window.scrollY,0),max),d=y-last;last=y;
     if(!d)return;
-    if(!mq.matches){set(false);return}
-    if(y<40){set(false);acc=0;return}
-    acc=(Math.sign(d)===Math.sign(acc))?acc+d:d;
-    if(acc>18)set(true);else if(acc<-14)set(false);
+    if(!mq.matches){apply(0,true);return}
+    clearTimeout(idle);
+    if(y<30){apply(0,true);return}
+    // in giù segue il dito; in su si riallarga un po' più in fretta
+    apply(p+(d>0?d/RANGE:d/(RANGE*.7)));
+    idle=setTimeout(snap,140);
   },{passive:true});
-  nav.addEventListener("click",()=>set(false));
-  mq.addEventListener?mq.addEventListener("change",()=>set(false)):0;
+  nav.addEventListener("click",()=>{clearTimeout(idle);apply(0,true)});
+  mq.addEventListener?mq.addEventListener("change",()=>apply(0,true)):0;
 })();
 
 // --- Orario della settimana ---------------------------------------------------

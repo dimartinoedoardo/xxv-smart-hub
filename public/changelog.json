@@ -1,7 +1,16 @@
 {
- "current": "0.9.16",
+ "current": "0.9.17",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.17",
+   "d": "2026-12-14",
+   "t": "Barra delle schede più fluida",
+   "items": [
+    "Su telefono la barra delle schede ora si rimpicciolisce gradualmente seguendo lo scorrimento, invece di scattare",
+    "Quando smetti di scorrere si assesta con un'animazione morbida sulla forma più vicina"
+   ]
+  },
   {
    "v": "0.9.16",
    "d": "2026-12-14",
