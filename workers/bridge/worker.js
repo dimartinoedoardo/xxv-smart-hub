@@ -112,6 +112,11 @@ async function readAcct(env, key) {
   let who = {}; try { who = JSON.parse(await dec(env, a.ne)); } catch (e) {}
   return { ...a, name: who.name || "", email: who.email || "" };
 }
+// Storico dei nomi (cifrato, campo "nh" del record account): [{ n, at, by }].
+async function nameHist(env, raw) {
+  let h = []; try { h = raw && raw.nh ? JSON.parse(await dec(env, raw.nh)) : []; } catch (e) {}
+  return Array.isArray(h) ? h : [];
+}
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 
 async function eachKey(env, prefix, fn) {
@@ -302,7 +307,7 @@ export default {
         const c = a ? await readCreds(env, a.id) : null;
         if (!a || !c || !cvUid || String(c.cvUid).toLowerCase() !== cvUid.toLowerCase() || !(await cvLoginOk(cvUid, cvPass))) return J({ error: "reset_failed" }, 401);
         const salt = crypto.randomUUID();
-        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(password, salt), ne: a.ne, created: a.created, g: a.g || null }));
+        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(password, salt), ne: a.ne, nh: a.nh || null, created: a.created, g: a.g || null }));
         await writeCreds(env, a.id, c.cvUid, cvPass, c.created);
         return J({ ok: true });
       }
@@ -456,7 +461,7 @@ export default {
         const np = String(p.password || "");
         if (np.length < 8 || np.length > 200) return J({ error: "weak" }, 400);
         const salt = crypto.randomUUID();
-        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(np, salt), ne: a.ne, created: a.created, g: a.g || null }));
+        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(np, salt), ne: a.ne, nh: a.nh || null, created: a.created, g: a.g || null }));
         return J({ ok: true });
       }
 
@@ -603,6 +608,7 @@ export default {
             logins: st.logins || 0, lastLogin: st.lastLogin || null, methods: st.methods || {}, days: st.days || {}, devs: (st.devs || []).map(({ k, ...d }) => d),
             views: st.views || {}, ver: st.ver || "", country: st.country || "", lang: st.lang || "", theme: st.theme || "",
             avatar: ud && ud.av ? ud.av : null,
+            names: a ? (await nameHist(env, a)).slice(-30) : [],
             ai: await (async () => { const L = await aiLimitsFor(env, aicfg, cid), q = await aiUsage(env, cid), live = q.reset > Date.now(); const o = aicfg.users[cid] || {};
               return { mode: L.mode, owner: L.owner, max: o.max || null, words: o.words || null, n: live ? q.n : 0, reset: live ? q.reset : 0, tot: q.tot || 0, last: q.last || null, days: q.days || {} }; })(),
             data: { ...(cv || {}), ...(ud ? { agenda: ud.agenda, hw: ud.hw, stars: ud.stars } : {}), chats: st.chats || 0 },
@@ -631,6 +637,22 @@ export default {
         await eachKey(env, "creds:", async (k) => { const cid = k.slice(6); if ((await admHandle(cid)) === h) { found = cid; return false; } });
         if (!found) return J({ error: "not_found" }, 404);
         if (act === "delete") { await deleteAccount(env, found); return J({ ok: true }); }
+        if (act === "rename") { // l'amministratore corregge nome e cognome; resta traccia nello storico
+          const name = String(p.name || "").trim().replace(/\s+/g, " ");
+          if (!NAME_OK(name)) return J({ error: "name" }, 400);
+          const ak = await env.CVKV.get("acctof:" + found);
+          const raw = ak ? JSON.parse((await env.CVKV.get(ak)) || "null") : null;
+          if (!raw) return J({ error: "no_account" }, 404);
+          let who = {}; try { who = JSON.parse(await dec(env, raw.ne)); } catch (e) {}
+          if ((who.name || "") === name) return J({ ok: true, same: true });
+          const h = await nameHist(env, raw);
+          if (!h.length && who.name) h.push({ n: who.name, at: raw.created || null, by: "registrazione" });
+          h.push({ n: name, at: Date.now(), by: "admin" });
+          raw.ne = await enc(env, JSON.stringify({ ...who, name }));
+          raw.nh = await enc(env, JSON.stringify(h.slice(-30)));
+          await env.CVKV.put(ak, JSON.stringify(raw));
+          return J({ ok: true });
+        }
         if (act === "ai") { // limiti AI del singolo utente
           const c = await aiCfg(env), mode = String(p.mode || "std");
           if (!["std", "unl", "custom", "off"].includes(mode)) return J({ error: "bad_mode" }, 400);

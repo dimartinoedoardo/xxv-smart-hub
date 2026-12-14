@@ -1,7 +1,18 @@
 {
- "current": "0.8.19",
+ "current": "0.8.20",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.8.20",
+   "d": "2026-12-14",
+   "t": "Nomi dal pannello admin",
+   "items": [
+    "Dal pannello admin si possono correggere nome e cognome degli utenti",
+    "Storico dei nomi di ogni account, visibile nella scheda dell'utente",
+    "Il nome aggiornato arriva nell'app al primo avvio",
+    "Informativa privacy aggiornata (storico dei nomi e conteggio dei messaggi all'assistente)"
+   ]
+  },
   {
    "v": "0.8.19",
    "d": "2026-12-14",

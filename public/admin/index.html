@@ -148,6 +148,13 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .dsec>p{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .dsec>p.note{margin:10px 0 0;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nedit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.nedit input.f{margin:0;padding:11px 13px}.nedit .btn{padding:0 20px}
+.nhist{margin-top:12px;display:flex;flex-direction:column}
+.nh{position:relative;display:grid;grid-template-columns:14px 1fr;gap:10px;padding:6px 0}
+.nh i{width:9px;height:9px;border-radius:50%;background:var(--line);margin:5px 0 0 2px;position:relative;z-index:1}
+.nh:not(:last-child)::before{content:"";position:absolute;left:6px;top:16px;bottom:-6px;width:1px;background:var(--line)}
+.nh.cur i{background:var(--ink)}
+.nh b{display:block;font-size:14px}.nh span{display:block;font-size:12px;color:var(--mute)}
 .aiset{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .aiset label{font-size:12.5px;font-weight:700;color:var(--mute)}
 .aiset input.f{padding:11px 13px;font-weight:700}
@@ -593,6 +600,31 @@ function renderAi(){
 }
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest(".airow[data-u]");if(r)openUser(r.dataset.u)});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest&&e.target.closest(".airow[data-u]");if(r)openUser(r.dataset.u)}});
+// --- nome e cognome: modifica dall'admin + storico ---
+function nameDrawerHTML(u){
+  if(!u.email)return "";
+  const H=(u.names||[]).slice().reverse();
+  const hist=H.length?`<div class="nhist">${H.map((h,i)=>`<div class="nh${i===0?" cur":""}"><i></i><div><b>${esc(h.n)}</b><span>${h.by==="admin"?"Modificato dall'amministratore":h.by==="registrazione"?"Nome alla registrazione":"Modificato"}${h.at?" · "+when(h.at):""}</span></div></div>`).join("")}</div>`:`<p class="note">Nessuna modifica finora: è il nome scelto alla registrazione.</p>`;
+  return `<div class="dsec"><p>Nome e cognome</p>
+    <div class="nedit"><input class="f" id="nmIn" value="${esc(u.name||"")}" autocomplete="off" aria-label="Nome e cognome" maxlength="60"><button class="btn" type="button" id="nmSave">Salva</button></div>
+    <p class="note" id="nmMsg">Scrivi nome e cognome. L'utente vedrà il nome nuovo al prossimo avvio dell'app.</p>
+    ${hist}</div>`;
+}
+function nameDrawerWire(u){
+  if(!$("nmSave"))return;
+  $("nmSave").onclick=async()=>{
+    const v=$("nmIn").value.trim().replace(/\s+/g," "),b=$("nmSave");
+    if(v.split(" ").length<2){$("nmMsg").textContent="Servono almeno nome e cognome.";return}
+    if(v===u.name){$("nmMsg").textContent="Il nome è già questo.";return}
+    if(!confirm(`Cambiare il nome di «${u.name||u.cvUid}» in «${v}»?`))return;
+    b.disabled=true;
+    try{const r=await post("/admin/user",{id:u.id,action:"rename",name:v},tokH());const d=await r.json().catch(()=>({}));
+      if(r.ok){b.textContent="Salvato ✓";load()}else{$("nmMsg").textContent=d.error==="name"?"Scrivi nome e cognome (max 60 caratteri).":d.error==="no_account"?"Questo utente non ha un account XXV.":"Errore, riprova."}
+    }catch(e){$("nmMsg").textContent="Errore, riprova."}
+    setTimeout(()=>{b.textContent="Salva";b.disabled=false},2000);
+  };
+  $("nmIn").onkeydown=e=>{if(e.key==="Enter")$("nmSave").click()};
+}
 function aiDrawerHTML(u){
   const a=aiOf(u),S=AIS||{max:15,words:120};
   const kv=`<div class="kv">
@@ -666,6 +698,7 @@ function openUser(id,quiet){
   $("drawer").innerHTML=`<div class="dhead">${avHTML(u)}<div><b>${esc(nm||"—")}</b><span>${esc(u.email||"senza account XXV")}</span></div><button class="ib" type="button" id="dClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dbody">
     <div>${methodBadges(u)}<span class="badge"><i class="dot ${s[1]}" style="margin-right:0"></i>Sync ${u.updated?ago(Date.parse(u.updated)):"mai"}</span></div>
+    ${nameDrawerHTML(u)}
     <div class="dsec"><p>Account</p><div class="kv">
       <div><span>Registrato</span><b>${u.acctCreated||u.created?when(u.acctCreated||u.created):"—"}</b></div>
       <div><span>Ultimo accesso</span><b>${when(u.seen)}</b></div>
@@ -692,7 +725,7 @@ function openUser(id,quiet){
   </div>`;
   $("drawer").classList.add("on");$("scrim").classList.add("on");$("drawer").setAttribute("aria-hidden","false");
   document.querySelectorAll(".tr.u").forEach(r=>r.classList.toggle("sel",r.dataset.u===id));
-  $("dClose").onclick=closeUser;aiDrawerWire(u);
+  $("dClose").onclick=closeUser;aiDrawerWire(u);nameDrawerWire(u);
   $("dTemp").onclick=async()=>{
     if(!confirm(`Creare una password temporanea per ${nm}? Quella attuale smetterà di funzionare.`))return;
     const b=$("dTemp");b.disabled=true;
