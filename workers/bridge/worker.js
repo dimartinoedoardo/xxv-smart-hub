@@ -395,7 +395,8 @@ export default {
         const dk = "aiday:" + dayOf(now), day = +(await env.CVKV.get(dk)) || 0;
         if (!lim.unl && day >= cfg.dayAll) return J({ ...info, error: "busy" }, 429);
         const history = (Array.isArray(p.history) ? p.history : []).slice(-AI_HIST).map((m) => ({ role: m && m.role === "user" ? "user" : "assistant", content: clip(m && m.content, 1200) }));
-        const r = await env.ASSIST.fetch("https://assistant/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, context: clip(p.context, 4000), history }) });
+        const r = await env.ASSIST.fetch("https://assistant/ask", { method: "POST", headers: { "content-type": "application/json", origin: "https://xxvhub.pages.dev" }, // l'assistente accetta solo richieste con questa origine
+           body: JSON.stringify({ message, context: clip(p.context, 4000), history }) });
         const j = await r.json().catch(() => ({}));
         if (!j || !j.reply) return J({ ...info, error: (j && j.error) || "ai_failed" }, 502);
         if (q.reset <= now) { q.n = 0; q.reset = now + cfg.winH * 3600e3; }
