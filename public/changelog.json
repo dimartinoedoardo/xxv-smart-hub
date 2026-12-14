@@ -1,7 +1,16 @@
 {
- "current": "0.8.13",
+ "current": "0.8.14",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.8.14",
+   "d": "2026-12-14",
+   "t": "Media in pagella",
+   "items": [
+    "«Media pagellare» rinominata «Media in pagella»",
+    "Nuovo selettore Reale / Pagella sotto la media, con i due valori affiancati"
+   ]
+  },
   {
    "v": "0.8.13",
    "d": "2026-12-14",

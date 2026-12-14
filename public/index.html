@@ -815,10 +815,11 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 @media (max-width:699px){.btns>.ghost[data-ico]{flex-direction:column;gap:6px;padding:12px 10px;line-height:1.2}.btns>.ghost[data-ico]::before{width:20px;height:20px}}
 @media (min-width:1024px){#pagella>.seg{width:fit-content;margin-left:auto;min-width:390px}}
 #votiSeg{grid-template-columns:repeat(3,minmax(0,1fr))}
-.avgswap{display:inline-flex;align-items:center;gap:7px;margin-top:10px;height:34px;padding:0 13px 0 11px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13px Archivo,system-ui,sans-serif;cursor:pointer}
-.avgswap svg{width:15px;height:15px;color:var(--mute)}
-.avgswap b{font-weight:800}
-.avgswap:active{transform:scale(.97)}
+.avgmode{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:12px;padding:3px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent);max-width:280px}
+.avgmode button{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 11px;border:0;border-radius:13px;background:none;color:var(--mute);font:600 11.5px/1.2 Archivo,system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer;transition:background .3s cubic-bezier(.2,.8,.2,1),color .3s}
+.avgmode button b{font-size:17px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:inherit}
+.avgmode button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.avgmode button:active{transform:scale(.97)}
 .pagcard{margin-top:16px;background:var(--chip);border-radius:24px;padding:20px;position:relative;overflow:hidden}
 .pagcard::before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%);pointer-events:none}
 .paghd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;position:relative}
@@ -1315,7 +1316,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.13</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.14</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1323,7 +1324,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.13</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.14</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -2027,8 +2028,8 @@ function renderVoti(){
   const pct=Math.max(0,Math.min(1,all/10)),target=RINGC*(1-pct);
   const start=lastAvgOffset==null||reduced()?target:lastAvgOffset;
   const ringColor=gscale(all).c;
-  $("voti").innerHTML=termSegHTML()+`<div class="vcols"><div class="vmain"><div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">${pagMode?"Media pagellare":"Media generale"}</div><div class="avgbrief" id="avgBrief" data-k="${all.toFixed(1)}|${rows.length}|${votiTerm}">${esc(avgBrief(all,rows))}</div>
-    <button type="button" class="avgswap" id="avgSwap" aria-label="Mostra ${pagMode?"la media generale":"la media pagellare"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg><span>${pagMode?"Media generale":"Media pagellare"}</span><b>${f(pagMode?allMedia:allPag)}</b></button></div></div>
+  $("voti").innerHTML=termSegHTML()+`<div class="vcols"><div class="vmain"><div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">${pagMode?"Media in pagella":"Media generale"}</div><div class="avgbrief" id="avgBrief" data-k="${all.toFixed(1)}|${rows.length}|${votiTerm}">${esc(avgBrief(all,rows))}</div>
+    <div class="avgmode" id="avgMode" role="group" aria-label="Tipo di media"><button type="button" data-am="media" aria-pressed="${!pagMode}"><span>Reale</span><b>${f(allMedia)}</b></button><button type="button" data-am="pag" aria-pressed="${pagMode}"><span>Pagella</span><b>${f(allPag)}</b></button></div></div></div>
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
     return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b style="color:${gcol(a)}">${f(a)}${t?` <span class="trend ${t[1]}" title="${t[2]}">${t[0]}</span>`:""}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
@@ -3208,7 +3209,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.8.13";
+var APP_VER="0.8.14";
 function pvBump(k){if(ls("ssh-consent")!=="yes"||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){
@@ -3530,7 +3531,7 @@ $("wkSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   const cal=b.dataset.w==="cal";$("wkCal").hidden=!cal;$("wkOrario").hidden=cal;$("wkPrint").hidden=cal;
   if(cal)calRender(0);else renderWeek()});
 // --- Pagella simulata: media di ogni materia arrotondata all'intero più vicino
-// (7,53 -> 8; 7,5 -> 8), poi la media di questi voti = "media pagellare".
+// (7,53 -> 8; 7,5 -> 8), poi la media di questi voti = "media in pagella".
 function pagRound(v){return Math.min(10,Math.max(1,Math.round(v+1e-9)))}
 function renderPagella(){
   const PAG_W=["","uno","due","tre","quattro","cinque","sei","sette","otto","nove","dieci"];
@@ -3548,7 +3549,7 @@ function renderPagella(){
   const yr=(()=>{const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+"/"+String(y+1).slice(2)})();
   box.innerHTML=termSegHTML()+`<div class="pagcard">
     <div class="paghd"><div><span class="pagk">Pagella simulata</span><b>${esc(who)}</b><span>${esc([PROFILE.classe,PROFILE.scuola].filter(Boolean).join(" · "))}${PROFILE.classe||PROFILE.scuola?" · ":""}A.S. ${yr}</span></div>
-      <div class="pagavg"><span>Media pagellare</span><b style="color:${gcol(mp)}">${f(mp)}</b><small>media reale ${f(mg)}</small></div></div>
+      <div class="pagavg"><span>Media in pagella</span><b style="color:${gcol(mp)}">${f(mp)}</b><small>media reale ${f(mg)}</small></div></div>
     <div class="pagterm">${term}</div>
     <div class="pagrows">${rows.map((x,i)=>`<div class="pagrow" data-m="${esc(x.m)}" style="animation-delay:${i*30}ms">${subjIcon(x.m,"sicon sm")}<span class="pagm">${esc(x.m)}<small>media ${f(x.v)} · ${x.n} vot${x.n>1?"i":"o"}</small></span><span class="pagw">${PAG_W[x.r]}</span><b class="pagv" style="background:${gscale(x.r).c};color:${gscale(x.r).fg}">${x.r}</b></div>`).join("")}</div>
     <div class="pagft"><span>${rows.length} materie${ins?` · <b style="color:var(--red)">${ins} insufficient${ins>1?"i":"e"}</b>`:" · nessuna insufficienza"}</span><span>Ogni media è arrotondata all'intero più vicino (da ,50 in su si arrotonda per eccesso).</span></div>
@@ -3556,7 +3557,7 @@ function renderPagella(){
   <p class="note" style="margin-top:12px">È una simulazione calcolata dai tuoi voti: il voto in pagella lo decide il consiglio di classe e può tenere conto anche di altro.</p>`;
 }
 document.addEventListener("click",e=>{
-  if(e.target.closest("#avgSwap")){ls("ssh-avgmode",ls("ssh-avgmode")==="pag"?"media":"pag");renderVoti();return}
+  const am=e.target.closest("#avgMode [data-am]");if(am){if((ls("ssh-avgmode")==="pag")!==(am.dataset.am==="pag")){ls("ssh-avgmode",am.dataset.am);renderVoti()}return}
   const r=e.target.closest(".pagrow[data-m]");if(r)openSubjectPage(r.dataset.m);
 });
 // --- Icone sui pulsanti di Profilo / impostazioni ---------------------------
