@@ -277,16 +277,29 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .calkey span{display:inline-flex;align-items:center;gap:5px}
 .calkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
 #regSeg{margin-top:16px}
-#datePickDlg{max-width:min(470px,94vw);padding:22px 18px}
-.dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
-.dpgrid .dow{font-size:11px;color:var(--mute);padding:4px 0;font-weight:700}
-.dpgrid button{min-height:44px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);cursor:pointer;font:inherit;font-size:15px;padding:0}
-.dpgrid button.today{box-shadow:inset 0 0 0 2px var(--ink)}
-.dpgrid button.sel{background:var(--ink);color:var(--bg)}
-.dpgrid button.other{opacity:.25;cursor:default}
-.dphead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.dphead b{font-size:16px}
-.dphead button{border:0;background:var(--chip);color:var(--ink);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
+#datePickDlg{width:min(400px,94vw);max-width:none;padding:22px 20px 20px;box-sizing:border-box}
+.dphead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
+.dphead b{font-size:22px;font-weight:800;letter-spacing:-.015em}
+.dpnav{display:flex;gap:6px}
+.dpnav button{width:38px;height:38px;border:0;border-radius:19px;background:var(--chip);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.dpnav button svg{width:18px;height:18px}
+.dpquick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.dpquick button{height:34px;padding:0 6px;border-radius:17px;border:0;background:var(--chip);white-space:nowrap;color:var(--ink);font:600 13px Archivo,system-ui,sans-serif;cursor:pointer}
+.dpquick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dpgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;text-align:center}
+.dpgrid .dow{font-size:12px;color:var(--mute);padding:2px 0 8px;font-weight:700;letter-spacing:.02em}
+.dpgrid button{position:relative;justify-self:center;width:min(44px,100%);aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;font:500 16px Archivo,system-ui,sans-serif;padding:0;font-variant-numeric:tabular-nums;transition:background .2s}
+.dpgrid button:hover:not(.other):not(.sel){background:var(--chip)}
+.dpgrid button.we{color:var(--mute)}
+.dpgrid button.today{color:var(--red);font-weight:800}
+.dpgrid button.sel{background:var(--ink);color:var(--bg);font-weight:800}
+.dpgrid button.today.sel{background:var(--red);color:#fff}
+.dpgrid button.other{opacity:.28;cursor:default}
+.dpgrid button i{position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.55}
+.dpgrid button.sel i{opacity:.9}
+.dpfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.dpfoot button{min-height:46px;border-radius:23px}
+.dpfoot:has(#dpClear[hidden]) #dpClose{grid-column:1/-1}
 .assignRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mute)}
 .assignRow .chip{min-height:30px;padding:4px 12px;font-size:12px}
 .pname{display:flex;align-items:center;gap:6px}
@@ -1380,9 +1393,10 @@ dialog:focus,dialog:focus-visible{outline:none}
 </dialog>
 
 <dialog id="datePickDlg">
-  <div class="dphead"><button type="button" id="dpPrev" aria-label="Mese precedente">‹</button><b id="dpTitle"></b><button type="button" id="dpNext" aria-label="Mese successivo">›</button></div>
+  <div class="dphead"><b id="dpTitle"></b><div class="dpnav"><button type="button" id="dpPrev" aria-label="Mese precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" id="dpNext" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+  <div class="dpquick" id="dpQuick"></div>
   <div class="dpgrid" id="dpGrid"></div>
-  <div class="btns" id="dpBtns"><button class="ghost" type="button" id="dpClear" style="grid-column:1/-1">Nessuna data</button><button class="ghost" type="button" id="dpClose" style="grid-column:1/-1">Chiudi</button></div>
+  <div class="dpfoot"><button class="ghost" type="button" id="dpClear">Nessuna data</button><button class="go" type="button" id="dpClose">Chiudi</button></div>
 </dialog>
 
 <dialog id="editNameDlg">
@@ -2267,14 +2281,20 @@ function renderDP(){
   for(let i=0;i<startW;i++)cells.push({d:daysPrev-startW+1+i,other:true});
   for(let d=1;d<=daysInMonth;d++)cells.push({d,other:false});
   let nextD=1;while(cells.length%7!==0)cells.push({d:nextD++,other:true});
-  $("dpGrid").innerHTML=DOW.map(d=>`<div class="dow">${d}</div>`).join("")+cells.map(c=>{
-    if(c.other)return `<button type="button" class="other" disabled>${c.d}</button>`;
-    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(c.d).padStart(2,"0")}`;
-    return `<button type="button" class="${ds===todayStr?"today ":""}${ds===selVal?"sel":""}" data-d="${ds}">${c.d}</button>`;
+  const evd=new Set();try{ALL().forEach(e=>evd.add(e.d))}catch(e){}
+  $("dpGrid").innerHTML=DOW.map(d=>`<div class="dow">${d}</div>`).join("")+cells.map((c,i)=>{
+    if(c.other)return `<button type="button" class="other" disabled tabindex="-1">${c.d}</button>`;
+    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(c.d).padStart(2,"0")}`,we=i%7>=5;
+    return `<button type="button" class="${ds===todayStr?"today ":""}${ds===selVal?"sel ":""}${we?"we":""}" data-d="${ds}" aria-label="${fmt(ds)}">${c.d}${evd.has(ds)?"<i></i>":""}</button>`;
   }).join("");
+  const t0=new Date();t0.setHours(12,0,0,0);const add=n=>{const d=new Date(t0);d.setDate(d.getDate()+n);return iso(d)};
+  const nm=(8-t0.getDay())%7||7;
+  const Q=[["Oggi",add(0)],["Domani",add(1)],["Lunedì",add(nm)],["+7 giorni",add(7)]];
+  $("dpQuick").innerHTML=Q.map(([l,d])=>`<button type="button" data-d="${d}" class="${selVal===d?"on":""}">${l}</button>`).join("");
 }
 $("dpPrev").addEventListener("click",()=>{dpState.m--;if(dpState.m<0){dpState.m=11;dpState.y--}renderDP()});
 $("dpNext").addEventListener("click",()=>{dpState.m++;if(dpState.m>11){dpState.m=0;dpState.y++}renderDP()});
+$("dpQuick").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){const g=document.createElement("button");g.dataset.d=b.dataset.d;$("dpGrid").append(g);g.click();g.remove()}});
 $("dpGrid").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;
   $(dpState.hidden).value=b.dataset.d;
   const btn=$(dpState.btn);btn.textContent=fmt(b.dataset.d);btn.classList.remove("placeholder");
