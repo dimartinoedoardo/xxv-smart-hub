@@ -320,6 +320,10 @@ input,textarea,select,.kv b,.nh b,#dTempOut b,.sel,.sel *{-webkit-user-select:te
   .tabs:not([data-drag])>.thumb{transform:none!important;left:calc(var(--pd) + var(--ti)*(100% - 2*var(--pd))/4)!important;top:var(--pd)!important;
     width:calc((100% - 2*var(--pd))/4)!important;height:calc(50px - 12px*var(--np))!important;border-radius:calc(25px - 3px*var(--np))!important;transition:none!important}
 }
+
+/* niente attesa del doppio tocco: i pulsanti reagiscono subito */
+button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
+.seg{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -877,6 +881,9 @@ $("refresh").onclick=load;
 $("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);closeUser();try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};
 fromGoogle().then(done=>{if(!done)load()});
 
+// iPhone: senza un ascoltatore "touchstart" Safari non mostra lo stato premuto (:active) dei
+// pulsanti al tocco, ma solo dopo; con questo la risposta visiva è immediata.
+document.addEventListener("touchstart",()=>{},{passive:true});
 // --- Come nell'app: barra schede che si rimpicciolisce e lente di vetro sotto il dito --------
 (function(){
   const nav=$("tabs"),mq=matchMedia("(max-width:699px)");
@@ -926,18 +933,25 @@ fromGoogle().then(done=>{if(!done)load()});
     if(e.pointerType==="mouse"||!e.isPrimary||!mq.matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     let from=null;if(S){if(!S.ending)return;from=S.xs.value;S.xs.stop();S.ps.stop();finish()}
     const b=e.target.closest("button");if(!b||b.parentElement!==nav)return;
+    // la lente compare solo tenendo premuto un attimo o trascinando: il tocco veloce resta istantaneo
+    if(P)clearTimeout(P.t);const pid=e.pointerId,sx=e.clientX;
+    P={b,from,pid,sx,t:setTimeout(()=>{if(P&&P.pid===pid)activate()},170)}});
+  let P=null;
+  function activate(){const{b,from,pid,sx}=P;clearTimeout(P.t);P=null;
     const list=btns(),cur=list.find(x=>x.hasAttribute("aria-current"))||b;
     nav.dataset.drag="1";const copy=makeCopy(),rim=document.createElement("span");rim.className="lensrim";rim.setAttribute("aria-hidden","true");nav.append(copy,rim);
-    S={list,copy,rim,pid:e.pointerId,sx:e.clientX,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
+    S={list,copy,rim,pid,sx,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
     if(LGE)try{S.glass=LGE.createGlass(copy,{clip:true,refraction:9,bezel:.6,curvature:3,chroma:0,specular:.7,specularWidth:1.5})}catch(err){S.glass=null}
     S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);S.ps=spring(0,()=>render(),600,36);
-    S.xs.set(b.offsetLeft);S.ps.set(1);render()});
-  nav.addEventListener("pointermove",e=>{if(!S||e.pointerId!==S.pid||S.ending)return;
+    S.xs.set(b.offsetLeft);S.ps.set(1);render()}
+  nav.addEventListener("pointermove",e=>{if(P&&e.pointerId===P.pid&&!S){if(Math.abs(e.clientX-P.sx)<7)return;activate()}
+    if(!S||e.pointerId!==S.pid||S.ending)return;
     if(!S.moved){if(Math.abs(e.clientX-S.sx)<7)return;S.moved=true;try{nav.setPointerCapture(e.pointerId)}catch(err){}}
     const l=S.list,r=nav.getBoundingClientRect(),w=l[0].offsetWidth,x=e.clientX-r.left-nav.clientLeft-w/2;
-    S.xs.set(Math.min(l[l.length-1].offsetLeft,Math.max(l[0].offsetLeft,x)))});
-  const up=e=>{if(!S||e.pointerId!==S.pid||S.ending)return;S.ending=true;const cancel=e.type==="pointercancel";
-    const i=cancel?S.start:S.moved?nearest(S.list,S.xs.value):S.tap;S.xs.set(S.list[i].offsetLeft);S.ps.set(0);
+    S.tx=Math.min(l[l.length-1].offsetLeft,Math.max(l[0].offsetLeft,x));S.xs.set(S.tx)});
+  const up=e=>{if(P&&e.pointerId===P.pid){clearTimeout(P.t);P=null;return}
+    if(!S||e.pointerId!==S.pid||S.ending)return;S.ending=true;const cancel=e.type==="pointercancel";
+    const i=cancel?S.start:S.moved?nearest(S.list,S.tx??S.xs.value):S.tap;S.xs.set(S.list[i].offsetLeft);S.ps.set(0);
     // il click lo facciamo partire noi (Safari su iPhone non lo manda se al tocco compare la lente);
     // quello nativo dello stesso tocco viene ignorato
     if(!cancel){nav._noclick=1;clearTimeout(nav._nct);nav._nct=setTimeout(()=>{nav._noclick=0},600);S.list[i].click()}

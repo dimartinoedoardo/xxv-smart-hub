@@ -1283,6 +1283,10 @@ dialog:focus,dialog:focus-visible{outline:none}
 @media (min-width:1024px) and (hover:hover){
   .ev:hover,.sr:hover,.b[data-m]:hover{filter:brightness(.98)}
 }
+
+/* niente attesa del doppio tocco: i pulsanti reagiscono subito */
+button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
+.seg{touch-action:pan-y}
 </style>
 </head>
 <body>
@@ -1572,7 +1576,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.24</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.25</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1580,7 +1584,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.24</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.25</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3697,7 +3701,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.24";
+var APP_VER="0.9.25";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4391,6 +4395,9 @@ window.addEventListener("pageshow",tick);
   new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
 
+// iPhone: senza un ascoltatore "touchstart" Safari non mostra lo stato premuto (:active) dei
+// pulsanti al tocco, ma solo dopo; con questo la risposta visiva è immediata.
+document.addEventListener("touchstart",()=>{},{passive:true});
 // --- Lente di vetro trascinabile (schede e segmentati, solo dita) -------------
 // Come nelle app iOS: tieni premuto su una scheda o su un segmentato e l'indicatore si solleva
 // diventando una lente di vetro più grande; trascinando segue il dito (e si allunga con la
@@ -4444,6 +4451,9 @@ window.addEventListener("pageshow",tick);
     s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();
     delete s.g.dataset.drag;s.th.style.borderRadius="";
     requestAnimationFrame(()=>{if(s.g.dataset.drag)return;s.th.style.transition="";s.th._place&&s.th._place()})}
+  // La lente compare solo se tieni premuto un attimo o se trascini: un tocco veloce resta un
+  // tocco normale, istantaneo, senza niente che cambi sullo schermo prima del click.
+  const HOLD=170;let P=null;
   function down(e){
     const g=e.currentTarget;
     // un nuovo tocco chiude la "finestra" in cui il click nativo del tocco precedente va ignorato:
@@ -4451,37 +4461,44 @@ window.addEventListener("pageshow",tick);
     g._noclick=0;
     if(e.pointerType==="mouse"||!e.isPrimary)return;
     if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    // tocco rapido mentre la lente precedente sta ancora tornando a posto: la chiudiamo subito
-    // e la nuova riparte da dov'era
+    // lente precedente che sta ancora tornando a posto: la chiudiamo subito
     let from=null;
     if(S){if(!S.ending||S.g!==g)return;from=S.xs.value;S.xs.stop();S.ps.stop();finish()}
     const b=e.target.closest("button");
     if(!b||b.parentElement!==g||b.disabled)return;
     const th=g.querySelector(":scope>.thumb");if(!th||th.classList.contains("off"))return;
     const list=btnsOf(g);if(list.length<2||list.some(x=>x.offsetTop!==list[0].offsetTop))return;
+    if(P)clearTimeout(P.timer);
+    P={g,b,th,list,from,pid:e.pointerId,sx:e.clientX};
+    P.timer=setTimeout(()=>{if(P&&P.pid===e.pointerId)activate()},HOLD)}
+  function activate(){
+    const{g,b,th,list,from,pid,sx}=P;clearTimeout(P.timer);P=null;
     g.dataset.drag="1";th.style.transition="none";
     const copy=makeCopy(g),rim=document.createElement("span");rim.className="lensrim";rim.setAttribute("aria-hidden","true");
     g.append(copy,rim);
     const cur=list.find(x=>x.getAttribute("aria-pressed")==="true"||x.getAttribute("aria-current")==="true")||b;
-    S={g,th,list,copy,rim,pid:e.pointerId,sx:e.clientX,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
+    S={g,th,list,copy,rim,pid,sx,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
     const isNav=g.tagName==="NAV";
     if(LGE)try{S.glass=LGE.createGlass(copy,{clip:true,refraction:isNav?9:5,bezel:isNav?.6:.35,curvature:3,chroma:0,specular:.7,specularWidth:1.5})}catch(err){S.glass=null}
     S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);
     S.ps=spring(0,()=>render(),600,36);
     S.xs.set(b.offsetLeft);S.ps.set(1);render()}
   function move(e){
+    if(P&&e.pointerId===P.pid&&!S){if(Math.abs(e.clientX-P.sx)<7)return;activate()}
     if(!S||e.pointerId!==S.pid||S.ending)return;
     const{g,list}=S;
     if(!S.moved){if(Math.abs(e.clientX-S.sx)<7)return;S.moved=true;try{g.setPointerCapture(e.pointerId)}catch(err){}}
     const r=g.getBoundingClientRect(),w=widthAt(list,S.xs.value);
     const x=e.clientX-r.left-g.clientLeft-w/2;
-    S.xs.set(Math.min(list[list.length-1].offsetLeft,Math.max(list[0].offsetLeft,x)))}
+    S.tx=Math.min(list[list.length-1].offsetLeft,Math.max(list[0].offsetLeft,x));S.xs.set(S.tx)}
   function up(e){
+    // tocco veloce: niente lente, ci pensa il click normale
+    if(P&&e.pointerId===P.pid){clearTimeout(P.timer);P=null;return}
     if(!S||e.pointerId!==S.pid||S.ending)return;
     const{g,list}=S;S.ending=true;
     const cancel=e.type==="pointercancel";
     // tocco semplice: l'opzione toccata; trascinamento: quella dove hai lasciato la lente
-    const i=cancel?S.start:S.moved?nearest(list,S.xs.value):S.tap;
+    const i=cancel?S.start:S.moved?nearest(list,S.tx??S.xs.value):S.tap;
     S.xs.set(list[i].offsetLeft);S.ps.set(0);
     if(!cancel){
       // Il click lo facciamo partire noi anche per il tocco semplice: Safari su iPhone non manda
