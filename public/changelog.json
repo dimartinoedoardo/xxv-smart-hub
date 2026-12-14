@@ -1,7 +1,16 @@
 {
- "current": "0.9.1",
+ "current": "0.9.2",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.2",
+   "d": "2026-12-14",
+   "t": "Testo degli eventi in evidenza",
+   "items": [
+    "Nella scheda di un evento il testo scritto dal prof su ClasseViva o Classroom è in un riquadro grande, colorato come la materia, subito sotto il titolo",
+    "Nel pannello admin: classe degli utenti e filtro per classe"
+   ]
+  },
   {
    "v": "0.9.1",
    "d": "2026-12-14",
