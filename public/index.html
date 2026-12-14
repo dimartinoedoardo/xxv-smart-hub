@@ -157,6 +157,7 @@ nav button[aria-current=true]{color:var(--ink)}
 .avg{display:flex;align-items:center;gap:22px;padding:22px;border-radius:22px;background:var(--chip);margin-top:18px}
 .ring-wrap{position:relative;width:132px;height:132px;flex-shrink:0}
 .ring-wrap svg{width:100%;height:100%;display:block}
+.ring-num.ring-sm{font-size:27px;letter-spacing:-.02em}
 .ring-bg{stroke:var(--line)}
 .ring-fg{stroke-linecap:round}
 .ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -970,21 +971,24 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .ev:has(>.star)>span:empty{display:none}
 .ev.starred{box-shadow:inset 3px 0 0 #f5a623}
 .mcchip.star::before{content:"★ ";color:#c98500}
-.es{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 16px 36px;max-width:440px;margin:6px auto 0;min-height:min(56vh,520px);box-sizing:border-box}
+.es{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 16px 30px;max-width:440px;margin:6px auto 0;min-height:min(46vh,440px);box-sizing:border-box}
 .es.sm{min-height:0;padding:26px 12px 20px}
-.esart{width:168px;height:168px;margin-bottom:20px;overflow:visible}
+.esart{width:156px;height:156px;margin-bottom:18px;overflow:visible}
+.escore{filter:drop-shadow(0 8px 14px color-mix(in srgb,var(--esc) 38%,transparent))}
+.esspark{transform-box:fill-box;transform-origin:50% 50%;animation:esTw 2.6s ease-in-out infinite}.esspark.s2{animation-delay:-1.3s}
+@keyframes esTw{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(.55) rotate(25deg);opacity:.55}}
 .es.sm .esart{width:116px;height:116px;margin-bottom:14px}
-.es h3{margin:0 0 6px;font-size:23px;font-weight:800;letter-spacing:-.015em;color:var(--ink)}
+.es h3{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
 .es.sm h3{font-size:18px}
-.es p{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:36ch}
+.es p{margin:0;color:var(--mute);font-size:15px;line-height:1.5;max-width:34ch;text-wrap:balance}
 .es .ghost{margin-top:18px;width:auto;min-height:40px;padding:0 20px;border-radius:20px}
 .esring{transform-origin:80px 80px;animation:esspin 60s linear infinite}
 .escore{transform-origin:80px 80px;animation:esbreath 5s ease-in-out infinite}
-.esdot{animation:esfloat 5s ease-in-out infinite}.esdot.d2{animation-delay:-1.2s;animation-duration:6s}.esdot.d3{animation-delay:-2.4s;animation-duration:5.5s}.esdot.d4{animation-delay:-3.1s;animation-duration:6.5s}
+.esdot{transform-box:fill-box;animation:esfloat 5s ease-in-out infinite}.esdot.d2{animation-delay:-1.2s;animation-duration:6s}.esdot.d3{animation-delay:-2.4s;animation-duration:5.5s}.esdot.d4{animation-delay:-3.1s;animation-duration:6.5s}
 @keyframes esspin{to{transform:rotate(360deg)}}
 @keyframes esbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 @keyframes esfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media (prefers-reduced-motion:reduce){.esring,.escore,.esdot{animation:none}}
+@media (prefers-reduced-motion:reduce){.esring,.escore,.esdot,.esspark{animation:none}}
 [data-ico]{display:inline-flex;align-items:center;justify-content:center;gap:9px}
 [data-ico]::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 #themeSeg [data-ico]::before{width:16px;height:16px}
@@ -1199,7 +1203,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   .pcol>.sect+.lbl{margin-top:0!important}
   .donly{display:block}
   .monly{display:none}
-  .es:not(.sm) .esart{width:200px;height:200px;margin-bottom:24px}
+  .es:not(.sm) .esart{width:184px;height:184px;margin-bottom:22px}
   .es:not(.sm) h3{font-size:28px}
   .es:not(.sm) p{font-size:16px}
   .pinfo{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
@@ -1534,7 +1538,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.15</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.16</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1542,7 +1546,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.15</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.16</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3097,7 +3101,7 @@ function renderRegAss(){
   else advice="Frequenza regolare e tutto giustificato: continua così.";
   const curNow=termOf(iso(new Date())),w=termWindows();
   box.innerHTML=`<div class="amain">
-    <div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num">${Math.round(pct*100)}%</div></div><div><div class="avglbl">Frequenza</div><div class="src">${stats.present}/${stats.schoolDays} giorni di scuola finora</div></div></div>
+    <div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num${Math.round(pct*100)>=100?" ring-sm":""}">${Math.round(pct*100)}%</div></div><div><div class="avglbl">Frequenza</div><div class="src">${stats.present}/${stats.schoolDays} giorni di scuola finora</div></div></div>
     <div class="kv" style="grid-template-columns:1fr">
       <div class="card${curNow==="T"?" pcur":""}"><b style="font-size:16px">Trimestre</b><span>${fmtPeriodRange(w.T)}${curNow==="T"?" · in corso":""}</span></div>
       <div class="card${curNow==="P"?" pcur":""}"><b style="font-size:16px">Pentamestre</b><span>${fmtPeriodRange(w.P)}${curNow==="P"?" · in corso":""}</span></div>
@@ -3659,7 +3663,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.15";
+var APP_VER="0.9.16";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4105,6 +4109,7 @@ async function openPrivacy(){
 document.addEventListener("click",e=>{if(e.target.closest("#privOpen,.privlink")){e.preventDefault();openPrivacy()}});
 $("privClose").addEventListener("click",()=>$("privDlg").close());
 // --- Stati vuoti: illustrazione animata + titolo + spiegazione -------------
+var ES_N=0;
 function emptyState(kind,title,text,o){
   o=o||{};
   const IC={
@@ -4117,16 +4122,22 @@ function emptyState(kind,title,text,o){
     filter:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
     bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     bulb:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9v.2h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/>'};
-  const core=o.good?"#1f8a4c":"var(--ink)";
-  const art=`<svg class="esart" viewBox="0 0 160 160" aria-hidden="true">
-    <circle class="esring" cx="80" cy="80" r="74" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 7" stroke-linecap="round"/>
-    <circle cx="80" cy="80" r="56" fill="var(--chip)"/>
-    <g class="escore"><circle cx="80" cy="80" r="34" fill="${core}"/>
-    <g transform="translate(56 56) scale(2)" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[kind]||IC.filter}</g></g>
-    <circle class="esdot" cx="22" cy="54" r="6" fill="#f5a623"/>
-    <circle class="esdot d2" cx="136" cy="40" r="4.5" fill="#a99cf5"/>
-    <circle class="esdot d3" cx="132" cy="122" r="7" fill="#7fda93"/>
-    <circle class="esdot d4" cx="34" cy="128" r="3.5" fill="#e5484d"/>
+  // Ogni tipo ha il suo colore; il disegno resta trasparente sullo sfondo della pagina.
+  const COL={shield:"#2f9e5b",sync:"#5b6b84",grade:"#3a6ea5",check:"#d9623b",cal:"#d9623b",book:"#2f8f83",filter:"#6b5b95",bell:"#9b59d0",bulb:"#e0a21b"};
+  const col=o.good?"#2f9e5b":COL[kind]||"#5b6b84",u="es"+(++ES_N);
+  const spark=(x,y,r,c,cl)=>`<path class="esspark ${cl}" d="M${x} ${y-r}c${r*.18} ${r*.7} ${r*.3} ${r*.82} ${r} ${r}c-${r*.7} ${r*.18}-${r*.82} ${r*.3}-${r} ${r}c-${r*.18}-${r*.7}-${r*.3}-${r*.82}-${r}-${r}c${r*.7}-${r*.18} ${r*.82}-${r*.3} ${r}-${r}Z" fill="${c}"/>`;
+  const art=`<svg class="esart" viewBox="0 0 160 160" aria-hidden="true" style="--esc:${col}">
+    <defs><radialGradient id="${u}h"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${u}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".82"/><stop offset="1" stop-color="${col}"/></linearGradient></defs>
+    <circle cx="80" cy="80" r="78" fill="url(#${u}h)"/>
+    <circle class="esring" cx="80" cy="80" r="66" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width="1.6" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <circle cx="80" cy="80" r="50" fill="var(--chip)"/>
+    <g class="escore"><circle cx="80" cy="80" r="32" fill="url(#${u}c)"/><circle cx="80" cy="80" r="32" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+    <g transform="translate(58.4 58.4) scale(1.8)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[kind]||IC.filter}</g></g>
+    <circle class="esdot" cx="27" cy="58" r="5" fill="#f5a623"/>
+    <circle class="esdot d3" cx="134" cy="118" r="6" fill="${col}" fill-opacity=".55"/>
+    <circle class="esdot d4" cx="38" cy="126" r="3.2" fill="#e5484d" fill-opacity=".8"/>
+    ${spark(128,40,7,"#f5a623","s1")}${spark(30,96,4.5,col,"s2")}
   </svg>`;
   return `<div class="es${o.sm?" sm":""}">${art}<h3>${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:""}${o.reset?`<button type="button" class="ghost" data-fsreset="${o.reset}">Azzera i filtri</button>`:""}</div>`;
 }
