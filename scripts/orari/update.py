@@ -96,13 +96,23 @@ def lines_of(m):
     proj = m.sum(axis=1)
     segs, start = [], None
     for y, v in enumerate(list(proj) + [0]):
-        ink = v > 1
-        if ink and start is None:
+        if v > 0 and start is None:
             start = y
-        elif not ink and start is not None:
-            if y - start >= 3:
-                segs.append((start, y))
+        elif v == 0 and start is not None:
+            segs.append([start, y])
             start = None
+    # pezzetti (puntini, accenti, parti staccate) uniti alla riga più vicina
+    merged = True
+    while merged and len(segs) > 1:
+        merged = False
+        for i, (a, b) in enumerate(segs):
+            if b - a < 6:
+                j = i + 1 if i == 0 else i - 1 if i == len(segs) - 1 else (i - 1 if a - segs[i - 1][1] <= segs[i + 1][0] - b else i + 1)
+                lo, hi = min(i, j), max(i, j)
+                segs[lo:hi + 1] = [[segs[lo][0], segs[hi][1]]]
+                merged = True
+                break
+    segs = [tuple(x) for x in segs if x[1] - x[0] >= 3]
     out = []
     while segs:
         a, b = segs.pop(0)
