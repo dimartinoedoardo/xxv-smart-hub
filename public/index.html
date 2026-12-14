@@ -1572,7 +1572,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.22</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.23</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1580,7 +1580,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.22</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.23</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3697,7 +3697,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.22";
+var APP_VER="0.9.23";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4443,11 +4443,19 @@ window.addEventListener("pageshow",tick);
     const s=S;S=null;if(!s)return;
     s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();
     delete s.g.dataset.drag;s.th.style.borderRadius="";
-    requestAnimationFrame(()=>{s.th.style.transition="";s.th._place&&s.th._place()})}
+    requestAnimationFrame(()=>{if(s.g.dataset.drag)return;s.th.style.transition="";s.th._place&&s.th._place()})}
   function down(e){
-    if(e.pointerType==="mouse"||!e.isPrimary||S)return;
+    const g=e.currentTarget;
+    // un nuovo tocco chiude la "finestra" in cui il click nativo del tocco precedente va ignorato:
+    // così i tocchi rapidi uno dopo l'altro vengono sempre presi
+    g._noclick=0;
+    if(e.pointerType==="mouse"||!e.isPrimary)return;
     if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const g=e.currentTarget,b=e.target.closest("button");
+    // tocco rapido mentre la lente precedente sta ancora tornando a posto: la chiudiamo subito
+    // e la nuova riparte da dov'era
+    let from=null;
+    if(S){if(!S.ending||S.g!==g)return;from=S.xs.value;S.xs.stop();S.ps.stop();finish()}
+    const b=e.target.closest("button");
     if(!b||b.parentElement!==g||b.disabled)return;
     const th=g.querySelector(":scope>.thumb");if(!th||th.classList.contains("off"))return;
     const list=btnsOf(g);if(list.length<2||list.some(x=>x.offsetTop!==list[0].offsetTop))return;
@@ -4458,7 +4466,7 @@ window.addEventListener("pageshow",tick);
     S={g,th,list,copy,rim,pid:e.pointerId,sx:e.clientX,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
     const isNav=g.tagName==="NAV";
     if(LGE)try{S.glass=LGE.createGlass(copy,{clip:true,refraction:isNav?9:5,bezel:isNav?.6:.35,curvature:3,chroma:0,specular:.7,specularWidth:1.5})}catch(err){S.glass=null}
-    S.xs=spring(cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);
+    S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);
     S.ps=spring(0,()=>render(),600,36);
     S.xs.set(b.offsetLeft);S.ps.set(1);render()}
   function move(e){
@@ -4479,7 +4487,7 @@ window.addEventListener("pageshow",tick);
       // Il click lo facciamo partire noi anche per il tocco semplice: Safari su iPhone non manda
       // il click nativo se al tocco qualcosa cambia sullo schermo (la lente che compare).
       // Se il click nativo arriva comunque, viene ignorato per non selezionare due volte.
-      g._noclick=1;setTimeout(()=>{g._noclick=0},500);
+      g._noclick=1;clearTimeout(g._nct);g._nct=setTimeout(()=>{g._noclick=0},600);
       list[i].click()}
     render()}
   function bind(g){

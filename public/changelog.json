@@ -1,7 +1,15 @@
 {
- "current": "0.9.22",
+ "current": "0.9.23",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.23",
+   "d": "2026-12-14",
+   "t": "Tocchi rapidi",
+   "items": [
+    "Risolto: toccando velocemente più schede o opzioni di fila, a volte un tocco veniva ignorato"
+   ]
+  },
   {
    "v": "0.9.22",
    "d": "2026-12-14",
