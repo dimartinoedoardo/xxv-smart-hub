@@ -1,3 +1,4 @@
+// Pubblicato da GitHub (Workers Builds).
 // smarthub-cv-bridge — ponte dati di XXV Hub (Cloudflare Worker + KV "CVKV").
 //
 // Sicurezza (dic. 2026):
