@@ -177,12 +177,13 @@ def read_class(img, teachers, rooms):
 def main():
     _, html = get(BASE + "index1.html")
     html = html.decode("latin-1")
-    links = re.findall(r'href="(Classi|Docenti|Aule)/([^"]+)\.html"', html)
+    links = re.findall(r'href\s*=\s*["\']?(Classi|Docenti|Aule)/([^"\'>]+?)\.html?', html, re.I)
+    links = [(k.capitalize(), urllib.parse.unquote(n)) for k, n in links]
     classes = [n for k, n in links if k == "Classi"]
     teachers = [n for k, n in links if k == "Docenti"]
     rooms = [n for k, n in links if k == "Aule"]
     if len(classes) < 10 or len(teachers) < 10:
-        sys.exit("Pagina degli orari non riconosciuta: nessuna modifica.")
+        sys.exit("Pagina degli orari non riconosciuta: nessuna modifica. Inizio pagina: " + re.sub(r"\s+", " ", html[:600]))
     data = json.load(open(OUT, encoding="utf-8"))
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     changed, failed, report = [], [], {}
