@@ -1,7 +1,17 @@
 {
- "current": "0.9.13",
+ "current": "0.9.14",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.14",
+   "d": "2026-12-14",
+   "t": "Materie condivise per tutti",
+   "items": [
+    "Come Storia/Filosofia, ora funzionano tutte le ore condivise: Italiano/Latino, Latino/Greco, Italiano/Geostoria, Matematica/Fisica",
+    "Toccando un'ora condivisa scegli quale delle due materie aprire; ogni materia ha la sua pagina con voti, prossima lezione e prof",
+    "Riconoscimento migliore delle materie da ClasseViva e Classroom (Latino, Greco, Geostoria, Arte, materie del musicale)"
+   ]
+  },
   {
    "v": "0.9.13",
    "d": "2026-12-14",

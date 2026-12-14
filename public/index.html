@@ -1529,7 +1529,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.13</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.14</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1537,7 +1537,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.13</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.14</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1690,12 +1690,12 @@ dialog:focus,dialog:focus-visible{outline:none}
 
 <dialog id="subjChoice">
   <h3>Quale materia?</h3>
-  <p>Questo blocco dell'orario è condiviso tra Storia e Filosofia.</p>
-  <div class="btns"><button class="ghost" type="button" data-pick="Storia">Storia</button><button class="ghost" type="button" data-pick="Filosofia">Filosofia</button></div>
+  <p id="subjChoiceTxt">Questo blocco dell'orario è condiviso tra due materie.</p>
+  <div class="btns" id="subjChoiceBtns"></div>
 </dialog>
 
 <dialog id="subjAskDlg">
-  <h3>Storia o Filosofia?</h3>
+  <h3>Di che materia sono?</h3>
   <p>Questi voti arrivano dal corso condiviso: di' a XXV Hub a quale materia appartengono, una volta sola.</p>
   <div class="up" id="subjAskBody" style="max-height:48vh;overflow-y:auto"></div>
   <div class="btns"><button class="ghost" type="button" id="subjAskLater" style="grid-column:1/-1">Più tardi</button></div>
@@ -1770,12 +1770,17 @@ D.forEach(day=>day.forEach(([a,b,m,t])=>{
   WEEKMIN[m]=(WEEKMIN[m]||0)+(mins(b)-mins(a));
   DAY_START=Math.min(DAY_START,mins(a));DAY_END=Math.max(DAY_END,mins(b));
 }));
-// Storia e Filosofia condividono lo stesso slot in orario (stessa prof, giorni decisi
-// a settimane alterne): niente di fisso da ricavare dall'orario, ma i voti restano separati.
-const SHARED_SLOT={"Storia":"Storia/Filosofia","Filosofia":"Storia/Filosofia"};
-const SIBLING={"Storia":"Filosofia","Filosofia":"Storia"};
-TEACH["Storia"]=TEACH["Storia/Filosofia"];TEACH["Filosofia"]=TEACH["Storia/Filosofia"];
+// Materie che condividono lo stesso blocco in orario (stesso prof, ore decise di volta in volta):
+// Storia/Filosofia, Italiano/Latino, Latino/Greco, Italiano/Geostoria, Matematica/Fisica…
+// Si ricavano dall'orario della classe: i voti restano separati per materia.
 const COMBINED_SUBJ={"Storia/Filosofia":["Storia","Filosofia"]};
+D.flat().forEach(r=>{const m=r[2];if(m.includes("/")&&!m.includes(" / "))COMBINED_SUBJ[m]=m.split("/")});
+const SHARED_SLOT={},SIBLING={};
+Object.entries(COMBINED_SUBJ).forEach(([cm,[a,b]])=>{SHARED_SLOT[a]=SHARED_SLOT[a]||cm;SHARED_SLOT[b]=SHARED_SLOT[b]||cm;SIBLING[a]=SIBLING[a]||b;SIBLING[b]=SIBLING[b]||a;
+  [a,b].forEach(x=>{if(!TEACH[x]&&TEACH[cm])TEACH[x]=TEACH[cm];if(!C[x])C[x]=C[cm]||"#c8c8d0"})});
+// Parole che riconoscono ogni materia nei nomi di ClasseViva/Classroom e nei testi.
+const SUBJ_KW={"Storia":{test:t=>/STORIA/.test(String(t).replace(/GEOSTORIA|STORIA DELL/g,""))},"Filosofia":/FILOSOF/,"Italiano":/ITALIAN/,"Latino":/LATIN/,"Greco":/GREC/,"Geostoria":/GEOSTOR|GEOGRAF/,"Matematica":/MATEMAT/,"Fisica":/FISICA/};
+const comboOf=m=>COMBINED_SUBJ[m]?m:SHARED_SLOT[m]||null;
 function sizeWeekGrid(){
   const g=$("grid");if(!g||!g.offsetParent)return;
   const nav=document.querySelector("nav");
@@ -1820,15 +1825,16 @@ const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 // Client ID OAuth (pubblico, non è un segreto). Si può anche inserire dall'app.
 const GCID_DEFAULT="402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleusercontent.com";
 const GSCOPE="https://www.googleapis.com/auth/classroom.courses.readonly https://www.googleapis.com/auth/classroom.coursework.me.readonly";
-const MAT=[[/CIVIC/,"Educazione civica"],[/FILOSOF/,"Filosofia"],[/STORIA/,"Storia"],[/ITALIAN/,"Italiano"],[/MOTORI|SPORTIV|EDUCAZIONE FISICA/,"Scienze motorie"],[/SCIENZE|BIOLOG|CHIMIC/,"Scienze"],[/INGLES|ENGLISH/,"Inglese"],[/FISICA|PHYSICS/,"Fisica"],[/DISEGNO|ARTE/,"Disegno"],[/MATEMAT/,"Matematica"],[/RELIGION|IRC/,"IRC"],[/INFORMAT/,"Informatica"]];
+const MAT=[[/CIVIC/,"Educazione civica"],[/DISEGNO/,"Disegno"],[/STORIA DELL.?ARTE/,"Arte"],[/STORIA DELLA MUSICA/,"Storia della musica"],[/TECNOLOGIE MUSICAL/,"Tecnologie musicali"],[/TEORIA|COMPOSIZIONE/,"Teoria e composizione"],[/LABORATORIO/,"Laboratorio musicale"],[/FILOSOF/,"Filosofia"],[/GEOSTOR|GEOGRAF/,"Geostoria"],[/STORIA/,"Storia"],[/LATIN/,"Latino"],[/GREC/,"Greco"],[/ITALIAN/,"Italiano"],[/MOTORI|SPORTIV|EDUCAZIONE FISICA/,"Scienze motorie"],[/SCIENZE|BIOLOG|CHIMIC/,"Scienze"],[/INGLES|ENGLISH/,"Inglese"],[/FISICA|PHYSICS/,"Fisica"],[/DISEGNO|ARTE/,"Disegno"],[/MATEMAT/,"Matematica"],[/RELIGION|IRC/,"IRC"],[/INFORMAT/,"Informatica"]];
 const VER=/verific|compito in classe|test\b|interrogaz|prova|scritt[oa]\b|quiz|esame/i;
 // Sia Classroom che ClasseViva, per Edoardo, trattano Storia e Filosofia come
 // un'unica voce (stesso corso/stessa colonna nel registro, stesso prof). Questa
 // funzione individua quella situazione a prescindere dalla fonte dei dati: se un
 // nome di corso o una materia già pronta nominano entrambe, è un caso "combinato".
-const isCombinedName=s=>/STORIA/.test(s)&&/FILOSOF/.test(s);
+const combinedOfName=s=>{for(const[cm,[a,b]]of Object.entries(COMBINED_SUBJ))if(SUBJ_KW[a]&&SUBJ_KW[b]&&SUBJ_KW[a].test(s)&&SUBJ_KW[b].test(s))return cm;return null};
+const isCombinedName=s=>!!combinedOfName(s);
 const subjOf=n=>{const s=String(n||"").toUpperCase();
-  if(isCombinedName(s))return "Storia/Filosofia"; // corso unico per entrambe: non forzare su una sola
+  const cm=combinedOfName(s);if(cm)return cm; // corso unico per entrambe: non forzare su una sola
   for(const[r,m]of MAT)if(r.test(s))return m;return n||"Altro"};
 // Quando la materia è quella combinata, prova a capire di quale delle due si
 // tratta leggendo un testo più specifico (titolo del compito Classroom,
@@ -1836,11 +1842,9 @@ const subjOf=n=>{const s=String(n||"").toUpperCase();
 // finché l'utente non la assegna a mano (vedi reconcileSubj più sotto).
 const splitCombinedSubj=(rawM,text)=>{
   const base=subjOf(rawM);
-  if(base!=="Storia/Filosofia")return base;
-  const t=String(text||"").toUpperCase(),hasS=/STORIA/.test(t),hasF=/FILOSOF/.test(t);
-  if(hasS&&!hasF)return "Storia";
-  if(hasF&&!hasS)return "Filosofia";
-  return "Storia/Filosofia";
+  const parts=COMBINED_SUBJ[base];if(!parts)return base;
+  const t=String(text||"").toUpperCase(),hit=parts.filter(p=>SUBJ_KW[p]&&SUBJ_KW[p].test(t));
+  return hit.length===1?hit[0]:base;
 };
 const subjOfItem=(courseName,title)=>splitCombinedSubj(courseName,title);
 // Hash breve e stabile, usato per dare un id ai voti/eventi ClasseViva quando
@@ -2277,8 +2281,8 @@ const RINGC=2*Math.PI*52;
 function gradeCard(g,withSubj,i){const{c,fg}=gscale(g.v);
   const title=withSubj?g.m:(g.tipo||"Voto");
   const sub=withSubj?[g.tipo,g.n].filter(Boolean).join(" · "):(g.n||"");
-  const needPick=g.m==="Storia/Filosofia"&&g.id;
-  const pick=needPick?`<div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(g.id)}" data-to="Filosofia">Filosofia</button></div>`:"";
+  const needPick=COMBINED_SUBJ[g.m]&&g.id;
+  const pick=needPick?`<div class="assignRow">Di che materia è?${COMBINED_SUBJ[g.m].map(p=>`<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:"";
   const delay=i!=null?` style="animation-delay:${Math.min(i,10)*35}ms"`:"";
   return `<div class="gr"${delay}><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span>${pick}</div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
 // Colore dell'anello della media generale (stesso calcolo di renderVoti):
@@ -2659,7 +2663,7 @@ async function askBot(msg){
 
 // --- avvio ---
 clock();sel=def;lastDef=def;
-const subjects=Object.keys(C).filter(s=>s!=="Storia/Filosofia");
+const subjects=Object.keys(C).filter(s=>!COMBINED_SUBJ[s]&&!s.includes(" / "));
 $("fm").value=subjects[0];$("fmBtn").textContent=subjects[0];
 $("fd").value=dateOf(def);$("fdBtn").textContent=fmt(dateOf(def));
 renderWeek();
@@ -2816,6 +2820,8 @@ window.addEventListener("resize",()=>{if($("v-sett")?.classList.contains("on"))s
 function openSubjectOrChoice(m){
   const combo=COMBINED_SUBJ[m];
   if(!combo){openSubjectPage(m);return}
+  $("subjChoiceTxt").textContent=`Questo blocco dell'orario è condiviso tra ${combo[0]} e ${combo[1]}.`;
+  $("subjChoiceBtns").innerHTML=combo.map(p=>`<button class="ghost" type="button" data-pick="${esc(p)}">${esc(p)}</button>`).join("");
   try{$("subjChoice").showModal()}catch(e){$("subjChoice").setAttribute("open","")}
 }
 $("subjChoice").addEventListener("click",e=>{
@@ -3193,7 +3199,7 @@ function assignSubj(id,to){
   reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));
   const wasOpen=!$("subjSheet").hidden;
   render();
-  if(wasOpen)openSubjectPage("Storia/Filosofia");
+  if(wasOpen)openSubjectPage(comboOf(to)||to);
   if($("subjAskDlg").open)renderSubjAsk();
 }
 document.addEventListener("click",e=>{
@@ -3206,15 +3212,15 @@ document.addEventListener("click",e=>{
 // verifiche e compiti il testo di Classroom/ClasseViva di solito dice già
 // chiaramente di quale materia si tratta, quindi niente pop-up né richiesta.
 function pendingAmbiguous(){
-  const grades=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.m==="Storia/Filosofia");
+  const grades=(GC.grades||[]).concat(CV.grades||[]).filter(g=>COMBINED_SUBJ[g.m]);
   return{grades};
 }
 function renderSubjAsk(){
   const{grades}=pendingAmbiguous();
-  const items=grades.map(g=>({id:g.id,d:g.d,label:`Voto ${esc(g.show||g.v)}${g.n?" · "+esc(g.n):""}`}));
+  const items=grades.map(g=>({id:g.id,d:g.d,m:g.m,label:`Voto ${esc(g.show||g.v)} · ${esc(g.m)}${g.n?" · "+esc(g.n):""}`}));
   if(!items.length){try{$("subjAskDlg").close()}catch(e){$("subjAskDlg").removeAttribute("open")}return false}
   items.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
-  $("subjAskBody").innerHTML=items.map(it=>`<div class="nt"><time>${it.d?fmt(String(it.d).slice(0,10)):""}</time><p>${it.label}</p><div class="assignRow">Di che materia è?<button type="button" class="chip" data-assign="${esc(it.id)}" data-to="Storia">Storia</button><button type="button" class="chip" data-assign="${esc(it.id)}" data-to="Filosofia">Filosofia</button></div></div>`).join("");
+  $("subjAskBody").innerHTML=items.map(it=>`<div class="nt"><time>${it.d?fmt(String(it.d).slice(0,10)):""}</time><p>${it.label}</p><div class="assignRow">Di che materia è?${(COMBINED_SUBJ[it.m]||[]).map(p=>`<button type="button" class="chip" data-assign="${esc(it.id)}" data-to="${esc(p)}">${esc(p)}</button>`).join("")}</div></div>`).join("");
   return true;
 }
 function maybeAskSubj(){
@@ -3483,7 +3489,7 @@ function lessonsMerged(){
   // nomi arrivati in maiuscolo da ClasseViva (es. "SUPPLENZA"): resi leggibili
   const norm=m=>/^SUPPLENZ/i.test(m)?"Supplenze":(m&&m===m.toUpperCase()?m[0]+m.slice(1).toLowerCase():m);
   // Storia e Filosofia hanno lo stesso docente: le separa il nome materia di ClasseViva
-  const split=l=>l.sd&&/CIVIC/i.test(l.sd)?"Educazione civica":l.m==="Storia/Filosofia"&&l.sd?(/FILOSOF/i.test(l.sd)?"Filosofia":/STORIA/i.test(l.sd)?"Storia":l.m):l.m;
+  const split=l=>{if(l.sd&&/CIVIC/i.test(l.sd))return "Educazione civica";const P=COMBINED_SUBJ[l.m];if(!P||!l.sd)return l.m;const t=String(l.sd).toUpperCase(),hit=P.filter(p=>SUBJ_KW[p]&&SUBJ_KW[p].test(t));return hit.length===1?hit[0]:l.m};
   const L=(CV.lessons||[]).map(l=>({...l,m:norm(split(l))})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(a.h-b.h));
   const out=[];
   for(const l of L){
@@ -3497,7 +3503,7 @@ function lezRow(l,showSubj){
   const ore=l.n>1?`${Math.min(l.h,l.hEnd)}ª–${Math.max(l.h,l.hEnd)}ª ora`:(l.h?`${l.h}ª ora`:"");
   const arg=l.a?esc(l.a):`<em class="lezna">Argomento non indicato</em>`;
   const sub=[showSubj?esc(l.m):"",l.t&&!/^lezione$/i.test(l.t)?esc(l.t):"",ore].filter(Boolean).join(" · ");
-  return `<div class="ev lez">${showSubj?subjIcon(l.m,"sicon sm"):`<i class="dot" style="background:${C[l.m]||(/^(Storia|Filosofia)$/.test(l.m)?C["Storia/Filosofia"]:"var(--mute)")}"></i>`}<div><strong>${arg}</strong><span>${sub}</span></div><div class="when">${fmt(l.d).replace(/^\S+ /,"")}</div></div>`;
+  return `<div class="ev lez">${showSubj?subjIcon(l.m,"sicon sm"):`<i class="dot" style="background:${C[l.m]||C[SHARED_SLOT[l.m]]||"var(--mute)"}"></i>`}<div><strong>${arg}</strong><span>${sub}</span></div><div class="when">${fmt(l.d).replace(/^\S+ /,"")}</div></div>`;
 }
 function renderRegLez(){
   const box=$("reg-lez");if(!box)return;
@@ -3648,7 +3654,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.13";
+var APP_VER="0.9.14";
 function pvBump(k){if(!consentFor("pv")||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){
