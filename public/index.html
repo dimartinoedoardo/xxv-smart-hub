@@ -596,6 +596,10 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .wk .cell .cw{display:none;font-size:11px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .wk .cell .ci{position:absolute;right:8px;bottom:7px;width:16px;height:16px;opacity:.45;display:none}
 .wk .cell.tall .cw,.wk .cell.tall .ci{display:block}
+/* simbolo della materia sempre visibile: nelle celle basse va accanto al nome */
+.wk .cell .cii{display:none;width:12px;height:12px;margin-right:4px;vertical-align:-1.5px;opacity:.6}
+@media (min-width:700px){.wk .cell:not(.tall) .cii{display:inline-block}}
+@media (max-width:699px){.wk .cell .ci{display:block}}
 .wk .cell.tiny .ct{display:none}
 /* lezione in corso: la parte già passata si schiarisce (avanza col tempo, allineata alla linea rossa)
    e un'etichetta "Adesso" con un puntino che pulsa */
@@ -3097,7 +3101,7 @@ function renderWeek(){
   const cols=D.map((day,i)=>`<div class="wkday${i===dow?" today":""}">${day.map(([a,b,m,t])=>{
     const live=i===dow&&nm>=mins(a)&&nm<mins(b);
     return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
-      <span class="cn"><span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
+      <span class="cn">${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
       <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive" style="height:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></span><span class="cnow"><i></i><span>Adesso</span></span>`:""}</button>`}).join("")}${i===dow&&nm>=start&&nm<=end?`<div class="wknow" style="top:${pct(nm)}"></div>`:""}</div>`).join("");
   g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
   const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
