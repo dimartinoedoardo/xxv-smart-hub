@@ -86,19 +86,34 @@ def iou(a, b):
     return (A & B).sum() / u if u else 0
 
 
+LINE_H = []  # altezze delle righe viste (diagnostica)
+
+
 def lines_of(m):
-    """Divide la forma della casella in righe di testo (righe vuote = separatori)."""
-    rows = m.any(axis=1)
-    out, start = [], None
-    for y, v in enumerate(list(rows) + [False]):
-        if v and start is None:
+    """Divide la forma della casella in righe di testo. Le righe vicine possono toccarsi
+    per l'antialiasing: una riga quasi vuota conta come separatore, e un blocco troppo
+    alto viene tagliato nel punto più vuoto."""
+    proj = m.sum(axis=1)
+    segs, start = [], None
+    for y, v in enumerate(list(proj) + [0]):
+        ink = v > 1
+        if ink and start is None:
             start = y
-        elif not v and start is not None:
-            seg = m[start:y]
-            xs = np.where(seg.any(axis=0))[0]
+        elif not ink and start is not None:
             if y - start >= 3:
-                out.append(seg[:, xs.min():xs.max() + 1])
+                segs.append((start, y))
             start = None
+    out = []
+    while segs:
+        a, b = segs.pop(0)
+        if b - a > 15:  # due righe attaccate: taglia nel punto con meno inchiostro
+            mid = a + 6 + int(np.argmin(proj[a + 6:b - 5]))
+            segs[:0] = [(a, mid), (mid + 1, b)]
+            continue
+        seg = m[a:b]
+        xs = np.where(seg.any(axis=0))[0]
+        LINE_H.append(b - a)
+        out.append(seg[:, xs.min():xs.max() + 1])
     return out
 
 
@@ -117,7 +132,8 @@ def match_line(m, shapes, skip=None):
     if not ranked:
         return None, 0, []
     second = ranked[1][1] if len(ranked) > 1 else 0
-    ok = ranked[0][1] >= 0.75 and ranked[0][1] - second >= 0.05
+    top = ranked[0][1]
+    ok = (top >= 0.9 and top - second >= 0.03) or (top >= 0.75 and top - second >= 0.05)
     return (ranked[0][0] if ok else None), ranked[0][1], [(k, round(v, 2)) for k, v in ranked[:2]]
 
 
@@ -208,7 +224,7 @@ def build_refs(classes, data):
 
     def add(cat, key, m, c):
         lst = lib[cat].setdefault(key, [])
-        if len(lst) < 8 and all(abs(x["w"] - m.shape[1]) > 1 or abs(x["h"] - m.shape[0]) > 1 or iou(m, unpack(x)) < 0.97 for x in lst):
+        if len(lst) < (80 if cat == "x" else 10) and all(abs(x["w"] - m.shape[1]) > 1 or abs(x["h"] - m.shape[0]) > 1 or iou(m, unpack(x)) < 0.97 for x in lst):
             lst.append({**pack(m), "c": c})
 
     for c in classes:
@@ -243,6 +259,8 @@ def build_refs(classes, data):
                         add("x", "extra", e, c)
     out = {cat: [{"k": k, **r} for k, lst in d.items() for r in lst] for cat, d in lib.items()}
     json.dump(out, open(REFS, "w"), ensure_ascii=False, separators=(",", ":"))
+    import collections
+    bad.append("altezze righe: " + str(sorted(collections.Counter(LINE_H).items())))
     return sum(len(d) for d in lib.values()), sum(len(v) for v in out.values()), bad
 
 
