@@ -1,7 +1,16 @@
 {
- "current": "0.9.6",
+ "current": "0.9.7",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.7",
+   "d": "2026-12-14",
+   "t": "Cookie a scelta",
+   "items": [
+    "Nel banner dei cookie puoi consentire solo alcune categorie: statistiche anonime (Google Analytics) e uso delle sezioni, separatamente",
+    "«Rifiuta tutti» e «Accetta tutti» restano, più «Salva le mie scelte»"
+   ]
+  },
   {
    "v": "0.9.6",
    "d": "2026-12-14",
