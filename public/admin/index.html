@@ -11,183 +11,548 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--card:light-dark(#ffffff,#1f1c22);--red:#e5484d;--green:#30a46c}
-*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--card:light-dark(#ffffff,#1f1c22);
+  --accent:#9a5b36;--red:#e5484d;--green:#30a46c;--orange:#f5a623;--blue:#3a6ea5;--violet:#7b5ea7;--teal:#2a9d8f;
+  --lg-tint:light-dark(rgba(255,255,255,.62),rgba(44,40,46,.56));--lg-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--lg-shade:light-dark(rgba(32,28,22,.13),rgba(0,0,0,.55));--thumb:light-dark(rgba(32,28,22,.07),rgba(243,239,230,.11));
+  --ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:760px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 48px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-header img{width:40px;height:40px;border-radius:11px}
-header b{display:block;font-weight:800;font-size:17px}
-header span{color:var(--mute);font-size:13px}
-header .sp{flex:1}
-h1{font-weight:800;font-size:clamp(30px,6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
-.sub{color:var(--mute);margin:0 0 24px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;max-width:440px}
-label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 14px}
-input{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:14px;padding:13px 14px;outline:none}
-input{transition:border-color .35s cubic-bezier(.2,.8,.2,1),box-shadow .45s cubic-bezier(.2,.8,.2,1)}
-input:focus{border-color:color-mix(in srgb,var(--ink) 26%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent),inset 0 1px 10px color-mix(in srgb,var(--ink) 9%,transparent),inset 0 0 22px color-mix(in srgb,var(--ink) 5%,transparent);animation:fieldGlow 2.6s ease-in-out .45s infinite alternate}
-@keyframes fieldGlow{to{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent),inset 0 1px 14px color-mix(in srgb,var(--ink) 12%,transparent),inset 0 0 30px color-mix(in srgb,var(--ink) 8%,transparent)}}
-@media (prefers-reduced-motion:reduce){input{transition:none}input:focus{animation:none}}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+a{color:inherit}
+
+/* --- Barra in alto: vetro, geometria concentrica (54 / 42 px, inset 6) --- */
+.bar{position:sticky;top:12px;z-index:20;margin:12px auto 0;width:min(1200px,calc(100% - 24px));height:54px;border-radius:27px;padding:6px;display:flex;align-items:center;gap:6px;
+  background:var(--lg-tint);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+  box-shadow:inset 0 1px 1px var(--lg-rim),inset 0 -1px 1px color-mix(in srgb,var(--lg-rim) 35%,transparent),0 1px 2px var(--lg-shade),0 12px 34px var(--lg-shade)}
+.brand{display:flex;align-items:center;gap:10px;height:42px;padding:0 14px 0 6px;border-radius:21px;border:0;background:none;cursor:pointer}
+.brand img{width:30px;height:30px;border-radius:9px}
+.brand b{white-space:nowrap;font-weight:800;font-size:16.5px;letter-spacing:-.01em}
+.brand span{font-weight:600;font-size:13px;color:var(--mute);margin-left:2px}
+.tabs{position:relative;display:flex;gap:2px;margin:0 auto}
+.tabs button{position:relative;z-index:1;height:42px;padding:0 18px;border:0;background:none;border-radius:21px;color:var(--mute);font-weight:600;font-size:14.5px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:color .3s var(--ease)}
+.tabs button svg{width:18px;height:18px}
+.tabs button[aria-current]{color:var(--ink)}
+.tabs .thumb{position:absolute;top:0;height:42px;border-radius:21px;background:var(--thumb);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lg-rim) 55%,transparent);transition:transform .45s var(--ease),width .45s var(--ease)}
+.acts{display:flex;gap:6px}
+.ib{height:42px;min-width:42px;padding:0 15px;border-radius:21px;border:0;background:var(--thumb);color:var(--ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lg-rim) 55%,transparent)}
+.ib svg{width:18px;height:18px}
+.ib:active{transform:scale(.97)}
+.ib.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.wrap{width:min(1200px,calc(100% - 24px));margin:0 auto;padding:34px 0 64px}
+h1{font-weight:800;font-size:clamp(32px,4vw,44px);line-height:1.04;letter-spacing:-.025em;margin:0}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+
+/* --- Card --- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column}
+.card>.donutwrap,.card>.hbars{flex:1;align-content:center}
+.card h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.005em}
+.card .ch{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card .ch span{font-size:12.5px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.kpi{position:relative;overflow:hidden}
+.kpi small{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.kpi b{display:block;font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi em{font-style:normal;font-size:12.5px;color:var(--mute)}
+.kpi em.up{color:var(--green)}
+.kpi svg.spark{position:absolute;right:18px;top:20px;width:96px;height:36px;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+svg text{font-family:Archivo,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
+.legend b{font-weight:800;margin-left:4px}
+.donutwrap{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.donutwrap .legend{flex-direction:column;margin:0;gap:9px}
+.hbars{display:grid;gap:10px}
+.hbars{grid-template-columns:fit-content(220px) 1fr 44px}
+.hb{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;gap:10px;font-size:13.5px}
+.hb span{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb div{height:12px;border-radius:6px;background:var(--chip);overflow:hidden}
+.hb div i{display:block;height:100%;border-radius:6px;background:var(--ink);transform-origin:left;animation:grow .8s var(--ease) both}
+.hb b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+@keyframes grow{from{transform:scaleX(0)}}
+.empty{color:var(--mute);font-size:14px;padding:18px 0;text-align:center}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:10px;transform:translate(-50%,calc(-100% - 10px));white-space:nowrap;opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+
+/* --- Account --- */
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.srch{flex:1 1 260px;position:relative}
+.srch svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--mute)}
+.srch input{width:100%;height:42px;border-radius:21px;border:1px solid var(--line);background:var(--card);padding:0 16px 0 40px;font:inherit;font-size:15px;color:var(--ink);outline:none}
+.srch input:focus{border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select.sort{height:42px;border-radius:21px;border:1px solid var(--line);background:var(--card);padding:0 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}
+.table{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.tr{display:grid;grid-template-columns:minmax(220px,2.2fr) .9fr minmax(160px,1.2fr) 1.1fr .6fr 1.2fr 1.1fr;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line)}
+.tr.h{border-top:0;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;padding-top:14px;padding-bottom:10px}
+.tr.u{cursor:pointer;transition:background .2s}
+.tr.u:hover{background:color-mix(in srgb,var(--ink) 3.5%,transparent)}
+.tr.u.sel{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.who{display:flex;align-items:center;gap:12px}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.who div b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who div span{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .c{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .c small{display:block;color:var(--mute);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:var(--chip);font-size:12px;font-weight:700;margin-right:4px}
+.badge svg{width:12px;height:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--line)}
+.dot.g{background:var(--green)}.dot.o{background:var(--orange)}.dot.r{background:var(--red)}
+
+/* --- Pannello dettaglio --- */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;z-index:31;top:12px;right:12px;bottom:12px;width:min(460px,calc(100% - 24px));border-radius:30px;background:var(--bg);border:1px solid var(--line);
+  box-shadow:0 30px 80px rgba(0,0,0,.25);transform:translateX(calc(100% + 24px));transition:transform .5s var(--ease);display:flex;flex-direction:column;overflow:hidden}
+.drawer.on{transform:none}
+.dhead{display:flex;align-items:center;gap:14px;padding:18px 18px 14px}
+.dhead .av{width:52px;height:52px;font-size:18px}
+.dhead div b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.dhead div span{display:block;font-size:13px;color:var(--mute);word-break:break-all}
+.dhead .ib{margin-left:auto;flex:none}
+.dbody{overflow-y:auto;padding:0 18px 18px;overscroll-behavior:contain}
+.dsec{margin-top:18px}
+.dsec>p{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.kv span{display:block;font-size:12px;color:var(--mute)}
+.kv b{display:block;font-size:14.5px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.devs{display:grid;gap:8px}
+.dev{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.dev svg{width:22px;height:22px;flex:none}
+.dev b{display:block;font-size:14px}
+.dev span{display:block;font-size:12px;color:var(--mute)}
+.dacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;cursor:pointer}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.btn:disabled{opacity:.5}
+.note{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+
+/* --- Accesso --- */
+.login{max-width:420px;margin:7vh auto 0;text-align:center}
+.login img{width:72px;height:72px;border-radius:20px;box-shadow:0 10px 30px var(--lg-shade)}
+.login h1{margin-top:18px}
+.login .card{text-align:left;margin-top:22px;padding:22px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 12px}
+input.f{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid transparent;border-radius:14px;padding:13px 14px;outline:none;transition:border-color .35s var(--ease)}
+input.f:focus{border-color:color-mix(in srgb,var(--ink) 26%,transparent)}
 .pw{position:relative}.pw input{padding-right:48px}
 .eye{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border:0;background:none;color:var(--mute);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .eye svg{width:20px;height:20px}
-button.go,a.go,button.ghost{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:14px;font:inherit;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
-button.go,a.go{background:var(--ink);color:var(--bg);border:0}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button:disabled{opacity:.5}
-button.go:active,button.ghost:active{transform:scale(.98)}
-.gicon{width:18px;height:18px}
-.link{background:none;border:0;color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:6px 0;margin-top:12px}
-.msg{font-size:14px;margin:4px 0 14px}
-.msg:empty{display:none}
+.go,.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:24px;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none}
+.go{background:var(--ink);color:var(--bg);border:0}
+.gbtn{background:var(--card);border:1px solid var(--line)}
+.gbtn svg{width:19px;height:19px}
+.go:active,.gbtn:active{transform:scale(.98)}
+.go:disabled,.gbtn:disabled{opacity:.5}
+.sep{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:12.5px;color:var(--mute)}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.link{background:none;border:0;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:6px 0;margin-top:12px;display:block;width:100%}
+.msg{font-size:14px;margin:4px 0 12px}.msg:empty{display:none}
 .msg.err{color:var(--red)}.msg.ok{color:var(--green)}
-.note{font-size:13px;color:var(--mute);margin:14px 0 0}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
-.kpi div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em}
-.kpi span{font-size:12.5px;color:var(--mute)}
-h2{font-size:15px;font-weight:800;margin:28px 0 10px}
-.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.row{padding:14px 16px;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.row strong{display:block;font-size:15px}
-.row span{display:block;font-size:12.5px;color:var(--mute)}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:6px;vertical-align:1px}
-.dot.on{background:var(--green)}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.top{display:flex;gap:8px}.top button{width:auto;min-height:38px;padding:0 14px;font-size:14px}
 
-/* --- Barre di scorrimento: sottili, staccate dal bordo, mai fuori dagli angoli arrotondati --- */
+dialog{border:0;border-radius:28px;padding:22px;width:min(420px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog h3{margin:0 0 6px;font-size:20px;font-weight:800}
+dialog p{margin:0 0 12px;color:var(--mute);font-size:14.5px}
+dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+
 ::-webkit-scrollbar{width:12px;height:12px;background:transparent}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--ink) 24%,transparent);border-radius:999px;border:4px solid transparent;background-clip:padding-box;min-height:40px}
-::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink) 40%,transparent)}
-dialog::-webkit-scrollbar-track{margin:26px 0}
-.chatlog::-webkit-scrollbar-track,#chatHistList::-webkit-scrollbar-track,#subjAskBody::-webkit-scrollbar-track{margin:10px 0}
-@supports not selector(::-webkit-scrollbar){
-  *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 28%,transparent) transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 28%,transparent) transparent}}
+
+.fade{animation:fade .5s var(--ease) both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+@media (max-width:1000px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .s4,.s5,.s6,.s7,.s8{grid-column:span 12}
+  .tr{grid-template-columns:1fr auto}
+  .tr.h{display:none}
+  .tr .c.hide{display:none}
 }
-[hidden]{display:none!important}
-@media(max-width:520px){.kpi{grid-template-columns:1fr 1fr}.kpi div:last-child{grid-column:1/-1}.tools{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .brand span,.tabs button span,.ib span{display:none}
+  .tabs button{padding:0 14px}
+  .kpi b{font-size:30px}
+  .kpi svg.spark{display:none}
+  .donutwrap{grid-template-columns:120px 1fr}
+}
 </style>
 </head>
 <body>
+<div class="bar" id="bar">
+  <button class="brand" type="button" id="home"><img src="/icon-192.png" alt=""><b>XXV Hub</b><span>Admin</span></button>
+  <div class="tabs" id="tabs" hidden>
+    <i class="thumb" id="thumb"></i>
+    <button type="button" data-t="dash" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/></svg><span>Panoramica</span></button>
+    <button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/></svg><span>Account</span></button>
+  </div>
+  <div class="acts" id="acts" hidden>
+    <button class="ib" type="button" id="refresh" aria-label="Aggiorna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+    <a class="ib" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Analytics</span></a>
+    <button class="ib" type="button" id="logout"><span>Esci</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></button>
+  </div>
+</div>
+
 <div class="wrap">
-  <header>
+  <section id="vLoad"><p class="sub" id="loadTxt">Caricamento…</p></section>
+
+  <section id="vLogin" class="login fade" hidden>
     <img src="/icon-192.png" alt="">
-    <div><b>XXV Hub</b><span>Amministrazione</span></div>
-    <div class="sp"></div>
-    <div class="top" id="topBtns" hidden><button class="ghost" type="button" id="refresh">Aggiorna</button><button class="ghost" type="button" id="logout">Esci</button></div>
-  </header>
-
-  <section id="vLoad"><p class="sub">Caricamento…</p></section>
-
-  <section id="vLogin" hidden>
-    <h1>Accedi</h1>
-    <p class="sub">Area riservata.</p>
-    <div class="panel">
-      <label>Email<input type="email" id="lEmail" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-      <label class="pw">Password<input type="password" id="lPass" autocomplete="current-password"></label>
+    <h1>Amministrazione</h1>
+    <p class="sub">Area riservata di XXV Hub.</p>
+    <div class="card">
+      <button class="gbtn" type="button" id="gLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Accedi con Google</button>
+      <div class="sep">oppure con email</div>
+      <label>Email<input class="f" type="email" id="lEmail" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label class="pw">Password<input class="f" type="password" id="lPass" autocomplete="current-password"></label>
       <p class="msg" id="lMsg"></p>
       <button class="go" type="button" id="lGo">Accedi</button>
-      <button class="link" type="button" id="toSet">Password dimenticata o da cambiare?</button>
+      <button class="link" type="button" id="toSet">Password dimenticata o da impostare?</button>
     </div>
   </section>
 
-  <section id="vVerify" hidden>
-    <h1 id="vTitle">Imposta la password</h1>
-    <p class="sub">Prima conferma la tua identità con il tuo account Google.</p>
-    <div class="panel">
+  <section id="vSet" class="login fade" hidden>
+    <img src="/icon-192.png" alt="">
+    <h1 id="setTitle">Nuova password</h1>
+    <p class="sub" id="setSub">Prima conferma la tua identità con Google.</p>
+    <div class="card">
       <p class="msg" id="vMsg"></p>
-      <button class="go" type="button" id="gGo"><svg class="gicon" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12Z"/></svg>Verifica con Google</button>
-      <button class="link" type="button" id="toLogin1">Torna all'accesso</button>
-    </div>
-  </section>
-
-  <section id="vSet" hidden>
-    <h1>Nuova password</h1>
-    <p class="sub">Identità verificata. Scrivi l'email con cui accederai e la nuova password (almeno 10 caratteri).</p>
-    <div class="panel">
-      <label>Email di accesso<input type="email" id="sEmail" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-      <label class="pw">Nuova password<input type="password" id="sPass" autocomplete="new-password"></label>
-      <label class="pw">Ripeti la password<input type="password" id="sPass2" autocomplete="new-password"></label>
-      <p class="msg" id="sMsg"></p>
-      <button class="go" type="button" id="sGo">Salva password</button>
-      <button class="link" type="button" id="toLogin2">Annulla</button>
+      <div id="setStep1"><button class="gbtn" type="button" id="gVerify"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Verifica con Google</button></div>
+      <div id="setStep2" hidden>
+        <label>Email di accesso<input class="f" type="email" id="sEmail" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label class="pw">Nuova password (almeno 10 caratteri)<input class="f" type="password" id="sPass" autocomplete="new-password"></label>
+        <label class="pw">Ripeti la password<input class="f" type="password" id="sPass2" autocomplete="new-password"></label>
+        <p class="msg" id="sMsg"></p>
+        <button class="go" type="button" id="sGo">Salva password</button>
+      </div>
+      <button class="link" type="button" id="toLogin">Torna all'accesso</button>
     </div>
   </section>
 
   <section id="vDash" hidden>
-    <h1>Panoramica</h1>
-    <p class="sub" id="dUpd"></p>
-    <div class="kpi" id="kpi"></div>
+    <div class="head"><div><h1>Panoramica</h1><p class="sub" id="dUpd"></p></div></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid" id="charts"></div>
+  </section>
+
+  <section id="vUsers" hidden>
+    <div class="head"><div><h1>Account</h1><p class="sub" id="uCount"></p></div><button class="ib" type="button" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Esporta CSV</span></button></div>
     <div class="tools">
-      <a class="go" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer">Apri Google Analytics</a>
-      <a class="go" href="/" style="background:var(--chip);color:var(--ink)">Apri XXV Hub</a>
+      <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Cerca nome, email o ClasseViva" autocomplete="off"></div>
+      <div class="chips" id="uf">
+        <button class="chip" type="button" data-f="all" aria-pressed="true">Tutti</button>
+        <button class="chip" type="button" data-f="act" aria-pressed="false">Attivi 7 g</button>
+        <button class="chip" type="button" data-f="idle" aria-pressed="false">Inattivi</button>
+        <button class="chip" type="button" data-f="google" aria-pressed="false">Google</button>
+        <button class="chip" type="button" data-f="nosync" aria-pressed="false">Senza sync</button>
+      </div>
+      <select class="sort" id="usort" aria-label="Ordina">
+        <option value="seen">Ultimo accesso</option>
+        <option value="new">Più recenti</option>
+        <option value="logins">Più accessi</option>
+        <option value="name">Nome (A–Z)</option>
+        <option value="sync">Ultima sync</option>
+      </select>
     </div>
-    <h2>Account collegati</h2>
-    <div class="list" id="list"></div>
+    <div class="table" id="table"></div>
   </section>
 </div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="tip" id="tip"></div>
+
+<dialog id="delDlg">
+  <h3>Eliminare l'account?</h3>
+  <p id="delTxt"></p>
+  <label>Scrivi il nome per confermare<input class="f" type="text" id="delName" autocomplete="off"></label>
+  <p class="msg" id="delMsg"></p>
+  <div class="row"><button class="btn" type="button" id="delNo">Annulla</button><button class="btn danger" type="button" id="delYes" disabled>Elimina</button></div>
+</dialog>
+
 <script>
 (()=>{
 const B="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev";
 const GID="402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleusercontent.com";
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
-const views=["vLoad","vLogin","vVerify","vSet","vDash"];
-const show=v=>{views.forEach(x=>$(x).hidden=x!==v);$("topBtns").hidden=v!=="vDash"};
-const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||"";m.className="msg"+(t?(ok?" ok":" err"):"")};
-const offline=()=>{show("vLoad");$("vLoad").innerHTML='<p class="sub">Non riesco a raggiungere il server. Riprova tra poco.</p>'};
+const D=864e5,MESI=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
 const hm=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+const dm=t=>{const d=new Date(t);return d.getDate()+" "+MESI[d.getMonth()]};
+const when=t=>{if(!t)return "mai";const d=new Date(t);return dm(d)+(d.getFullYear()!==new Date().getFullYear()?" "+d.getFullYear():"")+", "+hm(d)};
+const ago=t=>{if(!t)return "mai";const s=(Date.now()-t)/1000;if(s<90)return "adesso";if(s<3600)return Math.round(s/60)+" min fa";if(s<86400)return Math.round(s/3600)+" h fa";const g=Math.round(s/86400);return g===1?"ieri":g<30?g+" giorni fa":dm(t)};
+const dayKey=t=>new Date(t+3600e3).toISOString().slice(0,10);
+const PAL=["#201c16","#9a5b36","#3a6ea5","#30a46c","#7b5ea7","#f5a623","#2a9d8f","#e5484d"];
+const ink=()=>getComputedStyle(document.body).color;
+const avColor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return ["#9a5b36","#3a6ea5","#1f8a4c","#7b5ea7","#c2416b","#2a9d8f","#b7791f","#4a5568"][h%8]};
+const initials=n=>String(n||"?").split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"?";
+const VIEWN={oggi:"Oggi",agenda:"Agenda",voti:"Voti",reg:"Registro",chat:"Chat",prof:"Profilo",sett:"Settimana","reg-ass":"Assenze","reg-lez":"Lezioni","reg-note":"Note","reg-compiti":"Compiti","reg-circ":"Circolari"};
+
+const views=["vLoad","vLogin","vSet","vDash","vUsers"];
+let tab="dash",USERS=[],AT=0,filt="all",sel=null;
+function show(v){views.forEach(x=>$(x).hidden=x!==v);const inApp=v==="vDash"||v==="vUsers";$("tabs").hidden=$("acts").hidden=!inApp;if(inApp)requestAnimationFrame(moveThumb)}
+const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||"";m.className="msg"+(t?(ok?" ok":" err"):"")};
+const offline=()=>{show("vLoad");$("loadTxt").textContent="Non riesco a raggiungere il server. Riprova tra poco."};
+const post=(p,body,h)=>fetch(B+p,{method:"POST",headers:Object.assign({"content-type":"application/json"},h||{}),body:JSON.stringify(body||{})});
+const tokH=()=>({"x-hub-key":"adm:"+ss.get("xxv-adm")});
+
+// occhio sulle password
 const eyeOn='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 const eyeOff='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-document.querySelectorAll(".pw input").forEach(inp=>{const b=document.createElement("button");b.type="button";b.className="eye";b.setAttribute("aria-label","Mostra password");b.innerHTML=eyeOn;b.onclick=()=>{const v=inp.type==="password";inp.type=v?"text":"password";b.innerHTML=v?eyeOff:eyeOn;b.setAttribute("aria-label",v?"Nascondi password":"Mostra password")};inp.parentNode.appendChild(b)});
-const post=(p,body,h)=>fetch(B+p,{method:"POST",headers:Object.assign({"content-type":"application/json"},h||{}),body:JSON.stringify(body||{})});
-const when=t=>{if(!t)return "mai";const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})+", "+hm(d)};
-let idToken=null;
+document.querySelectorAll(".pw input").forEach(inp=>{const b=document.createElement("button");b.type="button";b.className="eye";b.setAttribute("aria-label","Mostra password");b.innerHTML=eyeOn;b.onclick=()=>{const v=inp.type==="password";inp.type=v?"text":"password";b.innerHTML=v?eyeOff:eyeOn};inp.parentNode.appendChild(b)});
 
+// --- schede con indicatore che scorre ---
+function moveThumb(){const b=document.querySelector("#tabs button[aria-current]");if(!b)return;$("thumb").style.width=b.offsetWidth+"px";$("thumb").style.transform=`translateX(${b.offsetLeft}px)`}
+let rzT=0;window.addEventListener("resize",()=>{moveThumb();clearTimeout(rzT);rzT=setTimeout(()=>{if(USERS.length&&!$("vDash").hidden)renderDash()},200)});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab(b.dataset.t)});
+function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.t===t));moveThumb();show(t==="dash"?"vDash":"vUsers");if(t==="users")renderTable();window.scrollTo({top:0})}
+$("home").onclick=()=>{if(!$("tabs").hidden)setTab("dash")};
+
+// --- tooltip dei grafici ---
+document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");const tip=$("tip");if(!t){tip.classList.remove("on");return}tip.textContent=t.dataset.tip;tip.style.left=e.clientX+"px";tip.style.top=e.clientY+"px";tip.classList.add("on")});
+
+// --- dati ---
 async function load(){
-  const t=ss.get("xxv-adm");if(!t)return start();
+  if(!ss.get("xxv-adm"))return start();
+  $("refresh").classList.add("spin");
   try{
-    const r=await fetch(B+"/admin",{headers:{"x-hub-key":"adm:"+t},cache:"no-store"});
+    const r=await fetch(B+"/admin",{headers:tokH(),cache:"no-store"});
     if(r.status===401){ss.set("xxv-adm",null);return start()}
     if(!r.ok)throw 0;
-    const{users}=await r.json();const now=Date.now(),D=864e5;
-    const reg=users.filter(u=>u.id!=="owner");
-    const a7=reg.filter(u=>u.seen&&now-u.seen<7*D).length;
-    const s1=reg.filter(u=>u.updated&&now-Date.parse(u.updated)<D).length;
-    $("kpi").innerHTML=`<div><b>${reg.length}</b><span>Account registrati</span></div><div><b>${a7}</b><span>Attivi negli ultimi 7 giorni</span></div><div><b>${s1}</b><span>Sincronizzati nelle ultime 24 ore</span></div>`;
-    $("list").innerHTML=users.slice().sort((a,b)=>(b.seen||0)-(a.seen||0)).map(u=>`<div class="row"><strong><i class="dot${u.seen&&now-u.seen<7*D?" on":""}"></i>${esc(u.name||u.cvUid||"—")}</strong><span>${u.email?esc(u.email)+" · ":""}ClasseViva: ${esc(u.cvUid||"—")}${u.id!=="owner"&&!u.email?" · senza account XXV":""}</span><span>Registrato: ${u.created?when(u.created):"—"} · Ultimo accesso: ${when(u.seen)} · Ultima sincronizzazione: ${u.updated?when(Date.parse(u.updated)):"mai"}</span></div>`).join("")||'<div class="row"><span>Nessun account.</span></div>';
-    $("dUpd").textContent="Aggiornato alle "+hm(Date.now());
-    show("vDash");
+    const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();
+    renderDash();renderTable();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
+    setTab(tab);
   }catch(e){offline()}
+  finally{$("refresh").classList.remove("spin")}
 }
 async function start(){
-  try{
-    const d=await (await fetch(B+"/admin/status",{cache:"no-store"})).json();
-    if(d.set){show("vLogin");$("lEmail").focus()}else{$("vTitle").textContent="Imposta la password";msg("vMsg","");show("vVerify")}
+  try{const d=await (await fetch(B+"/admin/status",{cache:"no-store"})).json();
+    if(d.set){show("vLogin")}else{setMode("set");show("vSet")}
   }catch(e){offline()}
 }
-// ritorno dalla verifica Google
-function fromGoogle(){
-  if(!/[#&]state=xadm(&|$)/.test(location.hash))return false;
+
+// --- grafici (SVG fatti a mano) ---
+function spark(vals,color){
+  const w=96,h=36,mx=Math.max(1,...vals),n=vals.length;
+  const pts=vals.map((v,i)=>[i/(n-1||1)*w,h-2-(v/mx)*(h-6)]);
+  const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}"><path d="${line} L${w} ${h} L0 ${h}Z" fill="${color}" opacity=".12"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+function bars(vals,labels,opt){
+  opt=opt||{};const W=opt.W||560,H=opt.H||200,pl=28,pb=26,pt=10,n=vals.length,mx=Math.max(1,...vals),step=Math.max(1,Math.ceil(mx/4));const top=step*4;
+  const bw=(W-pl)/n,gap=Math.min(6,bw*.28);
+  let g="";for(let i=0;i<=4;i++){const y=pt+(H-pb-pt)*(1-i/4);g+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${step*i}</text>`}
+  const b=vals.map((v,i)=>{const h=(H-pb-pt)*v/top,x=pl+i*bw+gap/2,y=H-pb-h,last=i===n-1&&opt.hl!==false;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-gap).toFixed(1)}" height="${Math.max(h,v?2:0).toFixed(1)}" rx="${Math.min(5,(bw-gap)/2).toFixed(1)}" fill="${last?"var(--accent)":"var(--ink)"}" opacity="${last?1:.85}" data-tip="${esc(labels[i])}: ${v}${opt.unit||""}"><animate attributeName="height" from="0" to="${Math.max(h,v?2:0).toFixed(1)}" dur=".6s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1"/><animate attributeName="y" from="${H-pb}" to="${y.toFixed(1)}" dur=".6s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1"/></rect>`}).join("");
+  const every=n<=8?1:Math.ceil(n/(W/95));
+  const xl=labels.map((l,i)=>(i%every===0&&(n-1-i)>=every*.6)||i===n-1?`<text x="${(pl+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(l)}</text>`:"").join("");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}${b}${xl}</svg>`;
+}
+function area(vals,labels,W){
+  W=W||560;const H=200,pl=28,pb=26,pt=10,n=vals.length,mx=Math.max(1,...vals),step=Math.max(1,Math.ceil(mx/4)),top=step*4;
+  const X=i=>pl+i/(n-1||1)*(W-pl),Y=v=>pt+(H-pb-pt)*(1-v/top);
+  let g="";for(let i=0;i<=4;i++){const y=Y(step*i);g+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${step*i}</text>`}
+  const line=vals.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+  const every=Math.ceil(n/(W/95));
+  const xl=labels.map((l,i)=>(i%every===0&&(n-1-i)>=every*.6)||i===n-1?`<text x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}" font-size="11" fill="var(--mute)">${esc(l)}</text>`:"").join("");
+  const hit=vals.map((v,i)=>`<rect x="${(X(i)-(W-pl)/n/2).toFixed(1)}" y="${pt}" width="${((W-pl)/n).toFixed(1)}" height="${H-pb-pt}" fill="transparent" data-tip="${esc(labels[i])}: ${v} account"/>`).join("");
+  const lx=X(n-1),ly=Y(vals[n-1]);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>${g}<path d="${line} L${X(n-1)} ${H-pb} L${pl} ${H-pb}Z" fill="url(#ag)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur=".9s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1"/></path><circle cx="${lx}" cy="${ly}" r="5" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/>${hit}${xl}</svg>`;
+}
+function donut(parts,center,sub){
+  const tot=parts.reduce((a,p)=>a+p[1],0)||1,R=60,r=42,C=2*Math.PI*((R+r)/2),sw=R-r;let off=0;
+  const segs=parts.filter(p=>p[1]>0).map((p,i)=>{const len=p[1]/tot*C,gap=parts.filter(q=>q[1]>0).length>1?3:0;const s=`<circle cx="75" cy="75" r="${(R+r)/2}" fill="none" stroke="${p[2]}" stroke-width="${sw}" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)" data-tip="${esc(p[0])}: ${p[1]} (${Math.round(p[1]/tot*100)}%)"><animate attributeName="stroke-dasharray" from="0 ${C}" to="${Math.max(0,len-gap)} ${C}" dur=".8s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1"/></circle>`;off+=len;return s}).join("");
+  return `<div class="donutwrap"><svg class="chart" viewBox="0 0 150 150"><circle cx="75" cy="75" r="${(R+r)/2}" fill="none" stroke="var(--chip)" stroke-width="${sw}"/>${segs}<text x="75" y="76" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">${esc(center)}</text><text x="75" y="95" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(sub)}</text></svg>
+    <div class="legend">${parts.map(p=>`<span><i style="background:${p[2]}"></i>${esc(p[0])}<b>${p[1]}</b></span>`).join("")}</div></div>`;
+}
+function hbars(items){
+  if(!items.length)return `<p class="empty">Ancora nessun dato.</p>`;
+  const mx=Math.max(1,...items.map(x=>x[1]));
+  return `<div class="hbars">${items.map(([l,v],i)=>`<div class="hb" data-tip="${esc(l)}: ${v}"><span>${esc(l)}</span><div><i style="width:${(v/mx*100).toFixed(1)}%;animation-delay:${i*40}ms${i?";opacity:.8":";background:var(--accent)"}"></i></div><b>${v}</b></div>`).join("")}</div>`;
+}
+const card=(cls,title,sub,body)=>`<div class="card ${cls} fade"><div class="ch"><h3>${title}</h3>${sub?`<span>${sub}</span>`:""}</div>${body}</div>`;
+
+const lastDev=u=>(u.devs||[]).slice().sort((a,b)=>(b.last||0)-(a.last||0))[0]||null;
+const activeIn=(u,days)=>{const now=AT;for(let i=0;i<days;i++)if((u.days||{})[dayKey(now-i*D)])return true;return !!(u.seen&&now-u.seen<days*D)};
+const syncState=u=>{const t=u.updated?Date.parse(u.updated):0;if(!t)return["mai","r"];const a=AT-t;return a<2*3600e3?["ok","g"]:a<D?["oggi","g"]:a<3*D?["ritardo","o"]:["ferma","r"]};
+
+function renderDash(){
+  const U=USERS,n=U.length,now=AT;
+  const keys=[...Array(30)].map((_,i)=>dayKey(now-(29-i)*D));
+  const dau=keys.map(k=>U.filter(u=>(u.days||{})[k]).length);
+  const today=dau[29],a7=U.filter(u=>activeIn(u,7)).length;
+  const created=U.map(u=>u.acctCreated||u.created).filter(Boolean);
+  const new7=created.filter(t=>now-t<7*D).length;
+  const s24=U.filter(u=>u.updated&&now-Date.parse(u.updated)<D).length;
+  const grow=keys.map(k=>created.filter(t=>dayKey(t)<=k).length);
+  const wk=[...Array(8)].map((_,i)=>U.filter(u=>{for(let j=0;j<7;j++)if((u.days||{})[dayKey(now-((7-i)*7+j)*D)])return true;return false}).length);
+  $("kpis").innerHTML=[
+    ["Account",n,new7?`<em class="up">+${new7} questa settimana</em>`:`<em>nessuno nuovo questa settimana</em>`,spark(grow,"var(--accent)")],
+    ["Attivi oggi",today,`<em>${n?Math.round(today/n*100):0}% degli account</em>`,spark(dau.slice(-14),"var(--ink)")],
+    ["Attivi in 7 giorni",a7,`<em>${n?Math.round(a7/n*100):0}% degli account</em>`,spark(wk,"var(--ink)")],
+    ["Sincronizzati 24 h",s24,`<em>${n-s24} da controllare</em>`,""]
+  ].map(([l,v,e,sp],i)=>`<div class="card kpi fade" style="animation-delay:${i*50}ms"><small>${l}</small><b>${v}</b>${e}${sp}</div>`).join("");
+
+  // dispositivi
+  const osC={};let pwa=0,withDev=0;U.forEach(u=>{const d=lastDev(u);if(!d)return;withDev++;osC[d.os]=(osC[d.os]||0)+1;if((u.devs||[]).some(x=>x.pwa))pwa++});
+  const osParts=Object.entries(osC).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>[k,v,PAL[i%PAL.length]]);
+  const brC={};U.forEach(u=>{const d=lastDev(u);if(d)brC[d.br]=(brC[d.br]||0)+1});
+  // sezioni
+  const vt={};U.forEach(u=>Object.entries(u.views||{}).forEach(([k,v])=>vt[k]=(vt[k]||0)+v));
+  const vItems=Object.entries(vt).sort((a,b)=>b[1]-a[1]).slice(0,9).map(([k,v])=>[VIEWN[k]||k,v]);
+  // sync
+  const sc={"Nelle ultime 2 ore":0,"Oggi":0,"In ritardo (1–3 giorni)":0,"Ferma da più di 3 giorni":0,"Mai sincronizzati":0};
+  U.forEach(u=>{const s=syncState(u)[0];sc[s==="ok"?"Nelle ultime 2 ore":s==="oggi"?"Oggi":s==="ritardo"?"In ritardo (1–3 giorni)":s==="ferma"?"Ferma da più di 3 giorni":"Mai sincronizzati"]++});
+  // metodo
+  const g=U.filter(u=>u.google&&!u.hasPw).length,e=U.filter(u=>!u.google).length,b=U.filter(u=>u.google&&u.hasPw).length;
+  // ore/giorni settimana
+  const wd=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"],wdc=[0,0,0,0,0,0,0];
+  U.forEach(u=>Object.entries(u.days||{}).forEach(([k,v])=>{const d=new Date(k+"T12:00:00Z").getUTCDay();wdc[(d+6)%7]+=v}));
+
+  const cw=document.querySelector(".wrap").clientWidth||1200,colW=(cw-11*14)/12,WW=span=>Math.round(span*colW+(span-1)*14-42);
+  $("charts").innerHTML=
+    card("s8","Utenti attivi al giorno","ultimi 30 giorni",bars(dau,keys.map(k=>{const d=new Date(k+"T12:00");return d.getDate()+" "+MESI[d.getMonth()]}),{unit:" utenti",W:WW(cw<1000?12:8)}))+
+    card("s4","Accesso","metodo usato",donut([["Google",g,"#3a6ea5"],["Email",e,"var(--ink)"],["Entrambi",b,"#9a5b36"]],String(n),"account"))+
+    card("s6","Crescita degli account","ultimi 30 giorni",area(grow,keys.map(k=>{const d=new Date(k+"T12:00");return d.getDate()+" "+MESI[d.getMonth()]}),WW(cw<1000?12:6)))+
+    card("s6","Dispositivi",`${withDev?Math.round(pwa/withDev*100):0}% ha l'app sulla Home`,osParts.length?donut(osParts,String(withDev),"dispositivi"):`<p class="empty">I dati arrivano al prossimo accesso degli utenti.</p>`)+
+    card("s5","Sezioni più aperte","solo utenti che hanno accettato i cookie statistici",hbars(vItems))+
+    card("s7","Stato della sincronizzazione ClasseViva","",hbars(Object.entries(sc).filter(x=>x[1]||x[0]==="Mai sincronizzati")))+
+    card("s4","Browser","",hbars(Object.entries(brC).sort((a,b)=>b[1]-a[1])))+
+    card("s8","Aperture per giorno della settimana","ultimi 90 giorni",bars(wdc,wd,{unit:" aperture",W:WW(cw<1000?12:8),H:180,hl:false}));
+  $("dUpd").textContent=`${n} account · aggiornato alle ${hm(AT)}`;
+}
+
+// --- tabella account ---
+$("q").addEventListener("input",renderTable);
+$("usort").addEventListener("change",renderTable);
+$("uf").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filt=b.dataset.f;document.querySelectorAll("#uf .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderTable()});
+function visibleUsers(){
+  const q=$("q").value.trim().toLowerCase();
+  let L=USERS.filter(u=>!q||[u.name,u.email,u.cvUid].join(" ").toLowerCase().includes(q));
+  if(filt==="act")L=L.filter(u=>activeIn(u,7));
+  if(filt==="idle")L=L.filter(u=>!activeIn(u,7));
+  if(filt==="google")L=L.filter(u=>u.google);
+  if(filt==="nosync")L=L.filter(u=>!u.updated);
+  const S={seen:(a,b)=>(b.seen||0)-(a.seen||0),new:(a,b)=>(b.acctCreated||b.created||0)-(a.acctCreated||a.created||0),logins:(a,b)=>(b.logins||0)-(a.logins||0),name:(a,b)=>String(a.name||a.cvUid).localeCompare(String(b.name||b.cvUid),"it"),sync:(a,b)=>(Date.parse(b.updated)||0)-(Date.parse(a.updated)||0)};
+  return L.sort(S[$("usort").value]);
+}
+const OSI={iOS:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',iPadOS:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',desktop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'};
+const devIcon=d=>d?(d.type==="desktop"?OSI.desktop:d.type==="tablet"?OSI.iPadOS:OSI.iOS):OSI.desktop;
+function methodBadges(u){return (u.google?`<span class="badge"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Google</span>`:"")+(u.hasPw||!u.google?`<span class="badge">Email</span>`:"")}
+function renderTable(){
+  const L=visibleUsers();
+  $("uCount").textContent=`${L.length} di ${USERS.length} account`;
+  $("table").innerHTML=`<div class="tr h"><div>Utente</div><div>ClasseViva</div><div>Accesso</div><div>Ultimo accesso</div><div>Accessi</div><div>Dispositivo</div><div>Sincronizzazione</div></div>`+
+    (L.length?L.map(u=>{const d=lastDev(u),s=syncState(u),nm=u.name||u.cvUid;return `<div class="tr u${sel===u.id?" sel":""}" data-u="${esc(u.id)}" role="button" tabindex="0">
+      <div class="who"><span class="av" style="background:${avColor(nm)}">${esc(initials(nm))}</span><div><b>${esc(nm||"—")}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
+      <div class="c hide">${esc(u.cvUid)}</div>
+      <div class="c hide">${methodBadges(u)}</div>
+      <div class="c">${ago(u.seen)}<small class="hide">${u.seen?when(u.seen):""}</small></div>
+      <div class="c hide">${u.logins||0}</div>
+      <div class="c hide">${d?`${esc(d.os)} · ${esc(d.br)}${d.pwa?" · app":""}`:"—"}</div>
+      <div class="c hide"><i class="dot ${s[1]}"></i>${u.updated?ago(Date.parse(u.updated)):"mai"}</div>
+    </div>`}).join(""):`<p class="empty">Nessun account con questi filtri.</p>`);
+}
+$("table").addEventListener("click",e=>{const r=e.target.closest("[data-u]");if(r)openUser(r.dataset.u)});
+$("table").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest("[data-u]");if(r)openUser(r.dataset.u)}});
+$("csv").onclick=()=>{
+  const rows=[["Nome","Email","ClasseViva","Registrato","Ultimo accesso","Accessi","Google","Password","Dispositivo","Browser","App installata","Ultima sincronizzazione","Paese","Versione"]].concat(visibleUsers().map(u=>{const d=lastDev(u);return [u.name,u.email,u.cvUid,u.acctCreated||u.created?new Date(u.acctCreated||u.created).toISOString():"",u.seen?new Date(u.seen).toISOString():"",u.logins||0,u.google?"sì":"no",u.hasPw?"sì":"no",d?d.os:"",d?d.br:"",(u.devs||[]).some(x=>x.pwa)?"sì":"no",u.updated||"",u.country||"",u.ver||""]}));
+  const csv="﻿"+rows.map(r=>r.map(v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`xxvhub-account-${dayKey(Date.now())}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+
+// --- dettaglio utente ---
+function openUser(id,quiet){
+  const u=USERS.find(x=>x.id===id);if(!u)return;sel=id;
+  const nm=u.name||u.cvUid,now=AT,keys=[...Array(30)].map((_,i)=>dayKey(now-(29-i)*D));
+  const act=keys.map(k=>(u.days||{})[k]||0),dd=u.data||{};
+  const vItems=Object.entries(u.views||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[VIEWN[k]||k,v]);
+  const s=syncState(u);
+  $("drawer").innerHTML=`<div class="dhead"><span class="av" style="background:${avColor(nm)}">${esc(initials(nm))}</span><div><b>${esc(nm||"—")}</b><span>${esc(u.email||"senza account XXV")}</span></div><button class="ib" type="button" id="dClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dbody">
+    <div>${methodBadges(u)}<span class="badge"><i class="dot ${s[1]}" style="margin-right:0"></i>Sync ${u.updated?ago(Date.parse(u.updated)):"mai"}</span></div>
+    <div class="dsec"><p>Account</p><div class="kv">
+      <div><span>Registrato</span><b>${u.acctCreated||u.created?when(u.acctCreated||u.created):"—"}</b></div>
+      <div><span>Ultimo accesso</span><b>${when(u.seen)}</b></div>
+      <div><span>Accessi totali</span><b>${u.logins||0}${u.methods&&Object.keys(u.methods).length?` <small style="color:var(--mute);font-weight:600">(${Object.entries(u.methods).map(([k,v])=>k+" "+v).join(", ")})</small>`:""}</b></div>
+      <div><span>Ultimo login</span><b>${when(u.lastLogin)}</b></div>
+      <div><span>ClasseViva</span><b>${esc(u.cvUid)}</b></div>
+      <div><span>Paese · lingua</span><b>${esc(u.country||"—")} · ${esc(u.lang||"—")}</b></div>
+      <div><span>Versione app</span><b>${esc(u.ver||"—")}</b></div>
+      <div><span>Tema</span><b>${esc({light:"Chiaro",dark:"Scuro",auto:"Automatico"}[u.theme]||u.theme||"—")}</b></div>
+    </div></div>
+    <div class="dsec"><p>Attività · ultimi 30 giorni</p><div class="card" style="padding:14px">${bars(act,keys.map(k=>{const d=new Date(k+"T12:00");return d.getDate()+" "+MESI[d.getMonth()]}),{unit:" aperture",W:390,H:150})}</div></div>
+    <div class="dsec"><p>Dispositivi</p><div class="devs">${(u.devs||[]).length?(u.devs||[]).slice().sort((a,b)=>(b.last||0)-(a.last||0)).map(d=>`<div class="dev">${devIcon(d)}<div><b>${esc(d.os)} · ${esc(d.br)}${d.pwa?" · app sulla Home":""}</b><span>${esc({phone:"Telefono",tablet:"Tablet",desktop:"Computer"}[d.type]||d.type)}${d.scr?" · "+esc(d.scr):""} · visto ${ago(d.last)}</span></div></div>`).join(""):`<p class="empty" style="padding:8px 0">Nessun dato: arriva al prossimo accesso.</p>`}</div></div>
+    <div class="dsec"><p>Dati salvati (solo quantità)</p><div class="kv">
+      <div><span>Agenda</span><b>${dd.agenda||0}</b></div><div><span>Compiti</span><b>${dd.hw||0}</b></div>
+      <div><span>In evidenza</span><b>${dd.stars||0}</b></div><div><span>Chat</span><b>${dd.chats||0}</b></div>
+      <div><span>Eventi ClasseViva</span><b>${dd.events||0}</b></div><div><span>Voti sincronizzati</span><b>${dd.grades||0}</b></div>
+      <div><span>Assenze</span><b>${dd.absences||0}</b></div><div><span>Lezioni</span><b>${dd.lessons||0}</b></div>
+    </div></div>
+    <div class="dsec"><p>Sezioni aperte</p>${vItems.length?`<div class="card" style="padding:14px">${hbars(vItems)}</div>`:`<p class="empty" style="padding:8px 0;text-align:left">Nessun dato (cookie statistici non accettati o ancora da inviare).</p>`}</div>
+    <div class="dsec"><p>Azioni</p><div class="dacts"><button class="btn" type="button" id="dResync">Sblocca sincronizzazione</button><button class="btn danger" type="button" id="dDel">Elimina account</button></div>
+      <p class="note">«Sblocca sincronizzazione» toglie il limite di frequenza: il prossimo giro del sync riprova subito. Eliminare l'account cancella credenziali, dati e statistiche in modo definitivo.</p></div>
+  </div>`;
+  $("drawer").classList.add("on");$("scrim").classList.add("on");$("drawer").setAttribute("aria-hidden","false");
+  document.querySelectorAll(".tr.u").forEach(r=>r.classList.toggle("sel",r.dataset.u===id));
+  $("dClose").onclick=closeUser;
+  $("dResync").onclick=async()=>{const b=$("dResync");b.disabled=true;try{const r=await post("/admin/user",{id,action:"resync"},tokH());b.textContent=r.ok?"Sbloccata ✓":"Errore, riprova"}catch(e){b.textContent="Errore, riprova"}setTimeout(()=>{b.disabled=false;b.textContent="Sblocca sincronizzazione"},2200)};
+  $("dDel").onclick=()=>{$("delTxt").textContent=`Verranno cancellati in modo definitivo l'account di ${nm}, le credenziali ClasseViva, i dati e le statistiche. Non si può annullare.`;$("delName").value="";$("delYes").disabled=true;msg("delMsg","");$("delDlg").dataset.id=id;$("delDlg").dataset.nm=nm;$("delDlg").showModal()};
+}
+function closeUser(){sel=null;$("drawer").classList.remove("on");$("scrim").classList.remove("on");$("drawer").setAttribute("aria-hidden","true");document.querySelectorAll(".tr.u.sel").forEach(r=>r.classList.remove("sel"))}
+$("scrim").onclick=closeUser;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel&&!$("delDlg").open)closeUser()});
+$("delName").addEventListener("input",()=>{$("delYes").disabled=$("delName").value.trim().toLowerCase()!==String($("delDlg").dataset.nm||"").trim().toLowerCase()});
+$("delNo").onclick=()=>$("delDlg").close();
+$("delYes").onclick=async()=>{const b=$("delYes");b.disabled=true;
+  try{const r=await post("/admin/user",{id:$("delDlg").dataset.id,action:"delete"},tokH());if(!r.ok)throw 0;$("delDlg").close();closeUser();load()}
+  catch(e){msg("delMsg","Eliminazione non riuscita. Riprova.");b.disabled=false}};
+
+// --- accesso ---
+let idToken=null;
+function gStart(state){
+  const n=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  ss.set("xxv-adm-nonce",n);
+  const p=new URLSearchParams({client_id:GID,redirect_uri:location.origin+"/",response_type:"id_token",scope:"openid email",nonce:n,state,prompt:"select_account"});
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+p;
+}
+$("gLogin").onclick=()=>gStart("xadml");
+$("gVerify").onclick=()=>gStart("xadm");
+function setMode(m){$("setStep1").hidden=m!=="set";$("setStep2").hidden=m!=="pw";$("setSub").textContent=m==="set"?"Prima conferma la tua identità con Google.":"Identità verificata. Scrivi l'email con cui accederai e la nuova password.";msg("vMsg","")}
+async function fromGoogle(){
+  const m=location.hash.match(/[#&]state=(xadml?)(&|$)/);if(!m)return false;
   const q=new URLSearchParams(location.hash.slice(1));
   history.replaceState(null,"",location.pathname);
   const nonce=ss.get("xxv-adm-nonce");ss.set("xxv-adm-nonce",null);
-  if(q.get("id_token")&&nonce){idToken={t:q.get("id_token"),n:nonce};msg("sMsg","");show("vSet");$("sEmail").focus()}
-  else{show("vVerify");msg("vMsg",q.get("error")==="access_denied"?"Verifica annullata.":"Verifica con Google non riuscita. Riprova.")}
+  const t=q.get("id_token");
+  if(m[1]==="xadml"){
+    show("vLogin");
+    if(!t||!nonce){msg("lMsg",q.get("error")==="access_denied"?"Accesso annullato.":"Accesso con Google non riuscito. Riprova.");return true}
+    try{const r=await post("/admin/google",{idToken:t,nonce});const d=await r.json().catch(()=>({}));
+      if(r.status===429){msg("lMsg","Troppi tentativi. Riprova dopo le "+hm(d.until)+".");return true}
+      if(!r.ok||!d.token){msg("lMsg","Questo account Google non è autorizzato.");return true}
+      ss.set("xxv-adm",d.token);load();
+    }catch(e){msg("lMsg","Non riesco a raggiungere il server.")}
+    return true;
+  }
+  show("vSet");
+  if(t&&nonce){idToken={t,n:nonce};setMode("pw");$("sEmail").focus()}
+  else{setMode("set");msg("vMsg",q.get("error")==="access_denied"?"Verifica annullata.":"Verifica con Google non riuscita. Riprova.")}
   return true;
 }
-$("gGo").onclick=()=>{
-  const n=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
-  ss.set("xxv-adm-nonce",n);
-  const p=new URLSearchParams({client_id:GID,redirect_uri:location.origin+"/",response_type:"id_token",scope:"openid email",nonce:n,state:"xadm",prompt:"select_account"});
-  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+p;
-};
 $("lGo").onclick=async()=>{
   const email=$("lEmail").value.trim(),password=$("lPass").value;
   if(!email||!password)return msg("lMsg","Inserisci email e password.");
@@ -195,7 +560,7 @@ $("lGo").onclick=async()=>{
   try{
     const r=await post("/admin/login",{email,password});const d=await r.json().catch(()=>({}));
     if(r.status===429)return msg("lMsg","Troppi tentativi. Riprova dopo le "+hm(d.until)+".");
-    if(r.status===409){show("vVerify");return}
+    if(r.status===409){setMode("set");show("vSet");return}
     if(!r.ok||!d.token)return msg("lMsg","Email o password non corrette.");
     ss.set("xxv-adm",d.token);$("lPass").value="";load();
   }catch(e){msg("lMsg","Non riesco a raggiungere il server.")}
@@ -204,27 +569,26 @@ $("lGo").onclick=async()=>{
 $("lPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("lGo").click()});
 $("sGo").onclick=async()=>{
   const email=$("sEmail").value.trim(),password=$("sPass").value;
-  if(!idToken){show("vVerify");return}
+  if(!idToken){setMode("set");return}
   if(!email)return msg("sMsg","Scrivi l'email di accesso.");
   if(password.length<10)return msg("sMsg","La password deve avere almeno 10 caratteri.");
   if(password!==$("sPass2").value)return msg("sMsg","Le due password non coincidono.");
   $("sGo").disabled=true;msg("sMsg","");
   try{
-    const r=await post("/admin/setpw",{idToken:idToken.t,nonce:idToken.n,email,password});
-    const d=await r.json().catch(()=>({}));
+    const r=await post("/admin/setpw",{idToken:idToken.t,nonce:idToken.n,email,password});const d=await r.json().catch(()=>({}));
     if(r.status===400&&d.error==="bad_email")return msg("sMsg","Questa email non è autorizzata.");
     if(r.status===429)return msg("sMsg","Troppi tentativi. Riprova più tardi.");
-    if(!r.ok){idToken=null;show("vVerify");msg("vMsg","Verifica scaduta o non valida. Riprova.");return}
+    if(!r.ok){idToken=null;setMode("set");msg("vMsg","Verifica scaduta o non valida. Riprova.");return}
     idToken=null;$("sPass").value=$("sPass2").value="";ss.set("xxv-adm",null);
     $("lEmail").value=email;show("vLogin");msg("lMsg","Password salvata. Ora accedi.",true);$("lPass").focus();
   }catch(e){msg("sMsg","Non riesco a raggiungere il server.")}
   finally{$("sGo").disabled=false}
 };
-$("toSet").onclick=()=>{$("vTitle").textContent="Reimposta la password";msg("vMsg","");show("vVerify")};
-$("toLogin1").onclick=$("toLogin2").onclick=()=>{idToken=null;start()};
+$("toSet").onclick=()=>{$("setTitle").textContent="Reimposta la password";setMode("set");show("vSet")};
+$("toLogin").onclick=()=>{idToken=null;start()};
 $("refresh").onclick=load;
-$("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};
-if(!fromGoogle())load();
+$("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);closeUser();try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};
+fromGoogle().then(done=>{if(!done)load()});
 })();
 </script>
 </body>

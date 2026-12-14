@@ -853,6 +853,10 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .authdlg .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .authdlg .row label{min-width:0}
 .authdlg p{margin:0 0 6px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:1px solid var(--line);background:var(--card,var(--bg));color:var(--ink);font:600 16px Archivo,system-ui,sans-serif;cursor:pointer}
+.gbtn svg{width:19px;height:19px}
+.gbtn:active{transform:scale(.98)}
+.gbtn.ok{border-color:#1f8a4c;color:#1f8a4c}
 .ausub{margin:22px 0 2px!important;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent);font-size:16px!important;font-weight:800;color:var(--ink)!important;letter-spacing:-.01em;text-transform:none}
 .authdlg .pwhelp{opacity:1}
 .authdlg .pwforgot{color:var(--ink);font-weight:700;font-size:14.5px}
@@ -1226,13 +1230,13 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Informazioni</p>
     <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
-    <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server nome utente e password di ClasseViva, usati solo per scaricare i tuoi dati scolastici; insieme a questi vengono salvati agenda, compiti, profilo e la data dell'ultimo accesso. L'amministratore vede l'elenco degli account (nome utente, data di registrazione, ultimo accesso e sincronizzazione), mai le password né i tuoi voti. Google Analytics viene attivato solo se accetti i cookie, e raccoglie dati di utilizzo anonimi. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
+    <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
     </div>
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server nome utente e password di ClasseViva, usati solo per scaricare i tuoi dati scolastici; insieme a questi vengono salvati agenda, compiti, profilo e la data dell'ultimo accesso. L'amministratore vede l'elenco degli account (nome utente, data di registrazione, ultimo accesso e sincronizzazione), mai le password né i tuoi voti. Google Analytics viene attivato solo se accetti i cookie, e raccoglie dati di utilizzo anonimi. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1251,6 +1255,8 @@ dialog:focus,dialog:focus-visible{outline:none}
   <div id="auLogin">
     <h3>Accedi a XXV Hub</h3>
     <p>Entra con il tuo account XXV Hub.</p>
+    <button class="gbtn" type="button" id="auGLogin"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Continua con Google</button>
+    <div class="ausep"><span>oppure con email</span></div>
     <label>Email<input type="email" id="auLEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Password<input type="password" id="auLPass" autocomplete="current-password"></label>
     <div class="btns"><button class="go" type="button" id="auLGo" style="grid-column:1/-1">Accedi</button></div>
@@ -1261,6 +1267,8 @@ dialog:focus,dialog:focus-visible{outline:none}
   <div id="auSignup" hidden>
     <h3>Crea il tuo account</h3>
     <p>Inserisci nome, cognome, email e password per XXV Hub, poi collega il tuo ClasseViva: voti, verifiche e lezioni arriveranno da soli.</p>
+    <button class="gbtn" type="button" id="auGSignup"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Registrati con Google</button>
+    <div class="ausep"><span>oppure con email</span></div>
     <div class="row"><label>Nome<input type="text" id="auSName" autocomplete="given-name" maxlength="30"></label><label>Cognome<input type="text" id="auSSurname" autocomplete="family-name" maxlength="30"></label></div>
     <label>Email<input type="email" id="auSEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Password (almeno 8 caratteri)<input type="password" id="auSPass" autocomplete="new-password"></label>
@@ -1269,6 +1277,17 @@ dialog:focus,dialog:focus-visible{outline:none}
     <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auSCvPass"></label>
     <div class="btns"><button class="go" type="button" id="auSGo" style="grid-column:1/-1">Crea account</button></div>
     <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack1">Ho già un account</button></p>
+    <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici.</p>
+  </div>
+  <div id="auGoogle" hidden>
+    <h3>Completa la registrazione</h3>
+    <p>Account Google verificato: <b id="auGEmail"></b>. Ora scrivi nome e cognome e collega il tuo ClasseViva.</p>
+    <div class="row"><label>Nome<input type="text" id="auGName" autocomplete="given-name" maxlength="30"></label><label>Cognome<input type="text" id="auGSurname" autocomplete="family-name" maxlength="30"></label></div>
+    <p class="lbl ausub">Credenziali ClasseViva</p>
+    <label>Nome utente ClasseViva<input type="text" id="auGCvUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auGCvPass"></label>
+    <div class="btns"><button class="go" type="button" id="auGGo" style="grid-column:1/-1">Crea account</button></div>
+    <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack3">Annulla</button></p>
     <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici.</p>
   </div>
   <div id="auReset" hidden>
@@ -1288,6 +1307,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   <h3 id="secTitle">Conferma la tua identità</h3>
   <p id="secText"></p>
   <label>Password attuale di XXV Hub<input type="password" id="secCur" autocomplete="current-password"></label>
+  <div id="secGWrap" hidden><div class="ausep" id="secGSep"><span>oppure</span></div><button class="gbtn" type="button" id="secG"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Conferma con Google</button></div>
   <label id="secNewL" hidden>Nuova password (almeno 8 caratteri)<input type="password" id="secNew" autocomplete="new-password"></label>
   <div id="secOut" class="secout" hidden></div>
   <p class="aumsg" id="secMsg" role="alert"></p>
@@ -1295,7 +1315,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 </dialog>
 <dialog id="cookieDlg">
   <h3>Cookie e privacy</h3>
-  <p>XXV Hub usa la memoria del browser solo per farti restare connesso e ricordare le tue impostazioni (strettamente necessario). Con il tuo consenso usa anche Google Analytics, in forma anonima, per capire quanto e come viene usata l'app. Puoi cambiare idea in qualsiasi momento da Profilo → Privacy e cookie.</p>
+  <p>XXV Hub usa la memoria del browser solo per farti restare connesso e ricordare le tue impostazioni (strettamente necessario). Con il tuo consenso usa anche cookie statistici: Google Analytics in forma anonima e il conteggio delle sezioni che apri, per capire quanto e come viene usata l'app. Puoi cambiare idea in qualsiasi momento da Profilo → Privacy e cookie.</p>
   <div class="btns">
     <button class="go" type="button" id="ckNo">Rifiuta</button>
     <button class="go" type="button" id="ckYes">Accetta</button>
@@ -1386,7 +1406,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 <script>
 // ritorno dalla verifica Google del pannello admin: passa subito il risultato a /admin
 if(location.hostname==="xxvhub.edoardodimartinomusic.workers.dev")throw new Error("trasloco");
-if(/[#&]state=xadm(&|$)/.test(location.hash)){location.replace("/admin/"+location.hash);throw new Error("redirect admin")}
+if(/[#&]state=xadml?(&|$)/.test(location.hash)){location.replace("/admin/"+location.hash);throw new Error("redirect admin")}
 {
 const C={"Storia/Filosofia":"#ea6ff0","Storia":"#ea6ff0","Filosofia":"#b56fef","Italiano":"#ec79b4","Scienze":"#a59bf5","Scienze motorie":"#c9c59a","Inglese":"#ef5a4e","Fisica":"#8fecf2","Disegno":"#f7f39a","Matematica":"#a8f08d","IRC":"#5fb85a","Informatica":"#ec7468","Educazione civica":"#f4b27a"};
 // Una piccola iconcina per materia, stesso stile lineare delle altre icone
@@ -1972,6 +1992,7 @@ function renderConsigli(){
 // --- profilo ---
 function dispName(){return (ls("ssh-acctname")||"").trim()||(PROFILE.name||"").trim()}
 function renderProfilo(){
+  if($("secPw"))$("secPw").textContent=ls("ssh-acctpw")==="0"?"Imposta password":"Cambia password";
   const nm=dispName();
   $("editNameBtn").hidden=!!(ls("ssh-acctname")||"").trim();
   const disp=nm||"Studente";
@@ -2742,14 +2763,54 @@ function cvShowLoginIfNeeded(){
 // Accesso con account XXV Hub. Alla creazione si collegano le credenziali
 // ClasseViva (verificate dal server). Password dimenticata: si reimposta con
 // le credenziali ClasseViva collegate all'account.
-function auShow(id){["auLogin","auSignup","auReset"].forEach(x=>$(x).hidden=x!==id);$("auMsg").textContent="";
+function auShow(id){["auLogin","auSignup","auReset","auGoogle"].forEach(x=>$(x).hidden=x!==id);$("auMsg").textContent="";
   const f=$(id).querySelector("input");if(f)setTimeout(()=>f.focus(),60)}
 $("cvLoginDlg").addEventListener("cancel",e=>{if(cvLoginNeeded())e.preventDefault()});
 $("auToSignup").addEventListener("click",()=>auShow("auSignup"));
 $("auToReset").addEventListener("click",()=>{$("auREmail").value=$("auLEmail").value;auShow("auReset")});
 $("auBack1").addEventListener("click",()=>auShow("auLogin"));
 $("auBack2").addEventListener("click",()=>auShow("auLogin"));
-const AU_ERR={bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi nome e cognome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
+$("auBack3").addEventListener("click",()=>{gTicket=null;auShow("auLogin")});
+// --- Accesso con Google: redirect a Google e ritorno con un ID token (verificato dal server) ---
+var gTicket=null,gSecTok=null;
+function gStart(state){
+  const n=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");
+  try{sessionStorage.setItem("ssh-gnonce",n);localStorage.setItem("ssh-gnonce",n)}catch(e){}
+  const p=new URLSearchParams({client_id:"402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleusercontent.com",redirect_uri:location.origin+"/",response_type:"id_token",scope:"openid email profile",nonce:n,state,prompt:"select_account"});
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+p;
+}
+$("auGLogin").addEventListener("click",()=>gStart("xgl"));
+$("auGSignup").addEventListener("click",()=>gStart("xgl"));
+$("secG").addEventListener("click",()=>gStart(secMode==="pw"?"xgs-pw":"xgs-rv"));
+async function gReturn(){
+  const m=location.hash.match(/[#&]state=(xgl|xgs-pw|xgs-rv)(&|$)/);if(!m)return;
+  const q=new URLSearchParams(location.hash.slice(1)),st=m[1];
+  history.replaceState(null,"",location.pathname);
+  let n=null;try{n=sessionStorage.getItem("ssh-gnonce")||localStorage.getItem("ssh-gnonce");sessionStorage.removeItem("ssh-gnonce");localStorage.removeItem("ssh-gnonce")}catch(e){}
+  const idToken=q.get("id_token");
+  if(st!=="xgl"){ // conferma identità per Sicurezza
+    if(!idToken||!n||cvLoginNeeded())return;
+    gSecTok={idToken,nonce:n};secOpen(st==="xgs-pw"?"pw":"reveal");secVerified();return;
+  }
+  if(!cvLoginNeeded())return;
+  auShow("auLogin");try{$("cvLoginDlg").showModal()}catch(e){$("cvLoginDlg").setAttribute("open","")}
+  if(!idToken||!n){$("auMsg").textContent=q.get("error")==="access_denied"?"Accesso con Google annullato.":"Accesso con Google non riuscito. Riprova.";return}
+  const d=await auCall($("auGLogin"),"/google",{idToken,nonce:n});if(!d)return;
+  if(d.needSignup){
+    gTicket=d.ticket;$("auGEmail").textContent=d.email||"";$("auGName").value=d.given||"";$("auGSurname").value=d.family||"";
+    auShow("auGoogle");return;
+  }
+  auDone(d);
+}
+$("auGGo").addEventListener("click",async()=>{
+  const nm=$("auGName").value.trim(),sn=$("auGSurname").value.trim(),cvUid=$("auGCvUid").value.trim(),cvPass=$("auGCvPass").value;
+  if(!nm||!sn){$("auMsg").textContent="Scrivi nome e cognome.";return}
+  if(!cvUid||!cvPass){$("auMsg").textContent=AU_ERR.cv_missing;return}
+  if(!gTicket){$("auMsg").textContent="Verifica scaduta: tocca di nuovo «Continua con Google».";return}
+  const d=await auCall($("auGGo"),"/google/signup",{ticket:gTicket,name:nm+" "+sn,cvUid,cvPass});
+  if(d){gTicket=null;auDone(d,cvUid)}
+});
+const AU_ERR={google_only:"Questo account usa l'accesso con Google: tocca «Continua con Google».",google_failed:"Verifica con Google non riuscita o scaduta. Riprova.",ticket:"Verifica scaduta: tocca di nuovo «Continua con Google».",name:"Scrivi nome e cognome.",bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi nome e cognome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
 async function auCall(btn,path,body){
   const old=btn.textContent;btn.disabled=true;btn.textContent="Attendi…";$("auMsg").textContent="";
   try{
@@ -2767,7 +2828,7 @@ async function auDone(d,cvUid){
   if(cvUid)ls("ssh-cvuname",cvUid);
   if(d.name&&(!PROFILE.name||PROFILE.name==="Studente")){PROFILE.name=d.name.split(" ")[0];ls("ssh-profile",JSON.stringify(PROFILE))}
   await udPull(true);
-  try{const m=await (await fetch(CV_ACCT+"/me",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"})).json();if(m&&m.cvUid)ls("ssh-cvuname",m.cvUid);if(m&&m.name){ls("ssh-acctname",m.name);renderProfilo()}}catch(e){}
+  try{const m=await (await fetch(CV_ACCT+"/me",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"})).json();if(m&&m.cvUid)ls("ssh-cvuname",m.cvUid);if(m&&m.name){ls("ssh-acctname",m.name);renderProfilo()}if(m){ls("ssh-acctpw",m.hasPw?"1":"0");ls("ssh-acctg",m.google?"1":"0")}}catch(e){}
   document.querySelectorAll("#cvLoginDlg input").forEach(x=>x.value="");
   try{$("cvLoginDlg").close()}catch(e){$("cvLoginDlg").removeAttribute("open")}
   renderProfilo();render();cvWokenAt=0;cvWake();
@@ -3048,6 +3109,35 @@ function consentThenLogin(){
   cvShowLoginIfNeeded();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v]");if(b&&gaLoaded&&window.gtag)gtag("event","screen_view",{screen_name:b.dataset.v})});
+// --- Statistiche d'uso per l'amministrazione ------------------------------------
+// Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
+// sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
+// ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
+var APP_VER="2026.12.14";
+function pvBump(k){if(ls("ssh-consent")!=="yes"||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
+document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
+function devInfo(){
+  const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch);
+  const os=ios?(/iPad/.test(ua)||(/Macintosh/.test(ua)&&touch)?"iPadOS":"iOS"):/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/Mac OS X/.test(ua)?"macOS":/CrOS/.test(ua)?"ChromeOS":/Linux/.test(ua)?"Linux":"Altro";
+  const br=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/SamsungBrowser/.test(ua)?"Samsung":/Firefox|FxiOS/.test(ua)?"Firefox":/Chrome|CriOS/.test(ua)?"Chrome":/Safari/.test(ua)?"Safari":"Altro";
+  const type=/iPad/.test(ua)||(/Macintosh/.test(ua)&&touch)||(/Android/.test(ua)&&!/Mobile/.test(ua))?"tablet":/Mobi|iPhone|Android/.test(ua)?"phone":"desktop";
+  const pwa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  return{os,br,type,pwa,scr:screen.width+"x"+screen.height};
+}
+(function(){const last=+ls("ssh-seslast")||0;if(Date.now()-last>30*60e3)ls("ssh-ses",String((+ls("ssh-ses")||0)+1));ls("ssh-seslast",String(Date.now()))})();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")return;const last=+ls("ssh-seslast")||0;if(Date.now()-last>30*60e3)ls("ssh-ses",String((+ls("ssh-ses")||0)+1));ls("ssh-seslast",String(Date.now()));statPing()});
+async function statPing(){
+  if(cvLoginNeeded()||!navigator.onLine)return;
+  const last=+ls("ssh-pinglast")||0,now=Date.now();
+  if(now-last<6*3600e3&&new Date(last).toDateString()===new Date(now).toDateString())return;
+  let views=null;if(ls("ssh-consent")==="yes"){try{views=JSON.parse(ls("ssh-pv")||"{}")}catch(e){}}
+  const body={sessions:+ls("ssh-ses")||1,dev:devInfo(),ver:APP_VER,lang:navigator.language,theme:typeof theme==="string"?theme:"",chats:typeof CHATS!=="undefined"?CHATS.length:0};
+  if(views)body.views=views;
+  try{const r=await fetch(CV_ACCT+"/ping",{method:"POST",headers:{"Content-Type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify(body)});
+    if(r.ok){ls("ssh-pinglast",String(now));ls("ssh-ses","0");ls("ssh-pv",null)}}catch(e){}
+}
+setTimeout(statPing,4000);
 
 // --- Pannello amministratore -------------------------------------------------
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
@@ -3071,11 +3161,20 @@ paintSync();sync(false);render();renderChat();
 let secMode="";
 function secOpen(mode){
   secMode=mode;$("secCur").value="";$("secNew").value="";$("secMsg").textContent="";$("secOut").hidden=true;$("secOut").innerHTML="";
-  $("secNewL").hidden=mode!=="pw";$("secGo").hidden=false;$("secCur").closest("label").hidden=false;
-  $("secTitle").textContent=mode==="pw"?"Cambia password":"Credenziali ClasseViva";
-  $("secText").textContent=mode==="pw"?"Inserisci la password attuale e quella nuova.":"Per vederle, conferma la password del tuo account XXV Hub. La password di XXV Hub invece non si può mostrare: è salvata solo in forma non leggibile, puoi cambiarla.";
+  const hasPw=ls("ssh-acctpw")!=="0",hasG=ls("ssh-acctg")==="1";
+  $("secNewL").hidden=mode!=="pw";$("secGo").hidden=false;$("secCur").closest("label").hidden=!hasPw;
+  $("secGWrap").hidden=!hasG;$("secGSep").hidden=!hasPw;$("secG").classList.remove("ok");$("secG").disabled=false;
+  $("secTitle").textContent=mode==="pw"?(hasPw?"Cambia password":"Imposta una password"):"Credenziali ClasseViva";
+  $("secText").textContent=mode==="pw"?(hasPw?"Inserisci la password attuale e quella nuova"+(hasG?", oppure conferma con Google.":"."):"Il tuo account usa Google. Conferma con Google e scegli una password, così potrai accedere anche con email."):(hasPw?"Per vederle, conferma la password del tuo account XXV Hub"+(hasG?" oppure con Google":"")+". La password di XXV Hub invece non si può mostrare: è salvata solo in forma non leggibile, puoi cambiarla.":"Per vederle, conferma la tua identità con Google.");
+  if(!hasPw)$("secGo").hidden=mode!=="pw";
+  gSecTok=null;
   try{$("secDlg").showModal()}catch(e){$("secDlg").setAttribute("open","")}
   setTimeout(()=>$("secCur").focus(),60);
+}
+function secVerified(){
+  $("secCur").closest("label").hidden=true;$("secGSep").hidden=true;$("secGWrap").hidden=false;
+  $("secG").classList.add("ok");$("secG").disabled=true;$("secG").lastChild.textContent="Identità confermata con Google";
+  if(secMode==="reveal")$("secGo").click();else{$("secGo").hidden=false;setTimeout(()=>$("secNew").focus(),60)}
 }
 $("secPw").addEventListener("click",()=>secOpen("pw"));
 $("secReveal").addEventListener("click",()=>secOpen("reveal"));
@@ -3083,19 +3182,21 @@ $("secClose").addEventListener("click",()=>{$("secOut").innerHTML="";$("secDlg")
 $("secDlg").addEventListener("close",()=>{$("secOut").innerHTML="";$("secCur").value="";$("secNew").value=""});
 $("secCur").addEventListener("keydown",e=>{if(e.key==="Enter")$("secGo").click()});
 $("secGo").addEventListener("click",async()=>{
-  const current=$("secCur").value,password=$("secNew").value;
-  if(!current){$("secMsg").textContent="Inserisci la password attuale.";return}
+  const current=$("secCur").value,password=$("secNew").value,gt=gSecTok;
+  if(!current&&!gt){$("secMsg").textContent=ls("ssh-acctpw")==="0"?"Prima conferma con Google.":"Inserisci la password attuale.";return}
   if(secMode==="pw"&&password.length<8){$("secMsg").textContent="La nuova password deve avere almeno 8 caratteri.";return}
   const b=$("secGo");b.disabled=true;$("secMsg").textContent="";
   try{
-    const r=await fetch(CV_ACCT+(secMode==="pw"?"/password":"/reveal"),{method:"POST",headers:{"Content-Type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({current,password})});
+    const r=await fetch(CV_ACCT+(secMode==="pw"?"/password":"/reveal"),{method:"POST",headers:{"Content-Type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify(gt?{idToken:gt.idToken,nonce:gt.nonce,password}:{current,password})});
+    if(gt)gSecTok=null;
     const d=await r.json().catch(()=>({}));
     if(r.status===401&&d.error==="bad_password"){$("secMsg").textContent="Password non corretta.";return}
+    if(r.status===401&&d.error==="google_failed"){$("secMsg").textContent="Conferma con Google scaduta. Riprova.";$("secG").classList.remove("ok");$("secG").disabled=false;$("secG").lastChild.textContent="Conferma con Google";return}
     if(r.status===429){$("secMsg").textContent="Troppi tentativi. Riprova più tardi.";return}
     if(!r.ok){$("secMsg").textContent="Qualcosa non ha funzionato. Riprova.";return}
     $("secCur").value="";$("secNew").value="";
-    if(secMode==="pw"){$("secMsg").style.color="var(--green)";$("secMsg").textContent="Password cambiata.";setTimeout(()=>{$("secMsg").style.color="";try{$("secDlg").close()}catch(e){}},1400);return}
-    $("secCur").closest("label").hidden=true;$("secGo").hidden=true;
+    if(secMode==="pw"){ls("ssh-acctpw","1");$("secMsg").style.color="var(--green)";$("secMsg").textContent="Password salvata.";setTimeout(()=>{$("secMsg").style.color="";try{$("secDlg").close()}catch(e){}},1400);return}
+    $("secCur").closest("label").hidden=true;$("secGo").hidden=true;$("secGWrap").hidden=true;
     $("secOut").innerHTML=`<div><span>Nome utente</span><b>${esc(d.cvUid||"—")}</b></div><div><span>Password</span><b>${esc(d.cvPass||"—")}</b></div>`;
     $("secOut").hidden=false;
     setTimeout(()=>{if($("secDlg").open){$("secOut").innerHTML="";try{$("secDlg").close()}catch(e){}}},60000);
@@ -3521,7 +3622,7 @@ document.addEventListener("click",e=>{
   new MutationObserver(go).observe(document.querySelector(".wrap")||document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden"]});
   go();
 })();
-consentThenLogin();udPull(false);
+consentThenLogin();udPull(false);gReturn();
 cvWake();cvSync();checkReminders();
 function tick(){clock();if(def!==lastDef){sel=def;lastDef=def}render();sync(false);cvWake();cvSync();checkReminders()}
 setInterval(tick,30000);
