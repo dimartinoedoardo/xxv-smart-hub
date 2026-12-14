@@ -1,7 +1,15 @@
 {
- "current": "0.8.14",
+ "current": "0.8.15",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.8.15",
+   "d": "2026-12-14",
+   "t": "Sfondo bloccato",
+   "items": [
+    "Con una finestra aperta (login compreso) lo sfondo sfocato non scorre più da mobile"
+   ]
+  },
   {
    "v": "0.8.14",
    "d": "2026-12-14",
