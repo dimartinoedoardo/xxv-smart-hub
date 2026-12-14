@@ -1,73 +1,91 @@
 {
- "at": "2026-12-14T21:00Z",
+ "at": "2026-12-14T21:03Z",
  "force": true,
  "dryrun": true,
  "changed": [],
  "failed": [
   {
+   "class": "1ac",
+   "reason": "Gio 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
+  },
+  {
+   "class": "1Asa",
+   "reason": "Mar 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
+  },
+  {
    "class": "2AArt",
-   "reason": "Mer 11:15: riga in più non riconosciuta per Latino (0.52 [])"
+   "reason": "Gio 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   {
-   "class": "2Asa",
-   "reason": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
+   "class": "2Bsa",
+   "reason": "Mar 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   {
-   "class": "3Am",
-   "reason": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
+   "class": "3Asa",
+   "reason": "Sab 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   {
-   "class": "3As",
-   "reason": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
+   "class": "4Bsa",
+   "reason": "Gio 12:10: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   {
-   "class": "5Am",
-   "reason": "Sab 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
+   "class": "4Cs",
+   "reason": "Sab 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   {
-   "class": "5Bs",
-   "reason": "Mar 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
+   "class": "4Csa",
+   "reason": "Mar 12:10: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
+  },
+  {
+   "class": "5ac",
+   "reason": "Sab 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
+  },
+  {
+   "class": "5bc",
+   "reason": "Mar 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   {
    "class": "5Bsa",
-   "reason": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
+   "reason": "Sab 12:10: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
+  },
+  {
+   "class": "5Cs",
+   "reason": "Gio 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   }
  ],
  "classes": {
   "1ac": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.26 [('Matematica', np.float64(0.26)), ('Storia della musica', np.float64(0.2))])"
+   "error": "Gio 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "1Am": {
    "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Arte (0.57 [('Milan', np.float64(0.57)), ('Maida', np.float64(0.48))])"
+   "loo": "Lun 08:05: docente non riconosciuto per Arte (0.64 [('Milan', np.float64(0.64)), ('Mori', np.float64(0.62))])"
   },
   "1As": {
    "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.32 [('Latino', np.float64(0.32)), ('Geostoria', np.float64(0.27))])"
+   "loo": "Lun 08:05: materia non riconosciuta (0.28 [('Geostoria', np.float64(0.28)), ('Latino', np.float64(0.24))])"
   },
   "1Asa": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.35 [('Scienze', np.float64(0.35)), ('Disegno', np.float64(0.3))])"
+   "error": "Mar 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "1Bs": {
    "same": true,
-   "loo": "Lun 09:10: docente non riconosciuto per Fisica (0.45 [('Anese', np.float64(0.45)), ('Bravo', np.float64(0.44))])"
+   "loo": "Lun 09:10: docente non riconosciuto per Fisica (0.52 [('Granili', np.float64(0.52)), ('Anese', np.float64(0.45))])"
   },
   "1Bsa": {
    "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Inglese (0.72 [('Milan', np.float64(0.72)), ('Molin', np.float64(0.57))])"
+   "loo": "Mar 09:10: docente non riconosciuto per Inglese (0.72 [('Milan', np.float64(0.72)), ('Molin', np.float64(0.64))])"
   },
   "1Cs": {
    "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Geostoria (0.58 [('Milanese', np.float64(0.58)), ('Barbiero', np.float64(0.57))])"
+   "loo": "Lun 11:15: docente non riconosciuto per Geostoria (0.61 [('Cassano', np.float64(0.61)), ('Milanese', np.float64(0.58))])"
   },
   "1Csa": {
    "same": true,
    "loo": "Mar 09:10: docente non riconosciuto per Geostoria (0.50 [('Conte B', np.float64(0.5)), ('Mometti', np.float64(0.46))])"
   },
   "2AArt": {
-   "error": "Mer 11:15: riga in più non riconosciuta per Latino (0.52 [])"
+   "error": "Gio 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "2ac": {
    "same": true,
@@ -82,33 +100,34 @@
    "loo": "ok"
   },
   "2Asa": {
-   "error": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
+   "same": true,
+   "loo": "Lun 11:15: materia non riconosciuta (0.00 [])"
   },
   "2bc": {
    "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Latino/Greco (0.50 [('Bandiziol', np.float64(0.5)), ('Zulianello', np.float64(0.48))])"
+   "loo": "Mar 09:10: docente non riconosciuto per Latino/Greco (0.45 [('Barbiero', np.float64(0.45)), ('Passador', np.float64(0.45))])"
   },
   "2Bs": {
    "same": true,
-   "loo": "Mer 11:15: docente non riconosciuto per Geostoria (0.58 [('Passador', np.float64(0.58)), ('Barbiero', np.float64(0.57))])"
+   "loo": "Mer 11:15: docente non riconosciuto per Geostoria (0.60 [('Marcuzzi', np.float64(0.6)), ('Passador', np.float64(0.58))])"
   },
   "2Bsa": {
-   "same": true,
-   "loo": "ok"
+   "error": "Mar 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "3ac": {
    "same": true,
    "loo": "Lun 09:10: materia non riconosciuta (0.24 [('Scienze motorie', np.float64(0.24))])"
   },
   "3Am": {
-   "error": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
+   "same": true,
+   "loo": "Lun 08:05: docente non riconosciuto per Italiano (0.63 [('Mometti', np.float64(0.63)), ('Marcuzzi', np.float64(0.55))])"
   },
   "3As": {
-   "error": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
+   "same": true,
+   "loo": "Lun 08:05: docente non riconosciuto per Italiano/Latino (0.54 [('Bravo', np.float64(0.54)), ('Sasso', np.float64(0.4))])"
   },
   "3Asa": {
-   "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Fisica (0.41 [('Granili', np.float64(0.41)), ('Anese', np.float64(0.39))])"
+   "error": "Sab 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "3Bs": {
    "same": true,
@@ -116,27 +135,27 @@
   },
   "3Bsa": {
    "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.66 [('Ret', np.float64(0.66)), ('Rizzi', np.float64(0.46))])"
+   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.66 [('Ret', np.float64(0.66)), ('Molin', np.float64(0.47))])"
   },
   "3Cs": {
    "same": true,
-   "loo": "Lun 09:10: docente non riconosciuto per Storia/Filosofia (0.56 [('Drigo A', np.float64(0.56)), ('Treppo', np.float64(0.5))])"
+   "loo": "Lun 09:10: docente non riconosciuto per Storia/Filosofia (0.56 [('Drigo A', np.float64(0.56)), ('Barbiero', np.float64(0.5))])"
   },
   "3Csa": {
    "same": true,
-   "loo": "Mar 08:05: docente non riconosciuto per Fisica (0.38 [('Ciavarella', np.float64(0.38)), ('Fumagalli', np.float64(0.38))])"
+   "loo": "Lun 09:10: docente non riconosciuto per Italiano (0.36 [('Venco', np.float64(0.36)), ('Pepe', np.float64(0.33))])"
   },
   "4ac": {
    "same": true,
-   "loo": "Lun 09:10: materia non riconosciuta (0.71 [('Latino', np.float64(0.71)), ('Matematica/Fisica', np.float64(0.26))])"
+   "loo": "Lun 09:10: materia non riconosciuta (0.71 [('Latino', np.float64(0.71)), ('Matematica/Fisica', np.float64(0.2))])"
   },
   "4Am": {
    "same": true,
-   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.70 [('Furlanis H', np.float64(0.7)), ('Ferraresi', np.float64(0.45))])"
+   "loo": "Lun 12:10: docente non riconosciuto per IRC (0.68 [('Peritore', np.float64(0.68)), ('Ferraresi', np.float64(0.31))])"
   },
   "4As": {
    "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.40 [('Barbiero', np.float64(0.4)), ('Pezzolo', np.float64(0.39))])"
+   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.38 [('Anese', np.float64(0.38)), ('Bandiziol', np.float64(0.38))])"
   },
   "4Asa": {
    "same": true,
@@ -144,52 +163,48 @@
   },
   "4bc": {
    "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.57 [('Barbiero', np.float64(0.57)), ('Passador', np.float64(0.49))])"
+   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.53 [('Barbiero', np.float64(0.53)), ('Collovati', np.float64(0.47))])"
   },
   "4Bs": {
    "same": true,
-   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.63 [('Venco', np.float64(0.63)), ('Marini', np.float64(0.21))])"
+   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.63 [('Venco', np.float64(0.63)), ('Lena', np.float64(0.35))])"
   },
   "4Bsa": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Storia/Filosofia (0.66 [('Ret', np.float64(0.66)), ('Rizzi', np.float64(0.46))])"
+   "error": "Gio 12:10: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "4Cs": {
-   "same": true,
-   "loo": "ok"
+   "error": "Sab 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "4Csa": {
-   "same": true,
-   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.72 [('Pepe', np.float64(0.72)), ('Milan', np.float64(0.5))])"
+   "error": "Mar 12:10: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "5ac": {
-   "same": true,
-   "loo": "ok"
+   "error": "Sab 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "5Am": {
-   "error": "Sab 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
+   "same": true,
+   "loo": "Mar 11:15: docente non riconosciuto per Teoria e composizione (0.41 [('Gnan', np.float64(0.41)), ('Pepe', np.float64(0.39))])"
   },
   "5As": {
    "same": true,
-   "loo": "Mar 11:15: docente non riconosciuto per Inglese (0.72 [('De Giorgi', np.float64(0.72)), ('Carnelos', np.float64(0.45))])"
+   "loo": "Mar 11:15: docente non riconosciuto per Inglese (0.72 [('De Giorgi', np.float64(0.72)), ('Barbiero', np.float64(0.46))])"
   },
   "5Asa": {
    "same": true,
    "loo": "ok"
   },
   "5bc": {
+   "error": "Mar 10:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
+  },
+  "5Bs": {
    "same": true,
    "loo": "ok"
   },
-  "5Bs": {
-   "error": "Mar 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
-  },
   "5Bsa": {
-   "error": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
+   "error": "Sab 12:10: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "5Cs": {
-   "same": true,
-   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.45 [('De Giorgi', np.float64(0.45)), ('Barbiero', np.float64(0.37))])"
+   "error": "Gio 08:05: docente non riconosciuto per IRC (1.00 [('Vian', np.float64(1.0)), ('Peritore', np.float64(1.0))])"
   },
   "5Csa": {
    "same": true,
