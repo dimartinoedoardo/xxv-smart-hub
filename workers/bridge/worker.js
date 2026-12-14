@@ -184,8 +184,24 @@ async function noteLogin(env, id, method, req) {
   const cf = req.cf || {}; if (cf.country) s.country = cf.country;
   await putSealed(env, "st:" + id, JSON.stringify(s));
 }
-// Limiti dell'assistente AI (vedi /ai/chat).
-const AI_MAX = 15, AI_WIN_H = 5, AI_WORDS = 120, AI_DAY_ALL = 200, AI_HIST = 10;
+// Limiti dell'assistente AI (vedi /ai/chat): valori di partenza, modificabili dal pannello admin.
+const AI_DEF = { max: 15, winH: 5, words: 120, dayAll: 200 }, AI_HIST = 10, AI_UNL_WORDS = 1500;
+async function aiCfg(env) {
+  let c = null; try { c = JSON.parse((await env.CVKV.get("aicfg")) || "null"); } catch (e) {}
+  c = c && typeof c === "object" ? c : {};
+  return { ...AI_DEF, ...c, users: c.users && typeof c.users === "object" ? c.users : {} };
+}
+async function aiIsOwner(env, cid) {
+  const ak = await env.CVKV.get("acctof:" + cid); const a = ak ? await readAcct(env, ak) : null;
+  return !!(a && a.email && adminHashes(env).all.includes(await emailHash(a.email)));
+}
+async function aiLimitsFor(env, cfg, cid) {
+  const o = cfg.users[cid] || {}, owner = await aiIsOwner(env, cid);
+  const unl = owner || o.mode === "unl", off = !owner && o.mode === "off", cus = o.mode === "custom";
+  return { owner, mode: owner ? "unl" : o.mode || "std", unl, off, max: cus && o.max ? o.max : cfg.max, words: unl ? AI_UNL_WORDS : cus && o.words ? o.words : cfg.words };
+}
+async function aiUsage(env, cid) { try { return JSON.parse((await env.CVKV.get("aiq:" + cid)) || "null") || { n: 0, reset: 0 }; } catch (e) { return { n: 0, reset: 0 }; } }
+const intIn = (v, lo, hi) => { v = Math.round(+v); return Number.isFinite(v) && v >= lo && v <= hi ? v : null; };
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 
 async function deleteAccount(env, uid, c) {
@@ -193,7 +209,8 @@ async function deleteAccount(env, uid, c) {
   if (c && c.cvUid) { await env.CVKV.delete(await uidIndex(env, c.cvUid)); await env.CVKV.delete("uid:" + String(c.cvUid).toLowerCase()); }
   const ak = await env.CVKV.get("acctof:" + uid);
   if (ak) { try { const raw = JSON.parse(await env.CVKV.get(ak) || "null"); if (raw && raw.g) await env.CVKV.delete("gsub:" + raw.g); } catch (e) {} await env.CVKV.delete(ak); }
-  for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:"]) await env.CVKV.delete(k + uid);
+  for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:", "aiq:"]) await env.CVKV.delete(k + uid);
+  try { const c2 = JSON.parse((await env.CVKV.get("aicfg")) || "null"); if (c2 && c2.users && c2.users[uid]) { delete c2.users[uid]; await env.CVKV.put("aicfg", JSON.stringify(c2)); } } catch (e) {}
 }
 const admHandle = (id) => sha256("adm-handle|" + id).then((h) => h.slice(0, 20));
 
@@ -357,38 +374,35 @@ export default {
 
       // ---------- statistiche d'uso inviate dall'app (al massimo ogni 30 min) ----------
       // ---------- assistente AI con limiti d'uso ----------
-      // La chat passa da qui: ogni utente ha AI_MAX messaggi ogni 5 ore, al massimo
-      // AI_WORDS parole per messaggio, e tutta l'app al massimo AI_DAY_ALL messaggi al
-      // giorno. Così la quota gratuita di Workers AI resta sempre libera per i commenti
-      // automatici sui voti (che chiamano l'assistente direttamente e sono in cache).
-      if (path === "/ai/quota" && req.method === "GET") {
+      // La chat passa da qui. Limiti modificabili dal pannello admin (chiave KV "aicfg"):
+      // messaggi per finestra di ore, parole per messaggio, tetto giornaliero per tutta
+      // l'app, e per ogni utente: standard, illimitato, personalizzato o bloccato.
+      // Gli admin (hash email in ADMIN_HASHES) non hanno limiti. I commenti automatici sui
+      // voti chiamano l'assistente direttamente e restano sempre disponibili.
+      if ((path === "/ai/quota" && req.method === "GET") || (path === "/ai/chat" && req.method === "POST")) {
         if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
-        let q = null; try { q = JSON.parse((await env.CVKV.get("aiq:" + auth)) || "null"); } catch (e) {}
-        const now = Date.now(); if (!q || q.reset < now) q = { n: 0, reset: 0 };
-        return J({ left: Math.max(0, AI_MAX - q.n), reset: q.reset, max: AI_MAX, words: AI_WORDS, hours: AI_WIN_H });
-      }
-      if (path === "/ai/chat" && req.method === "POST") {
-        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        const cfg = await aiCfg(env), lim = await aiLimitsFor(env, cfg, auth), now = Date.now();
+        const q = await aiUsage(env, auth); const win = q.reset > now ? q.n : 0, reset = q.reset > now ? q.reset : 0;
+        const info = { max: lim.max, words: lim.words, hours: cfg.winH, unl: lim.unl, off: lim.off, left: lim.unl ? null : Math.max(0, lim.max - win), reset };
+        if (path === "/ai/quota") return J(info);
+        if (lim.off) return J({ ...info, error: "off" }, 403);
         if (!env.ASSIST) return J({ error: "ai_unavailable" }, 503);
         const p = await readJson(40000);
         const message = String(p.message || "").trim();
         if (!message) return J({ error: "empty" }, 400);
-        if (message.split(/\s+/).length > AI_WORDS || message.length > AI_WORDS * 12) return J({ error: "too_long", words: AI_WORDS }, 400);
-        const now = Date.now();
-        let q = null; try { q = JSON.parse((await env.CVKV.get("aiq:" + auth)) || "null"); } catch (e) {}
-        if (!q || q.reset < now) q = { n: 0, reset: now + AI_WIN_H * 3600e3 };
-        if (q.n >= AI_MAX) return J({ error: "quota", left: 0, reset: q.reset, max: AI_MAX }, 429);
-        const dk = "aiday:" + dayOf(now);
-        const day = +(await env.CVKV.get(dk)) || 0;
-        if (day >= AI_DAY_ALL) return J({ error: "busy", left: AI_MAX - q.n, reset: q.reset }, 429);
+        if (message.split(/\s+/).length > lim.words || message.length > lim.words * 12) return J({ ...info, error: "too_long" }, 400);
+        if (!lim.unl && win >= lim.max) return J({ ...info, error: "quota", left: 0 }, 429);
+        const dk = "aiday:" + dayOf(now), day = +(await env.CVKV.get(dk)) || 0;
+        if (!lim.unl && day >= cfg.dayAll) return J({ ...info, error: "busy" }, 429);
         const history = (Array.isArray(p.history) ? p.history : []).slice(-AI_HIST).map((m) => ({ role: m && m.role === "user" ? "user" : "assistant", content: clip(m && m.content, 1200) }));
         const r = await env.ASSIST.fetch("https://assistant/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, context: clip(p.context, 4000), history }) });
         const j = await r.json().catch(() => ({}));
-        if (!j || !j.reply) return J({ error: (j && j.error) || "ai_failed", left: AI_MAX - q.n, reset: q.reset }, 502);
-        q.n++;
-        await env.CVKV.put("aiq:" + auth, JSON.stringify(q), { expirationTtl: AI_WIN_H * 3600 + 60 });
-        await env.CVKV.put(dk, String(day + 1), { expirationTtl: 2 * 86400 });
-        return J({ reply: j.reply, left: AI_MAX - q.n, reset: q.reset, max: AI_MAX });
+        if (!j || !j.reply) return J({ ...info, error: (j && j.error) || "ai_failed" }, 502);
+        if (q.reset <= now) { q.n = 0; q.reset = now + cfg.winH * 3600e3; }
+        q.n++; q.tot = (q.tot || 0) + 1; q.last = now; q.days = q.days || {}; const d = dayOf(now); q.days[d] = (q.days[d] || 0) + 1; q.days = trimDays(q.days);
+        await env.CVKV.put("aiq:" + auth, JSON.stringify(q));
+        await env.CVKV.put(dk, String(day + 1), { expirationTtl: 3 * 86400 });
+        return J({ ...info, reply: j.reply, left: lim.unl ? null : Math.max(0, lim.max - q.n), reset: q.reset });
       }
 
       if (path === "/account/ping" && req.method === "POST") {
@@ -567,7 +581,7 @@ export default {
       if (path === "/admin" && req.method === "GET") {
         if (!(isHub || (await admSession()))) return J({ error: "unauthorized" }, 401);
         const lastUpd = async (k) => { try { const d = JSON.parse((await getSealed(env, k)) || "null"); return (d && d.updated) || null; } catch (e) { return null; } };
-        const users = [];
+        const users = [], aicfg = await aiCfg(env);
         const ownerUpd = await lastUpd("cv-data");
         if (ownerUpd) users.push({ id: "owner", cvUid: "Account principale (vecchio)", created: null, seen: null, updated: ownerUpd });
         const cnt = async (k, f) => { try { const d = JSON.parse((await getSealed(env, k)) || "null"); return d ? f(d) : null; } catch (e) { return null; } };
@@ -588,11 +602,24 @@ export default {
             logins: st.logins || 0, lastLogin: st.lastLogin || null, methods: st.methods || {}, days: st.days || {}, devs: (st.devs || []).map(({ k, ...d }) => d),
             views: st.views || {}, ver: st.ver || "", country: st.country || "", lang: st.lang || "", theme: st.theme || "",
             avatar: ud && ud.av ? ud.av : null,
+            ai: await (async () => { const L = await aiLimitsFor(env, aicfg, cid), q = await aiUsage(env, cid), live = q.reset > Date.now(); const o = aicfg.users[cid] || {};
+              return { mode: L.mode, owner: L.owner, max: o.max || null, words: o.words || null, n: live ? q.n : 0, reset: live ? q.reset : 0, tot: q.tot || 0, last: q.last || null, days: q.days || {} }; })(),
             data: { ...(cv || {}), ...(ud ? { agenda: ud.agenda, hw: ud.hw, stars: ud.stars } : {}), chats: st.chats || 0 },
           });
         });
         await eachKey(env, "uid:", (k) => env.CVKV.delete(k)); // vecchi indici in chiaro
-        return J({ users, at: Date.now() });
+        const { users: _u, ...aiSet } = aicfg;
+        return J({ users, at: Date.now(), ai: { ...aiSet, today: +(await env.CVKV.get("aiday:" + dayOf(Date.now()))) || 0 } });
+      }
+
+      if (path === "/admin/ai" && req.method === "POST") { // limiti AI generali
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(1000), c = await aiCfg(env);
+        const max = intIn(p.max, 1, 500), winH = intIn(p.winH, 1, 168), words = intIn(p.words, 10, 1500), dayAll = intIn(p.dayAll, 1, 100000);
+        if (!max || !winH || !words || !dayAll) return J({ error: "bad_values" }, 400);
+        Object.assign(c, { max, winH, words, dayAll });
+        await env.CVKV.put("aicfg", JSON.stringify(c));
+        return J({ ok: true });
       }
 
       if (path === "/admin/user" && req.method === "POST") {
@@ -603,6 +630,15 @@ export default {
         await eachKey(env, "creds:", async (k) => { const cid = k.slice(6); if ((await admHandle(cid)) === h) { found = cid; return false; } });
         if (!found) return J({ error: "not_found" }, 404);
         if (act === "delete") { await deleteAccount(env, found); return J({ ok: true }); }
+        if (act === "ai") { // limiti AI del singolo utente
+          const c = await aiCfg(env), mode = String(p.mode || "std");
+          if (!["std", "unl", "custom", "off"].includes(mode)) return J({ error: "bad_mode" }, 400);
+          if (mode === "std") delete c.users[found];
+          else { const max = intIn(p.max, 1, 500), words = intIn(p.words, 10, 1500); if (mode === "custom" && !max && !words) return J({ error: "bad_values" }, 400); c.users[found] = { mode, ...(mode === "custom" ? { max, words } : {}) }; }
+          await env.CVKV.put("aicfg", JSON.stringify(c));
+          return J({ ok: true });
+        }
+        if (act === "aireset") { await env.CVKV.put("aiq:" + found, JSON.stringify({ ...(await aiUsage(env, found)), n: 0, reset: 0 })); return J({ ok: true }); }
         if (act === "resync") { await env.CVKV.delete("rl:sync:" + found); return J({ ok: true }); }
         if (act === "temppw") { // password temporanea: l'utente la cambia al primo accesso
           const ak = await env.CVKV.get("acctof:" + found);

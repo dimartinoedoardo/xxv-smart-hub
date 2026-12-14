@@ -1,7 +1,17 @@
 {
- "current": "0.8.17",
+ "current": "0.8.18",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.8.18",
+   "d": "2026-12-14",
+   "t": "Limiti AI dal pannello admin",
+   "items": [
+    "Gli account admin usano la chat senza limiti",
+    "Nuova sezione AI nel pannello admin: utilizzo per utente, grafico dei messaggi e limiti standard modificabili",
+    "Per ogni utente: limiti standard, illimitati, personalizzati o chat bloccata, e ricarica immediata dei messaggi"
+   ]
+  },
   {
    "v": "0.8.17",
    "d": "2026-12-14",
