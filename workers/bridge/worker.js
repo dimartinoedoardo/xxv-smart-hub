@@ -562,7 +562,7 @@ export default {
           return gUntil ? J({ error: "rate_limited", until: gUntil }, 429) : J({ error: "bad_login" }, 401);
         }
         const tok = b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[+/=]/g, "");
-        await env.CVKV.put("admsess:" + (await sha256(tok)), String(Date.now()), { expirationTtl: 43200 });
+        await env.CVKV.put("admsess:" + (await sha256(tok)), String(Date.now()), { expirationTtl: 14 * 86400 }); // 14 giorni
         return J({ token: tok });
       }
 
@@ -573,7 +573,7 @@ export default {
         const idToken = String(p.idToken || "");
         if (!(await verifyGoogle(env, idToken, String(p.nonce || ""))) || !(await tokenOnce(env, idToken))) return J({ error: "google_failed" }, 401);
         const tok = b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[+/=]/g, "");
-        await env.CVKV.put("admsess:" + (await sha256(tok)), String(Date.now()), { expirationTtl: 43200 });
+        await env.CVKV.put("admsess:" + (await sha256(tok)), String(Date.now()), { expirationTtl: 14 * 86400 }); // 14 giorni
         return J({ token: tok });
       }
 
