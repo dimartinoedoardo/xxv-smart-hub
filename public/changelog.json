@@ -1,7 +1,16 @@
 {
- "current": "0.9.11",
+ "current": "0.9.12",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.12",
+   "d": "2026-12-14",
+   "t": "Feste a tema",
+   "items": [
+    "Ogni festività ha la sua icona animata: cappello di Babbo Natale, calza della Befana, maschera di Carnevale, uovo di Pasqua, tricolore, campana del Patrono, foglia d'autunno, sole",
+    "L'avviso delle vacanze in Oggi si veste a tema: neve e lucine a Natale, coriandoli a Carnevale, foglie in autunno, scintille nelle altre feste"
+   ]
+  },
   {
    "v": "0.9.11",
    "d": "2026-12-14",
