@@ -78,12 +78,33 @@ def unpack(r):
     return bits.reshape(r["h"], r["w"]).astype(bool)
 
 
+def _dil(x):
+    y = x.copy()
+    y[1:, :] |= x[:-1, :]; y[:-1, :] |= x[1:, :]; y[:, 1:] |= x[:, :-1]; y[:, :-1] |= x[:, 1:]
+    return y
+
+
 def iou(a, b):
-    h, w = max(a.shape[0], b.shape[0]), max(a.shape[1], b.shape[1])
-    A = np.zeros((h, w), bool); B = np.zeros((h, w), bool)
-    A[: a.shape[0], : a.shape[1]] = a; B[: b.shape[0], : b.shape[1]] = b
-    u = (A | B).sum()
-    return (A & B).sum() / u if u else 0
+    """Somiglianza tra due forme di testo, tollerante a spostamenti di 1 pixel e
+    all'antialiasing: ogni tratto di una deve cadere vicino a un tratto dell'altra."""
+    h, w = max(a.shape[0], b.shape[0]) + 2, max(a.shape[1], b.shape[1]) + 2
+    A = np.zeros((h, w), bool)
+    A[1:1 + a.shape[0], 1:1 + a.shape[1]] = a
+    dA, na, best = _dil(A), A.sum(), 0.0
+    for dy in (0, 1, 2):
+        for dx in (0, 1, 2):
+            if dy + b.shape[0] > h or dx + b.shape[1] > w:
+                continue
+            B = np.zeros((h, w), bool)
+            B[dy:dy + b.shape[0], dx:dx + b.shape[1]] = b
+            nb = B.sum()
+            if not na or not nb:
+                continue
+            p = (A & _dil(B)).sum() / na
+            r = (B & dA).sum() / nb
+            if p + r:
+                best = max(best, 2 * p * r / (p + r))
+    return best
 
 
 LINE_H = []  # altezze delle righe viste (diagnostica)
@@ -143,7 +164,7 @@ def match_line(m, shapes, skip=None):
         return None, 0, []
     second = ranked[1][1] if len(ranked) > 1 else 0
     top = ranked[0][1]
-    ok = (top >= 0.9 and top - second >= 0.03) or (top >= 0.75 and top - second >= 0.05)
+    ok = (top >= 0.95 and top - second >= 0.02) or (top >= 0.85 and top - second >= 0.05)
     return (ranked[0][0] if ok else None), ranked[0][1], [(k, round(v, 2)) for k, v in ranked[:2]]
 
 
