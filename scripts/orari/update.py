@@ -85,25 +85,20 @@ def _dil(x):
 
 
 def iou(a, b):
-    """Somiglianza tra due forme di testo, tollerante a spostamenti di 1 pixel e
-    all'antialiasing: ogni tratto di una deve cadere vicino a un tratto dell'altra."""
+    """Somiglianza tra due forme di testo (intersezione/unione), provando spostamenti di 1 pixel."""
     h, w = max(a.shape[0], b.shape[0]) + 2, max(a.shape[1], b.shape[1]) + 2
     A = np.zeros((h, w), bool)
     A[1:1 + a.shape[0], 1:1 + a.shape[1]] = a
-    dA, na, best = _dil(A), A.sum(), 0.0
+    best = 0.0
     for dy in (0, 1, 2):
         for dx in (0, 1, 2):
             if dy + b.shape[0] > h or dx + b.shape[1] > w:
                 continue
             B = np.zeros((h, w), bool)
             B[dy:dy + b.shape[0], dx:dx + b.shape[1]] = b
-            nb = B.sum()
-            if not na or not nb:
-                continue
-            p = (A & _dil(B)).sum() / na
-            r = (B & dA).sum() / nb
-            if p + r:
-                best = max(best, 2 * p * r / (p + r))
+            u = (A | B).sum()
+            if u:
+                best = max(best, (A & B).sum() / u)
     return best
 
 
@@ -164,7 +159,7 @@ def match_line(m, shapes, skip=None):
         return None, 0, []
     second = ranked[1][1] if len(ranked) > 1 else 0
     top = ranked[0][1]
-    ok = (top >= 0.95 and top - second >= 0.02) or (top >= 0.85 and top - second >= 0.05)
+    ok = (top >= 0.9 and top - second >= 0.03) or (top >= 0.75 and top - second >= 0.05)
     return (ranked[0][0] if ok else None), ranked[0][1], [(k, round(v, 2)) for k, v in ranked[:2]]
 
 
