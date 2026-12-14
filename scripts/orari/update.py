@@ -221,4 +221,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit as e:
+        json.dump({"fatal": str(e)}, open(REPORT, "w"), ensure_ascii=False)
+        print("ERRORE:", e)
+    except Exception as e:  # errore generale: nessun orario toccato, ma resta traccia
+        import traceback
+        json.dump({"fatal": repr(e), "trace": traceback.format_exc()[-1500:]}, open(REPORT, "w"), ensure_ascii=False)
+        print("ERRORE:", repr(e))
