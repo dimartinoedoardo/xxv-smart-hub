@@ -742,6 +742,13 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .secout div{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--chip)}
 .secout span{font-size:12px;color:var(--mute);font-weight:600}
 .secout b{font-size:16px;word-break:break-all;user-select:all;-webkit-user-select:all}
+/* L'app si comporta come un'app: tenendo premuto su titoli, pulsanti e schede non si
+   seleziona né si copia niente. Restano copiabili solo i testi che ha senso copiare:
+   campi di scrittura, testo originale di avvisi ed eventi, messaggi della chat, appunti,
+   argomenti delle lezioni, note, codici mostrati nelle impostazioni. */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg *,.nt p,.seltxt,.secout b,.sel,.sel *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.secout b{-webkit-user-select:all;user-select:all}
 .top .brand img,.top .brand b,.navbrand{cursor:pointer;-webkit-user-select:none;user-select:none}
 .top .brand img:active,.top .brand b:active,.navbrand:active{opacity:.6}
 
@@ -1542,7 +1549,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.17</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.18</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1550,7 +1557,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.17</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.18</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3135,7 +3142,7 @@ function renderRegNote(){
   const list=(CV.notes||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
   box.innerHTML=!CV.updated?emptyState("sync","Note in arrivo","Compariranno qui dopo la prima sincronizzazione con ClasseViva."):
     !list.length?emptyState("shield","Nessuna nota disciplinare","Registro pulito: nessuna nota a tuo nome. Continua così.",{good:1}):
-    `<div class="up" style="margin-top:14px">${list.map(n=>`<div class="ev"><i class="dot" style="background:var(--red)"></i><div><strong>${esc(n.k||"Nota")}</strong><span>${esc(n.n||"")}${n.author?" · "+esc(n.author):""}</span></div><div class="when">${fmt(n.d)}</div></div>`).join("")}</div>`;
+    `<div class="up" style="margin-top:14px">${list.map(n=>`<div class="ev"><i class="dot" style="background:var(--red)"></i><div><strong>${esc(n.k||"Nota")}</strong><span class="seltxt">${esc(n.n||"")}${n.author?" · "+esc(n.author):""}</span></div><div class="when">${fmt(n.d)}</div></div>`).join("")}</div>`;
 }
 function renderReg(){
   if(regTab==="ass")renderRegAss();
@@ -3516,7 +3523,7 @@ function lezRow(l,showSubj){
   const ore=l.n>1?`${Math.min(l.h,l.hEnd)}ª–${Math.max(l.h,l.hEnd)}ª ora`:(l.h?`${l.h}ª ora`:"");
   const arg=l.a?esc(l.a):`<em class="lezna">Argomento non indicato</em>`;
   const sub=[showSubj?esc(l.m):"",l.t&&!/^lezione$/i.test(l.t)?esc(l.t):"",ore].filter(Boolean).join(" · ");
-  return `<div class="ev lez">${showSubj?subjIcon(l.m,"sicon sm"):`<i class="dot" style="background:${C[l.m]||C[SHARED_SLOT[l.m]]||"var(--mute)"}"></i>`}<div><strong>${arg}</strong><span>${sub}</span></div><div class="when">${fmt(l.d).replace(/^\S+ /,"")}</div></div>`;
+  return `<div class="ev lez">${showSubj?subjIcon(l.m,"sicon sm"):`<i class="dot" style="background:${C[l.m]||C[SHARED_SLOT[l.m]]||"var(--mute)"}"></i>`}<div><strong class="seltxt">${arg}</strong><span>${sub}</span></div><div class="when">${fmt(l.d).replace(/^\S+ /,"")}</div></div>`;
 }
 function renderRegLez(){
   const box=$("reg-lez");if(!box)return;
@@ -3667,7 +3674,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.17";
+var APP_VER="0.9.18";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();

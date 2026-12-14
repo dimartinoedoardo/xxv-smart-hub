@@ -1,7 +1,16 @@
 {
- "current": "0.9.17",
+ "current": "0.9.18",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.18",
+   "d": "2026-12-14",
+   "t": "Più simile a un'app",
+   "items": [
+    "Tenendo premuto su titoli, pulsanti e schede non si seleziona più il testo",
+    "Restano copiabili i testi utili: testo originale di avvisi ed eventi, messaggi della chat, appunti, argomenti delle lezioni e note"
+   ]
+  },
   {
    "v": "0.9.17",
    "d": "2026-12-14",
