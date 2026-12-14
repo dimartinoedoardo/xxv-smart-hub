@@ -1,7 +1,15 @@
 {
- "current": "0.9.21",
+ "current": "0.9.22",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.22",
+   "d": "2026-12-14",
+   "t": "Barra delle schede più bassa",
+   "items": [
+    "Su telefono la barra delle schede è più bassa e un po' più sottile, con proporzioni come le barre native di iPhone"
+   ]
+  },
   {
    "v": "0.9.21",
    "d": "2026-12-14",
