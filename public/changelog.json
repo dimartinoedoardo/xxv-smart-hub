@@ -1,7 +1,17 @@
 {
- "current": "0.8.16",
+ "current": "0.8.17",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.8.17",
+   "d": "2026-12-14",
+   "t": "Limiti della chat AI",
+   "items": [
+    "Chat: 15 messaggi ogni 5 ore per utente e al massimo 120 parole per messaggio",
+    "Sotto la chat si vedono i messaggi rimasti e quando si ricaricano",
+    "Tetto giornaliero per tutta l'app, così i commenti automatici sui voti restano sempre disponibili"
+   ]
+  },
   {
    "v": "0.8.16",
    "d": "2026-12-14",

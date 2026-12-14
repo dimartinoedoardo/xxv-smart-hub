@@ -184,6 +184,8 @@ async function noteLogin(env, id, method, req) {
   const cf = req.cf || {}; if (cf.country) s.country = cf.country;
   await putSealed(env, "st:" + id, JSON.stringify(s));
 }
+// Limiti dell'assistente AI (vedi /ai/chat).
+const AI_MAX = 15, AI_WIN_H = 5, AI_WORDS = 120, AI_DAY_ALL = 200, AI_HIST = 10;
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 
 async function deleteAccount(env, uid, c) {
@@ -354,6 +356,41 @@ export default {
       }
 
       // ---------- statistiche d'uso inviate dall'app (al massimo ogni 30 min) ----------
+      // ---------- assistente AI con limiti d'uso ----------
+      // La chat passa da qui: ogni utente ha AI_MAX messaggi ogni 5 ore, al massimo
+      // AI_WORDS parole per messaggio, e tutta l'app al massimo AI_DAY_ALL messaggi al
+      // giorno. Così la quota gratuita di Workers AI resta sempre libera per i commenti
+      // automatici sui voti (che chiamano l'assistente direttamente e sono in cache).
+      if (path === "/ai/quota" && req.method === "GET") {
+        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        let q = null; try { q = JSON.parse((await env.CVKV.get("aiq:" + auth)) || "null"); } catch (e) {}
+        const now = Date.now(); if (!q || q.reset < now) q = { n: 0, reset: 0 };
+        return J({ left: Math.max(0, AI_MAX - q.n), reset: q.reset, max: AI_MAX, words: AI_WORDS, hours: AI_WIN_H });
+      }
+      if (path === "/ai/chat" && req.method === "POST") {
+        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        if (!env.ASSIST) return J({ error: "ai_unavailable" }, 503);
+        const p = await readJson(40000);
+        const message = String(p.message || "").trim();
+        if (!message) return J({ error: "empty" }, 400);
+        if (message.split(/\s+/).length > AI_WORDS || message.length > AI_WORDS * 12) return J({ error: "too_long", words: AI_WORDS }, 400);
+        const now = Date.now();
+        let q = null; try { q = JSON.parse((await env.CVKV.get("aiq:" + auth)) || "null"); } catch (e) {}
+        if (!q || q.reset < now) q = { n: 0, reset: now + AI_WIN_H * 3600e3 };
+        if (q.n >= AI_MAX) return J({ error: "quota", left: 0, reset: q.reset, max: AI_MAX }, 429);
+        const dk = "aiday:" + dayOf(now);
+        const day = +(await env.CVKV.get(dk)) || 0;
+        if (day >= AI_DAY_ALL) return J({ error: "busy", left: AI_MAX - q.n, reset: q.reset }, 429);
+        const history = (Array.isArray(p.history) ? p.history : []).slice(-AI_HIST).map((m) => ({ role: m && m.role === "user" ? "user" : "assistant", content: clip(m && m.content, 1200) }));
+        const r = await env.ASSIST.fetch("https://assistant/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ message, context: clip(p.context, 4000), history }) });
+        const j = await r.json().catch(() => ({}));
+        if (!j || !j.reply) return J({ error: (j && j.error) || "ai_failed", left: AI_MAX - q.n, reset: q.reset }, 502);
+        q.n++;
+        await env.CVKV.put("aiq:" + auth, JSON.stringify(q), { expirationTtl: AI_WIN_H * 3600 + 60 });
+        await env.CVKV.put(dk, String(day + 1), { expirationTtl: 2 * 86400 });
+        return J({ reply: j.reply, left: AI_MAX - q.n, reset: q.reset, max: AI_MAX });
+      }
+
       if (path === "/account/ping" && req.method === "POST") {
         if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
         const p = await readJson(4000);

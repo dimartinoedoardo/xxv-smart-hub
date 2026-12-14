@@ -12,6 +12,11 @@ keep_vars = true
 binding = "CVKV"
 id = "b001bc09433b4ef98bd194e8d7aab0bb"
 
+# Chat AI: il ponte inoltra i messaggi all'assistente (con i limiti d'uso).
+[[services]]
+binding = "ASSIST"
+service = "smarthub-assistant"
+
 [observability]
 enabled = true
 head_sampling_rate = 1
