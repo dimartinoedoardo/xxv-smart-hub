@@ -368,7 +368,7 @@ def main():
     if not DRYRUN:
         json.dump(state, open(STATE, "w"), indent=0, sort_keys=True)
         prev = json.load(open(STATUS)) if os.path.exists(STATUS) else {}
-        json.dump({"checked": now, "lastChange": now if changed else prev.get("lastChange"), "changed": changed or prev.get("changedLast", []),
+        json.dump({"checked": now, "lastChange": now if changed else prev.get("lastChange"), "changed": changed or prev.get("changed", []),
                    "failed": failed, "classes": len(classes)}, open(STATUS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump({"at": now, "force": FORCE, "dryrun": DRYRUN, "changed": changed, "failed": failed, "classes": report},
               open(REPORT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
