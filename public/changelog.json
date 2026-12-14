@@ -1,7 +1,15 @@
 {
- "current": "0.9.5",
+ "current": "0.9.6",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.6",
+   "d": "2026-12-14",
+   "t": "Media più semplice",
+   "items": [
+    "Nei Voti resta solo la media reale: la media in pagella si vede nella sezione Pagella"
+   ]
+  },
   {
    "v": "0.9.5",
    "d": "2026-12-14",
