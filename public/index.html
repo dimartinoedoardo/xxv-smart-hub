@@ -241,24 +241,33 @@ nav button[aria-current=true]{color:var(--ink)}
 .classrow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .classleg{margin:6px 0 0;font-size:12px}
 .classdlg .btns{grid-template-columns:1fr 1fr}.classdlg .btns .go{min-height:48px;font-size:16px}.classdlg .go:disabled{opacity:.35;cursor:default}
-.aiorb{position:relative;display:inline-grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;overflow:hidden;isolation:isolate;
-  background:radial-gradient(circle at 30% 25%,#c4b5fd,#7c3aed 55%,#4c1d95);box-shadow:0 2px 10px -2px rgba(124,58,237,.55),inset 0 1px 1px rgba(255,255,255,.45)}
-.aiorb i{position:absolute;inset:-30%;z-index:-1;border-radius:50%;filter:blur(3px);
-  background:conic-gradient(from 0deg,#7c3aed,#38bdf8,#a78bfa,#22d3ee,#6366f1,#7c3aed);animation:orbspin 6s linear infinite;opacity:.95}
-.aiorb svg{width:56%;height:56%;fill:#fff;filter:drop-shadow(0 1px 2px rgba(49,10,101,.4));animation:orbstar 3.2s ease-in-out infinite;transform-origin:50% 50%}
-.aiorb.sm{width:26px;height:26px;margin-top:1px}
-.aiorb.lg{width:72px;height:72px;box-shadow:0 14px 38px -10px rgba(99,102,241,.65),0 0 0 6px color-mix(in srgb,#8b5cf6 10%,transparent),inset 0 2px 3px rgba(255,255,255,.5)}
-.aiorb.lg i{filter:blur(6px)}
-.msg.bot.wait .aiorb i{animation-duration:1.4s}
-@keyframes orbspin{to{transform:rotate(360deg)}}
-@keyframes orbstar{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.86) rotate(12deg)}}
-@media (prefers-reduced-motion:reduce){.aiorb i,.aiorb svg{animation:none}}
+/* Arco, la mascotte dell'assistente: un arco in mattone (come i portici di Portogruaro e il logo di XXV Hub)
+   con la faccia nella finestra e una scintilla in cima. Sfondo trasparente. */
+.aimas{display:inline-block;flex-shrink:0;width:30px;height:30px;overflow:visible}
+.aimas svg{width:100%;height:100%;overflow:visible;display:block}
+.aimas.ar-sm{width:34px;height:34px;margin-top:-4px}
+.aimas.ar-lg{width:104px;height:104px}
+.aimas .ar-b{transform-box:fill-box;transform-origin:50% 100%;animation:arBob 3.6s cubic-bezier(.45,0,.55,1) infinite}
+.aimas .ar-e{transform-box:fill-box;transform-origin:50% 50%;animation:arBlink 5.2s infinite}
+.aimas .ar-s{transform-box:fill-box;transform-origin:50% 50%;animation:arSpark 2.8s ease-in-out infinite}
+.aimas .ar-p{transform-box:fill-box;transform-origin:50% 50%;animation:arLook 7s ease-in-out infinite}
+.msg.bot.wait .aimas .ar-b{animation:arHop .9s cubic-bezier(.3,0,.4,1) infinite}
+.msg.bot.wait .aimas .ar-s{animation:arSpin 1.2s linear infinite}
+.msg.bot.wait .aimas .ar-p{animation:arThink 1.8s ease-in-out infinite}
+@keyframes arBob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.2px) scaleY(1.015)}}
+@keyframes arHop{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(0) scale(1.04,.95)}60%{transform:translateY(-3px) scale(.97,1.04)}}
+@keyframes arBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes arSpark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.78) rotate(20deg)}}
+@keyframes arSpin{to{transform:rotate(360deg)}}
+@keyframes arLook{0%,40%,100%{transform:translateX(0)}48%,60%{transform:translateX(1.3px)}68%,80%{transform:translateX(-1.3px)}}
+@keyframes arThink{0%,100%{transform:translate(1.2px,-1.2px)}50%{transform:translate(-1.2px,-1.2px)}}
+@media (prefers-reduced-motion:reduce){.aimas *{animation:none!important}}
 .chatEmpty{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 0 4px}
 .chatEmpty h2{margin:14px 0 0;font-size:22px;font-weight:800;letter-spacing:-.02em}
 .chatEmpty .lbl{margin:0 0 12px;max-width:340px}
 .sugg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px}
 .sugg button{display:flex;align-items:flex-start;gap:8px;text-align:left;padding:12px 13px;border-radius:18px;border:1px solid var(--line);background:var(--card,var(--bg));color:var(--ink);font:600 13.5px/1.3 inherit;cursor:pointer;min-height:58px;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
-.sugg button svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:#7c3aed}
+.sugg button svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:#d9623b}
 .sugg button:active{transform:scale(.97)}
 @media (hover:hover){.sugg button:hover{background:var(--chip)}}
 .msg.bot .bubble{padding-top:3px;white-space:pre-wrap;flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
@@ -1319,7 +1328,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
   <section class="view" id="v-chat">
     <div class="chatHead">
-      <div><h1>Assistente</h1><p class="lbl">Il tuo assistente di studio. Conosce voti e agenda e risponde a qualsiasi domanda.</p></div>
+      <div><h1>Assistente</h1><p class="lbl">Arco, il tuo assistente di studio. Conosce orario, voti, agenda e calendario.</p></div>
       <div class="chatpill lg">
         <button class="pillbtn" type="button" id="cHist" aria-label="Chat recenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
         <i class="pillsep" aria-hidden="true"></i>
@@ -1432,7 +1441,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.7</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.8</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1440,7 +1449,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.7</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.8</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -2422,14 +2431,15 @@ function chatSuggest(){
   return suggCache=[...new Set(pool)].slice(0,4);
 }
 // Logo dell'assistente: sfera viola/azzurra con riflessi che ruotano e una stellina che "respira".
-const AI_ORB=(cls="")=>`<span class="aiorb ${cls}" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M12 3.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5Z"/><circle cx="18.2" cy="17.6" r="1.5"/></svg></span>`;
-const BOT_AV=AI_ORB("sm");
+// Arco: la mascotte dell'assistente (SVG, sfondo trasparente).
+const AI_ORB=(cls="")=>`<span class="aimas ${cls}" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="61" rx="15" ry="2.4" fill="currentColor" opacity=".10"/><g class="ar-b"><path d="M13 57V31a19 19 0 0 1 38 0v26a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#d9623b"/><path d="M13 49h38v8a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#b84a28"/><path d="M17 33a15 15 0 0 1 9-13.7" fill="none" stroke="#f08a5f" stroke-width="2.6" stroke-linecap="round"/><path d="M21 50V33.5a11 11 0 0 1 22 0V50Z" fill="#fff3e3"/><g class="ar-p"><g class="ar-e"><ellipse cx="27.6" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><ellipse cx="36.4" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><circle cx="28.3" cy="36.8" r=".8" fill="#fff"/><circle cx="37.1" cy="36.8" r=".8" fill="#fff"/></g><circle cx="24.6" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><circle cx="39.4" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><path d="M29.6 43.6q2.4 2.3 4.8 0" fill="none" stroke="#2a1a12" stroke-width="1.5" stroke-linecap="round"/></g><path d="M32 12v-3.2" stroke="#b84a28" stroke-width="2" stroke-linecap="round"/><path class="ar-s" d="M32 0.5c.5 2.6 1.6 3.7 4.2 4.2-2.6.5-3.7 1.6-4.2 4.2-.5-2.6-1.6-3.7-4.2-4.2 2.6-.5 3.7-1.6 4.2-4.2Z" fill="#f2b33d"/></g></svg></span>`;
+const BOT_AV=AI_ORB("ar-sm");
 function renderChat(){
   renderChatHistList();renderAiq();
   const box=$("chatlog");if(!box)return;
   if(!CHAT.length){
     const nm=(dispName()||"").split(" ")[0],SI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c.4 3.2 2.3 5.1 5.5 5.5-3.2.4-5.1 2.3-5.5 5.5-.4-3.2-2.3-5.1-5.5-5.5 3.2-.4 5.1-2.3 5.5-5.5Z"/></svg>`;
-    box.innerHTML=`<div class="chatEmpty">${AI_ORB("lg")}<h2>${nm?`Ciao ${esc(nm)}, come posso aiutarti?`:"Come posso aiutarti?"}</h2><p class="lbl">Conosco i tuoi voti e la tua agenda. Prova con una di queste:</p><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}">${SI}<span>${esc(q)}</span></button>`).join("")}</div></div>`;
+    box.innerHTML=`<div class="chatEmpty">${AI_ORB("ar-lg")}<h2>${nm?`Ciao ${esc(nm)}, sono Arco`:"Ciao, sono Arco"}</h2><p class="lbl">L'assistente di XXV Hub: conosco il tuo orario, i voti, l'agenda e il calendario. Prova con una di queste:</p><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}">${SI}<span>${esc(q)}</span></button>`).join("")}</div></div>`;
     return;
   }
   box.innerHTML=CHAT.map((m,i)=>m.role==="user"
@@ -3498,7 +3508,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.7";
+var APP_VER="0.9.8";
 function pvBump(k){if(!consentFor("pv")||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){

@@ -1,7 +1,17 @@
 {
- "current": "0.9.7",
+ "current": "0.9.8",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.8",
+   "d": "2026-12-14",
+   "t": "Arriva Arco",
+   "items": [
+    "L'assistente ha una mascotte tutta sua: Arco, un arco color mattone come i portici di Portogruaro",
+    "Arco sbatte le palpebre, si guarda intorno e saltella mentre pensa alla risposta",
+    "Chat ridisegnata con i nuovi colori"
+   ]
+  },
   {
    "v": "0.9.7",
    "d": "2026-12-14",
