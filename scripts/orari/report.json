@@ -1,181 +1,138 @@
 {
- "at": "2026-12-14T21:11Z",
- "force": true,
- "dryrun": true,
+ "at": "2026-12-14T21:13Z",
+ "force": false,
+ "dryrun": false,
  "changed": [],
  "failed": [],
  "classes": {
   "1ac": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.34 [('Storia della musica', np.float64(0.34)), ('Matematica', np.float64(0.31))])"
+   "same": true
   },
   "1Am": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Arte (0.63 [('Milan', np.float64(0.63)), ('Mori', np.float64(0.61))])"
+   "same": true
   },
   "1As": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.32 [('Matematica/Fisica', np.float64(0.32)), ('Latino', np.float64(0.32))])"
+   "same": true
   },
   "1Asa": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.35 [('Scienze', np.float64(0.35)), ('Disegno', np.float64(0.3))])"
+   "same": true
   },
   "1Bs": {
-   "same": true,
-   "loo": "Lun 10:05: docente non riconosciuto per Scienze motorie (0.48 [('Fumagalli', np.float64(0.48)), ('Ghiraldelli', np.float64(0.43))])"
+   "same": true
   },
   "1Bsa": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Inglese (0.72 [('Milan', np.float64(0.72)), ('Molin', np.float64(0.63))])"
+   "same": true
   },
   "1Cs": {
-   "same": true,
-   "loo": "Mar 10:05: docente non riconosciuto per Inglese (0.67 [('De Giorgi', np.float64(0.67)), ('Ferraresi', np.float64(0.38))])"
+   "same": true
   },
   "1Csa": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Geostoria (0.75 [('Conte B', np.float64(0.75)), ('Colavitti', np.float64(0.48))])"
+   "same": true
   },
   "2AArt": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.28 [('Italiano', np.float64(0.28)), ('Disegno', np.float64(0.27))])"
+   "same": true
   },
   "2ac": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "2Am": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "2As": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "2Asa": {
-   "same": true,
-   "loo": "Lun 11:15: materia non riconosciuta (0.61 [('IRC', np.float64(0.61)), ('Tecnologie musicali', np.float64(0.14))])"
+   "same": true
   },
   "2bc": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Latino/Greco (0.50 [('Bandiziol', np.float64(0.5)), ('Zulianello', np.float64(0.48))])"
+   "same": true
   },
   "2Bs": {
-   "same": true,
-   "loo": "Mer 11:15: docente non riconosciuto per Geostoria (0.71 [('Milanese', np.float64(0.71)), ('Barbiero', np.float64(0.61))])"
+   "same": true
   },
   "2Bsa": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "3ac": {
-   "same": true,
-   "loo": "Lun 09:10: materia non riconosciuta (0.25 [('Scienze motorie', np.float64(0.25))])"
+   "same": true
   },
   "3Am": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Italiano (0.63 [('Mometti', np.float64(0.63)), ('Marcuzzi', np.float64(0.55))])"
+   "same": true
   },
   "3As": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Italiano/Latino (0.54 [('Bravo', np.float64(0.54)), ('Gnan', np.float64(0.47))])"
+   "same": true
   },
   "3Asa": {
-   "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Fisica (0.64 [('Marini', np.float64(0.64)), ('Simion', np.float64(0.48))])"
+   "same": true
   },
   "3Bs": {
-   "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.65 [('Anese', np.float64(0.65)), ('Treppo', np.float64(0.61))])"
+   "same": true
   },
   "3Bsa": {
-   "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.67 [('Ret', np.float64(0.67)), ('Milan', np.float64(0.5))])"
+   "same": true
   },
   "3Cs": {
-   "same": true,
-   "loo": "Lun 09:10: docente non riconosciuto per Storia/Filosofia (0.69 [('Drigo A', np.float64(0.69)), ('Treppo', np.float64(0.5))])"
+   "same": true
   },
   "3Csa": {
-   "same": true,
-   "loo": "Mar 08:05: docente non riconosciuto per Fisica (0.38 [('Passador', np.float64(0.38)), ('Ciavarella', np.float64(0.38))])"
+   "same": true
   },
   "4ac": {
-   "same": true,
-   "loo": "Lun 09:10: materia non riconosciuta (0.71 [('Latino', np.float64(0.71)), ('Matematica/Fisica', np.float64(0.28))])"
+   "same": true
   },
   "4Am": {
-   "same": true,
-   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.70 [('Furlanis H', np.float64(0.7)), ('Furlanis G', np.float64(0.56))])"
+   "same": true
   },
   "4As": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.42 [('Anese', np.float64(0.42)), ('Barbiero', np.float64(0.4))])"
+   "same": true
   },
   "4Asa": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "4bc": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.60 [('Barbiero', np.float64(0.6)), ('Bandiziol', np.float64(0.5))])"
+   "same": true
   },
   "4Bs": {
-   "same": true,
-   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.63 [('Venco', np.float64(0.63)), ('Milan', np.float64(0.3))])"
+   "same": true
   },
   "4Bsa": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "4Cs": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "4Csa": {
-   "same": true,
-   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.72 [('Pepe', np.float64(0.72)), ('Milan', np.float64(0.5))])"
+   "same": true
   },
   "5ac": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "5Am": {
-   "same": true,
-   "loo": "Mar 11:15: docente non riconosciuto per Teoria e composizione (0.43 [('Mori', np.float64(0.43)), ('Lena', np.float64(0.43))])"
+   "same": true
   },
   "5As": {
-   "same": true,
-   "loo": "Mar 11:15: docente non riconosciuto per Inglese (0.72 [('De Giorgi', np.float64(0.72)), ('Barbiero', np.float64(0.5))])"
+   "same": true
   },
   "5Asa": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "5bc": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "5Bs": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "5Bsa": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "5Cs": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "5Csa": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   },
   "5Ds": {
-   "same": true,
-   "loo": "ok"
+   "same": true
   }
  }
 }
