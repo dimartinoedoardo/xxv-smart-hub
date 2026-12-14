@@ -1,257 +1,203 @@
 {
- "at": "2026-12-14T20:57Z",
+ "at": "2026-12-14T21:00Z",
  "force": true,
  "dryrun": true,
  "changed": [],
  "failed": [
   {
-   "class": "1Asa",
-   "reason": "Mer 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Capasso', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Capasso', 'Palestra Centrale-02'], np.floa"
-  },
-  {
-   "class": "1Bsa",
-   "reason": "Mer 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
-  },
-  {
-   "class": "1Cs",
-   "reason": "Sab 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.fl"
-  },
-  {
    "class": "2AArt",
-   "reason": "Sab 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Capasso', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Capasso', 'Palestra Centrale-01'], np.floa"
+   "reason": "Mer 11:15: riga in più non riconosciuta per Latino (0.52 [])"
   },
   {
    "class": "2Asa",
-   "reason": "Mar 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Carnio', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Carnio', 'Palestra Centrale-01'], np.float6"
+   "reason": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   },
   {
-   "class": "2Bsa",
-   "reason": "Gio 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Serio-01'], np.float64("
+   "class": "3Am",
+   "reason": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
   },
   {
-   "class": "3ac",
-   "reason": "Lun 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'De Bernardis', 'Palestra Serio-01'], np.float64(1.0), ['Scienze motorie', 'De Bernardis', 'Palestra Serio-02'], np."
+   "class": "3As",
+   "reason": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
   },
   {
-   "class": "3Bs",
-   "reason": "Mer 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Carnio', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Carnio', 'Palestra Centrale-01'], np.float6"
-  },
-  {
-   "class": "3Bsa",
-   "reason": "Lun 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Serio-01'], np.float64("
-  },
-  {
-   "class": "3Cs",
-   "reason": "Gio 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Serio-01'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Serio-02'], np.float64("
-  },
-  {
-   "class": "4ac",
-   "reason": "Gio 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'De Bernardis', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'De Bernardis', 'Palestra Serio-01'], np."
-  },
-  {
-   "class": "4Am",
-   "reason": "Lun 12:10: testo non riconosciuto (somiglianza 0.71; candidati (['IRC', 'Peritore', ''], np.float64(0.71), ['Teoria e composizione', 'Pogliani', ''], np.float64(0.29)))"
-  },
-  {
-   "class": "4Asa",
-   "reason": "Ven 09:10: testo non riconosciuto (somiglianza 0.44; candidati (['Inglese', 'Furlanis H', ''], np.float64(0.44), ['Inglese', 'Lucchetta', ''], np.float64(0.41)))"
-  },
-  {
-   "class": "4bc",
-   "reason": "Mar 09:10: testo non riconosciuto (somiglianza 0.65; candidati (['Scienze', 'Zani', ''], np.float64(0.65), ['Scienze', 'Ricciardi', ''], np.float64(0.6)))"
-  },
-  {
-   "class": "4Bs",
-   "reason": "Mar 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Carnio', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Carnio', 'Palestra Centrale-02'], np.float6"
-  },
-  {
-   "class": "4Bsa",
-   "reason": "Sab 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.fl"
-  },
-  {
-   "class": "4Cs",
-   "reason": "Mer 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
-  },
-  {
-   "class": "4Csa",
-   "reason": "Ven 11:15: testo non riconosciuto (somiglianza 0.68; candidati (['Inglese', 'Milan', ''], np.float64(0.68), ['Inglese', 'Pepe', ''], np.float64(0.61)))"
-  },
-  {
-   "class": "5As",
-   "reason": "Lun 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'De Bernardis', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'De Bernardis', 'Palestra Serio-01'], np."
-  },
-  {
-   "class": "5Asa",
-   "reason": "Mer 12:10: testo non riconosciuto (somiglianza 0.71; candidati (['IRC', 'Peritore', ''], np.float64(0.71), ['Teoria e composizione', 'Pogliani', ''], np.float64(0.29)))"
-  },
-  {
-   "class": "5bc",
-   "reason": "Lun 12:10: testo non riconosciuto (somiglianza 0.65; candidati (['Scienze', 'Zani', ''], np.float64(0.65), ['Scienze', 'Ricciardi', ''], np.float64(0.6)))"
+   "class": "5Am",
+   "reason": "Sab 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   },
   {
    "class": "5Bs",
-   "reason": "Mar 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
+   "reason": "Mar 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   },
   {
    "class": "5Bsa",
-   "reason": "Mar 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
-  },
-  {
-   "class": "5Cs",
-   "reason": "Mer 10:05: testo non riconosciuto (somiglianza 0.67; candidati (['Inglese', 'Ferraresi', ''], np.float64(0.67), ['Inglese', 'De Giorgi', ''], np.float64(0.65)))"
-  },
-  {
-   "class": "5Ds",
-   "reason": "Lun 10:05: testo non riconosciuto (somiglianza 0.61; candidati (['Scienze', 'Zani', ''], np.float64(0.61), ['Scienze', 'Ricciardi', ''], np.float64(0.6)))"
+   "reason": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   }
  ],
  "classes": {
   "1ac": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.70; candidati (['Italiano/Geostoria', 'Lena', ''], np.float64(0.7), ['Italiano/Geostoria', 'Gnan', ''], np.floa"
+   "loo": "Lun 08:05: materia non riconosciuta (0.26 [('Matematica', np.float64(0.26)), ('Storia della musica', np.float64(0.2))])"
   },
   "1Am": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.21; candidati (['Teoria e composizione', 'Doro', ''], np.float64(0.21), ['IRC', 'Soligo', ''], np.float64(0.15)"
+   "loo": "Lun 08:05: docente non riconosciuto per Arte (0.57 [('Milan', np.float64(0.57)), ('Maida', np.float64(0.48))])"
   },
   "1As": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.75; candidati (['Italiano/Latino', 'Brun', ''], np.float64(0.75), ['Italiano/Latino', 'Amurri', ''], np.float64"
+   "loo": "Lun 08:05: materia non riconosciuta (0.32 [('Latino', np.float64(0.32)), ('Geostoria', np.float64(0.27))])"
   },
   "1Asa": {
-   "error": "Mer 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Capasso', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Capasso', 'Palestra Centrale-02'], np.floa"
+   "same": true,
+   "loo": "Lun 08:05: materia non riconosciuta (0.35 [('Scienze', np.float64(0.35)), ('Disegno', np.float64(0.3))])"
   },
   "1Bs": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.39; candidati (['Scienze', 'Cappellozza', ''], np.float64(0.39), ['Fisica', 'Marchesan', ''], np.float64(0.31))"
+   "loo": "Lun 09:10: docente non riconosciuto per Fisica (0.45 [('Anese', np.float64(0.45)), ('Bravo', np.float64(0.44))])"
   },
   "1Bsa": {
-   "error": "Mer 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
+   "same": true,
+   "loo": "Mar 09:10: docente non riconosciuto per Inglese (0.72 [('Milan', np.float64(0.72)), ('Molin', np.float64(0.57))])"
   },
   "1Cs": {
-   "error": "Sab 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.fl"
+   "same": true,
+   "loo": "Lun 11:15: docente non riconosciuto per Geostoria (0.58 [('Milanese', np.float64(0.58)), ('Barbiero', np.float64(0.57))])"
   },
   "1Csa": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.64; candidati (['Italiano', 'Cicuttin', ''], np.float64(0.64), ['Italiano', 'Moretto', ''], np.float64(0.63)))"
+   "loo": "Mar 09:10: docente non riconosciuto per Geostoria (0.50 [('Conte B', np.float64(0.5)), ('Mometti', np.float64(0.46))])"
   },
   "2AArt": {
-   "error": "Sab 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Capasso', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Capasso', 'Palestra Centrale-01'], np.floa"
+   "error": "Mer 11:15: riga in più non riconosciuta per Latino (0.52 [])"
   },
   "2ac": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.73; candidati (['Italiano/Geostoria', 'Gnan', ''], np.float64(0.73), ['Italiano/Geostoria', 'Sasso', ''], np.fl"
+   "loo": "ok"
   },
   "2Am": {
    "same": true,
-   "loo": "Mar 08:05: testo non riconosciuto (somiglianza 0.72; candidati (['Geostoria', 'Cicuttin', ''], np.float64(0.72), ['Geostoria', 'Marcuzzi', ''], np.float64(0.67)"
+   "loo": "ok"
   },
   "2As": {
    "same": true,
-   "loo": "Lun 09:10: testo non riconosciuto (somiglianza 0.78; candidati (['Italiano/Geostoria', 'Lena', ''], np.float64(0.78), ['Italiano/Geostoria', 'Rauso', ''], np.fl"
+   "loo": "ok"
   },
   "2Asa": {
-   "error": "Mar 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Carnio', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Carnio', 'Palestra Centrale-01'], np.float6"
+   "error": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   },
   "2bc": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.80; candidati (['Italiano/Geostoria', 'Sasso', ''], np.float64(0.8), ['Italiano/Geostoria', 'Lena', ''], np.flo"
+   "loo": "Mar 09:10: docente non riconosciuto per Latino/Greco (0.50 [('Bandiziol', np.float64(0.5)), ('Zulianello', np.float64(0.48))])"
   },
   "2Bs": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.77; candidati (['Geostoria', 'Marcuzzi', ''], np.float64(0.77), ['Geostoria', 'Scalon', ''], np.float64(0.71)))"
+   "loo": "Mer 11:15: docente non riconosciuto per Geostoria (0.58 [('Passador', np.float64(0.58)), ('Barbiero', np.float64(0.57))])"
   },
   "2Bsa": {
-   "error": "Gio 10:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Serio-01'], np.float64("
+   "same": true,
+   "loo": "ok"
   },
   "3ac": {
-   "error": "Lun 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'De Bernardis', 'Palestra Serio-01'], np.float64(1.0), ['Scienze motorie', 'De Bernardis', 'Palestra Serio-02'], np."
+   "same": true,
+   "loo": "Lun 09:10: materia non riconosciuta (0.24 [('Scienze motorie', np.float64(0.24))])"
   },
   "3Am": {
-   "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.72; candidati (['Italiano', 'Maurizio', ''], np.float64(0.72), ['Italiano', 'Amurri', ''], np.float64(0.67)))"
+   "error": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
   },
   "3As": {
-   "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.78; candidati (['Italiano/Latino', 'Gnan', ''], np.float64(0.78), ['Italiano/Latino', 'Lena', ''], np.float64(0"
+   "error": "Gio 08:05: riga in più non riconosciuta per IRC (0.00 [])"
   },
   "3Asa": {
    "same": true,
-   "loo": "Lun 11:15: testo non riconosciuto (somiglianza 0.64; candidati (['Fisica', 'Bravo', ''], np.float64(0.64), ['Fisica', 'Valeri', ''], np.float64(0.61)))"
+   "loo": "Lun 11:15: docente non riconosciuto per Fisica (0.41 [('Granili', np.float64(0.41)), ('Anese', np.float64(0.39))])"
   },
   "3Bs": {
-   "error": "Mer 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Carnio', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Carnio', 'Palestra Centrale-01'], np.float6"
+   "same": true,
+   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.65 [('Anese', np.float64(0.65)), ('Treppo', np.float64(0.59))])"
   },
   "3Bsa": {
-   "error": "Lun 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Serio-01'], np.float64("
+   "same": true,
+   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.66 [('Ret', np.float64(0.66)), ('Rizzi', np.float64(0.46))])"
   },
   "3Cs": {
-   "error": "Gio 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Serio-01'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Serio-02'], np.float64("
+   "same": true,
+   "loo": "Lun 09:10: docente non riconosciuto per Storia/Filosofia (0.56 [('Drigo A', np.float64(0.56)), ('Treppo', np.float64(0.5))])"
   },
   "3Csa": {
    "same": true,
-   "loo": "Lun 12:10: testo non riconosciuto (somiglianza 0.69; candidati (['Matematica', 'Mometti', ''], np.float64(0.69), ['Matematica', 'Buoso', ''], np.float64(0.68)))"
+   "loo": "Mar 08:05: docente non riconosciuto per Fisica (0.38 [('Ciavarella', np.float64(0.38)), ('Fumagalli', np.float64(0.38))])"
   },
   "4ac": {
-   "error": "Gio 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'De Bernardis', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'De Bernardis', 'Palestra Serio-01'], np."
+   "same": true,
+   "loo": "Lun 09:10: materia non riconosciuta (0.71 [('Latino', np.float64(0.71)), ('Matematica/Fisica', np.float64(0.26))])"
   },
   "4Am": {
-   "error": "Lun 12:10: testo non riconosciuto (somiglianza 0.71; candidati (['IRC', 'Peritore', ''], np.float64(0.71), ['Teoria e composizione', 'Pogliani', ''], np.float64(0.29)))"
+   "same": true,
+   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.70 [('Furlanis H', np.float64(0.7)), ('Ferraresi', np.float64(0.45))])"
   },
   "4As": {
    "same": true,
-   "loo": "Lun 08:05: testo non riconosciuto (somiglianza 0.81; candidati (['Storia/Filosofia', 'Anese', ''], np.float64(0.81), ['Storia/Filosofia', 'Ret', ''], np.float64"
+   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.40 [('Barbiero', np.float64(0.4)), ('Pezzolo', np.float64(0.39))])"
   },
   "4Asa": {
-   "error": "Ven 09:10: testo non riconosciuto (somiglianza 0.44; candidati (['Inglese', 'Furlanis H', ''], np.float64(0.44), ['Inglese', 'Lucchetta', ''], np.float64(0.41)))"
+   "same": true,
+   "loo": "ok"
   },
   "4bc": {
-   "error": "Mar 09:10: testo non riconosciuto (somiglianza 0.65; candidati (['Scienze', 'Zani', ''], np.float64(0.65), ['Scienze', 'Ricciardi', ''], np.float64(0.6)))"
+   "same": true,
+   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.57 [('Barbiero', np.float64(0.57)), ('Passador', np.float64(0.49))])"
   },
   "4Bs": {
-   "error": "Mar 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Carnio', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Carnio', 'Palestra Centrale-02'], np.float6"
+   "same": true,
+   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.63 [('Venco', np.float64(0.63)), ('Marini', np.float64(0.21))])"
   },
   "4Bsa": {
-   "error": "Sab 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.fl"
+   "same": true,
+   "loo": "Mar 09:10: docente non riconosciuto per Storia/Filosofia (0.66 [('Ret', np.float64(0.66)), ('Rizzi', np.float64(0.46))])"
   },
   "4Cs": {
-   "error": "Mer 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
+   "same": true,
+   "loo": "ok"
   },
   "4Csa": {
-   "error": "Ven 11:15: testo non riconosciuto (somiglianza 0.68; candidati (['Inglese', 'Milan', ''], np.float64(0.68), ['Inglese', 'Pepe', ''], np.float64(0.61)))"
+   "same": true,
+   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.72 [('Pepe', np.float64(0.72)), ('Milan', np.float64(0.5))])"
   },
   "5ac": {
    "same": true,
-   "loo": "Sab 09:10: testo non riconosciuto (somiglianza 0.83; candidati (['Storia/Filosofia', 'Anese', ''], np.float64(0.83), ['Storia/Filosofia', 'Collovati', ''], np.f"
+   "loo": "ok"
   },
   "5Am": {
-   "same": true,
-   "loo": "Mar 11:15: testo non riconosciuto (somiglianza 0.21; candidati (['Arte', 'Molin', ''], np.float64(0.21), ['IRC', 'Soligo', ''], np.float64(0.17)))"
+   "error": "Sab 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   },
   "5As": {
-   "error": "Lun 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'De Bernardis', 'Palestra Serio-02'], np.float64(1.0), ['Scienze motorie', 'De Bernardis', 'Palestra Serio-01'], np."
+   "same": true,
+   "loo": "Mar 11:15: docente non riconosciuto per Inglese (0.72 [('De Giorgi', np.float64(0.72)), ('Carnelos', np.float64(0.45))])"
   },
   "5Asa": {
-   "error": "Mer 12:10: testo non riconosciuto (somiglianza 0.71; candidati (['IRC', 'Peritore', ''], np.float64(0.71), ['Teoria e composizione', 'Pogliani', ''], np.float64(0.29)))"
+   "same": true,
+   "loo": "ok"
   },
   "5bc": {
-   "error": "Lun 12:10: testo non riconosciuto (somiglianza 0.65; candidati (['Scienze', 'Zani', ''], np.float64(0.65), ['Scienze', 'Ricciardi', ''], np.float64(0.6)))"
+   "same": true,
+   "loo": "ok"
   },
   "5Bs": {
-   "error": "Mar 12:10: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
+   "error": "Mar 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   },
   "5Bsa": {
-   "error": "Mar 08:05: testo non riconosciuto (somiglianza 1.00; candidati (['Scienze motorie', 'Cesarini', 'Palestra Centrale-02'], np.float64(1.0), ['Scienze motorie', 'Cesarini', 'Palestra Centrale-01'], np.fl"
+   "error": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-02', np.float64(1.0)), ('Palestra Centrale-01', np.float64(0.95))])"
   },
   "5Cs": {
-   "error": "Mer 10:05: testo non riconosciuto (somiglianza 0.67; candidati (['Inglese', 'Ferraresi', ''], np.float64(0.67), ['Inglese', 'De Giorgi', ''], np.float64(0.65)))"
+   "same": true,
+   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.45 [('De Giorgi', np.float64(0.45)), ('Barbiero', np.float64(0.37))])"
   },
   "5Csa": {
    "same": true,
-   "loo": "Lun 10:05: testo non riconosciuto (somiglianza 0.72; candidati (['Scienze', 'Bravin', ''], np.float64(0.72), ['Scienze', 'Marini', ''], np.float64(0.71)))"
+   "loo": "ok"
   },
   "5Ds": {
-   "error": "Lun 10:05: testo non riconosciuto (somiglianza 0.61; candidati (['Scienze', 'Zani', ''], np.float64(0.61), ['Scienze', 'Ricciardi', ''], np.float64(0.6)))"
+   "same": true,
+   "loo": "ok"
   }
  }
 }
