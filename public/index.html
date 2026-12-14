@@ -192,6 +192,26 @@ nav button[aria-current=true]{color:var(--ink)}
 .msg.user{align-self:flex-end;max-width:86%;padding:11px 16px;border-radius:18px;border-bottom-right-radius:6px;background:var(--chip);color:var(--ink)}
 .msg.bot{align-self:stretch;display:flex;gap:10px;max-width:100%;min-width:0}
 .msg.bot .av{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.tabs button.hol{background:repeating-linear-gradient(135deg,var(--chip) 0 6px,color-mix(in srgb,var(--chip) 55%,var(--bg)) 6px 12px);color:var(--mute)}
+.tabs button.hol[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.holday{list-style:none}
+.holcard{display:flex;align-items:center;gap:14px;padding:20px 18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,#f5b942 22%,var(--bg)),color-mix(in srgb,#f08a5d 16%,var(--bg)));border:1px solid var(--line)}
+.holcard>svg{width:30px;height:30px;flex-shrink:0;color:#d97706}
+.holcard b{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em}.holcard span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.holcard.sm{padding:12px 14px;border-radius:16px;margin:8px 0 6px}.holcard.sm b{font-size:15px}.holcard.sm>svg{width:22px;height:22px}
+.holnext{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--chip);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.holnext[hidden]{display:none}.alert+.holnext{margin-top:8px}.holnext>svg:first-child{width:24px;height:24px;color:#d97706;flex-shrink:0}.holnext div{flex:1;min-width:0}.holnext b{display:block;font-size:15px}.holnext span{display:block;font-size:13px;color:var(--mute)}.holnext .chev{width:18px;height:18px;color:var(--mute)}
+.wkoff{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--ink) 5%,transparent) 8px 16px);display:flex;align-items:flex-start;justify-content:center}
+.wkofft{writing-mode:vertical-rl;transform:rotate(180deg);margin-top:14px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.02em;white-space:nowrap}
+.mcc.hol .mcnum{color:#d97706}.mcc.hol::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:#f5b942}
+.holsec{margin-top:22px}.holhd h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}.holhd .lbl{margin:4px 0 12px}
+.hollist{display:flex;flex-direction:column;gap:8px}
+.holrow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.holrow.next{border-color:#f5b942;background:color-mix(in srgb,#f5b942 10%,var(--bg))}.holrow.past{opacity:.5}
+.holdate{display:flex;flex-direction:column;align-items:center;justify-content:center;height:52px;border-radius:14px;background:var(--chip)}.holdate b{font-size:19px;font-weight:800;line-height:1}.holdate i{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;margin-top:2px}
+.holtxt{min-width:0}.holtxt b{display:block;font-size:15px}.holtxt em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.holwhen{font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap}.holrow.next .holwhen{color:#b45309}
+.termbox{display:grid;grid-template-columns:1fr 1fr;gap:8px}.termbox>div{padding:12px 14px;border-radius:16px;background:var(--chip)}.termbox span{display:block;font-size:12.5px;color:var(--mute)}.termbox b{font-size:15px}.termbox .note{grid-column:1/-1;margin:2px 0 0}
 .classdlg{max-width:520px}
 .classgrid{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px;max-height:min(56vh,460px);overflow-y:auto;overscroll-behavior:contain}
 .classrow{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
@@ -200,6 +220,7 @@ nav button[aria-current=true]{color:var(--ink)}
 .classrow button{min-width:62px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px/1 inherit;cursor:pointer}
 .classrow button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .classleg{margin:6px 0 0;font-size:12px}
+.classdlg .btns{grid-template-columns:1fr 1fr}.classdlg .btns .go{min-height:48px;font-size:16px}.classdlg .go:disabled{opacity:.35;cursor:default}
 .aiorb{position:relative;display:inline-grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:50%;overflow:hidden;isolation:isolate;
   background:radial-gradient(circle at 30% 25%,#c4b5fd,#7c3aed 55%,#4c1d95);box-shadow:0 2px 10px -2px rgba(124,58,237,.55),inset 0 1px 1px rgba(255,255,255,.45)}
 .aiorb i{position:absolute;inset:-30%;z-index:-1;border-radius:50%;filter:blur(3px);
@@ -1130,6 +1151,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <div class="cverr" id="cverr" hidden></div>
     <div class="a2hs" id="a2hsBanner" hidden><span class="a2hsic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><div><b>Aggiungi alla Home</b><span>XXV Hub a tutto schermo, come un'app.</span></div><button type="button" class="a2hsgo" id="a2hsOpen">Come fare</button><button type="button" class="a2hsx" id="a2hsLater" aria-label="Più tardi">×</button></div>
     <div class="alert" id="alert" hidden></div>
+    <button type="button" class="holnext" id="holNext" hidden></button>
     <div class="nowbar" id="nowbar" hidden></div>
     <button class="reglink" type="button" id="oggiAbsBtn" hidden>
       <div class="ricon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>
@@ -1214,6 +1236,7 @@ dialog:focus,dialog:focus-visible{outline:none}
         </div>
         <div class="mcday" id="calDay"></div>
       </div>
+      <section class="holsec" id="holSec"><div class="holhd"><h2>Vacanze e festività</h2><p class="lbl" id="holSub"></p></div><div class="hollist" id="holList"></div></section>
     </div>
   </section>
 <dialog id="a2hsDlg" class="authdlg">
@@ -1235,7 +1258,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 <div class="seg" id="prOri" style="grid-template-columns:1fr 1fr" role="group" aria-label="Orientamento del foglio"><button type="button" data-o="l" aria-pressed="true">Orizzontale</button><button type="button" data-o="p" aria-pressed="false">Verticale</button></div>
 <div class="prprev"><img id="prImg" alt="Anteprima dell'orario da stampare"></div>
 <div class="btns"><button class="ghost" type="button" id="prPrint">Stampa</button><button class="go" type="button" id="prPdf">Scarica PDF</button><button class="ghost" type="button" id="prClose" style="grid-column:1/-1">Annulla</button></div></dialog>
-<dialog id="classDlg" class="authdlg classdlg"><h3>Qual è la tua classe?</h3><p>Serve per mostrarti l'orario giusto. Puoi cambiarla quando vuoi dal Profilo.</p><div id="classGrid" class="classgrid"><p class="note">Caricamento…</p></div><p class="note classleg">c classico · s scientifico · sa scienze applicate · m musicale</p><div class="btns"><button class="ghost" type="button" id="classClose" style="grid-column:1/-1">Più tardi</button></div></dialog>
+<dialog id="classDlg" class="authdlg classdlg"><h3>Qual è la tua classe?</h3><p>Serve per mostrarti l'orario giusto. Puoi cambiarla quando vuoi dal Profilo.</p><div id="classGrid" class="classgrid"><p class="note">Caricamento…</p></div><p class="note classleg">c classico · s scientifico · sa scienze applicate · m musicale</p><div class="btns"><button class="go" type="button" id="classClose">Più tardi</button><button class="go" type="button" id="classOk" disabled>Conferma</button></div></dialog>
 <dialog id="dayDlg" class="authdlg"><h3 id="dayTitle"></h3><div class="up" id="dayList"></div><div class="btns"><button class="ghost" type="button" id="dayClose" style="grid-column:1/-1">Chiudi</button></div></dialog>
 
   <section class="view" id="v-reg">
@@ -1346,11 +1369,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
 
     <p class="lbl" style="margin-top:18px">Periodo scolastico</p>
-    <div class="row">
-      <label>Fine Trimestre<button class="customField" type="button" id="termCutBtn"></button><input type="hidden" id="termCut"></label>
-      <label>Fine Pentamestre<button class="customField" type="button" id="pentEndBtn"></button><input type="hidden" id="pentEnd"></label>
-    </div>
-    <p class="note">Ultimo giorno di Trimestre e ultimo di Pentamestre: servono per dividere voti e assenze tra i due periodi.</p>
+    <div class="termbox" id="termInfo"></div>
 
     <p class="lbl" style="margin-top:18px">Calendario</p>
     <button class="ghost" type="button" id="icsBtn" style="width:100%">Esporta agenda (.ics)</button>
@@ -1370,7 +1389,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.0</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.1</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1378,7 +1397,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.0</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.1</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1737,10 +1756,57 @@ function schoolYearStartYear(){const n=new Date();return n.getMonth()>=8?n.getFu
 // Trimestre: dall'inizio dell'anno scolastico (1 settembre) al 23 dicembre.
 // Pentamestre: dal 1 gennaio al 10 giugno. Entrambe le date di confine sono
 // modificabili in Profilo (scrutini veri, non sempre identici ogni anno).
-function defaultTermCutoff(){return `${schoolYearStartYear()}-12-23`}
-function defaultPentEnd(){return `${schoolYearStartYear()+1}-06-10`}
-let TERM_CUTOFF=ls("ssh-termcut")||defaultTermCutoff();
-let PENT_END=ls("ssh-pentend")||defaultPentEnd();
+// Calendario del Liceo XXV Aprile (liceoxxv.edu.it → Calendario scolastico, DGR Veneto 712/2026).
+// Uguale per tutti: niente più date da scegliere a mano.
+const SCHOOL_CAL={year:"2026/2027",start:"2026-09-10",end:"2027-06-08",source:"https://www.liceoxxv.edu.it/pagine/calendario-scolastico",
+  off:[["2026-10-04","2026-10-04","San Francesco d'Assisi"],["2026-11-01","2026-11-01","Tutti i Santi"],["2026-11-30","2026-11-30","Festa del Santo Patrono"],
+    ["2026-12-07","2026-12-07","Ponte dell'Immacolata"],["2026-12-08","2026-12-08","Immacolata Concezione"],["2026-12-24","2027-01-05","Vacanze di Natale"],
+    ["2027-01-06","2027-01-06","Epifania"],["2027-02-08","2027-02-10","Carnevale e Mercoledì delle Ceneri"],["2027-03-25","2027-03-30","Vacanze di Pasqua"],
+    ["2027-04-25","2027-04-25","Festa della Liberazione"],["2027-04-29","2027-04-30","Ponte della Festa del Lavoro"],["2027-05-01","2027-05-01","Festa del Lavoro"],
+    ["2027-06-02","2027-06-02","Festa della Repubblica"]]};
+// Motivo per cui in quella data non c'è scuola (null = giorno di lezione).
+function noSchool(d){
+  d=String(d).slice(0,10);
+  for(const[a,b,n]of SCHOOL_CAL.off)if(d>=a&&d<=b)return n;
+  if(new Date(d+"T12:00").getDay()===0)return "Domenica";
+  if(d<SCHOOL_CAL.start||d>SCHOOL_CAL.end)return "Vacanze estive";
+  return null;
+}
+function nextSchoolDay(d){const x=new Date(String(d).slice(0,10)+"T12:00");for(let k=0;k<400;k++){x.setDate(x.getDate()+1);const s=iso(x);if(s>SCHOOL_CAL.end)return null;if(!noSchool(s))return s}return null}
+function relDay(d){const t=new Date(todayIso+"T12:00"),x=new Date(d+"T12:00"),n=Math.round((x-t)/864e5);const dn=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][x.getDay()];return n===0?"oggi":n===1?"domani":n<7?dn:`${dn} ${x.getDate()} ${MESI[x.getMonth()]}`}
+function holIcon(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>`}
+// Prossimo periodo senza scuola (escluse le domeniche), per il riquadro in Oggi e per l'assistente.
+function nextHolidays(n){const t=todayIso;return SCHOOL_CAL.off.filter(([a,b])=>b>=t).slice(0,n||99)}
+function holRange(a,b){const f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};return a===b?f(a):`${f(a)} – ${f(b)}`}
+function holDays(a,b){return Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)+1}
+function renderHolList(){
+  const el=$("holList");if(!el)return;const t=todayIso,W=termWindows(),f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};
+  $("holSub").textContent=`Anno ${SCHOOL_CAL.year} · lezioni dal ${f(SCHOOL_CAL.start)} all'${f(SCHOOL_CAL.end)} · trimestre fino al ${f(W.T.end)}, pentamestre dal ${f(W.P.start)}`;
+  const nx=nextHolidays(1)[0];
+  el.innerHTML=SCHOOL_CAL.off.map(([a,b,n])=>{const past=b<t,now=a<=t&&b>=t,dw=new Date(a+"T12:00").getDay(),sun=a===b&&dw===0;
+    const k=Math.round((new Date(a+"T12:00")-new Date(t+"T12:00"))/864e5),nd=holDays(a,b);
+    const when=past?"passata":now?"in corso":k===1?"domani":`tra ${k} giorni`;
+    return `<button type="button" class="holrow${past?" past":""}${nx&&nx[0]===a?" next":""}" data-hd="${a}"><span class="holdate"><b>${new Date(a+"T12:00").getDate()}</b><i>${MESI[new Date(a+"T12:00").getMonth()]}</i></span><span class="holtxt"><b>${esc(n)}</b><em>${holRange(a,b)}${nd>1?` · ${nd} giorni`:""}${sun?" · cade di domenica":""}</em></span><span class="holwhen">${when}</span></button>`}).join("")+
+    `<p class="note" style="margin-top:10px">Dal calendario ufficiale del Liceo XXV Aprile. Le domeniche non c'è mai scuola.</p>`;
+}
+document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest(".holrow[data-hd]");if(!r)return;const d=new Date(r.dataset.hd+"T12:00");calMonth=new Date(d.getFullYear(),d.getMonth(),1,12);calSel=r.dataset.hd;calRender(0);window.scrollTo({top:0,behavior:reduced()?"auto":"smooth"})});
+function openHolidays(){$("settBtn").click();setTimeout(()=>{const b=document.querySelector('#wkSeg button[data-w="cal"]');if(b)b.click();setTimeout(()=>$("holSec")?.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}),350)},350)}
+setTimeout(()=>{const b=$("holNext");if(b)b.addEventListener("click",openHolidays)},0);
+function renderHolNext(){
+  const el=$("holNext");if(!el)return;const h=nextHolidays(1)[0];
+  if(!h||noSchool(todayIso)&&h[0]<=todayIso){el.hidden=true;return}
+  const n=Math.round((new Date(h[0]+"T12:00")-new Date(todayIso+"T12:00"))/864e5);
+  if(n>21){el.hidden=true;return}
+  el.hidden=false;el.innerHTML=`${holIcon()}<div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
+}
+// Trimestre e pentamestre: prima le date ufficiali che arrivano da ClasseViva (uguali per tutta la scuola),
+// altrimenti quelle ricavate dal calendario: trimestre fino all'inizio delle vacanze di Natale.
+function cvPeriods(){const P=(CV.periods||[]).filter(p=>p.start&&p.end).sort((a,b)=>a.start.localeCompare(b.start));return P.length>=2?P:null}
+function defaultTermCutoff(){const P=cvPeriods();return P?P[0].end:"2026-12-23"}
+function defaultPentEnd(){const P=cvPeriods();return P?P[P.length-1].end:SCHOOL_CAL.end}
+let TERM_CUTOFF=defaultTermCutoff();
+let PENT_END=defaultPentEnd();
+try{ls("ssh-termcut",null);ls("ssh-pentend",null)}catch(e){}
 function termOf(d){return String(d)<=TERM_CUTOFF?"T":"P"}
 function termWindows(){
   const y=schoolYearStartYear();
@@ -1748,7 +1814,8 @@ function termWindows(){
   // per la divisione vera e propria dei voti/assenze (termOf), tutto quello che
   // viene dopo TERM_CUTOFF è già Pentamestre: nelle vacanze di Natale di mezzo
   // comunque non ci sono voti né assenze, quindi non cambia nulla nella pratica.
-  return{T:{start:`${y}-09-01`,end:TERM_CUTOFF},P:{start:`${y+1}-01-01`,end:PENT_END}};
+  const P=cvPeriods();
+  return{T:{start:P?P[0].start:SCHOOL_CAL.start,end:TERM_CUTOFF},P:{start:P?P[P.length-1].start:"2027-01-07",end:PENT_END}};
 }
 let votiTerm=termOf(iso(new Date())); // "T" trimestre, "P" pentamestre, "ALL" tutto l'anno
 let regTab="ass"; // sezione attiva nel Registro: "ass" assenze, "circ" circolari, "note" note
@@ -1982,13 +2049,14 @@ $("all").addEventListener("keydown",e=>{
 function render(){
   const dIso=dateOf(sel),evs=ALL().filter(e=>e.d===dIso);
   const vfDays=new Set(ALL().filter(e=>isTest(e.k)).map(e=>e.d));
-  $("tabs").innerHTML=S.map((s,i)=>`<button type="button" aria-pressed="${i===sel}" data-i="${i}">${s}${label(i)?`<small>${label(i)}</small>`:""}${vfDays.has(dateOf(i))?"<i></i>":""}</button>`).join("");
+  $("tabs").innerHTML=S.map((s,i)=>`<button type="button" aria-pressed="${i===sel}" data-i="${i}"${noSchool(dateOf(i))?' class="hol"':""}>${s}${label(i)?`<small>${label(i)}</small>`:""}${vfDays.has(dateOf(i))?"<i></i>":""}</button>`).join("");
+  const off=noSchool(dIso);
   const l=label(sel);
   $("title").textContent=l?`${l}, ${N[sel].toLowerCase()}`:N[sel];
   const nvf=evs.filter(e=>isTest(e.k)).length;
-  $("lbl").textContent=`${new Set(D[sel].map(r=>r[2])).size} materie · uscita alle ${hh(D[sel].at(-1)[1])}${nvf?` · ${nvf} verific${nvf>1?"he":"a"}`:""}`;
+  $("lbl").textContent=off?`Niente scuola · ${off}`:`${new Set(D[sel].map(r=>r[2])).size} materie · uscita alle ${hh(D[sel].at(-1)[1])}${nvf?` · ${nvf} verific${nvf>1?"he":"a"}`:""}`;
   const today=sel===wd;
-  const T=D[wd]||[],on=T.find(r=>cur>=mins(r[0])&&cur<mins(r[1])),nx=T.find(r=>cur<mins(r[0])),nb=$("nowbar");
+  const T=noSchool(todayIso)?[]:(D[wd]||[]),on=T.find(r=>cur>=mins(r[0])&&cur<mins(r[1])),nx=T.find(r=>cur<mins(r[0])),nb=$("nowbar");
   if(on){const a=T[T.indexOf(on)+1];nb.hidden=false;nb.innerHTML=`Adesso<strong>${esc(on[2])}</strong>fino alle ${hh(on[1])}${a?` · poi ${esc(a[2])}`:" · poi esci"}`}
   else if(nx&&cur>=7*60){nb.hidden=false;nb.innerHTML=`Tra poco<strong>${esc(nx[2])}</strong>alle ${hh(nx[0])}`}
   else nb.hidden=true;
@@ -1996,10 +2064,12 @@ function render(){
   const dv=ALL().filter(e=>isTest(e.k)&&(e.d===iso(tm)||(e.d===todayIso&&cur<14*60)));
   const al=$("alert");al.hidden=!dv.length;
   al.textContent=dv.map(e=>`${e.d===todayIso?"Oggi":"Domani"}: ${KN[e.k].replace(" di ","").toLowerCase()} di ${e.m}`).join(" · ");
-  $("list").innerHTML=D[sel].map(([a,b,m,p])=>{
+  if(off){const nx=nextSchoolDay(dIso);$("list").innerHTML=`<li class="holday"><div class="holcard">${holIcon()}<div><b>${esc(off)}</b><span>${nx?`Si torna a scuola ${relDay(nx)}`:"Buone vacanze!"}</span></div></div></li>`}
+  else $("list").innerHTML=D[sel].map(([a,b,m,p])=>{
     const st=today&&cur>=mins(a)&&cur<mins(b)?"now":today&&cur>=mins(b)?"done":"";
     const tags=evs.filter(e=>e.m===m&&e.k!=="avviso").map(e=>`<span class="tag">${KL[e.k]||""}</span>`).join("");
     return `<li class="${st}"><div class="t">${hh(a)}<span>${hh(b)}</span></div><button type="button" class="b" data-m="${esc(m)}" style="background:${C[m]};min-height:${Math.max(64,(mins(b)-mins(a))*1.05)}px">${subjIcon(m,"sicon b-icon")}<strong>${esc(m)}</strong><em>${esc(p)}</em>${tags}</button></li>`}).join("");
+  renderHolNext();
   const up=upcoming();
   $("soon").innerHTML=up.length?up.slice(0,4).map(e=>evRow(e,false)).join(""):`<p class="empty">Niente in agenda. Aggiungi verifiche e compiti dalla sezione Agenda.</p>`;
   renderVoti();
@@ -2156,8 +2226,8 @@ function renderProfilo(){
   $("pavTxt").textContent=disp[0].toUpperCase();paintAvatar($("pav"),$("pavTxt"));
   $("pnm").textContent=disp;
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
-  $("termCut").value=TERM_CUTOFF;$("termCutBtn").textContent=fmt(TERM_CUTOFF);$("termCutBtn").classList.remove("placeholder");
-  $("pentEnd").value=PENT_END;$("pentEndBtn").textContent=fmt(PENT_END);$("pentEndBtn").classList.remove("placeholder");
+  {const W=termWindows(),f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};
+   $("termInfo").innerHTML=`<div><span>Trimestre</span><b>${f(W.T.start)} – ${f(W.T.end)}</b></div><div><span>Pentamestre</span><b>${f(W.P.start)} – ${f(W.P.end)}</b></div><p class="note">Date uguali per tutta la scuola${cvPeriods()?", prese da ClasseViva":", dal calendario del liceo"}.</p>`}
   $("acctName").textContent=ls("ssh-acctname")||"—";
   $("acctMail").textContent=ls("ssh-acctemail")||"";
   $("acctCv").textContent=ls("ssh-cvuname")?`Utente ClasseViva: ${ls("ssh-cvuname")}`:"";
@@ -2327,12 +2397,26 @@ function chatHistHTML(){
     return `<div class="ev chatRow" data-open="${esc(c.id)}"><i class="dot" style="background:var(--accent)"></i><div><strong>${esc(c.title||"Conversazione")}</strong><span>${n} messagg${n===1?"io":"i"} · ${when}</span></div>${c.id===activeChatId?'<span class="tag">Aperta ora</span>':`<button class="x" type="button" data-delchat="${esc(c.id)}" aria-label="Elimina questa chat">${trash}</button>`}</div>`;
   }).join("");
 }
+// Tutto quello che l'app sa, in forma compatta, per l'assistente (il server ne legge al massimo 4000 caratteri).
 function chatContext(){
-  const G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
-  const by={};G.forEach(g=>(by[g.m]=by[g.m]||[]).push(g));
-  const medie=Object.entries(by).map(([m,a])=>`${m}: media ${avg(a).toFixed(2)} (${a.length} voti)`).join("; ")||"nessun voto ancora registrato";
-  const soon=upcoming().slice(0,6).map(e=>`${e.m} - ${KL[e.k]||"impegno"} il ${fmt(e.d)}`).join("; ")||"niente in agenda nei prossimi giorni";
-  return `Medie per materia di ${dispName()||"questo studente"}: ${medie}. Prossimi impegni: ${soon}.`;
+  const now=new Date(),fd=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};
+  const parts=[];
+  parts.push(`Oggi è ${["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][now.getDay()]} ${fd(todayIso)} ${now.getFullYear()}, ore ${now.getHours()}:${String(now.getMinutes()).padStart(2,"0")}. Studente: ${dispName()||"—"}, classe ${ls("ssh-classe")||PROFILE.classe||"non indicata"}, ${PROFILE.scuola||"Liceo XXV Aprile"} di Portogruaro.`);
+  const off=noSchool(todayIso);if(off)parts.push(`Oggi niente scuola (${off}).`);
+  parts.push("Orario settimanale: "+D.map((day,i)=>`${S[i]} `+day.map(([a,b,m,t])=>`${a}-${b} ${m}${t?" ("+String(t).split(" · ")[0]+")":""}`).join(", ")).join("; ")+".");
+  const W=termWindows(),inT=todayIso<=W.T.end;
+  parts.push(`Calendario ${SCHOOL_CAL.year}: lezioni dal ${fd(SCHOOL_CAL.start)} all'${fd(SCHOOL_CAL.end)}; trimestre ${fd(W.T.start)}-${fd(W.T.end)}, pentamestre ${fd(W.P.start)}-${fd(W.P.end)}; ora siamo nel ${inT?"trimestre":"pentamestre"}. Giorni senza scuola: `+SCHOOL_CAL.off.filter(([a,b])=>b>=todayIso).map(([a,b,n])=>`${n} ${holRange(a,b)}`).join("; ")+".");
+  const G=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null),by={},byT={};
+  G.forEach(g=>{(by[g.m]=by[g.m]||[]).push(g);if(termOf(g.d)===(inT?"T":"P"))(byT[g.m]=byT[g.m]||[]).push(g)});
+  const med=o=>Object.entries(o).map(([m,a])=>`${m} ${avg(a).toFixed(2)} (${a.length})`).join(", ");
+  if(G.length){const rows=Object.values(byT);const gen=rows.length?avg(rows.map(a=>({v:avg(a)}))):null;
+    parts.push(`Medie ${inT?"trimestre":"pentamestre"} (numero voti): ${med(byT)||"nessun voto"}${gen!=null?`; media generale ${gen.toFixed(2)}, media in pagella ${avg(rows.map(a=>({v:pagRound(avg(a))}))).toFixed(2)}`:""}. Medie anno: ${med(by)}.`);
+    parts.push("Ultimi voti: "+G.slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))).slice(0,8).map(g=>`${g.m} ${g.show||g.v} ${g.tipo||""} ${fd(String(g.d).slice(0,10))}`.replace(/ +/g," ")).join("; ")+".");
+  }else parts.push("Voti: nessun voto registrato.");
+  const up=upcoming().slice(0,10);
+  parts.push("Prossimi impegni: "+(up.length?up.map(e=>`${fd(e.d)} ${KL[e.k]||e.k||"impegno"} ${e.m||""}${e.n?" – "+String(e.n).slice(0,50):""}`).join("; "):"nessuno")+".");
+  const A=CV.absences||[];if(A.length){const nj=A.filter(a=>!a.just).length;parts.push(`Assenze/ritardi registrati: ${A.length}, da giustificare ${nj}.`)}
+  return parts.join("\n").slice(0,3990);
 }
 async function askBot(msg){
   // Storico della conversazione corrente (senza i messaggi ancora in sospeso),
@@ -2456,18 +2540,6 @@ $("dpClear").addEventListener("click",()=>{
 });
 $("dpClose").addEventListener("click",()=>$("datePickDlg").close());
 $("fdBtn").addEventListener("click",()=>openDatePicker("fdBtn","fd",false));
-$("termCutBtn").addEventListener("click",()=>openDatePicker("termCutBtn","termCut",false,d=>{
-  if(!d)return; // non è prevista la cancellazione: serve sempre una data di confine
-  TERM_CUTOFF=d;ls("ssh-termcut",TERM_CUTOFF);
-  const wasOpenM=!$("subjSheet").hidden&&$("subjBody").dataset.m;
-  renderVoti();renderConsigli();renderReg();renderOggiAbs();
-  if(wasOpenM)openSubjectPage(wasOpenM);
-}));
-$("pentEndBtn").addEventListener("click",()=>openDatePicker("pentEndBtn","pentEnd",false,d=>{
-  if(!d)return;
-  PENT_END=d;ls("ssh-pentend",PENT_END);
-  renderReg();
-}));
 $("n_dBtn").addEventListener("click",()=>openDatePicker("n_dBtn","n_d",true));
 
 $("editNameBtn").addEventListener("click",()=>{
@@ -3323,7 +3395,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.0";
+var APP_VER="0.9.1";
 function pvBump(k){if(ls("ssh-consent")!=="yes"||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){
@@ -3464,11 +3536,11 @@ function renderWeek(){
   let hours="",lines="";
   for(let t=start;t<=end;t+=60){hours+=`<span style="top:${pct(t)}"><span class="full">${String(t/60).padStart(2,"0")}:00</span><span class="short">${t/60}</span></span>`;lines+=`<i style="top:${pct(t)}"></i>`}
   const head=D.map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return `<div class="wkdh${i===dow?" today":""}"><b><span class="full">${N[i]}</span><span class="short">${S[i]}</span></b><span>${d.getDate()} ${MESI[d.getMonth()]}</span></div>`}).join("");
-  const cols=D.map((day,i)=>`<div class="wkday${i===dow?" today":""}">${day.map(([a,b,m,t])=>{
+  const cols=D.map((day,i)=>{const dd=new Date(mon);dd.setDate(mon.getDate()+i);const off=noSchool(iso(dd));if(off)return `<div class="wkday${i===dow?" today":""} wkoff"><span class="wkofft">${esc(off)}</span></div>`;return `<div class="wkday${i===dow?" today":""}">${day.map(([a,b,m,t])=>{
     const live=i===dow&&nm>=mins(a)&&nm<mins(b);
     return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
       <span class="cn">${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
-      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive" style="height:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></span><span class="cnow"><i></i><span>Adesso</span></span>`:""}</button>`}).join("")}${i===dow&&nm>=start&&nm<=end?`<div class="wknow" style="top:${pct(nm)}"></div>`:""}</div>`).join("");
+      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive" style="height:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></span><span class="cnow"><i></i><span>Adesso</span></span>`:""}</button>`}).join("")}${i===dow&&nm>=start&&nm<=end?`<div class="wknow" style="top:${pct(nm)}"></div>`:""}</div>`}).join("");
   g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
   const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
   const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+"′":"")};
@@ -3610,19 +3682,20 @@ function calRender(dir){
   for(let k=0;k<cells;k++){
     const d=new Date(y,mo,1-lead+k,12),ds=iso(d),out=d.getMonth()!==mo,ev=(byDay[ds]||[]).slice().sort((a,b)=>(a.k==="verifica"?0:1)-(b.k==="verifica"?0:1));
     const wd=(d.getDay()+6)%7,school=wd<6&&D[wd]&&D[wd].length;
-    h+=`<button type="button" class="mcc${out?" out":""}${ds===today?" today":""}${ds===calSel?" sel":""}${wd===6?" sun":""}" data-d="${ds}"><span class="mcnum">${d.getDate()}</span>
+    const hol=wd<6&&noSchool(ds);
+    h+=`<button type="button" class="mcc${out?" out":""}${ds===today?" today":""}${ds===calSel?" sel":""}${wd===6?" sun":""}${hol?" hol":""}" data-d="${ds}"${hol?` title="${esc(hol)}"`:""}><span class="mcnum">${d.getDate()}</span>
       <span class="mcdots">${ev.slice(0,3).map(e=>`<i style="background:${C[e.m]||"#999"}"></i>`).join("")}</span>
       <span class="mcchips">${ev.slice(0,3).map(e=>`<span class="mcchip${e.k==="verifica"||e.k==="interrogazione"?" hot":""}${isStar(e.id)?" star":""}" style="--c:${C[e.m]||"#999"}">${esc((e.k==="verifica"?"Verifica":e.k==="interrogazione"?"Interr.":e.k==="compito"?"Compito":"Avviso")+" · "+(AB[e.m]||e.m))}</span>`).join("")}${ev.length>3?`<span class="mcmore">+${ev.length-3}</span>`:""}</span></button>`;
   }
-  const g=$("calGrid");g.innerHTML=h;
+  const g=$("calGrid");g.innerHTML=h;renderHolList();
   if(dir&&!reduced()){g.animate([{opacity:0,transform:`translateX(${dir*24}px)`},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})}
   calDayRender();
 }
 function calDayRender(){
   const ds=calSel,d=new Date(ds+"T12:00"),wd=(d.getDay()+6)%7;
   const ev=ALL().filter(e=>e.d===ds);
-  const les=wd<6?(D[wd]||[]):[];
-  $("calDay").innerHTML=`<h3>${["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]} <span>${d.getDate()} ${MESI_FULL[d.getMonth()].toLowerCase()}</span></h3>
+  const hol=noSchool(ds),les=wd<6&&!hol?(D[wd]||[]):[];
+  $("calDay").innerHTML=`<h3>${["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]} <span>${d.getDate()} ${MESI_FULL[d.getMonth()].toLowerCase()}</span></h3>${hol&&wd<6?`<div class="holcard sm">${holIcon()}<div><b>Niente scuola</b><span>${esc(hol)}</span></div></div>`:""}
     <p class="lbl">Impegni</p>${ev.length?`<div class="mcevs">${ev.map(calEvRow).join("")}</div>`:`<p class="empty" style="margin:0 0 6px">Nessun compito o verifica.</p>`}
     ${les.length?`<p class="lbl" style="margin-top:16px">Lezioni</p><div class="mclessons">${les.map(([a,b,m])=>`<button type="button" class="mcles" data-m="${esc(m)}"><time>${a}</time><i style="background:${C[m]}"></i><span>${esc(m)}</span><em>${b}</em></button>`).join("")}</div>`:`<p class="empty" style="margin-top:12px">${d.getDay()===0?"Domenica, niente scuola.":""}</p>`}`;
 }
@@ -3908,6 +3981,7 @@ function classLabel(){const c=ls("ssh-classe");$("classBtn").textContent=c?`Clas
 async function openClassPicker(){
   const dlg=$("classDlg");if(dlg.open)return;
   try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}
+  classPick=null;$("classOk").disabled=true;$("classOk").textContent="Conferma";
   try{const o=await loadOrari(),cur=ls("ssh-classe"),by={};
     Object.keys(o.classes).forEach(k=>(by[k[0]]=by[k[0]]||[]).push(k));
     $("classGrid").innerHTML=Object.keys(by).sort().map(y=>`<div class="classrow"><b>${y}ª</b><div>${by[y].map(k=>`<button type="button" data-cls="${esc(k)}" aria-pressed="${k===cur}">${esc(k)}</button>`).join("")}</div></div>`).join("");
@@ -3920,7 +3994,9 @@ async function setClass(k){
   try{udPush(true)}catch(e){}
   setTimeout(()=>location.reload(),700);
 }
-$("classGrid").addEventListener("click",e=>{const b=e.target.closest("[data-cls]");if(!b)return;$("classGrid").querySelectorAll("[data-cls]").forEach(x=>x.setAttribute("aria-pressed",x===b));setClass(b.dataset.cls)});
+let classPick=null;
+$("classGrid").addEventListener("click",e=>{const b=e.target.closest("[data-cls]");if(!b)return;classPick=b.dataset.cls;$("classGrid").querySelectorAll("[data-cls]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("classOk").disabled=false;$("classOk").textContent=`Conferma ${classPick}`});
+$("classOk").addEventListener("click",()=>{if(!classPick)return;$("classOk").disabled=true;$("classOk").textContent="Salvataggio…";setClass(classPick)});
 $("classClose").addEventListener("click",()=>{ls("ssh-classlater",String(Date.now()));$("classDlg").close()});
 $("classBtn").addEventListener("click",openClassPicker);
 classLabel();

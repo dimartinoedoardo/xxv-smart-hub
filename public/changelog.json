@@ -1,7 +1,20 @@
 {
- "current": "0.9.0",
+ "current": "0.9.1",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.1",
+   "d": "2026-12-14",
+   "t": "Calendario scolastico",
+   "items": [
+    "Trimestre e pentamestre uguali per tutti (da ClasseViva o dal calendario del liceo): tolte le date da scegliere nel Profilo",
+    "Festività e vacanze del Liceo XXV Aprile nel calendario: niente lezioni nei giorni senza scuola",
+    "Nuova sezione «Vacanze e festività» in Settimana → Calendario, con conto alla rovescia",
+    "In Oggi un avviso per la prossima vacanza",
+    "L'assistente conosce orario, calendario, periodi, medie, ultimi voti, impegni e assenze",
+    "Scelta della classe con pulsante «Conferma»"
+   ]
+  },
   {
    "v": "0.9.0",
    "d": "2026-12-14",
