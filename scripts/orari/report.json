@@ -1,1 +1,311 @@
-{"fatal": "Pagina degli orari non riconosciuta: nessuna modifica."}
+{
+ "at": "2026-12-14T20:54Z",
+ "force": true,
+ "dryrun": true,
+ "changed": [],
+ "failed": [
+  {
+   "class": "1ac",
+   "reason": "Lun 10:05: docente non riconosciuto: Sieni"
+  },
+  {
+   "class": "1Am",
+   "reason": "Mar 08:05: materia non riconosciuta: Inaest / Ply."
+  },
+  {
+   "class": "1As",
+   "reason": "Mar 08:05: materia non riconosciuta: wales / Tarnetos"
+  },
+  {
+   "class": "1Asa",
+   "reason": "Mar 08:05: materia non riconosciuta: wma - / ek / “ee kes"
+  },
+  {
+   "class": "1Bs",
+   "reason": "Mar 09:10: materia non riconosciuta: IMSLE SE / wences"
+  },
+  {
+   "class": "1Bsa",
+   "reason": "Lun 08:05: materia non riconosciuta: reese / Ned gn"
+  },
+  {
+   "class": "1Cs",
+   "reason": "Mar 10:05: docente non riconosciuto: Ce Sarg"
+  },
+  {
+   "class": "1Csa",
+   "reason": "Mar 09:10: docente non riconosciuto: Conte 8"
+  },
+  {
+   "class": "2AArt",
+   "reason": "Lun 08:05: docente non riconosciuto: cher Irtormsecs"
+  },
+  {
+   "class": "2ac",
+   "reason": "Mar 10:05: materia non riconosciuta: Wwaest / Fare wat"
+  },
+  {
+   "class": "2Am",
+   "reason": "Mar 10:05: materia non riconosciuta: Inet / Pyle, 4"
+  },
+  {
+   "class": "2As",
+   "reason": "Mer 08:05: materia non riconosciuta: Pearse / Carrwahys"
+  },
+  {
+   "class": "2Asa",
+   "reason": "Mer 10:05: materia non riconosciuta: reeset / Lier tts"
+  },
+  {
+   "class": "2bc",
+   "reason": "Mar 12:10: materia non riconosciuta: wast / Pepe"
+  },
+  {
+   "class": "2Bs",
+   "reason": "Mar 08:05: materia non riconosciuta: Ina est"
+  },
+  {
+   "class": "2Bsa",
+   "reason": "Lun 11:15: materia non riconosciuta: DP UGLESE / Atlas"
+  },
+  {
+   "class": "3ac",
+   "reason": "Lun 10:05: materia non riconosciuta: Feaest / Ferrareg"
+  },
+  {
+   "class": "3Am",
+   "reason": "Mar 10:05: materia non riconosciuta: STORTASPILCISOPIA"
+  },
+  {
+   "class": "3As",
+   "reason": "Lun 12:10: docente non riconosciuto: Canaria"
+  },
+  {
+   "class": "3Asa",
+   "reason": "Mar 08:05: materia non riconosciuta: wales / Lucchetta"
+  },
+  {
+   "class": "3Bs",
+   "reason": "Mar 11:15: materia non riconosciuta: TMSLE SE / wercs"
+  },
+  {
+   "class": "3Bsa",
+   "reason": "Mar 12:10: materia non riconosciuta: STORTASPILCISORIA / romey"
+  },
+  {
+   "class": "3Cs",
+   "reason": "Lun 11:15: docente non riconosciuto: Ce Garg"
+  },
+  {
+   "class": "3Csa",
+   "reason": "Mer 08:05: materia non riconosciuta: Fees / Lrdvettys"
+  },
+  {
+   "class": "4ac",
+   "reason": "Lun 08:05: materia non riconosciuta: Peaese / Ferrareg"
+  },
+  {
+   "class": "4Am",
+   "reason": "Lun 12:10: materia non riconosciuta: orm / nn / Te Oe at"
+  },
+  {
+   "class": "4As",
+   "reason": "Mar 12:10: materia non riconosciuta: hae / Ce Sarg"
+  },
+  {
+   "class": "4Asa",
+   "reason": "Mar 11:15: materia non riconosciuta: TMSLE SE / Luc ihe tta"
+  },
+  {
+   "class": "4bc",
+   "reason": "Mar 10:05: materia non riconosciuta: waest / Tarnetos"
+  },
+  {
+   "class": "4Bs",
+   "reason": "Mar 12:10: materia non riconosciuta: STORTASPILCSOPIA"
+  },
+  {
+   "class": "4Bsa",
+   "reason": "Lun 10:05: materia non riconosciuta: reese / Ned. grt"
+  },
+  {
+   "class": "4Cs",
+   "reason": "Lun 10:05: materia non riconosciuta: Fees / Ce (omy"
+  },
+  {
+   "class": "4Csa",
+   "reason": "Lun 08:05: docente non riconosciuto: Cisvarelig"
+  },
+  {
+   "class": "5ac",
+   "reason": "Lun 11:15: docente non riconosciuto: Sieni"
+  },
+  {
+   "class": "5Am",
+   "reason": "Mar 09:10: materia non riconosciuta: TNSLESE / Mer arasi"
+  },
+  {
+   "class": "5As",
+   "reason": "Lun 12:10: materia non riconosciuta: Feaese / Ce (ey"
+  },
+  {
+   "class": "5Asa",
+   "reason": "Mar 09:10: materia non riconosciuta: TMSLE SE / LUC ihe tta"
+  },
+  {
+   "class": "5bc",
+   "reason": "Lun 08:05: docente non riconosciuto: Bertngtien"
+  },
+  {
+   "class": "5Bs",
+   "reason": "Mer 10:05: materia non riconosciuta: ar"
+  },
+  {
+   "class": "5Bsa",
+   "reason": "Mar 10:05: docente non riconosciuto: belan"
+  },
+  {
+   "class": "5Cs",
+   "reason": "Lun 09:10: docente non riconosciuto: Ce Garg"
+  },
+  {
+   "class": "5Csa",
+   "reason": "Mar 10:05: materia non riconosciuta: STORTASPILCISOP LA / —"
+  },
+  {
+   "class": "5Ds",
+   "reason": "Mar 12:10: materia non riconosciuta: Inaeset / VENK 3"
+  }
+ ],
+ "classes": {
+  "1ac": {
+   "error": "Lun 10:05: docente non riconosciuto: Sieni"
+  },
+  "1Am": {
+   "error": "Mar 08:05: materia non riconosciuta: Inaest / Ply."
+  },
+  "1As": {
+   "error": "Mar 08:05: materia non riconosciuta: wales / Tarnetos"
+  },
+  "1Asa": {
+   "error": "Mar 08:05: materia non riconosciuta: wma - / ek / “ee kes"
+  },
+  "1Bs": {
+   "error": "Mar 09:10: materia non riconosciuta: IMSLE SE / wences"
+  },
+  "1Bsa": {
+   "error": "Lun 08:05: materia non riconosciuta: reese / Ned gn"
+  },
+  "1Cs": {
+   "error": "Mar 10:05: docente non riconosciuto: Ce Sarg"
+  },
+  "1Csa": {
+   "error": "Mar 09:10: docente non riconosciuto: Conte 8"
+  },
+  "2AArt": {
+   "error": "Lun 08:05: docente non riconosciuto: cher Irtormsecs"
+  },
+  "2ac": {
+   "error": "Mar 10:05: materia non riconosciuta: Wwaest / Fare wat"
+  },
+  "2Am": {
+   "error": "Mar 10:05: materia non riconosciuta: Inet / Pyle, 4"
+  },
+  "2As": {
+   "error": "Mer 08:05: materia non riconosciuta: Pearse / Carrwahys"
+  },
+  "2Asa": {
+   "error": "Mer 10:05: materia non riconosciuta: reeset / Lier tts"
+  },
+  "2bc": {
+   "error": "Mar 12:10: materia non riconosciuta: wast / Pepe"
+  },
+  "2Bs": {
+   "error": "Mar 08:05: materia non riconosciuta: Ina est"
+  },
+  "2Bsa": {
+   "error": "Lun 11:15: materia non riconosciuta: DP UGLESE / Atlas"
+  },
+  "3ac": {
+   "error": "Lun 10:05: materia non riconosciuta: Feaest / Ferrareg"
+  },
+  "3Am": {
+   "error": "Mar 10:05: materia non riconosciuta: STORTASPILCISOPIA"
+  },
+  "3As": {
+   "error": "Lun 12:10: docente non riconosciuto: Canaria"
+  },
+  "3Asa": {
+   "error": "Mar 08:05: materia non riconosciuta: wales / Lucchetta"
+  },
+  "3Bs": {
+   "error": "Mar 11:15: materia non riconosciuta: TMSLE SE / wercs"
+  },
+  "3Bsa": {
+   "error": "Mar 12:10: materia non riconosciuta: STORTASPILCISORIA / romey"
+  },
+  "3Cs": {
+   "error": "Lun 11:15: docente non riconosciuto: Ce Garg"
+  },
+  "3Csa": {
+   "error": "Mer 08:05: materia non riconosciuta: Fees / Lrdvettys"
+  },
+  "4ac": {
+   "error": "Lun 08:05: materia non riconosciuta: Peaese / Ferrareg"
+  },
+  "4Am": {
+   "error": "Lun 12:10: materia non riconosciuta: orm / nn / Te Oe at"
+  },
+  "4As": {
+   "error": "Mar 12:10: materia non riconosciuta: hae / Ce Sarg"
+  },
+  "4Asa": {
+   "error": "Mar 11:15: materia non riconosciuta: TMSLE SE / Luc ihe tta"
+  },
+  "4bc": {
+   "error": "Mar 10:05: materia non riconosciuta: waest / Tarnetos"
+  },
+  "4Bs": {
+   "error": "Mar 12:10: materia non riconosciuta: STORTASPILCSOPIA"
+  },
+  "4Bsa": {
+   "error": "Lun 10:05: materia non riconosciuta: reese / Ned. grt"
+  },
+  "4Cs": {
+   "error": "Lun 10:05: materia non riconosciuta: Fees / Ce (omy"
+  },
+  "4Csa": {
+   "error": "Lun 08:05: docente non riconosciuto: Cisvarelig"
+  },
+  "5ac": {
+   "error": "Lun 11:15: docente non riconosciuto: Sieni"
+  },
+  "5Am": {
+   "error": "Mar 09:10: materia non riconosciuta: TNSLESE / Mer arasi"
+  },
+  "5As": {
+   "error": "Lun 12:10: materia non riconosciuta: Feaese / Ce (ey"
+  },
+  "5Asa": {
+   "error": "Mar 09:10: materia non riconosciuta: TMSLE SE / LUC ihe tta"
+  },
+  "5bc": {
+   "error": "Lun 08:05: docente non riconosciuto: Bertngtien"
+  },
+  "5Bs": {
+   "error": "Mer 10:05: materia non riconosciuta: ar"
+  },
+  "5Bsa": {
+   "error": "Mar 10:05: docente non riconosciuto: belan"
+  },
+  "5Cs": {
+   "error": "Lun 09:10: docente non riconosciuto: Ce Garg"
+  },
+  "5Csa": {
+   "error": "Mar 10:05: materia non riconosciuta: STORTASPILCISOP LA / —"
+  },
+  "5Ds": {
+   "error": "Mar 12:10: materia non riconosciuta: Inaeset / VENK 3"
+  }
+ }
+}
