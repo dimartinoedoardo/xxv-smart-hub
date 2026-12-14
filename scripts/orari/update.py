@@ -42,6 +42,7 @@ SUBJ = {"ITALIANO": "Italiano", "INGLESE": "Inglese", "MATEMATICA (sc)": "Matema
         "TEC": "Tecnologie musicali", "TAC": "Teoria e composizione", "LAB/MUSICALE": "Laboratorio musicale",
         "STORIA MUSICA": "Storia della musica"}
 NO_TEACHER = {"LAB/MUSICALE"}
+NO_TEACHER_NAMES = {"Laboratorio musicale"}
 
 
 def get(url, head=False):
@@ -85,24 +86,67 @@ def iou(a, b):
     return (A & B).sum() / u if u else 0
 
 
-def match(m, refs):
-    """Etichetta della forma più simile tra quelle già conosciute (o None)."""
+def lines_of(m):
+    """Divide la forma della casella in righe di testo (righe vuote = separatori)."""
+    rows = m.any(axis=1)
+    out, start = [], None
+    for y, v in enumerate(list(rows) + [False]):
+        if v and start is None:
+            start = y
+        elif not v and start is not None:
+            seg = m[start:y]
+            xs = np.where(seg.any(axis=0))[0]
+            if y - start >= 3:
+                out.append(seg[:, xs.min():xs.max() + 1])
+            start = None
+    return out
+
+
+def match_line(m, shapes, skip=None):
+    """Testo della riga più simile tra le forme conosciute di una categoria."""
     best = {}
-    for r in refs:
-        if abs(r["w"] - m.shape[1]) > 4 or abs(r["h"] - m.shape[0]) > 4:
+    for r in shapes:
+        if skip and r.get("c") == skip:
+            continue
+        if abs(r["w"] - m.shape[1]) > 6 or abs(r["h"] - m.shape[0]) > 3:
             continue
         sc = iou(m, r["m"])
-        k = json.dumps(r["k"], ensure_ascii=False)
-        if sc > best.get(k, (0,))[0]:
-            best[k] = (sc, r["k"])
-    if not best:
-        return None, 0, None
-    ranked = sorted(best.values(), key=lambda x: -x[0])
-    top = ranked[0]
-    second = ranked[1][0] if len(ranked) > 1 else 0
-    if top[0] >= 0.72 and top[0] - second >= 0.06:
-        return top[1], top[0], None
-    return None, top[0], (ranked[0][1], round(ranked[0][0], 2), ranked[1][1] if len(ranked) > 1 else None, round(second, 2))
+        if sc > best.get(r["k"], 0):
+            best[r["k"]] = sc
+    ranked = sorted(best.items(), key=lambda x: -x[1])
+    if not ranked:
+        return None, 0, []
+    second = ranked[1][1] if len(ranked) > 1 else 0
+    ok = ranked[0][1] >= 0.75 and ranked[0][1] - second >= 0.05
+    return (ranked[0][0] if ok else None), ranked[0][1], [(k, round(v, 2)) for k, v in ranked[:2]]
+
+
+def read_cell(m, lib, skip=None):
+    L = lines_of(m)
+    if not L:
+        raise ValueError("casella senza testo")
+    subj, sc, cand = match_line(L[0], lib["s"], skip)
+    if not subj:
+        raise ValueError(f"materia non riconosciuta ({sc:.2f} {cand})")
+    teach, room = "", ""
+    rest = L[1:]
+    if rest:
+        t, sc, cand = match_line(rest[0], lib["t"], skip)
+        if t:
+            teach, rest = t, rest[1:]
+        elif subj not in NO_TEACHER_NAMES:
+            raise ValueError(f"docente non riconosciuto per {subj} ({sc:.2f} {cand})")
+    for l in rest:
+        r, sc, cand = match_line(l, lib["r"], skip)
+        if r:
+            room = r
+            continue
+        x, sc2, _ = match_line(l, lib["x"], skip)
+        if not x:
+            raise ValueError(f"riga in più non riconosciuta per {subj} ({max(sc, sc2):.2f} {cand})")
+    if not teach and subj not in NO_TEACHER_NAMES:
+        raise ValueError(f"docente mancante per {subj}")
+    return [subj, teach, room]
 
 
 def blocks_of(img):
@@ -157,8 +201,16 @@ def labels_from(entry, n):
 
 
 def build_refs(classes, data):
-    """Costruisce la libreria delle forme dalle immagini attuali e dall'orario verificato a mano."""
-    refs, bad = {}, []
+    """Libreria delle forme di ogni riga (materia, docente, aula, righe extra) dalle immagini
+    attuali e dall'orario verificato a mano."""
+    lib = {"s": {}, "t": {}, "r": {}, "x": {}}
+    bad = []
+
+    def add(cat, key, m, c):
+        lst = lib[cat].setdefault(key, [])
+        if len(lst) < 8 and all(abs(x["w"] - m.shape[1]) > 1 or abs(x["h"] - m.shape[0]) > 1 or iou(m, unpack(x)) < 0.97 for x in lst):
+            lst.append({**pack(m), "c": c})
+
     for c in classes:
         if c not in data["classes"]:
             continue
@@ -170,31 +222,43 @@ def build_refs(classes, data):
                 bad.append(f"{c} giorno {di}: {len(blocks)} caselle, {len(truth)} nell'orario")
                 continue
             for b, t in zip(blocks, truth):
-                for m, k in zip(b["cells"], labels_from(t, len(b["cells"]))):
+                for m, (name, who, room) in zip(b["cells"], labels_from(t, len(b["cells"]))):
                     if m is None:
                         continue
-                    key = json.dumps(k, ensure_ascii=False)
-                    lst = refs.setdefault(key, [])
-                    if len(lst) < 4 and all(iou(m, unpack(x)) < 0.97 for x in lst):
-                        lst.append({**pack(m), "c": c})
-    out = [{"k": json.loads(k), **r} for k, lst in refs.items() for r in lst]
+                    L = lines_of(m)
+                    want = 1 + (1 if who else 0) + (1 if room else 0)
+                    if len(L) < want:
+                        bad.append(f"{c} giorno {di} {name}: {len(L)} righe, attese {want}")
+                        continue
+                    add("s", name, L[0], c)
+                    k = 1
+                    if who:
+                        add("t", who, L[k], c); k += 1
+                    if room:
+                        add("r", room, L[-1], c)
+                        extra = L[k:-1]
+                    else:
+                        extra = L[k:]
+                    for e in extra:
+                        add("x", "extra", e, c)
+    out = {cat: [{"k": k, **r} for k, lst in d.items() for r in lst] for cat, d in lib.items()}
     json.dump(out, open(REFS, "w"), ensure_ascii=False, separators=(",", ":"))
-    return len(refs), len(out), bad
+    return sum(len(d) for d in lib.values()), sum(len(v) for v in out.values()), bad
 
 
-def read_class(img, refs):
+def read_class(img, lib, skip=None):
     days = []
     for di, blocks in enumerate(blocks_of(img)):
         row = []
         for b in blocks:
             parts = []
             for m in b["cells"]:
-                if m is None:
-                    raise ValueError(f"{['Lun','Mar','Mer','Gio','Ven','Sab'][di]} {ST[b['s']]}: casella senza testo")
-                k, sc, why = match(m, refs)
-                if not k:
-                    raise ValueError(f"{['Lun','Mar','Mer','Gio','Ven','Sab'][di]} {ST[b['s']]}: testo non riconosciuto (somiglianza {sc:.2f}; candidati {why})")
-                parts.append(k)
+                try:
+                    if m is None:
+                        raise ValueError("casella senza testo")
+                    parts.append(read_cell(m, lib, skip))
+                except ValueError as e:
+                    raise ValueError(f"{['Lun','Mar','Mer','Gio','Ven','Sab'][di]} {ST[b['s']]}: {e}")
             names = list(dict.fromkeys(p[0] for p in parts))
             who = " / ".join(dict.fromkeys(p[1] for p in parts if p[1]))
             room = next((p[2] for p in parts if p[2]), "")
@@ -221,8 +285,9 @@ def main():
         print(f"libreria: {nk} testi diversi, {nr} forme; problemi: {bad}")
         json.dump({"built": nk, "shapes": nr, "problems": bad}, open(REPORT + ".build", "w"), ensure_ascii=False, indent=1)
     refs = json.load(open(REFS))
-    for r in refs:
-        r["m"] = unpack(r)
+    for cat in refs.values():
+        for r in cat:
+            r["m"] = unpack(r)
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     changed, failed, report = [], [], {}
     for c in classes:
@@ -238,7 +303,7 @@ def main():
             report[c] = {"same": old == days}
             if DRYRUN:  # prova di robustezza: senza le forme prese da questa stessa classe
                 try:
-                    loo = read_class(img, [r for r in refs if r.get("c") != c])
+                    loo = read_class(img, refs, skip=c)
                     report[c]["loo"] = "ok" if loo == old else "diverso"
                 except Exception as e:
                     report[c]["loo"] = str(e)[:160]
