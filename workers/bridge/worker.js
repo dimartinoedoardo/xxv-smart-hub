@@ -599,7 +599,7 @@ export default {
           const a = ak ? await readAcct(env, ak) : null;
           const st = await readStats(env, cid);
           const cv = await cnt("cv-data:" + cid, (d) => ({ updated: d.updated || null, events: len(d.events), grades: len(d.grades), absences: len(d.absences), lessons: len(d.lessons), notices: len(d.notices) }));
-          const ud = await cnt("ud:" + cid, (d) => ({ agenda: len(d.agenda), hw: len(d.hw || d.compiti), stars: d.star ? Object.keys(d.star).length : 0,
+          const ud = await cnt("ud:" + cid, (d) => ({ cls: d.profile && d.profile.classeSet ? clip(d.profile.classe, 12) : "", agenda: len(d.agenda), hw: len(d.hw || d.compiti), stars: d.star ? Object.keys(d.star).length : 0,
             av: d.avatar && typeof d.avatar === "object" ? { color: clip(d.avatar.color, 20), img: typeof d.avatar.img === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d.avatar.img) && d.avatar.img.length < 150000 ? d.avatar.img : "" } : null }));
           users.push({
             id: await admHandle(cid), name: a ? a.name : "", email: a ? a.email : "", cvUid: (c && c.cvUid) || "—",
@@ -609,6 +609,7 @@ export default {
             views: st.views || {}, ver: st.ver || "", country: st.country || "", lang: st.lang || "", theme: st.theme || "",
             avatar: ud && ud.av ? ud.av : null,
             names: a ? (await nameHist(env, a)).slice(-30) : [],
+            cls: ud && ud.cls ? ud.cls : "",
             ai: await (async () => { const L = await aiLimitsFor(env, aicfg, cid), q = await aiUsage(env, cid), live = q.reset > Date.now(); const o = aicfg.users[cid] || {};
               return { mode: L.mode, owner: L.owner, max: o.max || null, words: o.words || null, n: live ? q.n : 0, reset: live ? q.reset : 0, tot: q.tot || 0, last: q.last || null, days: q.days || {} }; })(),
             data: { ...(cv || {}), ...(ud ? { agenda: ud.agenda, hw: ud.hw, stars: ud.stars } : {}), chats: st.chats || 0 },

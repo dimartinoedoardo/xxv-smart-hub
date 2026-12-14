@@ -148,6 +148,9 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .dsec>p{margin:0 0 8px;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .dsec>p.note{margin:10px 0 0;font-size:12.5px;font-weight:400;text-transform:none;letter-spacing:0}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sorts{display:flex;gap:8px}
+@media (max-width:699px){.sorts{display:grid;grid-template-columns:1fr 1fr;width:100%}.sorts .sort{width:100%;min-width:0}}
+.clsp{display:inline-block;vertical-align:2px;margin-left:7px;padding:2px 8px;border-radius:9px;background:var(--chip);font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink);letter-spacing:0}
 .nedit{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.nedit input.f{margin:0;padding:11px 13px}.nedit .btn{padding:0 20px}
 .nhist{margin-top:12px;display:flex;flex-direction:column}
 .nh{position:relative;display:grid;grid-template-columns:14px 1fr;gap:10px;padding:6px 0}
@@ -362,7 +365,7 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
   <section id="vUsers" hidden>
     <div class="head"><div><h1>Account</h1><p class="sub" id="uCount"></p></div><button class="ib" type="button" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Esporta CSV</span></button></div>
     <div class="tools">
-      <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Cerca nome, email o ClasseViva" autocomplete="off"></div>
+      <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Cerca nome, email, classe o ClasseViva" autocomplete="off"></div>
       <div class="chips" id="uf">
         <button class="chip" type="button" data-f="all" aria-pressed="true">Tutti</button>
         <button class="chip" type="button" data-f="act" aria-pressed="false">Attivi 7 g</button>
@@ -370,13 +373,14 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
         <button class="chip" type="button" data-f="google" aria-pressed="false">Google</button>
         <button class="chip" type="button" data-f="nosync" aria-pressed="false">Senza sync</button>
       </div>
+      <div class="sorts"><select class="sort" id="ucls" aria-label="Classe"><option value="">Tutte le classi</option></select>
       <select class="sort" id="usort" aria-label="Ordina">
         <option value="seen">Ultimo accesso</option>
         <option value="new">Più recenti</option>
         <option value="logins">Più accessi</option>
         <option value="name">Nome (A–Z)</option>
         <option value="sync">Ultima sync</option>
-      </select>
+      </select></div>
     </div>
     <div class="table" id="table"></div>
   </section>
@@ -464,7 +468,7 @@ async function load(){
     if(r.status===401){ss.set("xxv-adm",null);return start()}
     if(!r.ok)throw 0;
     const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;
-    renderDash();renderTable();if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
+    fillClassFilter();renderDash();renderTable();if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
     setTab(tab);
   }catch(e){offline()}
   finally{$("refresh").classList.remove("spin")}
@@ -588,7 +592,7 @@ function renderAi(){
   const L=[...U].sort((a,b)=>aiSum(b,7)-aiSum(a,7)||((b.ai||{}).tot||0)-((a.ai||{}).tot||0)||(a.name||"").localeCompare(b.name||""));
   const row=u=>{const a=aiOf(u),nm=u.name||u.cvUid,pct=a.unl||a.off?0:Math.min(100,Math.round((a.n||0)/a.max*100));
     const use=a.off?`<div class="ainum">Chat disattivata</div>`:a.unl?`<div class="ainum">${a.n||0} messaggi nella finestra · nessun limite</div>`:`<div class="aibar${pct>=100?" full":""}"><i style="width:${pct}%"></i></div><div class="ainum">${a.n||0} di ${a.max} nella finestra${a.reset?` · si ricarica alle ${hm(a.reset)}`:""}</div>`;
-    return `<div class="airow" data-u="${esc(u.id)}" role="button" tabindex="0"><div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}</b><span>${esc(u.email||"senza account XXV")}</span></div></div><div class="use">${use}</div><div class="n">${aiSum(u,1)}<small>oggi</small></div><div class="n">${a.tot||0}<small>totale</small></div><span class="aitag ${a.mode}">${a.owner?"Admin · illimitato":AIMODE[a.mode]||"Standard"}${a.mode==="custom"?` · ${a.max}`:""}</span></div>`};
+    return `<div class="airow" data-u="${esc(u.id)}" role="button" tabindex="0"><div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div><div class="use">${use}</div><div class="n">${aiSum(u,1)}<small>oggi</small></div><div class="n">${a.tot||0}<small>totale</small></div><span class="aitag ${a.mode}">${a.owner?"Admin · illimitato":AIMODE[a.mode]||"Standard"}${a.mode==="custom"?` · ${a.max}`:""}</span></div>`};
   $("aiGrid").innerHTML=
     card("s8","Messaggi in chat al giorno","ultimi 30 giorni · tutti gli utenti",bars(perDay,keys.map(k=>{const d=new Date(k+"T12:00");return d.getDate()+" "+MESI[d.getMonth()]}),{unit:" messaggi",W:WW(cw<1000?12:8)}))+
     card("s4","Limiti standard","valgono per chi non ha limiti speciali",`<div class="aiset">
@@ -657,10 +661,18 @@ function aiDrawerWire(u){
 // --- tabella account ---
 $("q").addEventListener("input",renderTable);
 $("usort").addEventListener("change",renderTable);
+$("ucls").addEventListener("change",renderTable);
+// Elenco classi nel filtro: solo quelle che hanno almeno un account, più «Senza classe».
+function fillClassFilter(){const sel=$("ucls"),cur=sel.value,cl=[...new Set(USERS.map(u=>u.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it",{numeric:true}));
+  const n=k=>USERS.filter(u=>k==="-"?!u.cls:u.cls===k).length;
+  sel.innerHTML=`<option value="">Tutte le classi</option>`+cl.map(k=>`<option value="${esc(k)}">${esc(k)} (${n(k)})</option>`).join("")+(n("-")?`<option value="-">Senza classe (${n("-")})</option>`:"");
+  sel.value=[...sel.options].some(o=>o.value===cur)?cur:""}
 $("uf").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filt=b.dataset.f;document.querySelectorAll("#uf .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));renderTable()});
 function visibleUsers(){
   const q=$("q").value.trim().toLowerCase();
-  let L=USERS.filter(u=>!q||[u.name,u.email,u.cvUid].join(" ").toLowerCase().includes(q));
+  const qc=$("ucls").value;
+  let L=USERS.filter(u=>!q||[u.name,u.email,u.cvUid,u.cls].join(" ").toLowerCase().includes(q));
+  if(qc)L=L.filter(u=>qc==="-"?!u.cls:u.cls===qc);
   if(filt==="act")L=L.filter(u=>activeIn(u,7));
   if(filt==="idle")L=L.filter(u=>!activeIn(u,7));
   if(filt==="google")L=L.filter(u=>u.google);
@@ -671,12 +683,13 @@ function visibleUsers(){
 const OSI={iOS:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',iPadOS:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',desktop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'};
 const devIcon=d=>d?(d.type==="desktop"?OSI.desktop:d.type==="tablet"?OSI.iPadOS:OSI.iOS):OSI.desktop;
 function methodBadges(u){return (u.google?`<span class="badge"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Google</span>`:"")+(u.hasPw||!u.google?`<span class="badge">Email</span>`:"")}
+const clsPill=u=>u.cls?`<em class="clsp">${esc(u.cls)}</em>`:"";
 function renderTable(){
   const L=visibleUsers();
   $("uCount").textContent=`${L.length} di ${USERS.length} account`;
   $("table").innerHTML=`<div class="tr h"><div>Utente</div><div>ClasseViva</div><div>Accesso</div><div>Ultimo accesso</div><div>Accessi</div><div>Dispositivo</div><div>Sincronizzazione</div></div>`+
     (L.length?L.map(u=>{const d=lastDev(u),s=syncState(u),nm=u.name||u.cvUid;return `<div class="tr u${sel===u.id?" sel":""}" data-u="${esc(u.id)}" role="button" tabindex="0">
-      <div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
+      <div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
       <div class="c hide">${esc(u.cvUid)}</div>
       <div class="c hide">${methodBadges(u)}</div>
       <div class="c">${ago(u.seen)}<small class="hide">${u.seen?when(u.seen):""}</small></div>
@@ -688,7 +701,7 @@ function renderTable(){
 $("table").addEventListener("click",e=>{const r=e.target.closest("[data-u]");if(r)openUser(r.dataset.u)});
 $("table").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest("[data-u]");if(r)openUser(r.dataset.u)}});
 $("csv").onclick=()=>{
-  const rows=[["Nome","Email","ClasseViva","Registrato","Ultimo accesso","Accessi","Google","Password","Dispositivo","Browser","App installata","Ultima sincronizzazione","Paese","Versione"]].concat(visibleUsers().map(u=>{const d=lastDev(u);return [u.name,u.email,u.cvUid,u.acctCreated||u.created?new Date(u.acctCreated||u.created).toISOString():"",u.seen?new Date(u.seen).toISOString():"",u.logins||0,u.google?"sì":"no",u.hasPw?"sì":"no",d?d.os:"",d?d.br:"",(u.devs||[]).some(x=>x.pwa)?"sì":"no",u.updated||"",u.country||"",u.ver||""]}));
+  const rows=[["Nome","Email","Classe","ClasseViva","Registrato","Ultimo accesso","Accessi","Google","Password","Dispositivo","Browser","App installata","Ultima sincronizzazione","Paese","Versione"]].concat(visibleUsers().map(u=>{const d=lastDev(u);return [u.name,u.email,u.cls||"",u.cvUid,u.acctCreated||u.created?new Date(u.acctCreated||u.created).toISOString():"",u.seen?new Date(u.seen).toISOString():"",u.logins||0,u.google?"sì":"no",u.hasPw?"sì":"no",d?d.os:"",d?d.br:"",(u.devs||[]).some(x=>x.pwa)?"sì":"no",u.updated||"",u.country||"",u.ver||""]}));
   const csv="﻿"+rows.map(r=>r.map(v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`).join(";")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=`xxvhub-account-${dayKey(Date.now())}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
@@ -709,6 +722,7 @@ function openUser(id,quiet){
       <div><span>Ultimo accesso</span><b>${when(u.seen)}</b></div>
       <div><span>Accessi totali</span><b>${u.logins||0}${u.methods&&Object.keys(u.methods).length?` <small style="color:var(--mute);font-weight:600">(${Object.entries(u.methods).map(([k,v])=>k+" "+v).join(", ")})</small>`:""}</b></div>
       <div><span>Ultimo login</span><b>${when(u.lastLogin)}</b></div>
+      <div><span>Classe</span><b>${esc(u.cls||"non scelta")}</b></div>
       <div><span>ClasseViva</span><b>${esc(u.cvUid)}</b></div>
       <div><span>Paese · lingua</span><b>${esc(u.country||"—")} · ${esc(u.lang||"—")}</b></div>
       <div><span>Versione app</span><b>${esc(u.ver||"—")}</b></div>
