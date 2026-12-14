@@ -160,6 +160,15 @@ nav button[aria-current=true]{color:var(--ink)}
 .ring-bg{stroke:var(--line)}
 .ring-fg{stroke-linecap:round}
 .ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+/* tocco sul cerchio: rimbalzo, onda, cerchio che si ridisegna e numero che riconta */
+.ring-wrap{cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.ring-wrap::after{content:"";position:absolute;inset:8%;border-radius:50%;border:3px solid var(--rc,var(--ink));opacity:0;pointer-events:none}
+.ring-wrap.tap{animation:ringBounce .7s cubic-bezier(.3,1.6,.4,1)}
+.ring-wrap.tap::after{animation:ringWave .8s cubic-bezier(.2,.8,.2,1)}
+.ring-wrap.tap .ring-num{animation:ringNum .7s cubic-bezier(.3,1.6,.4,1)}
+@keyframes ringBounce{0%{transform:scale(1)}25%{transform:scale(.9)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes ringWave{0%{opacity:.55;transform:scale(.85)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes ringNum{0%{transform:scale(1)}30%{transform:scale(.8)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 .avglbl{font-size:17px;font-weight:700}
 .subj{display:grid;gap:10px}
 .sr{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--chip)}
@@ -1520,7 +1529,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.12</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.13</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1528,7 +1537,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.12</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.13</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3158,6 +3167,23 @@ $("notifClose").addEventListener("click",()=>$("notifDlg").close());
 $("notifOn").addEventListener("click",async()=>{
   if(typeof Notification==="undefined"){$("notifStatus").textContent="Le notifiche non sono supportate da questo browser.";return}
   const p=await Notification.requestPermission();renderProfilo();if(p==="granted")checkReminders();});
+// Tocco su un cerchio della media (Voti, pagina materia): animazione di ridisegno e conteggio.
+document.addEventListener("click",e=>{
+  const w=e.target.closest&&e.target.closest(".ring-wrap");if(!w)return;
+  const fg=w.querySelector(".ring-fg"),num=w.querySelector(".ring-num");if(!fg||!num)return;
+  const target=+(fg.dataset.off||fg.getAttribute("stroke-dashoffset")),full=+fg.getAttribute("stroke-dasharray");
+  fg.dataset.off=target;w.style.setProperty("--rc",fg.getAttribute("stroke"));
+  const txt=num.dataset.txt||num.textContent;num.dataset.txt=txt;
+  const val=parseFloat(txt.replace(",","."));
+  w.classList.remove("tap");void w.offsetWidth;w.classList.add("tap");
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+  if(reduced()||!isFinite(val))return;
+  fg.style.transition="none";fg.setAttribute("stroke-dashoffset",full);void fg.getBoundingClientRect();
+  fg.style.transition="stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)";fg.setAttribute("stroke-dashoffset",target);
+  const dec=(txt.split(/[,.]/)[1]||"").length,t0=performance.now(),D=1000;cancelAnimationFrame(w._raf);
+  const step=t=>{const k=Math.min(1,(t-t0)/D),ez=1-Math.pow(1-k,3);num.textContent=(val*ez).toFixed(dec).replace(".",",");if(k<1)w._raf=requestAnimationFrame(step);else num.textContent=txt};
+  w._raf=requestAnimationFrame(step);
+});
 $("voti").addEventListener("click",e=>{const b=e.target.closest(".sr");if(!b)return;
   openSubjectPage(b.dataset.m)});
 // Assegnazione manuale Storia/Filosofia per un singolo voto/compito del corso combinato
@@ -3622,7 +3648,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.12";
+var APP_VER="0.9.13";
 function pvBump(k){if(!consentFor("pv")||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){
