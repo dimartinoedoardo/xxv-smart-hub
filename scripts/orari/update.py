@@ -6,8 +6,9 @@ La scuola pubblica gli orari solo come immagini (Orario Facile) su:
 Ogni giorno (GitHub Actions, gratis) questo script:
   1. controlla se qualche immagine è cambiata (ETag / Last-Modified);
   2. per le classi cambiate ricava le caselle dai colori (inizio/fine di ogni lezione);
-  3. legge il testo di ogni casella con Tesseract (OCR) e lo confronta con le liste
-     ufficiali di materie, docenti e aule (i docenti sono pubblicati come testo);
+  3. riconosce il testo di ogni casella confrontandone la forma con una libreria di forme
+     già note (scripts/orari/refs.json), costruita dalle immagini attuali e dall'orario
+     verificato a mano: materie e docenti sono sempre scritti con lo stesso carattere;
   4. pubblica la classe solo se TUTTE le caselle sono state riconosciute con sicurezza,
      altrimenti tiene l'orario vecchio e lo segnala in public/orari-status.json.
 
@@ -15,8 +16,8 @@ Variabili d'ambiente:
   FORCE=1   rielabora tutte le classi anche se non sono cambiate
   DRYRUN=1  non tocca public/orari.json: scrive solo il confronto in scripts/orari/report.json
 """
-import io, json, os, re, subprocess, sys, tempfile, difflib, datetime, urllib.request, urllib.parse
-from PIL import Image, ImageFilter
+import io, json, os, re, sys, base64, datetime, urllib.request, urllib.parse
+from PIL import Image
 import numpy as np
 
 BASE = "https://cspace.spaggiari.eu/pub/VELG0005/ORARIO/"
@@ -50,80 +51,62 @@ def get(url, head=False):
         return (r.headers, None) if head else (r.headers, r.read())
 
 
-def norm(s):
-    s = s.upper()
-    return re.sub(r"[^A-Z0-9/() ]", "", s).strip()
+REFS = os.path.join(ROOT, "scripts", "orari", "refs.json")
 
 
-def best(text, options, cut, same=lambda o: o):
-    """Opzione più simile al testo letto (o None se non abbastanza simile)."""
-    t = norm(text)
-    if not t:
-        return None, 0
-    sc = [(difflib.SequenceMatcher(None, t, norm(o)).ratio(), o) for o in options]
-    sc.sort(reverse=True)
-    if sc[0][0] < cut:
-        return None, sc[0][0]
-    # troppo vicino al secondo: ambiguo
-    if len(sc) > 1 and sc[0][0] - sc[1][0] < 0.04 and same(sc[0][1]) != same(sc[1][1]):
-        return None, sc[0][0]
-    return sc[0][1], sc[0][0]
-
-
-def ocr(img):
-    """Testo nero su bianco: si separa il testo dallo sfondo colorato della casella."""
-    w, h = img.size
-    big = np.asarray(img.resize((w * 4, h * 4), Image.LANCZOS).convert("RGB")).astype(np.int16)
-    # colore di sfondo = mediana dei bordi della casella
-    edge = np.concatenate([big[2, :, :], big[-3, :, :]])
+def mask_of(img):
+    """Forma del testo della casella (True = inchiostro), ritagliata al minimo rettangolo."""
+    a = np.asarray(img.convert("RGB")).astype(np.int16)
+    edge = np.concatenate([a[1, :, :], a[-2, :, :], a[:, 1, :], a[:, -2, :]])
     bg = np.median(edge, axis=0)
-    dist = np.abs(big - bg).sum(axis=2)
-    out = Image.fromarray(np.where(dist > 110, 0, 255).astype(np.uint8), "L")
-    out = out.filter(ImageFilter.MedianFilter(3))
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as f:
-        out.save(f.name)
-        name = f.name
-    try:
-        r = subprocess.run(["tesseract", name, "-", "--psm", "6", "-l", "eng"], capture_output=True, text=True, timeout=60)
-    finally:
-        os.unlink(name)
-    return [l.strip() for l in r.stdout.splitlines() if l.strip()]
+    m = np.abs(a - bg).sum(axis=2) > 120
+    m[:2, :] = m[-2:, :] = False
+    m[:, :2] = m[:, -2:] = False
+    ys, xs = np.where(m)
+    if len(xs) < 15:
+        return None
+    return m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-def parse_cell(lines, teachers, rooms):
-    """Riga 1(+2): materia; poi docente/i; poi eventuale aula."""
-    if not lines:
-        return None, "casella senza testo"
-    subj, sc, used = None, 0, 0
-    for k in (1, 2):  # la materia può andare a capo
-        cand, s = best(" ".join(lines[:k]), SUBJ.keys(), 0.72, same=lambda o: SUBJ[o])
-        if cand and s > sc:
-            subj, sc, used = cand, s, k
-    if not subj:
-        return None, f"materia non riconosciuta: {' / '.join(lines)}"
-    rest = lines[used:]
-    who, room = [], ""
-    for l in rest:
-        r, rs = best(l, rooms, 0.8)
-        if r:
-            room = r
+def pack(m):
+    return {"w": int(m.shape[1]), "h": int(m.shape[0]), "b": base64.b64encode(np.packbits(m.flatten()).tobytes()).decode()}
+
+
+def unpack(r):
+    bits = np.unpackbits(np.frombuffer(base64.b64decode(r["b"]), dtype=np.uint8))[: r["w"] * r["h"]]
+    return bits.reshape(r["h"], r["w"]).astype(bool)
+
+
+def iou(a, b):
+    h, w = max(a.shape[0], b.shape[0]), max(a.shape[1], b.shape[1])
+    A = np.zeros((h, w), bool); B = np.zeros((h, w), bool)
+    A[: a.shape[0], : a.shape[1]] = a; B[: b.shape[0], : b.shape[1]] = b
+    u = (A | B).sum()
+    return (A & B).sum() / u if u else 0
+
+
+def match(m, refs):
+    """Etichetta della forma più simile tra quelle già conosciute (o None)."""
+    best = {}
+    for r in refs:
+        if abs(r["w"] - m.shape[1]) > 4 or abs(r["h"] - m.shape[0]) > 4:
             continue
-        parts = [p for p in re.split(r"\s+-\s+|\s*,\s*", l) if p.strip()]
-        for p in parts:
-            p = re.sub(r"\b\d[A-Za-z]{1,4}\b", "", p).strip()  # es. "3As" accanto all'IRC
-            if not p:
-                continue
-            t, ts = best(p, teachers, 0.72)
-            if t:
-                who.append(t)
-            elif len(norm(p)) > 2:
-                return None, f"docente non riconosciuto: {l}"
-    if not who and subj not in NO_TEACHER:
-        return None, f"docente mancante: {' / '.join(lines)}"
-    return {"s": subj, "t": " / ".join(dict.fromkeys(who)), "room": room}, None
+        sc = iou(m, r["m"])
+        k = json.dumps(r["k"], ensure_ascii=False)
+        if sc > best.get(k, (0,))[0]:
+            best[k] = (sc, r["k"])
+    if not best:
+        return None, 0, None
+    ranked = sorted(best.values(), key=lambda x: -x[0])
+    top = ranked[0]
+    second = ranked[1][0] if len(ranked) > 1 else 0
+    if top[0] >= 0.72 and top[0] - second >= 0.06:
+        return top[1], top[0], None
+    return None, top[0], (ranked[0][1], round(ranked[0][0], 2), ranked[1][1] if len(ranked) > 1 else None, round(second, 2))
 
 
-def read_class(img, teachers, rooms):
+def blocks_of(img):
+    """Caselle di ogni giorno ricavate dai colori: [{s,e,split,cells:[maschere]}]."""
     if img.size != (793, 559):
         raise ValueError(f"dimensioni immagine inattese {img.size}: il modello dell'orario è cambiato")
     img = img.convert("RGB")
@@ -152,21 +135,69 @@ def read_class(img, teachers, rooms):
             cur = {"s": r, "e": r + 1, "c": cl, "split": split}
         if cur:
             blocks.append(cur)
-        row = []
         for b in blocks:
             x1, x2 = int(X0 + di * DX) + 3, int(X0 + (di + 1) * DX) - 2
             y1, y2 = int(Y0 + b["s"] * DY) + 3, int(Y0 + b["e"] * DY) - 2
             halves = [(x1, (x1 + x2) // 2 - 1), ((x1 + x2) // 2 + 1, x2)] if b["split"] else [(x1, x2)]
-            cells = []
-            for a, z in halves:
-                lines = ocr(img.crop((a, y1, z, y2)))
-                cell, err = parse_cell(lines, teachers, rooms)
-                if err:
-                    raise ValueError(f"{['Lun','Mar','Mer','Gio','Ven','Sab'][di]} {ST[b['s']]}: {err}")
-                cells.append(cell)
-            names = list(dict.fromkeys(SUBJ[c["s"]] for c in cells))
-            who = " / ".join(c["t"] for c in cells if c["t"])
-            room = next((c["room"] for c in cells if c["room"]), "")
+            b["cells"] = [mask_of(img.crop((a, y1, z, y2))) for a, z in halves]
+        days.append(blocks)
+    return days
+
+
+def labels_from(entry, n):
+    """Dall'orario già verificato: etichetta di ogni metà della casella [materia, docente, aula]."""
+    name, who = entry[2], entry[3]
+    who, room = (who.split(" · ", 1) + [""])[:2]
+    names, teach = name.split(" / "), who.split(" / ")
+    if n == 1:
+        return [[name, who, room]]
+    names = names if len(names) == n else names * n
+    teach = teach if len(teach) == n else teach * n
+    return [[names[i], teach[i], room] for i in range(n)]
+
+
+def build_refs(classes, data):
+    """Costruisce la libreria delle forme dalle immagini attuali e dall'orario verificato a mano."""
+    refs, bad = {}, []
+    for c in classes:
+        if c not in data["classes"]:
+            continue
+        _, raw = get(f"{BASE}Classi/{c}.jpg")
+        days = blocks_of(Image.open(io.BytesIO(raw)))
+        for di, blocks in enumerate(days):
+            truth = data["classes"][c][di]
+            if len(truth) != len(blocks):
+                bad.append(f"{c} giorno {di}: {len(blocks)} caselle, {len(truth)} nell'orario")
+                continue
+            for b, t in zip(blocks, truth):
+                for m, k in zip(b["cells"], labels_from(t, len(b["cells"]))):
+                    if m is None:
+                        continue
+                    key = json.dumps(k, ensure_ascii=False)
+                    lst = refs.setdefault(key, [])
+                    if len(lst) < 4 and all(iou(m, unpack(x)) < 0.97 for x in lst):
+                        lst.append({**pack(m), "c": c})
+    out = [{"k": json.loads(k), **r} for k, lst in refs.items() for r in lst]
+    json.dump(out, open(REFS, "w"), ensure_ascii=False, separators=(",", ":"))
+    return len(refs), len(out), bad
+
+
+def read_class(img, refs):
+    days = []
+    for di, blocks in enumerate(blocks_of(img)):
+        row = []
+        for b in blocks:
+            parts = []
+            for m in b["cells"]:
+                if m is None:
+                    raise ValueError(f"{['Lun','Mar','Mer','Gio','Ven','Sab'][di]} {ST[b['s']]}: casella senza testo")
+                k, sc, why = match(m, refs)
+                if not k:
+                    raise ValueError(f"{['Lun','Mar','Mer','Gio','Ven','Sab'][di]} {ST[b['s']]}: testo non riconosciuto (somiglianza {sc:.2f}; candidati {why})")
+                parts.append(k)
+            names = list(dict.fromkeys(p[0] for p in parts))
+            who = " / ".join(dict.fromkeys(p[1] for p in parts if p[1]))
+            room = next((p[2] for p in parts if p[2]), "")
             row.append([ST[b["s"]], EN[b["e"] - 1], " / ".join(names), (who + (" · " + room if room else "")).strip()])
         days.append(row)
     if sum(len(r) for r in days) < 15:
@@ -185,6 +216,13 @@ def main():
     if len(classes) < 10 or len(teachers) < 10:
         sys.exit("Pagina degli orari non riconosciuta: nessuna modifica. Inizio pagina: " + re.sub(r"\s+", " ", html[:600]))
     data = json.load(open(OUT, encoding="utf-8"))
+    if os.environ.get("BUILD") == "1" or not os.path.exists(REFS):
+        nk, nr, bad = build_refs(classes, data)
+        print(f"libreria: {nk} testi diversi, {nr} forme; problemi: {bad}")
+        json.dump({"built": nk, "shapes": nr, "problems": bad}, open(REPORT + ".build", "w"), ensure_ascii=False, indent=1)
+    refs = json.load(open(REFS))
+    for r in refs:
+        r["m"] = unpack(r)
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     changed, failed, report = [], [], {}
     for c in classes:
@@ -194,9 +232,16 @@ def main():
             if not FORCE and c in data["classes"] and state.get(c) == tag:
                 continue
             _, raw = get(f"{BASE}Classi/{c}.jpg")
-            days = read_class(Image.open(io.BytesIO(raw)), teachers, rooms)
+            img = Image.open(io.BytesIO(raw))
+            days = read_class(img, refs)
             old = data["classes"].get(c)
             report[c] = {"same": old == days}
+            if DRYRUN:  # prova di robustezza: senza le forme prese da questa stessa classe
+                try:
+                    loo = read_class(img, [r for r in refs if r.get("c") != c])
+                    report[c]["loo"] = "ok" if loo == old else "diverso"
+                except Exception as e:
+                    report[c]["loo"] = str(e)[:160]
             if old != days:
                 report[c]["diff"] = [[i, o, n] for i in range(6) for o, n in [(old[i] if old else None, days[i])] if o != n]
                 changed.append(c)

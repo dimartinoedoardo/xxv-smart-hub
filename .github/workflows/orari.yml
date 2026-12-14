@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Strumenti
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr && pip install -q pillow numpy
+        run: pip install -q pillow numpy
       - name: Controlla e legge gli orari
         env:
           FORCE: ${{ (github.event_name == 'push' || inputs.force) && '1' || '0' }}
@@ -38,7 +38,7 @@ jobs:
         run: |
           git config user.name "XXV Hub orari"
           git config user.email "orari@users.noreply.github.com"
-          for f in public/orari.json public/orari-status.json scripts/orari/state.json scripts/orari/report.json; do [ -f "$f" ] && git add "$f"; done
+          for f in public/orari.json public/orari-status.json scripts/orari/state.json scripts/orari/report.json scripts/orari/report.json.build scripts/orari/refs.json; do [ -f "$f" ] && git add "$f"; done
           if git diff --cached --quiet; then echo "Nessuna modifica"; exit 0; fi
           git commit -m "Orari aggiornati in automatico"
           git pull --rebase -q && git push
