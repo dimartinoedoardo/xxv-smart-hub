@@ -869,6 +869,14 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .lhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
 .lhd h2{margin:0}
 .srow{display:flex;align-items:center;gap:8px;margin:14px 0}
+/* Telefono e tablet: prima i due selettori (sezione, periodo), poi la ricerca */
+@media (max-width:1023px){
+  #voti-and{display:flex;flex-direction:column}
+  #voti{display:contents}
+  #voti>#termSeg{order:0;margin:14px 0 0}
+  #voti-and>.srow{order:1;margin:12px 0 4px}
+  #voti>*:not(#termSeg){order:2}
+}
 .srow .srch{flex:1;margin:0;min-width:0}
 .fbtn{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 15px 0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Archivo,system-ui,sans-serif;cursor:pointer}
 .fbtn svg{width:18px;height:18px}
@@ -1466,7 +1474,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.10</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.11</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1474,7 +1482,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.10</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.11</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3547,7 +3555,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.10";
+var APP_VER="0.9.11";
 function pvBump(k){if(!consentFor("pv")||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){

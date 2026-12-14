@@ -1,7 +1,15 @@
 {
- "current": "0.9.10",
+ "current": "0.9.11",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.11",
+   "d": "2026-12-14",
+   "t": "Voti in ordine",
+   "items": [
+    "Da telefono in Voti: prima le sezioni, sotto il periodo e poi la ricerca"
+   ]
+  },
   {
    "v": "0.9.10",
    "d": "2026-12-14",
