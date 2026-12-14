@@ -818,6 +818,23 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.pagrow{animation:none}}
 @media (min-width:1024px){.pagcard{padding:26px 28px}.pagrows{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:10px}}
+.a2hs{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 12px 12px 14px;border-radius:20px;background:var(--chip)}
+.a2hs>div{flex:1;min-width:0}
+.a2hs b{display:block;font-size:15px}
+.a2hs span:not(.a2hsic){display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}
+.a2hsic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.a2hsic svg{width:22px;height:22px}
+.a2hsgo{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);font:600 14px Archivo,system-ui,sans-serif;cursor:pointer}
+.a2hsx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
+.a2hsstate{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--chip);font-size:14.5px;font-weight:600}
+.a2hsstate i{width:10px;height:10px;border-radius:50%;flex:none}
+.a2hsstate small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.a2hssteps{list-style:none;counter-reset:st;padding:0;margin:14px 0 4px;display:grid;gap:8px}
+.a2hssteps li{counter-increment:st;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--chip);font-size:14.5px;line-height:1.4}
+.a2hssteps li::before{content:counter(st);width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
+.a2hssteps .k{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-weight:700;white-space:nowrap}
+.a2hssteps .k svg{width:15px;height:15px}
+#a2hsInstall{display:flex;align-items:center;justify-content:center;gap:8px}#a2hsInstall svg{width:19px;height:19px}
 .prprev{margin:14px 0 2px;height:240px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:18px;padding:14px}
 .prprev img{max-width:100%;max-height:100%;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.16)}
 #printSheet{display:none}
@@ -1016,6 +1033,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <h1 id="title">Oggi</h1>
     <div class="dmain">
     <div class="cverr" id="cverr" hidden></div>
+    <div class="a2hs" id="a2hsBanner" hidden><span class="a2hsic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><div><b>Aggiungi alla Home</b><span>XXV Hub a tutto schermo, come un'app.</span></div><button type="button" class="a2hsgo" id="a2hsOpen">Come fare</button><button type="button" class="a2hsx" id="a2hsLater" aria-label="Più tardi">×</button></div>
     <div class="alert" id="alert" hidden></div>
     <div class="nowbar" id="nowbar" hidden></div>
     <button class="reglink" type="button" id="oggiAbsBtn" hidden>
@@ -1103,6 +1121,19 @@ dialog:focus,dialog:focus-visible{outline:none}
       </div>
     </div>
   </section>
+<dialog id="a2hsDlg" class="authdlg">
+  <h3 style="text-align:center">Aggiungi XXV Hub alla Home</h3>
+  <p style="text-align:center">Così si apre a tutto schermo come una vera app.</p>
+  <div class="seg seg3" id="a2hsSeg" role="group" aria-label="Dispositivo" style="margin:10px 0 4px">
+    <button type="button" data-p="ios" aria-pressed="true">iPhone / iPad</button>
+    <button type="button" data-p="android" aria-pressed="false">Android</button>
+    <button type="button" data-p="samsung" aria-pressed="false">Samsung</button>
+  </div>
+  <button class="go" type="button" id="a2hsInstall" hidden style="width:100%;margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>Installa adesso</button>
+  <ol class="a2hssteps" id="a2hsSteps"></ol>
+  <p class="note" id="a2hsNote"></p>
+  <div class="btns"><button class="go" type="button" id="a2hsClose" style="grid-column:1/-1">Fatto</button></div>
+</dialog>
 <dialog id="fsDlg" class="authdlg fsdlg"><h3 id="fsTitle">Filtra e ordina</h3><div id="fsBody"></div><div class="btns"><button class="ghost" type="button" id="fsReset">Azzera</button><button class="go" type="button" id="fsDone">Fine</button></div></dialog>
 <dialog id="prDlg" class="authdlg"><h3>Stampa o PDF</h3><p>Scegli come disporre l'orario sul foglio A4.</p>
 <div class="seg" id="prOri" style="grid-template-columns:1fr 1fr" role="group" aria-label="Orientamento del foglio"><button type="button" data-o="l" aria-pressed="true">Orizzontale</button><button type="button" data-o="p" aria-pressed="false">Verticale</button></div>
@@ -1205,6 +1236,11 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     </div><div class="pcol">
     <div class="sect donly"><h2>Strumenti</h2></div>
+    <div id="a2hsSect" hidden>
+    <p class="lbl" style="margin-top:18px">App sulla Home</p>
+    <div class="a2hsstate" id="a2hsState"></div>
+    <button class="ghost" type="button" id="a2hsHow" style="width:100%;margin-top:8px">Come aggiungerla alla Home</button>
+    </div>
     <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
     <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
@@ -3494,6 +3530,58 @@ document.addEventListener("click",e=>{
   for(const[id,b]of Object.entries(I)){const el=document.getElementById(id);if(el){el.style.setProperty("--ico",url(b));el.dataset.ico="1"}}
   const T={auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="black"/>',light:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',dark:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'};
   document.querySelectorAll("#themeSeg button[data-t]").forEach(b=>{if(T[b.dataset.t]){b.style.setProperty("--ico",url(T[b.dataset.t]));b.dataset.ico="1"}});
+})();
+// --- App sulla Home: capisce se sei nell'app installata o nel sito, e spiega come aggiungerla ---
+(function(){
+  const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1;
+  const isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&touch);
+  const isSamsung=/SamsungBrowser/.test(ua),isAndroid=/Android/.test(ua);
+  const mobile=isIOS||isAndroid||matchMedia("(hover:none) and (pointer:coarse)").matches;
+  const standalone=()=>matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||navigator.standalone===true;
+  const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+        MENU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+        PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+  const K=(t,ic)=>`<span class="k">${ic||""}${t}</span>`;
+  const STEPS={
+    ios:[`Apri <b>xxvhub.pages.dev</b> in <b>Safari</b> (su iPhone funziona anche da Chrome).`,
+         `Tocca ${K("Condividi",SH)}: su iPhone è in basso, su iPad in alto. Se non lo vedi, tocca prima ${K("•••")}.`,
+         `Scorri e tocca ${K("Aggiungi alla schermata Home",PLUS)}.`,
+         `Lascia attivo <b>Apri come app web</b> e tocca ${K("Aggiungi")}. Poi apri XXV Hub dall'icona sulla Home.`],
+    android:[`Apri <b>xxvhub.pages.dev</b> in <b>Chrome</b>.`,
+         `Tocca il menu ${K("",DOTS)} in alto a destra.`,
+         `Tocca ${K("Installa app",PLUS)} oppure ${K("Aggiungi a schermata Home")}.`,
+         `Conferma con ${K("Installa")}. Poi apri XXV Hub dall'icona sulla Home.`],
+    samsung:[`Apri <b>xxvhub.pages.dev</b> in <b>Samsung Internet</b>.`,
+         `Tocca il menu ${K("",MENU)} in basso a destra.`,
+         `Tocca ${K("Aggiungi pagina a")} e poi ${K("Schermata Home",PLUS)}.`,
+         `Conferma con ${K("Aggiungi")}. Poi apri XXV Hub dall'icona sulla Home.`]
+  };
+  const NOTE={ios:"I tuoi dati restano gli stessi: dopo aver aperto l'app dalla Home basta accedere di nuovo con il tuo account.",
+    android:"Se compare in basso il messaggio «Installa XXV Hub», puoi toccare direttamente quello.",
+    samsung:"In alcune versioni puoi anche toccare l'icona di download nella barra dell'indirizzo."};
+  let deferred=null,plat=isIOS?"ios":isSamsung?"samsung":"android";
+  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;paint()});
+  window.addEventListener("appinstalled",()=>{deferred=null;ls("ssh-a2hs-done","1");paint()});
+  function show(p){plat=p;$("a2hsSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===p));
+    $("a2hsSteps").innerHTML=STEPS[p].map(t=>`<li><span>${t}</span></li>`).join("");$("a2hsNote").textContent=NOTE[p];
+    $("a2hsInstall").hidden=!(deferred&&p!=="ios"&&!isIOS)}
+  function open(){show(plat);try{$("a2hsDlg").showModal()}catch(e){$("a2hsDlg").setAttribute("open","")}}
+  function paint(){
+    const st=standalone();
+    $("a2hsSect").hidden=!mobile;
+    $("a2hsState").innerHTML=st?`<i style="background:var(--green)"></i><div>Stai usando l'app dalla Home<small>Tutto a posto: XXV Hub è installata su questo dispositivo.</small></div>`
+      :`<i style="background:var(--orange)"></i><div>Stai usando il sito nel browser<small>Aggiungila alla Home per aprirla a tutto schermo, come un'app.</small></div>`;
+    $("a2hsHow").hidden=st;
+    const later=+ls("ssh-a2hs-later")||0;
+    $("a2hsBanner").hidden=!(mobile&&!st&&Date.now()-later>3*864e5);
+  }
+  $("a2hsOpen").addEventListener("click",open);$("a2hsHow").addEventListener("click",open);
+  $("a2hsLater").addEventListener("click",()=>{ls("ssh-a2hs-later",String(Date.now()));paint()});
+  $("a2hsSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)show(b.dataset.p)});
+  $("a2hsClose").addEventListener("click",()=>$("a2hsDlg").close());
+  $("a2hsInstall").addEventListener("click",async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$("a2hsDlg").close();paint()});
+  matchMedia("(display-mode: standalone)").addEventListener?.("change",paint);
+  paint();
 })();
 // --- Stati vuoti: illustrazione animata + titolo + spiegazione -------------
 function emptyState(kind,title,text,o){
