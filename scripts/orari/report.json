@@ -1,177 +1,277 @@
 {
- "at": "2026-12-14T21:06Z",
+ "at": "2026-12-14T21:08Z",
  "force": true,
  "dryrun": true,
  "changed": [],
- "failed": [],
+ "failed": [
+  {
+   "class": "1Asa",
+   "reason": "Mer 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "1Bs",
+   "reason": "Lun 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "1Bsa",
+   "reason": "Mer 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "1Cs",
+   "reason": "Sab 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "1Csa",
+   "reason": "Mar 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "2AArt",
+   "reason": "Sab 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "2As",
+   "reason": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "2Asa",
+   "reason": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "2bc",
+   "reason": "Lun 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "2Bs",
+   "reason": "Gio 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "2Bsa",
+   "reason": "Gio 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "3ac",
+   "reason": "Lun 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "3Am",
+   "reason": "Lun 09:10: docente non riconosciuto per Matematica/Fisica (1.00 [('Colavitti', np.float64(1.0)), ('Collovati', np.float64(0.98))])"
+  },
+  {
+   "class": "3As",
+   "reason": "Mer 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "3Bs",
+   "reason": "Mer 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "3Bsa",
+   "reason": "Lun 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "3Cs",
+   "reason": "Mar 08:05: docente non riconosciuto per Disegno (1.00 [('Cassano', np.float64(1.0)), ('Capasso', np.float64(0.98))])"
+  },
+  {
+   "class": "3Csa",
+   "reason": "Sab 08:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "4ac",
+   "reason": "Gio 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "4Am",
+   "reason": "Lun 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "4As",
+   "reason": "Mer 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "4bc",
+   "reason": "Mer 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "4Bs",
+   "reason": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "4Bsa",
+   "reason": "Sab 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "4Cs",
+   "reason": "Mar 10:05: docente non riconosciuto per Disegno (1.00 [('Cassano', np.float64(1.0)), ('Capasso', np.float64(0.98))])"
+  },
+  {
+   "class": "4Csa",
+   "reason": "Lun 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "5Am",
+   "reason": "Mer 09:10: docente non riconosciuto per Matematica/Fisica (1.00 [('Colavitti', np.float64(1.0)), ('Collovati', np.float64(0.98))])"
+  },
+  {
+   "class": "5As",
+   "reason": "Lun 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
+  },
+  {
+   "class": "5bc",
+   "reason": "Mar 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  },
+  {
+   "class": "5Bs",
+   "reason": "Mar 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "5Bsa",
+   "reason": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
+  },
+  {
+   "class": "5Cs",
+   "reason": "Mar 11:15: docente non riconosciuto per Disegno (1.00 [('Cassano', np.float64(1.0)), ('Capasso', np.float64(0.98))])"
+  },
+  {
+   "class": "5Csa",
+   "reason": "Gio 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
+  }
+ ],
  "classes": {
   "1ac": {
    "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.26 [('Matematica', np.float64(0.26)), ('Storia della musica', np.float64(0.2))])"
+   "loo": "Lun 08:05: materia non riconosciuta (0.86 [('Storia della musica', np.float64(0.86)), ('Matematica', np.float64(0.84))])"
   },
   "1Am": {
    "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Arte (0.57 [('Milan', np.float64(0.57)), ('Maida', np.float64(0.48))])"
+   "loo": "Lun 08:05: materia non riconosciuta (0.00 [])"
   },
   "1As": {
    "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.32 [('Latino', np.float64(0.32)), ('Geostoria', np.float64(0.27))])"
+   "loo": "Lun 10:05: materia non riconosciuta (0.86 [('Matematica/Fisica', np.float64(0.86)), ('Scienze', np.float64(0.85))])"
   },
   "1Asa": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.35 [('Scienze', np.float64(0.35)), ('Disegno', np.float64(0.3))])"
+   "error": "Mer 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "1Bs": {
-   "same": true,
-   "loo": "Lun 09:10: docente non riconosciuto per Fisica (0.45 [('Anese', np.float64(0.45)), ('Bravo', np.float64(0.44))])"
+   "error": "Lun 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "1Bsa": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Inglese (0.72 [('Milan', np.float64(0.72)), ('Molin', np.float64(0.57))])"
+   "error": "Mer 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "1Cs": {
-   "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Geostoria (0.58 [('Milanese', np.float64(0.58)), ('Barbiero', np.float64(0.57))])"
+   "error": "Sab 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "1Csa": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Geostoria (0.50 [('Conte B', np.float64(0.5)), ('Mometti', np.float64(0.46))])"
+   "error": "Mar 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "2AArt": {
-   "same": true,
-   "loo": "Lun 08:05: materia non riconosciuta (0.26 [('Disegno', np.float64(0.26)), ('Scienze', np.float64(0.23))])"
+   "error": "Sab 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "2ac": {
    "same": true,
-   "loo": "ok"
+   "loo": "Lun 08:05: docente non riconosciuto per Italiano/Geostoria (0.97 [('Milanese', np.float64(0.97)), ('Moretto', np.float64(0.96))])"
   },
   "2Am": {
    "same": true,
-   "loo": "ok"
+   "loo": "diverso"
   },
   "2As": {
-   "same": true,
-   "loo": "ok"
+   "error": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "2Asa": {
-   "same": true,
-   "loo": "Lun 11:15: materia non riconosciuta (0.61 [('IRC', np.float64(0.61)), ('Tecnologie musicali', np.float64(0.13))])"
+   "error": "Mar 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "2bc": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Latino/Greco (0.50 [('Bandiziol', np.float64(0.5)), ('Zulianello', np.float64(0.48))])"
+   "error": "Lun 10:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "2Bs": {
-   "same": true,
-   "loo": "Mer 11:15: docente non riconosciuto per Geostoria (0.58 [('Passador', np.float64(0.58)), ('Barbiero', np.float64(0.57))])"
+   "error": "Gio 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "2Bsa": {
-   "same": true,
-   "loo": "ok"
+   "error": "Gio 10:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "3ac": {
-   "same": true,
-   "loo": "Lun 09:10: materia non riconosciuta (0.24 [('Scienze motorie', np.float64(0.24))])"
+   "error": "Lun 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "3Am": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Italiano (0.63 [('Mometti', np.float64(0.63)), ('Marcuzzi', np.float64(0.55))])"
+   "error": "Lun 09:10: docente non riconosciuto per Matematica/Fisica (1.00 [('Colavitti', np.float64(1.0)), ('Collovati', np.float64(0.98))])"
   },
   "3As": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Italiano/Latino (0.54 [('Bravo', np.float64(0.54)), ('Sasso', np.float64(0.4))])"
+   "error": "Mer 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "3Asa": {
    "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Fisica (0.41 [('Granili', np.float64(0.41)), ('Anese', np.float64(0.39))])"
+   "loo": "Lun 10:05: docente non riconosciuto per Scienze (0.94 [('Simion', np.float64(0.94)), ('Anese', np.float64(0.94))])"
   },
   "3Bs": {
-   "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.65 [('Anese', np.float64(0.65)), ('Treppo', np.float64(0.59))])"
+   "error": "Mer 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "3Bsa": {
-   "same": true,
-   "loo": "Lun 11:15: docente non riconosciuto per Storia/Filosofia (0.66 [('Ret', np.float64(0.66)), ('Rizzi', np.float64(0.46))])"
+   "error": "Lun 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "3Cs": {
-   "same": true,
-   "loo": "Lun 09:10: docente non riconosciuto per Storia/Filosofia (0.56 [('Drigo A', np.float64(0.56)), ('Treppo', np.float64(0.5))])"
+   "error": "Mar 08:05: docente non riconosciuto per Disegno (1.00 [('Cassano', np.float64(1.0)), ('Capasso', np.float64(0.98))])"
   },
   "3Csa": {
-   "same": true,
-   "loo": "Mar 08:05: docente non riconosciuto per Fisica (0.38 [('Ciavarella', np.float64(0.38)), ('Fumagalli', np.float64(0.38))])"
+   "error": "Sab 08:05: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "4ac": {
-   "same": true,
-   "loo": "Lun 09:10: materia non riconosciuta (0.71 [('Latino', np.float64(0.71)), ('Matematica/Fisica', np.float64(0.26))])"
+   "error": "Gio 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "4Am": {
-   "same": true,
-   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.70 [('Furlanis H', np.float64(0.7)), ('Ferraresi', np.float64(0.45))])"
+   "error": "Lun 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "4As": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.40 [('Barbiero', np.float64(0.4)), ('Pezzolo', np.float64(0.39))])"
+   "error": "Mer 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "4Asa": {
    "same": true,
    "loo": "ok"
   },
   "4bc": {
-   "same": true,
-   "loo": "Lun 08:05: docente non riconosciuto per Storia/Filosofia (0.57 [('Barbiero', np.float64(0.57)), ('Passador', np.float64(0.49))])"
+   "error": "Mer 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "4Bs": {
-   "same": true,
-   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.63 [('Venco', np.float64(0.63)), ('Marini', np.float64(0.21))])"
+   "error": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "4Bsa": {
-   "same": true,
-   "loo": "Mar 09:10: docente non riconosciuto per Storia/Filosofia (0.66 [('Ret', np.float64(0.66)), ('Rizzi', np.float64(0.46))])"
+   "error": "Sab 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "4Cs": {
-   "same": true,
-   "loo": "ok"
+   "error": "Mar 10:05: docente non riconosciuto per Disegno (1.00 [('Cassano', np.float64(1.0)), ('Capasso', np.float64(0.98))])"
   },
   "4Csa": {
-   "same": true,
-   "loo": "Mer 09:10: docente non riconosciuto per Inglese (0.72 [('Pepe', np.float64(0.72)), ('Milan', np.float64(0.5))])"
+   "error": "Lun 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "5ac": {
    "same": true,
    "loo": "ok"
   },
   "5Am": {
-   "same": true,
-   "loo": "Mar 11:15: docente non riconosciuto per Teoria e composizione (0.43 [('Lena', np.float64(0.43)), ('Gnan', np.float64(0.41))])"
+   "error": "Mer 09:10: docente non riconosciuto per Matematica/Fisica (1.00 [('Colavitti', np.float64(1.0)), ('Collovati', np.float64(0.98))])"
   },
   "5As": {
-   "same": true,
-   "loo": "Mar 11:15: docente non riconosciuto per Inglese (0.72 [('De Giorgi', np.float64(0.72)), ('Carnelos', np.float64(0.45))])"
+   "error": "Lun 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Serio-01', np.float64(1.0)), ('Palestra Serio-02', np.float64(1.0))])"
   },
   "5Asa": {
    "same": true,
    "loo": "ok"
   },
   "5bc": {
-   "same": true,
-   "loo": "ok"
+   "error": "Mar 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "5Bs": {
-   "same": true,
-   "loo": "ok"
+   "error": "Mar 12:10: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "5Bsa": {
-   "same": true,
-   "loo": "ok"
+   "error": "Mar 08:05: riga in più non riconosciuta per Scienze motorie (1.00 [('Palestra Centrale-01', np.float64(1.0)), ('Palestra Centrale-02', np.float64(1.0))])"
   },
   "5Cs": {
-   "same": true,
-   "loo": "Mer 10:05: docente non riconosciuto per Inglese (0.45 [('De Giorgi', np.float64(0.45)), ('Barbiero', np.float64(0.37))])"
+   "error": "Mar 11:15: docente non riconosciuto per Disegno (1.00 [('Cassano', np.float64(1.0)), ('Capasso', np.float64(0.98))])"
   },
   "5Csa": {
-   "same": true,
-   "loo": "ok"
+   "error": "Gio 12:10: docente non riconosciuto per Scienze motorie (1.00 [('Capasso', np.float64(1.0)), ('Cassano', np.float64(0.98))])"
   },
   "5Ds": {
    "same": true,
