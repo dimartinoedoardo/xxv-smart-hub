@@ -1,7 +1,17 @@
 {
- "current": "0.9.3",
+ "current": "0.9.4",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.4",
+   "d": "2026-12-14",
+   "t": "Notifiche a scelta",
+   "items": [
+    "Nel Profilo scegli cosa notificare: verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze",
+    "Guida per riattivare le notifiche rifiutate su iPhone, Android e computer",
+    "Selettore «Avviso vacanze» a tutta larghezza anche da computer"
+   ]
+  },
   {
    "v": "0.9.3",
    "d": "2026-12-14",

@@ -216,6 +216,15 @@ nav button[aria-current=true]{color:var(--ink)}
 .evorig::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
 .evorig span{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
 .evorig p{margin:4px 0 0;font-size:20px;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.nprefs{display:flex;flex-direction:column;margin-top:10px;border-radius:18px;background:var(--chip);padding:4px 14px}
+.nprefs label{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;font-weight:600;cursor:pointer;margin:0}
+.nprefs label:first-child{border-top:0}
+.nprefs label span{flex:1;min-width:0}.nprefs label small{display:block;font-size:12.5px;font-weight:500;color:var(--mute)}
+.nprefs input{appearance:none;-webkit-appearance:none;flex-shrink:0;width:46px;height:28px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;cursor:pointer;transition:background .25s;border:0;padding:0;min-height:0}
+.nprefs input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.nprefs input:checked{background:#34c759}.nprefs input:checked::after{transform:translateX(18px)}
+.nprefs.off{opacity:.55}
+.nps{margin-top:10px}.nps .linkbtn{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;padding:0}
 .classdlg{max-width:520px}
 .classgrid{display:flex;flex-direction:column;gap:10px;margin:14px 0 4px;max-height:min(56vh,460px);overflow-y:auto;overscroll-behavior:contain}
 .classrow{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start}
@@ -1118,6 +1127,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   #v-prof .row{max-width:none}
   #v-prof .btns+.btns{margin-top:8px}
   #v-prof #themeSeg{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:unset}
+  #v-prof #holWarnSeg{width:100%;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-columns:unset}
   /* Chat: conversazione al centro, cronologia in un pannello fluttuante a destra (solo se ci sono più chat) */
   #v-chat.on{display:block}
   #v-chat.on.hasHist{display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:clamp(24px,3vw,44px);align-items:start}
@@ -1262,6 +1272,18 @@ dialog:focus,dialog:focus-visible{outline:none}
 <div class="seg" id="prOri" style="grid-template-columns:1fr 1fr" role="group" aria-label="Orientamento del foglio"><button type="button" data-o="l" aria-pressed="true">Orizzontale</button><button type="button" data-o="p" aria-pressed="false">Verticale</button></div>
 <div class="prprev"><img id="prImg" alt="Anteprima dell'orario da stampare"></div>
 <div class="btns"><button class="ghost" type="button" id="prPrint">Stampa</button><button class="go" type="button" id="prPdf">Scarica PDF</button><button class="ghost" type="button" id="prClose" style="grid-column:1/-1">Annulla</button></div></dialog>
+<dialog id="notifDlg" class="authdlg">
+  <h3 style="text-align:center">Riattivare le notifiche</h3>
+  <p style="text-align:center">Se le hai rifiutate, si riattivano solo dalle impostazioni.</p>
+  <div class="seg seg3" id="notifSeg" role="group" aria-label="Dispositivo" style="margin:10px 0 4px">
+    <button type="button" data-p="ios" aria-pressed="true">iPhone / iPad</button>
+    <button type="button" data-p="android" aria-pressed="false">Android</button>
+    <button type="button" data-p="pc" aria-pressed="false">Computer</button>
+  </div>
+  <ol class="a2hssteps" id="notifSteps"></ol>
+  <p class="note" id="notifNote"></p>
+  <div class="btns"><button class="go" type="button" id="notifClose" style="grid-column:1/-1">Fatto</button></div>
+</dialog>
 <dialog id="classDlg" class="authdlg classdlg"><h3>Qual è la tua classe?</h3><p>Serve per mostrarti l'orario giusto. Puoi cambiarla quando vuoi dal Profilo.</p><div id="classGrid" class="classgrid"><p class="note">Caricamento…</p></div><p class="note classleg">c classico · s scientifico · sa scienze applicate · m musicale</p><div class="btns"><button class="go" type="button" id="classClose">Più tardi</button><button class="go" type="button" id="classOk" disabled>Conferma</button></div></dialog>
 <dialog id="dayDlg" class="authdlg"><h3 id="dayTitle"></h3><div class="up" id="dayList"></div><div class="btns"><button class="ghost" type="button" id="dayClose" style="grid-column:1/-1">Chiudi</button></div></dialog>
 
@@ -1376,9 +1398,11 @@ dialog:focus,dialog:focus-visible{outline:none}
     <div class="a2hsstate" id="a2hsState"></div>
     <button class="ghost" type="button" id="a2hsHow" style="width:100%;margin-top:8px">Come aggiungerla alla Home</button>
     </div>
-    <p class="lbl" style="margin-top:18px">Promemoria verifiche</p>
+    <p class="lbl" style="margin-top:18px">Notifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
-    <p class="note" id="notifStatus">Avvisa il giorno prima di una verifica o un'interrogazione, solo mentre l'app è aperta (non è una notifica push vera e propria).</p>
+    <p class="note" id="notifStatus">Arrivano mentre l'app è aperta o in uso (non sono notifiche push dal server).</p>
+    <div class="nprefs" id="nPrefs"></div>
+    <p class="note nps">PS: se hai rifiutato le notifiche, il telefono non te le richiede più. Su iPhone vanno riattivate dalle Impostazioni. <button type="button" class="linkbtn" id="notifHelp">Come riattivarle</button></p>
 
     <p class="lbl" style="margin-top:18px">Periodo scolastico</p>
     <div class="termbox" id="termInfo"></div>
@@ -1401,7 +1425,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.3</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.4</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1409,7 +1433,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.3</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.4</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -2253,9 +2277,11 @@ function renderProfilo(){
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
   $("accinfo").textContent=accinfo.join(" · ");
   const ns=$("notifStatus");
+  renderNPrefs();
+  if(ns&&typeof Notification==="undefined"){ns.textContent="Questo browser non supporta le notifiche. Su iPhone aggiungi XXV Hub alla Home per usarle.";$("notifOn").disabled=true}
   if(ns&&typeof Notification!=="undefined"){
-    if(Notification.permission==="granted")ns.textContent="Notifiche attive — avviso il giorno prima di una verifica o interrogazione (solo ad app aperta).";
-    else if(Notification.permission==="denied")ns.textContent="Notifiche bloccate dal telefono: puoi riattivarle dalle impostazioni di Safari per questo sito.";
+    if(Notification.permission==="granted"){ns.textContent="Notifiche attive. Scegli qui sotto cosa ricevere: arrivano mentre l'app è aperta o in uso.";$("notifOn").textContent="Notifiche attive";$("notifOn").disabled=true}
+    else if(Notification.permission==="denied"){ns.textContent="Notifiche bloccate: le hai rifiutate. Vedi sotto come riattivarle.";$("notifOn").textContent="Notifiche bloccate";$("notifOn").disabled=true}
   }
 }
 function renderNotes(){
@@ -2299,16 +2325,51 @@ function exportICS(){
 }
 
 // --- promemoria locali (solo ad app aperta: niente server push) ---
+// Cosa notificare (scelto nel Profilo).
+const NPREF_LIST=[["test","Verifiche e interrogazioni","il giorno prima"],["hw","Compiti","il giorno prima della consegna"],["grade","Nuovi voti","appena arrivano da ClasseViva"],["notice","Nuove circolari","appena pubblicate"],["hol","Vacanze e festività","il giorno prima"]];
+function nPrefs(){let o={};try{o=JSON.parse(ls("ssh-nprefs")||"{}")||{}}catch(e){}return{test:true,hw:false,grade:true,notice:false,hol:true,...o}}
+function renderNPrefs(){
+  const el=$("nPrefs");if(!el)return;const P=nPrefs(),on=typeof Notification!=="undefined"&&Notification.permission==="granted";
+  el.classList.toggle("off",!on);
+  el.innerHTML=NPREF_LIST.map(([k,t,d])=>`<label><span>${t}<small>${d}</small></span><input type="checkbox" data-np="${k}"${P[k]?" checked":""} aria-label="${t}"></label>`).join("");
+}
+function notify(id,title,body){
+  if(NOTIFIED.has(id))return;NOTIFIED.add(id);ls("ssh-notified",JSON.stringify([...NOTIFIED].slice(-400)));
+  try{new Notification(title,{body:body||"",icon:"icon-192.png",tag:id})}catch(err){}
+}
 function checkReminders(){
   if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
-  upcoming().filter(e=>isTest(e.k)).forEach(e=>{
-    const d=Math.round((new Date(e.d+"T12:00")-new Date(todayIso+"T12:00"))/864e5);
-    if(d===1&&!NOTIFIED.has(e.id)){
-      try{new Notification(`Domani: ${(KN[e.k]||"").replace(" di "," ")}${e.m}`,{body:e.n||"",icon:"icon-192.png"})}catch(err){}
-      NOTIFIED.add(e.id);ls("ssh-notified",JSON.stringify([...NOTIFIED]));
-    }
+  const P=nPrefs(),days=d=>Math.round((new Date(d+"T12:00")-new Date(todayIso+"T12:00"))/864e5);
+  upcoming().forEach(e=>{
+    if(days(e.d)!==1)return;
+    if(isTest(e.k)&&P.test)notify(e.id,`Domani: ${(KN[e.k]||"").replace(" di "," ")}${e.m}`,e.n);
+    else if(e.k==="compito"&&P.hw)notify(e.id,`Domani si consegna: compito di ${e.m}`,e.n);
   });
+  if(P.hol)SCHOOL_CAL.off.forEach(([a,b,n])=>{const k=days(a);if(k===1&&new Date(a+"T12:00").getDay()!==0)notify("hol:"+a,`Domani niente scuola: ${n}`,holRange(a,b))});
+  // Voti e circolari nuovi: al primo controllo si segnano come già visti, senza notificare.
+  const seen=k=>{let o=null;try{o=JSON.parse(ls(k)||"null")}catch(e){}return o};
+  const G=(CV.grades||[]).filter(g=>g.v!=null),gk=g=>"g:"+(g.id||[g.m,g.d,g.show||g.v].join("|"));
+  const sg=seen("ssh-seengr");
+  if(!sg)ls("ssh-seengr",JSON.stringify(G.map(gk)));
+  else{const S=new Set(sg),fresh=G.filter(g=>!S.has(gk(g)));
+    if(P.grade)fresh.slice(-5).forEach(g=>notify(gk(g),`Nuovo voto in ${g.m}: ${g.show||g.v}`,g.tipo||""));
+    if(fresh.length)ls("ssh-seengr",JSON.stringify([...S,...fresh.map(gk)].slice(-600)))}
+  const N=CV.notices||[],nk=c=>"c:"+(c.id||[c.d,c.t||c.title].join("|"));
+  const sn=seen("ssh-seencirc");
+  if(!sn)ls("ssh-seencirc",JSON.stringify(N.map(nk)));
+  else{const S=new Set(sn),fresh=N.filter(c=>!S.has(nk(c)));
+    if(P.notice)fresh.slice(-3).forEach(c=>notify(nk(c),"Nuova circolare",c.t||c.title||""));
+    if(fresh.length)ls("ssh-seencirc",JSON.stringify([...S,...fresh.map(nk)].slice(-400)))}
 }
+// Guida per riattivare le notifiche rifiutate.
+const NOTIF_HELP={
+  ios:{s:["Apri l'app <b>Impostazioni</b> dell'iPhone.","Tocca <b>Notifiche</b>.","Scorri e tocca <b>XXV Hub</b>.","Attiva <b>Consenti notifiche</b>. Poi riapri XXV Hub."],
+    n:"Su iPhone le notifiche funzionano solo con XXV Hub aggiunto alla Home (iOS 16.4 o successivo), non da Safari. Se XXV Hub non compare in Notifiche, togli l'app dalla Home, aggiungila di nuovo e premi «Attiva notifiche»."},
+  android:{s:["Apri XXV Hub (o il sito in Chrome).","Tocca il <b>lucchetto</b> a sinistra dell'indirizzo, oppure tieni premuta l'icona dell'app e scegli <b>Informazioni app</b>.","Apri <b>Autorizzazioni</b> → <b>Notifiche</b>.","Scegli <b>Consenti</b> e riapri XXV Hub."],
+    n:"In alternativa: Impostazioni del telefono → App → Chrome (o XXV Hub) → Notifiche → attiva. Su Samsung la voce è in Impostazioni → Notifiche → Notifiche app."},
+  pc:{s:["Apri XXV Hub nel browser.","Clicca il <b>lucchetto</b> (o l'icona delle impostazioni del sito) a sinistra dell'indirizzo.","Alla voce <b>Notifiche</b> scegli <b>Consenti</b>.","Ricarica la pagina."],
+    n:"Su Safari per Mac: Safari → Impostazioni → Siti web → Notifiche → xxvhub.pages.dev → Consenti."}};
+function notifHelpRender(p){document.querySelectorAll("#notifSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===p));const h=NOTIF_HELP[p];$("notifSteps").innerHTML=h.s.map(x=>`<li><span>${x}</span></li>`).join("");$("notifNote").textContent=h.n}
 
 // --- assistente (Claude, via il ponte Cloudflare) ---
 const CHAT_API="https://smarthub-assistant.edoardodimartinomusic.workers.dev/ask";
@@ -2966,6 +3027,10 @@ $("reg-ass").addEventListener("keydown",e=>{
 });
 $("oggiAbsBtn").addEventListener("click",()=>{document.querySelector('nav button[data-v="reg"]').click()});
 $("syncAll").addEventListener("click",()=>{gcid()?gcSync(true):openKey();cvSync()});
+$("nPrefs").addEventListener("change",e=>{const i=e.target.closest("[data-np]");if(!i)return;const P=nPrefs();P[i.dataset.np]=i.checked;ls("ssh-nprefs",JSON.stringify(P))});
+$("notifHelp").addEventListener("click",()=>{const ua=navigator.userAgent;notifHelpRender(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(ua)?"android":"pc");try{$("notifDlg").showModal()}catch(e){$("notifDlg").setAttribute("open","")}});
+$("notifSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)notifHelpRender(b.dataset.p)});
+$("notifClose").addEventListener("click",()=>$("notifDlg").close());
 $("notifOn").addEventListener("click",async()=>{
   if(typeof Notification==="undefined"){$("notifStatus").textContent="Le notifiche non sono supportate da questo browser.";return}
   const p=await Notification.requestPermission();renderProfilo();if(p==="granted")checkReminders();});
@@ -3411,7 +3476,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.3";
+var APP_VER="0.9.4";
 function pvBump(k){if(ls("ssh-consent")!=="yes"||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){
