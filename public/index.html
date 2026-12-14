@@ -2836,7 +2836,8 @@ async function auDone(d,cvUid){
 $("auLGo").addEventListener("click",async()=>{
   const email=$("auLEmail").value.trim(),password=$("auLPass").value;
   if(!email||!password){$("auMsg").textContent="Inserisci email e password.";return}
-  const d=await auCall($("auLGo"),"/login",{email,password});if(d)auDone(d);
+  const d=await auCall($("auLGo"),"/login",{email,password});
+  if(d){await auDone(d);if(d.mustChange){ls("ssh-acctpw","1");secOpen("pw");$("secCur").value=password;$("secCur").closest("label").hidden=true;$("secGWrap").hidden=true;$("secTitle").textContent="Scegli una nuova password";$("secText").textContent="La tua password è stata reimpostata con una password temporanea. Scegline una nuova per continuare.";$("secClose").hidden=true;setTimeout(()=>$("secNew").focus(),80)}}
 });
 $("auLPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("auLGo").click()});
 $("auSGo").addEventListener("click",async()=>{
@@ -3179,7 +3180,7 @@ function secVerified(){
 $("secPw").addEventListener("click",()=>secOpen("pw"));
 $("secReveal").addEventListener("click",()=>secOpen("reveal"));
 $("secClose").addEventListener("click",()=>{$("secOut").innerHTML="";$("secDlg").close()});
-$("secDlg").addEventListener("close",()=>{$("secOut").innerHTML="";$("secCur").value="";$("secNew").value=""});
+$("secDlg").addEventListener("close",()=>{$("secClose").hidden=false;$("secOut").innerHTML="";$("secCur").value="";$("secNew").value=""});
 $("secCur").addEventListener("keydown",e=>{if(e.key==="Enter")$("secGo").click()});
 $("secGo").addEventListener("click",async()=>{
   const current=$("secCur").value,password=$("secNew").value,gt=gSecTok;

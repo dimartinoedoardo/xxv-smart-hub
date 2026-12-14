@@ -1,0 +1,21 @@
+# smarthub-cv-bridge — ponte dati di XXV Hub.
+# Si pubblica da solo a ogni push su main (Cloudflare Workers Builds, cartella workers/bridge).
+# I secret (HUB_KEY, ADMIN_HASHES) non stanno qui: restano salvati su Cloudflare.
+name = "smarthub-cv-bridge"
+main = "worker.js"
+compatibility_date = "2026-11-28"
+workers_dev = true
+preview_urls = false
+keep_vars = true
+
+[[kv_namespaces]]
+binding = "CVKV"
+id = "b001bc09433b4ef98bd194e8d7aab0bb"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+enabled = true
+invocation_logs = true

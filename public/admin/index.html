@@ -503,12 +503,21 @@ function openUser(id,quiet){
       <div><span>Assenze</span><b>${dd.absences||0}</b></div><div><span>Lezioni</span><b>${dd.lessons||0}</b></div>
     </div></div>
     <div class="dsec"><p>Sezioni aperte</p>${vItems.length?`<div class="card" style="padding:14px">${hbars(vItems)}</div>`:`<p class="empty" style="padding:8px 0;text-align:left">Nessun dato (cookie statistici non accettati o ancora da inviare).</p>`}</div>
-    <div class="dsec"><p>Azioni</p><div class="dacts"><button class="btn" type="button" id="dResync">Sblocca sincronizzazione</button><button class="btn danger" type="button" id="dDel">Elimina account</button></div>
-      <p class="note">«Sblocca sincronizzazione» toglie il limite di frequenza: il prossimo giro del sync riprova subito. Eliminare l'account cancella credenziali, dati e statistiche in modo definitivo.</p></div>
+    <div class="dsec"><p>Azioni</p><div class="dacts"><button class="btn" type="button" id="dTemp">Password temporanea</button><button class="btn" type="button" id="dResync">Sblocca sincronizzazione</button><button class="btn danger" type="button" id="dDel" style="grid-column:1/-1">Elimina account (si registra da capo)</button></div>
+      <div class="kv" id="dTempOut" hidden style="margin-top:8px;grid-template-columns:1fr"><div><span>Password temporanea · comunicala all'utente</span><b id="dTempPw" style="font-size:20px;letter-spacing:.04em;user-select:all"></b></div></div>
+      <p class="note">«Password temporanea» crea una password nuova da dare all'utente: al primo accesso deve sceglierne un'altra; dati e collegamenti restano. «Elimina account» cancella tutto in modo definitivo e l'utente rifà la registrazione da zero. «Sblocca sincronizzazione» fa ripartire subito il sync.</p></div>
   </div>`;
   $("drawer").classList.add("on");$("scrim").classList.add("on");$("drawer").setAttribute("aria-hidden","false");
   document.querySelectorAll(".tr.u").forEach(r=>r.classList.toggle("sel",r.dataset.u===id));
   $("dClose").onclick=closeUser;
+  $("dTemp").onclick=async()=>{
+    if(!confirm(`Creare una password temporanea per ${nm}? Quella attuale smetterà di funzionare.`))return;
+    const b=$("dTemp");b.disabled=true;
+    try{const r=await post("/admin/user",{id,action:"temppw"},tokH());const d=await r.json().catch(()=>({}));
+      if(!r.ok||!d.temp){b.textContent=d.error==="no_account"?"Nessun account XXV":"Errore, riprova";setTimeout(()=>{b.textContent="Password temporanea";b.disabled=false},2200);return}
+      $("dTempPw").textContent=d.temp;$("dTempOut").hidden=false;b.textContent="Creata ✓";setTimeout(()=>{b.textContent="Password temporanea";b.disabled=false},2500);
+    }catch(e){b.disabled=false}
+  };
   $("dResync").onclick=async()=>{const b=$("dResync");b.disabled=true;try{const r=await post("/admin/user",{id,action:"resync"},tokH());b.textContent=r.ok?"Sbloccata ✓":"Errore, riprova"}catch(e){b.textContent="Errore, riprova"}setTimeout(()=>{b.disabled=false;b.textContent="Sblocca sincronizzazione"},2200)};
   $("dDel").onclick=()=>{$("delTxt").textContent=`Verranno cancellati in modo definitivo l'account di ${nm}, le credenziali ClasseViva, i dati e le statistiche. Non si può annullare.`;$("delName").value="";$("delYes").disabled=true;msg("delMsg","");$("delDlg").dataset.id=id;$("delDlg").dataset.nm=nm;$("delDlg").showModal()};
 }

@@ -17,6 +17,11 @@
 // - Admin: email + password (PBKDF2), sessione a scadenza; la password si
 //   imposta/reimposta solo verificando l'identità con Google. Le email
 //   autorizzate non compaiono nel codice: ci sono solo i loro hash.
+// - Accesso anche con Google (ID token verificato lato server, con nonce): il
+//   collegamento account <-> Google usa un HMAC dell'id Google, mai in chiaro.
+// - Statistiche d'uso per l'amministrazione (cifrate): date e numero di accessi,
+//   tipo di dispositivo/browser, app installata o no; i conteggi delle sezioni
+//   usate solo con il consenso ai cookie statistici. Mai voti o password.
 // - Limiti di frequenza su registrazione e accesso admin.
 //
 // ATTENZIONE: se HUB_KEY viene cambiata, i dati cifrati non sono più leggibili
@@ -25,10 +30,13 @@
 const OWNER_ID = "fd8fcc42-31d7-4ed6-b3cc-b5c217850a4d";
 const APP_ORIGINS = ["https://xxvhub.pages.dev", "https://xxvhub.edoardodimartinomusic.workers.dev"];
 const GOOGLE_CLIENT_ID = "402310944919-ie9nv4r8sharn4t1lh29shqdle4j57om.apps.googleusercontent.com";
-// sha256("xxv-admin|" + email in minuscolo) — valori inseriti solo nella versione pubblicata
-const ADMIN_EMAIL_HASHES = [/*__ADMIN_HASHES__*/];
-// quelle che sono account Google (servono per verificare l'identità)
-const GOOGLE_ADMIN_HASHES = ADMIN_EMAIL_HASHES.slice(0, 2);
+// Email admin autorizzate: solo i loro hash sha256("xxv-admin|" + email), nel
+// secret ADMIN_HASHES = {"all":[...],"google":[...]} (mai nel codice: il repo è pubblico).
+// "google" = quelle che sono account Google (servono per la verifica d'identità).
+function adminHashes(env) {
+  try { const o = JSON.parse(env.ADMIN_HASHES || "{}"); return { all: Array.isArray(o.all) ? o.all : [], google: Array.isArray(o.google) ? o.google : [] }; }
+  catch (e) { return { all: [], google: [] }; }
+}
 const CV_HEAD = { "Content-Type": "application/json", "User-Agent": "CVVS/std/4.2.3 Android/12", "Z-Dev-Apikey": "Tg1NWEwNGIgIC0K" };
 
 const te = new TextEncoder(), td = new TextDecoder();
@@ -139,7 +147,54 @@ async function pwHash(pw, salt) {
   return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: te.encode(salt), iterations: 100000 }, k, 256));
 }
 
-async function verifyGoogle(idToken, nonce) {
+// Verifica un ID token Google (firma controllata da Google via tokeninfo).
+async function googleIdentity(idToken, nonce) {
+  if (!idToken || idToken.length > 4096 || !nonce || nonce.length < 16) return null;
+  const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken));
+  if (r.status !== 200) return null;
+  const t = await r.json().catch(() => null);
+  if (!t || t.aud !== GOOGLE_CLIENT_ID || !(t.iss === "https://accounts.google.com" || t.iss === "accounts.google.com")) return null;
+  if (!(t.email_verified === true || t.email_verified === "true") || !(+t.exp * 1000 > Date.now()) || t.nonce !== nonce || !t.sub || !t.email) return null;
+  return { sub: String(t.sub), email: String(t.email).toLowerCase(), given: String(t.given_name || ""), family: String(t.family_name || "") };
+}
+async function gsubKey(env, sub) {
+  const { mac } = await keys(env);
+  return "gsub:" + hex(await crypto.subtle.sign("HMAC", mac, te.encode("google|" + sub)));
+}
+// un ID token si usa una volta sola
+async function tokenOnce(env, idToken) {
+  const k = "gidt:" + (await sha256(idToken));
+  if (await env.CVKV.get(k)) return false;
+  await env.CVKV.put(k, "1", { expirationTtl: 7200 });
+  return true;
+}
+const NAME_OK = (n) => n && n.length <= 60 && n.split(" ").filter(Boolean).length >= 2;
+
+// ---------- statistiche d'uso (per l'amministrazione) ----------
+async function readStats(env, id) { try { return JSON.parse((await getSealed(env, "st:" + id)) || "null") || {}; } catch (e) { return {}; } }
+const dayOf = (t) => new Date(t + 3600e3).toISOString().slice(0, 10); // ora italiana (circa)
+function trimDays(d) { const ks = Object.keys(d || {}).sort(); const o = {}; ks.slice(-90).forEach((k) => (o[k] = d[k])); return o; }
+async function noteLogin(env, id, method, req) {
+  const s = await readStats(env, id), now = Date.now();
+  s.first = s.first || now; s.lastLogin = now; s.last = now;
+  s.logins = (s.logins || 0) + 1;
+  s.methods = s.methods || {}; s.methods[method] = (s.methods[method] || 0) + 1;
+  s.days = s.days || {}; const d = dayOf(now); s.days[d] = (s.days[d] || 0) + 1; s.days = trimDays(s.days);
+  const cf = req.cf || {}; if (cf.country) s.country = cf.country;
+  await putSealed(env, "st:" + id, JSON.stringify(s));
+}
+const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
+
+async function deleteAccount(env, uid, c) {
+  c = c || (await readCreds(env, uid));
+  if (c && c.cvUid) { await env.CVKV.delete(await uidIndex(env, c.cvUid)); await env.CVKV.delete("uid:" + String(c.cvUid).toLowerCase()); }
+  const ak = await env.CVKV.get("acctof:" + uid);
+  if (ak) { try { const raw = JSON.parse(await env.CVKV.get(ak) || "null"); if (raw && raw.g) await env.CVKV.delete("gsub:" + raw.g); } catch (e) {} await env.CVKV.delete(ak); }
+  for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:"]) await env.CVKV.delete(k + uid);
+}
+const admHandle = (id) => sha256("adm-handle|" + id).then((h) => h.slice(0, 20));
+
+async function verifyGoogle(env, idToken, nonce) {
   if (!idToken || idToken.length > 4096 || !nonce || nonce.length < 16) return false;
   const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken));
   if (r.status !== 200) return false;
@@ -147,7 +202,7 @@ async function verifyGoogle(idToken, nonce) {
   if (!t) return false;
   return t.aud === GOOGLE_CLIENT_ID && (t.iss === "https://accounts.google.com" || t.iss === "accounts.google.com") &&
     (t.email_verified === true || t.email_verified === "true") && +t.exp * 1000 > Date.now() && t.nonce === nonce &&
-    GOOGLE_ADMIN_HASHES.includes(await emailHash(t.email));
+    adminHashes(env).google.includes(await emailHash(t.email));
 }
 
 export default {
@@ -184,7 +239,7 @@ export default {
         const p = await readJson(3000);
         const name = String(p.name || "").trim().replace(/\s+/g, " "), email = String(p.email || "").trim().toLowerCase(), password = String(p.password || "");
         const cvUid = String(p.cvUid || "").trim(), cvPass = String(p.cvPass || "");
-        if (!name || name.length > 60) return J({ error: "name" }, 400);
+        if (!NAME_OK(name)) return J({ error: "name" }, 400);
         if (!EMAIL_RE.test(email) || email.length > 254) return J({ error: "email" }, 400);
         if (password.length < 8 || password.length > 200) return J({ error: "weak" }, 400);
         if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "cv_missing" }, 400);
@@ -199,6 +254,7 @@ export default {
         const salt = crypto.randomUUID();
         await env.CVKV.put(ak, JSON.stringify({ id, salt, hash: await pwHash(password, salt), ne: await enc(env, JSON.stringify({ name, email })), created: Date.now() }));
         await env.CVKV.put("acctof:" + id, ak);
+        await noteLogin(env, id, "email", req);
         return J({ userId: id, name, email });
       }
 
@@ -209,8 +265,9 @@ export default {
         const email = String(p.email || "").trim().toLowerCase(), password = String(p.password || "").slice(0, 200);
         const a = EMAIL_RE.test(email) ? await readAcct(env, await acctKey(env, email)) : null;
         const h = await pwHash(password, a ? a.salt : "nessun-account");
-        if (!a || !safeEq(h, a.hash) || !(await env.CVKV.get("creds:" + a.id))) return J({ error: "bad_login" }, 401);
-        return J({ userId: a.id, name: a.name, email: a.email });
+        if (!a || !a.hash || !safeEq(h, a.hash) || !(await env.CVKV.get("creds:" + a.id))) return J({ error: (a && !a.hash) ? "google_only" : "bad_login" }, 401);
+        await noteLogin(env, a.id, "email", req);
+        return J({ userId: a.id, name: a.name, email: a.email, mustChange: !!a.mustChange });
       }
 
       if (path === "/account/reset" && req.method === "POST") {
@@ -225,7 +282,7 @@ export default {
         const c = a ? await readCreds(env, a.id) : null;
         if (!a || !c || !cvUid || String(c.cvUid).toLowerCase() !== cvUid.toLowerCase() || !(await cvLoginOk(cvUid, cvPass))) return J({ error: "reset_failed" }, 401);
         const salt = crypto.randomUUID();
-        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(password, salt), ne: a.ne, created: a.created }));
+        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(password, salt), ne: a.ne, created: a.created, g: a.g || null }));
         await writeCreds(env, a.id, c.cvUid, cvPass, c.created);
         return J({ ok: true });
       }
@@ -235,7 +292,90 @@ export default {
         const ak = await env.CVKV.get("acctof:" + auth);
         const a = ak ? await readAcct(env, ak) : null;
         const c = await readCreds(env, auth);
-        return J({ hasAccount: !!a, name: a ? a.name : "", email: a ? a.email : "", cvUid: c ? c.cvUid : "" });
+        return J({ hasAccount: !!a, name: a ? a.name : "", email: a ? a.email : "", cvUid: c ? c.cvUid : "", hasPw: !!(a && a.hash), google: !!(a && a.g), mustChange: !!(a && a.mustChange) });
+      }
+
+      // ---------- accesso con Google ----------
+      if (path === "/account/google" && req.method === "POST") {
+        const until = await limited(env, "glogin:" + ip, 20, 900);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        const p = await readJson(8000);
+        const idToken = String(p.idToken || "");
+        const g = await googleIdentity(idToken, String(p.nonce || ""));
+        if (!g || !(await tokenOnce(env, idToken))) return J({ error: "google_failed" }, 401);
+        const gk = await gsubKey(env, g.sub);
+        let ak = await env.CVKV.get(gk);
+        if (!ak) { // account già creato con la stessa email (verificata da Google): si collega
+          const byEmail = await acctKey(env, g.email);
+          const ex = await readAcct(env, byEmail);
+          if (ex) {
+            ak = byEmail;
+            const raw = JSON.parse(await env.CVKV.get(ak)); raw.g = gk.slice(5); await env.CVKV.put(ak, JSON.stringify(raw));
+            await env.CVKV.put(gk, ak);
+          }
+        }
+        const a = ak ? await readAcct(env, ak) : null;
+        if (a && (await env.CVKV.get("creds:" + a.id))) {
+          await noteLogin(env, a.id, "google", req);
+          return J({ userId: a.id, name: a.name, email: a.email });
+        }
+        // nuovo utente: biglietto valido 20 minuti per completare la registrazione
+        const ticket = b64(crypto.getRandomValues(new Uint8Array(24))).replace(/[+/=]/g, "");
+        await env.CVKV.put("gsu:" + (await sha256(ticket)), await enc(env, JSON.stringify(g)), { expirationTtl: 1200 });
+        return J({ needSignup: true, ticket, email: g.email, given: g.given, family: g.family });
+      }
+
+      if (path === "/account/google/signup" && req.method === "POST") {
+        const until = await limited(env, "signup:" + ip, 10, 3600);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        const p = await readJson(3000);
+        const tk = "gsu:" + (await sha256(String(p.ticket || "").slice(0, 100)));
+        let g = null; try { g = JSON.parse(await dec(env, (await env.CVKV.get(tk)) || "")); } catch (e) {}
+        if (!g || !g.sub) return J({ error: "ticket" }, 401);
+        const name = String(p.name || "").trim().replace(/\s+/g, " ");
+        const cvUid = String(p.cvUid || "").trim(), cvPass = String(p.cvPass || "");
+        if (!NAME_OK(name)) return J({ error: "name" }, 400);
+        if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "cv_missing" }, 400);
+        const ak = await acctKey(env, g.email), gk = await gsubKey(env, g.sub);
+        if ((await env.CVKV.get(ak)) || (await env.CVKV.get(gk))) return J({ error: "email_taken" }, 409);
+        if (!(await cvLoginOk(cvUid, cvPass))) return J({ error: "bad_credentials" }, 401);
+        let id = await findCvId(env, cvUid);
+        if (id && (await env.CVKV.get("acctof:" + id))) return J({ error: "cv_taken" }, 409);
+        let created = Date.now();
+        if (id) { const c = await readCreds(env, id); if (c && c.created) created = c.created; } else id = crypto.randomUUID();
+        await writeCreds(env, id, cvUid, cvPass, created);
+        await env.CVKV.put(ak, JSON.stringify({ id, salt: null, hash: null, g: gk.slice(5), ne: await enc(env, JSON.stringify({ name, email: g.email })), created: Date.now() }));
+        await env.CVKV.put(gk, ak);
+        await env.CVKV.put("acctof:" + id, ak);
+        await env.CVKV.delete(tk);
+        await noteLogin(env, id, "google", req);
+        return J({ userId: id, name, email: g.email });
+      }
+
+      // ---------- statistiche d'uso inviate dall'app (al massimo ogni 30 min) ----------
+      if (path === "/account/ping" && req.method === "POST") {
+        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(4000);
+        const s = await readStats(env, auth), now = Date.now();
+        if (s.pw && now - s.pw < 30 * 60e3) return J({ ok: true, skipped: true });
+        s.first = s.first || now; s.last = now; s.pw = now; s.pings = (s.pings || 0) + 1;
+        const ses = Math.max(1, Math.min(50, +p.sessions || 1));
+        s.days = s.days || {}; const d = dayOf(now); s.days[d] = (s.days[d] || 0) + ses; s.days = trimDays(s.days);
+        const dv = p.dev || {};
+        const dev = { os: clip(dv.os, 20), br: clip(dv.br, 20), type: clip(dv.type, 10), pwa: !!dv.pwa, scr: clip(dv.scr, 12) };
+        const dk = dev.os + "|" + dev.br + "|" + dev.type + "|" + (dev.pwa ? 1 : 0);
+        s.devs = (s.devs || []).filter((x) => x.k !== dk).concat([{ k: dk, ...dev, last: now, first: ((s.devs || []).find((x) => x.k === dk) || {}).first || now }]).slice(-6);
+        if (p.ver) s.ver = clip(p.ver, 20);
+        if (p.lang) s.lang = clip(p.lang, 10);
+        if (p.theme) s.theme = clip(p.theme, 10);
+        if (p.chats != null) s.chats = Math.max(0, Math.min(999, +p.chats || 0));
+        const cf = req.cf || {}; if (cf.country) s.country = cf.country;
+        if (p.views && typeof p.views === "object") { // solo con il consenso ai cookie statistici
+          s.views = s.views || {};
+          for (const [k, v] of Object.entries(p.views).slice(0, 20)) { const kk = clip(k, 16); if (/^[a-z-]+$/.test(kk)) s.views[kk] = (s.views[kk] || 0) + Math.max(0, Math.min(500, +v || 0)); }
+        }
+        await putSealed(env, "st:" + auth, JSON.stringify(s));
+        return J({ ok: true });
       }
 
       if ((path === "/account/password" || path === "/account/reveal") && req.method === "POST") {
@@ -245,9 +385,17 @@ export default {
         const ak = await env.CVKV.get("acctof:" + auth);
         const a = ak ? await readAcct(env, ak) : null;
         if (!a) return J({ error: "no_account" }, 404);
-        const p = await readJson(2000);
-        const cur = String(p.current || "").slice(0, 200);
-        if (!safeEq(await pwHash(cur, a.salt), a.hash)) return J({ error: "bad_password" }, 401);
+        const p = await readJson(8000);
+        let okId = false;
+        if (p.idToken) { // conferma con Google (account collegati a Google)
+          const g = await googleIdentity(String(p.idToken), String(p.nonce || ""));
+          okId = !!(g && a.g && (await gsubKey(env, g.sub)).slice(5) === a.g && (await tokenOnce(env, String(p.idToken))));
+          if (!okId) return J({ error: "google_failed" }, 401);
+        } else {
+          const cur = String(p.current || "").slice(0, 200);
+          okId = !!a.hash && safeEq(await pwHash(cur, a.salt), a.hash);
+          if (!okId) return J({ error: "bad_password" }, 401);
+        }
         if (path === "/account/reveal") {
           const c = await readCreds(env, auth);
           return J({ cvUid: c ? c.cvUid : "", cvPass: c ? c.cvPass : "" });
@@ -255,7 +403,7 @@ export default {
         const np = String(p.password || "");
         if (np.length < 8 || np.length > 200) return J({ error: "weak" }, 400);
         const salt = crypto.randomUUID();
-        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(np, salt), ne: a.ne, created: a.created }));
+        await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(np, salt), ne: a.ne, created: a.created, g: a.g || null }));
         return J({ ok: true });
       }
 
@@ -316,9 +464,7 @@ export default {
         if (req.method === "POST" && url.searchParams.get("del") === "1") {
           const c = await readCreds(env, uid);
           if (c && c.cvUid) { await env.CVKV.delete(await uidIndex(env, c.cvUid)); await env.CVKV.delete("uid:" + String(c.cvUid).toLowerCase()); }
-          const ak = await env.CVKV.get("acctof:" + uid);
-          if (ak) await env.CVKV.delete(ak);
-          for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:"]) await env.CVKV.delete(k + uid);
+          await deleteAccount(env, uid, c);
           return J({ ok: true });
         }
         return J({ error: "method" }, 405);
@@ -332,12 +478,12 @@ export default {
         if (until) return J({ error: "rate_limited", until }, 429);
         const p = await readJson(8000);
         const idToken = String(p.idToken || "");
-        if (!(await verifyGoogle(idToken, String(p.nonce || "")))) return J({ error: "google_failed" }, 401);
+        if (!(await verifyGoogle(env, idToken, String(p.nonce || "")))) return J({ error: "google_failed" }, 401);
         const used = "gidt:" + (await sha256(idToken));
         if (await env.CVKV.get(used)) return J({ error: "google_failed" }, 401);
         await env.CVKV.put(used, "1", { expirationTtl: 7200 });
         const em = String(p.email || "").trim().toLowerCase(), pw = String(p.password || "");
-        if (!ADMIN_EMAIL_HASHES.includes(await emailHash(em))) return J({ error: "bad_email" }, 400);
+        if (!adminHashes(env).all.includes(await emailHash(em))) return J({ error: "bad_email" }, 400);
         if (pw.length < 10 || pw.length > 200) return J({ error: "weak" }, 400);
         const salt = crypto.randomUUID();
         await env.CVKV.put("admin:cred", JSON.stringify({ eh: await emailHash(em), salt, hash: await pwHash(pw, salt), set: Date.now() }));
@@ -362,6 +508,17 @@ export default {
         return J({ token: tok });
       }
 
+      if (path === "/admin/google" && req.method === "POST") {
+        const until = await limited(env, "admlogin:" + ip, 8, 900);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        const p = await readJson(8000);
+        const idToken = String(p.idToken || "");
+        if (!(await verifyGoogle(env, idToken, String(p.nonce || ""))) || !(await tokenOnce(env, idToken))) return J({ error: "google_failed" }, 401);
+        const tok = b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[+/=]/g, "");
+        await env.CVKV.put("admsess:" + (await sha256(tok)), String(Date.now()), { expirationTtl: 43200 });
+        return J({ token: tok });
+      }
+
       const admSession = async () => auth.startsWith("adm:") && auth.length > 30 && !!(await env.CVKV.get("admsess:" + (await sha256(auth.slice(4)))));
 
       if (path === "/admin/logout" && req.method === "POST") {
@@ -375,15 +532,50 @@ export default {
         const users = [];
         const ownerUpd = await lastUpd("cv-data");
         if (ownerUpd) users.push({ id: "owner", cvUid: "Account principale (vecchio)", created: null, seen: null, updated: ownerUpd });
+        const cnt = async (k, f) => { try { const d = JSON.parse((await getSealed(env, k)) || "null"); return d ? f(d) : null; } catch (e) { return null; } };
+        const len = (x) => (Array.isArray(x) ? x.length : 0);
         await eachKey(env, "creds:", async (k) => {
           const cid = k.slice(6);
           const c = await readCreds(env, cid); // migra anche le credenziali vecchie in chiaro
           const ak = await env.CVKV.get("acctof:" + cid);
           const a = ak ? await readAcct(env, ak) : null;
-          users.push({ id: cid.slice(0, 8), name: a ? a.name : "", email: a ? a.email : "", cvUid: (c && c.cvUid) || "—", created: (c && c.created) || null, seen: +(await env.CVKV.get("seen:" + cid)) || null, updated: await lastUpd("cv-data:" + cid) });
+          const st = await readStats(env, cid);
+          const cv = await cnt("cv-data:" + cid, (d) => ({ updated: d.updated || null, events: len(d.events), grades: len(d.grades), absences: len(d.absences), lessons: len(d.lessons), notices: len(d.notices) }));
+          const ud = await cnt("ud:" + cid, (d) => ({ agenda: len(d.agenda), hw: len(d.hw || d.compiti), stars: d.star ? Object.keys(d.star).length : 0 }));
+          users.push({
+            id: await admHandle(cid), name: a ? a.name : "", email: a ? a.email : "", cvUid: (c && c.cvUid) || "—",
+            created: (c && c.created) || null, acctCreated: a ? a.created || null : null, seen: Math.max(+(await env.CVKV.get("seen:" + cid)) || 0, st.last || 0) || null,
+            updated: cv ? cv.updated : null, google: !!(a && a.g), hasPw: !!(a && a.hash),
+            logins: st.logins || 0, lastLogin: st.lastLogin || null, methods: st.methods || {}, days: st.days || {}, devs: (st.devs || []).map(({ k, ...d }) => d),
+            views: st.views || {}, ver: st.ver || "", country: st.country || "", lang: st.lang || "", theme: st.theme || "",
+            data: { ...(cv || {}), ...(ud || {}), chats: st.chats || 0 },
+          });
         });
         await eachKey(env, "uid:", (k) => env.CVKV.delete(k)); // vecchi indici in chiaro
-        return J({ users });
+        return J({ users, at: Date.now() });
+      }
+
+      if (path === "/admin/user" && req.method === "POST") {
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(1000);
+        const h = String(p.id || ""), act = String(p.action || "");
+        let found = null;
+        await eachKey(env, "creds:", async (k) => { const cid = k.slice(6); if ((await admHandle(cid)) === h) { found = cid; return false; } });
+        if (!found) return J({ error: "not_found" }, 404);
+        if (act === "delete") { await deleteAccount(env, found); return J({ ok: true }); }
+        if (act === "resync") { await env.CVKV.delete("rl:sync:" + found); return J({ ok: true }); }
+        if (act === "temppw") { // password temporanea: l'utente la cambia al primo accesso
+          const ak = await env.CVKV.get("acctof:" + found);
+          const raw = ak ? JSON.parse((await env.CVKV.get(ak)) || "null") : null;
+          if (!raw) return J({ error: "no_account" }, 404);
+          const AL = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", rnd = crypto.getRandomValues(new Uint8Array(10));
+          const temp = [...rnd].map((x) => AL[x % AL.length]).join("");
+          raw.salt = crypto.randomUUID(); raw.hash = await pwHash(temp, raw.salt); raw.mustChange = true;
+          await env.CVKV.put(ak, JSON.stringify(raw));
+          await env.CVKV.delete("rl:acctsec:" + found);
+          return J({ ok: true, temp });
+        }
+        return J({ error: "action" }, 400);
       }
 
       return J({ error: "not_found" }, 404);
