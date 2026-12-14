@@ -1,7 +1,16 @@
 {
- "current": "0.9.2",
+ "current": "0.9.3",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.3",
+   "d": "2026-12-14",
+   "t": "Avviso vacanze regolabile",
+   "items": [
+    "L'avviso della prossima vacanza in Oggi compare 2 settimane prima (prima 3)",
+    "Nel Profilo si sceglie quando mostrarlo: mai, 1 settimana, 2 settimane o 1 mese"
+   ]
+  },
   {
    "v": "0.9.2",
    "d": "2026-12-14",
