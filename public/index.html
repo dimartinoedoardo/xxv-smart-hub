@@ -37,7 +37,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--accent:#9a5b36;--red:#e5484d;--green:#30a46c;--orange:#f5a623;--lg-tint:light-dark(rgba(255,255,255,.5),rgba(44,40,46,.46));--lg-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--lg-shade:light-dark(rgba(32,28,22,.15),rgba(0,0,0,.55));--thumb-nav:light-dark(rgba(32,28,22,.07),rgba(243,239,230,.11))}
+:root{--navtop:16px;color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--accent:#9a5b36;--red:#e5484d;--green:#30a46c;--orange:#f5a623;--lg-tint:light-dark(rgba(255,255,255,.5),rgba(44,40,46,.46));--lg-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--lg-shade:light-dark(rgba(32,28,22,.15),rgba(0,0,0,.55));--thumb-nav:light-dark(rgba(32,28,22,.07),rgba(243,239,230,.11))}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{touch-action:manipulation}
@@ -299,6 +299,8 @@ textarea#ex{font-family:ui-monospace,monospace;font-size:12px;min-height:110px}
 .b-icon{position:absolute;top:10px;right:12px;width:18px;height:18px;opacity:.38}
 .editNameBtn{border:0;background:none;color:var(--mute);cursor:pointer;padding:3px;display:inline-flex;flex-shrink:0}
 .editNameBtn svg{width:14px;height:14px}
+/* iPad/tablet come app sulla Home: la barra in alto scende sotto la sfocatura di sistema della barra di stato */
+@media (hover:none) and (pointer:coarse){:root{--navtop:calc(16px + 2*env(safe-area-inset-top,0px))}}
 /* ==========================================================================
    XXV Hub — Liquid Glass layer (iOS 27)
    Palette e font originali invariati. Il vetro sta solo sui livelli che
@@ -721,7 +723,7 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 #dayList .mcev{background:var(--chip)}
 @media (min-width:1024px){
   .mcv{grid-template-columns:minmax(0,1fr) 340px;align-items:start;column-gap:clamp(24px,3vw,40px)}
-  .mcday{position:sticky;top:96px}
+  .mcday{position:sticky;top:calc(80px + var(--navtop))}
   .mcgrid{gap:6px}
   .mcc{min-height:108px;align-items:stretch;padding:6px;background:color-mix(in srgb,var(--chip) 75%,transparent)}
   .mcc:hover{background:var(--chip)}
@@ -880,7 +882,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 .navfoot,.dlabel{display:none}
 @media (min-width:1024px){
   :root{--side:232px;--gut:24px;--pad:clamp(32px,3.6vw,64px)}
-  .wrap{max-width:none;margin:0;padding:104px var(--pad) 56px;min-height:100vh}
+  .wrap{max-width:none;margin:0;padding:calc(88px + var(--navtop)) var(--pad) 56px;min-height:100vh}
   .wrap>section{max-width:1200px;margin-left:auto;margin-right:auto}
   .top{display:none}
   h1{font-size:40px;margin:0 0 4px}
@@ -889,7 +891,7 @@ dialog:focus,dialog:focus-visible{outline:none}
      Forme concentriche (regola Apple): la barra è una capsula alta 54px con 6px di margine interno;
      ogni elemento dentro è una capsula alta 42px (54 - 2*6), quindi raggio 21 = 27 - 6 e stesso
      margine di 6px su tutti i lati, anche vicino alle curve. */
-  nav{top:16px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(1200px,calc(100% - 2*var(--pad)));max-width:none;margin:0;
+  nav{top:var(--navtop);bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(1200px,calc(100% - 2*var(--pad)));max-width:none;margin:0;
     display:flex;flex-direction:row;align-items:center;gap:4px;padding:6px;height:54px;box-sizing:border-box;border-radius:27px;grid-template-columns:none}
   nav .thumb{border-radius:21px}
   .navbrand{display:flex!important;align-items:center;gap:10px;height:42px;padding:0 16px 0 0;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink);margin-right:auto;white-space:nowrap;border-radius:21px}
@@ -930,10 +932,10 @@ dialog:focus,dialog:focus-visible{outline:none}
   /* due colonne: Oggi e Agenda */
   #v-oggi.on,#v-agenda.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);column-gap:clamp(28px,3vw,48px);align-items:start}
   #v-oggi.on>h1,#v-agenda.on>h1{grid-column:1/-1;margin-bottom:18px}
-  .dside{position:sticky;top:96px}
+  .dside{position:sticky;top:calc(80px + var(--navtop))}
   /* colonne con scorrimento indipendente: la colonna di destra scorre per conto suo
      quando il puntatore è sopra di lei, la sinistra scorre con la pagina */
-  .dside,#voti .vside,#reg-ass .aside{max-height:calc(100dvh - 96px - 16px);overflow-y:auto;overscroll-behavior:contain;
+  .dside,#voti .vside,#reg-ass .aside{max-height:calc(100dvh - 96px - var(--navtop));overflow-y:auto;overscroll-behavior:contain;
     padding:2px 8px 24px;margin:-2px -8px 0;box-sizing:border-box;scrollbar-gutter:stable}
   .dside>h2:first-child,#v-agenda .dmain>h2:first-of-type{margin-top:0}
   #v-agenda .dmain{display:flex;flex-direction:column}
@@ -941,13 +943,13 @@ dialog:focus,dialog:focus-visible{outline:none}
   #v-oggi .dmain>*:first-child{margin-top:0}
   /* Voti: media e materie a sinistra, ultimi voti a destra */
   #voti .vcols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr);column-gap:clamp(28px,3vw,48px);align-items:start;margin-top:22px}
-  #voti .vside{position:sticky;top:96px}
+  #voti .vside{position:sticky;top:calc(80px + var(--navtop))}
   #voti .vside>h2,#voti .vmain>.avg{margin-top:0}
   #voti .subj,#voti .vside .up{display:grid;grid-template-columns:1fr;gap:8px}
   #reg-ass .up:has(>:nth-child(2)),#reg-note .up:has(>:nth-child(2)),#note:has(>:nth-child(2)),#consigli:has(>:nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #v-reg .srch{max-width:420px}
   #reg-ass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,3vw,48px);align-items:start;margin-top:22px}
-  #reg-ass .aside{position:sticky;top:96px}
+  #reg-ass .aside{position:sticky;top:calc(80px + var(--navtop))}
   #reg-ass .aside>h2{margin-top:0!important}
   #reg-ass .amain>.avg{margin-top:0}
   #reg-ass .up{display:grid!important;grid-template-columns:1fr!important}
@@ -989,7 +991,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   .pillnew span{display:inline}
   .pillnew{padding:0 14px 0 10px}
   #v-chat .pillsep,#cHist{display:none!important}
-  .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:96px;align-self:start;
+  .chatside{display:flex;flex-direction:column;grid-column:2;grid-row:1/span 2;position:sticky;top:calc(80px + var(--navtop));align-self:start;
     height:calc(100vh - 130px);border-radius:28px;padding:18px 10px 10px;overflow:hidden;margin-top:0;position:sticky!important}
   .chatsideHead{display:flex;align-items:center;padding:0 12px 10px}
   .chatsideHead b{font-size:17px;font-weight:800;letter-spacing:-.01em}
