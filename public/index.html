@@ -546,6 +546,24 @@ nav button[aria-current=true] svg{transform:scale(1.08)}
   transition:translate .55s cubic-bezier(.34,1.28,.5,1),width .45s cubic-bezier(.34,1.2,.5,1),height .45s,opacity .25s}
 nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lg-rim) 55%,transparent)}
 .thumb.off{opacity:0}
+/* Lente di vetro mentre tieni premuto su una scheda o un segmentato (come iOS): l'indicatore
+   si solleva, diventa vetro, ingrandisce e piega quello che c'è sotto e segue il dito. */
+:root{--lensbg:light-dark(rgb(255 255 255/.86),rgb(58 54 64/.9))}
+.lgcopy{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;margin:0;border:0;background:var(--lensbg);opacity:0}
+.lgcopy *{pointer-events:none!important}
+.lgcopy button{color:var(--ink)!important;transform:none!important;transition:none!important}
+.lgcopy .thumb,.lgcopy .lensrim{display:none}
+.lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
+  box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
+@media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
+.seg{touch-action:pan-y}
+.seg[data-drag]>button,nav[data-drag]>button{color:var(--mute)!important}
+@media (max-width:1023px){nav{touch-action:none}}
+/* interruttori: tenendo premuto la manopola si allarga e diventa vetro */
+.nprefs input::after,.ckcats input::after{transition:transform .3s cubic-bezier(.2,.8,.2,1),width .25s cubic-bezier(.2,.8,.2,1),background-color .2s,box-shadow .2s}
+.nprefs input:active::after,.ckcats input:not(:disabled):active::after{width:29px;border-radius:11px;background:rgb(255 255 255/.55);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255/.9),inset 0 1.5px 1px #fff,inset 0 -1px 2px rgb(0 0 0/.08),0 3px 10px rgb(0 0 0/.25)}
+.nprefs input:checked:active::after,.ckcats input:checked:not(:disabled):active::after{transform:translateX(11px)}
 
 /* --- Spaziature (griglia 8pt) e superfici -------------------------------- */
 h1{margin:6px 0 0;letter-spacing:-.025em}
@@ -1548,7 +1566,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.19</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.20</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1556,7 +1574,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.19</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.20</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3673,7 +3691,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.19";
+var APP_VER="0.9.20";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -3786,7 +3804,7 @@ document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="E
   let last=window.scrollY,target=0,x=0,vel=0,raf=0,prevT=0,idle=0;
   const moveThumb=()=>{
     const th=nav.querySelector(".thumb"),a=nav.querySelector('button[aria-current="true"]');
-    if(th&&a){th.style.transition="none";th.style.translate=`${a.offsetLeft}px ${a.offsetTop}px`;th.style.width=a.offsetWidth+"px";th.style.height=a.offsetHeight+"px"}
+    if(th&&a&&!nav.dataset.drag){th.style.transition="none";th.style.translate=`${a.offsetLeft}px ${a.offsetTop}px`;th.style.width=a.offsetWidth+"px";th.style.height=a.offsetHeight+"px"}
     return th};
   const step=t=>{
     const dt=Math.min(.05,prevT?(t-prevT)/1000:1/60);prevT=t;
@@ -4332,6 +4350,7 @@ window.addEventListener("pageshow",tick);
     g.prepend(th);
     let prev=g.id&&lastPos.get(g.id)||null;
     function place(){
+      if(g.dataset.drag)return; // mentre il dito tiene premuto, l'indicatore lo guida la lente
       const a=g.querySelector('button[aria-pressed="true"],button[aria-current="true"]');
       if(!a||!g.getClientRects().length){th.classList.toggle("off",!a);return}
       th.classList.remove("off");
@@ -4351,6 +4370,7 @@ window.addEventListener("pageshow",tick);
       th.style.translate=`${p.x}px ${p.y}px`;th.style.width=p.w+"px";th.style.height=p.h+"px";
       prev=p;if(g.id)lastPos.set(g.id,p);
     }
+    th._place=place;
     new MutationObserver(place).observe(g,{attributes:true,subtree:true,attributeFilter:["aria-pressed","aria-current"]});
     if(window.ResizeObserver)new ResizeObserver(place).observe(g);
     place();
@@ -4358,6 +4378,102 @@ window.addEventListener("pageshow",tick);
   const scan=()=>document.querySelectorAll(".seg:not([data-th]),nav:not([data-th])").forEach(attach);
   scan();
   new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+})();
+
+// --- Lente di vetro trascinabile (schede e segmentati, solo dita) -------------
+// Come nelle app iOS: tieni premuto su una scheda o su un segmentato e l'indicatore si solleva
+// diventando una lente di vetro più grande; trascinando segue il dito (e si allunga con la
+// velocità), al rilascio scivola con una molla sull'opzione più vicina e la seleziona.
+// Dentro la lente c'è una copia dei pulsanti piegata da un filtro SVG (lib/liquid-glass.js,
+// MIT) che funziona anche su Safari/iPhone: la lente ingrandisce e curva icone e scritte.
+(function(){
+  let LGE=null;import("/lib/liquid-glass.js").then(m=>{LGE=m}).catch(()=>{});
+  const B=16; // margine attorno al gruppo: la lente può crescere oltre i bordi
+  const spring=(v,cb,k,c)=>{let x=v,vel=0,t=v,raf=0,last=0;
+    const step=n=>{let r=Math.min(.1,(n-last)/1000||1/60);last=n;
+      while(r>1e-6){const dt=Math.min(1/120,r);vel+=(-k*(x-t)-c*vel)*dt;x+=vel*dt;r-=dt}
+      if(Math.abs(vel)<.02&&Math.abs(x-t)<.01){x=t;vel=0;raf=0;cb(x,0);return}
+      cb(x,vel);raf=requestAnimationFrame(step)};
+    return{set(n){t=n;if(!raf){last=performance.now();raf=requestAnimationFrame(step)}},get value(){return x},get busy(){return!!raf},stop(){cancelAnimationFrame(raf);raf=0}}};
+  let S=null;
+  const btnsOf=g=>[...g.children].filter(b=>b.tagName==="BUTTON"&&b.offsetWidth);
+  function widthAt(list,x){
+    let i=0;while(i<list.length-2&&x>list[i+1].offsetLeft)i++;
+    const a=list[i],b=list[i+1]||a,f=Math.min(1,Math.max(0,(x-a.offsetLeft)/((b.offsetLeft-a.offsetLeft)||1)));
+    return a.offsetWidth+(b.offsetWidth-a.offsetWidth)*f}
+  function nearest(list,x){let bi=0,bd=1e9;list.forEach((b,i)=>{const d=Math.abs(b.offsetLeft-x);if(d<bd){bd=d;bi=i}});return bi}
+  function makeCopy(g){
+    const cs=getComputedStyle(g),c=document.createElement("div");
+    c.className="lgcopy";c.setAttribute("aria-hidden","true");c.inert=true;
+    const px=k=>parseFloat(cs[k])||0;
+    Object.assign(c.style,{left:-(B+px("borderLeftWidth"))+"px",top:-(B+px("borderTopWidth"))+"px",width:g.offsetWidth+2*B+"px",height:g.offsetHeight+2*B+"px",
+      display:cs.display,gridTemplateColumns:cs.gridTemplateColumns,flexDirection:cs.flexDirection,flexWrap:cs.flexWrap,
+      alignItems:cs.alignItems,justifyContent:cs.justifyContent,columnGap:cs.columnGap,rowGap:cs.rowGap,
+      padding:`${px("paddingTop")+px("borderTopWidth")+B}px ${px("paddingRight")+px("borderRightWidth")+B}px ${px("paddingBottom")+px("borderBottomWidth")+B}px ${px("paddingLeft")+px("borderLeftWidth")+B}px`});
+    [...g.children].forEach(ch=>{if(ch.classList.contains("thumb")||ch.classList.contains("lensrim")||ch.classList.contains("lgcopy"))return;
+      const k=ch.cloneNode(true);[k,...k.querySelectorAll("*")].forEach(n=>{n.removeAttribute("id");n.removeAttribute("name");n.removeAttribute("for");
+        [...n.attributes].forEach(a=>{if(a.name.startsWith("data-"))n.removeAttribute(a.name)})});
+      if(k.tagName==="BUTTON")k.tabIndex=-1;c.appendChild(k)});
+    return c}
+  function render(){
+    if(!S)return;const{g,th,list,rim,copy}=S,p=S.ps.value,x=S.xs.value;
+    const a=list[0],w=widthAt(list,x),h0=a.offsetHeight,t0=a.offsetTop;
+    const st=Math.min(14,Math.abs(S.xv)*.02);
+    const W=w+w*.12*p+st,H=h0+h0*.26*p-st*.2,L=x+w/2-W/2,T=t0+h0/2-H/2,R=H/2;
+    th.style.translate=`${L}px ${T}px`;th.style.width=W+"px";th.style.height=H+"px";
+    rim.style.translate=`${L}px ${T}px`;rim.style.width=W+"px";rim.style.height=H+"px";rim.style.borderRadius=R+"px";rim.style.opacity=p;
+    // copia ingrandita attorno al centro della lente; il ritaglio è nelle coordinate della copia
+    const M=1+.14*p,cx=L+W/2+B,cy=T+H/2+B,lw=W/M,lh=H/M,lx=cx-lw/2,ly=cy-lh/2;
+    copy.style.opacity=Math.min(1,p*1.6);copy.style.transformOrigin=`${cx}px ${cy}px`;copy.style.transform=`scale(${M})`;
+    if(S.glass)S.glass.update({x:lx,y:ly,width:lw,height:lh,radius:lh/2});
+    else{const CW=copy.offsetWidth,CH=copy.offsetHeight;copy.style.clipPath=`inset(${ly}px ${CW-lx-lw}px ${CH-ly-lh}px ${lx}px round ${lh/2}px)`}
+    if(S.ending&&!S.ps.busy&&!S.xs.busy)finish()}
+  function finish(){
+    const s=S;S=null;if(!s)return;
+    s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();
+    delete s.g.dataset.drag;s.th.style.borderRadius="";
+    requestAnimationFrame(()=>{s.th.style.transition="";s.th._place&&s.th._place()})}
+  function down(e){
+    if(e.pointerType==="mouse"||!e.isPrimary||S)return;
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const g=e.currentTarget,b=e.target.closest("button");
+    if(!b||b.parentElement!==g||b.disabled)return;
+    const th=g.querySelector(":scope>.thumb");if(!th||th.classList.contains("off"))return;
+    const list=btnsOf(g);if(list.length<2||list.some(x=>x.offsetTop!==list[0].offsetTop))return;
+    g.dataset.drag="1";th.style.transition="none";
+    const copy=makeCopy(g),rim=document.createElement("span");rim.className="lensrim";rim.setAttribute("aria-hidden","true");
+    g.append(copy,rim);
+    const cur=list.find(x=>x.getAttribute("aria-pressed")==="true"||x.getAttribute("aria-current")==="true")||b;
+    S={g,th,list,copy,rim,pid:e.pointerId,sx:e.clientX,moved:false,ending:false,xv:0,start:list.indexOf(cur)};
+    const isNav=g.tagName==="NAV";
+    if(LGE)try{S.glass=LGE.createGlass(copy,{clip:true,refraction:isNav?9:5,bezel:isNav?.6:.35,curvature:3,chroma:0,specular:.7,specularWidth:1.5})}catch(err){S.glass=null}
+    S.xs=spring(cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);
+    S.ps=spring(0,()=>render(),600,36);
+    S.xs.set(b.offsetLeft);S.ps.set(1);render()}
+  function move(e){
+    if(!S||e.pointerId!==S.pid||S.ending)return;
+    const{g,list}=S;
+    if(!S.moved){if(Math.abs(e.clientX-S.sx)<7)return;S.moved=true;try{g.setPointerCapture(e.pointerId)}catch(err){}}
+    const r=g.getBoundingClientRect(),w=widthAt(list,S.xs.value);
+    const x=e.clientX-r.left-g.clientLeft-w/2;
+    S.xs.set(Math.min(list[list.length-1].offsetLeft,Math.max(list[0].offsetLeft,x)))}
+  function up(e){
+    if(!S||e.pointerId!==S.pid||S.ending)return;
+    const{g,list}=S;S.ending=true;
+    const i=e.type==="pointercancel"?S.start:nearest(list,S.xs.value);
+    S.xs.set(list[i].offsetLeft);S.ps.set(0);
+    if(S.moved&&e.type!=="pointercancel"){
+      list[i].click(); // seleziona l'opzione dove hai lasciato la lente
+      g._noclick=1;setTimeout(()=>{g._noclick=0},400)}
+    render()}
+  function bind(g){
+    if(g.dataset.lens)return;g.dataset.lens="1";
+    g.addEventListener("pointerdown",down);g.addEventListener("pointermove",move);
+    g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up);
+    // dopo un trascinamento il "click" nativo del dito non deve scegliere un'altra opzione
+    g.addEventListener("click",ev=>{if(g._noclick&&ev.isTrusted){g._noclick=0;ev.stopImmediatePropagation();ev.preventDefault()}},true)}
+  const scan=()=>document.querySelectorAll(".seg,nav").forEach(bind);
+  scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
 
 // --- Liquid Glass: rifrazione reale ai bordi (solo Chromium) ----------------
