@@ -758,7 +758,6 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 @media (max-width:1023px){
   nav{--np:0;--nw:min(560px,calc(100vw - 24px));max-width:calc(var(--nw) - (var(--nw) - 280px)*var(--np));
     padding:calc(6px - 2px*var(--np));bottom:calc(10px - 4px*var(--np) + env(safe-area-inset-bottom));border-radius:calc(34px - 8px*var(--np))}
-  nav.settle{transition:--np .34s cubic-bezier(.22,.9,.3,1)}
   nav button{min-height:calc(54px - 16px*var(--np));gap:calc(2px - 2px*var(--np));border-radius:calc(28px - 6px*var(--np));
     transition:color .35s cubic-bezier(.2,.9,.3,1)}
   nav button svg{width:calc(23px - 4px*var(--np));height:calc(23px - 4px*var(--np))}
@@ -1549,7 +1548,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.18</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.19</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1557,7 +1556,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.18</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.19</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3674,7 +3673,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.18";
+var APP_VER="0.9.19";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -3775,41 +3774,45 @@ document.querySelector(".top .brand").addEventListener("click",e=>{if(e.target.c
 document.querySelector(".navbrand").addEventListener("click",goHome);
 document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}});
 
-// Telefono: scorrendo in giù la barra schede si rimpicciolisce in modo graduale, seguendo lo
-// scorrimento (--np da 0 a 1); quando smetti di scorrere si assesta sulla forma più vicina.
+// Telefono: scorrendo in giù la barra schede si rimpicciolisce in modo graduale (come Safari).
+// Lo scorrimento decide solo il "bersaglio" (0 = grande, 1 = piccola); la barra lo raggiunge con
+// una molla smorzata, fotogramma per fotogramma, così anche scorrendo velocissimo non scatta mai.
 (function(){
   const nav=document.querySelector("nav"),mq=matchMedia("(max-width:1023px)");
   // l'etichetta di ogni scheda va in uno <span> così può sfumare separatamente dall'icona
   nav.querySelectorAll(":scope>button").forEach(b=>{[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const sp=document.createElement("span");sp.className="nl";sp.textContent=n.textContent.trim();n.replaceWith(sp)}})});
-  const RANGE=90; // px di scorrimento per passare da grande a piccola
-  let last=window.scrollY,p=0,idle=0,follow=0;
-  // mentre la barra cambia dimensione l'indicatore la segue fotogramma per fotogramma
-  const track=()=>{
+  const RANGE=90;           // px di scorrimento per passare da grande a piccola
+  const W=2*Math.PI/.32;    // molla: risposta ~0,32 s, smorzamento critico (nessun rimbalzo)
+  let last=window.scrollY,target=0,x=0,vel=0,raf=0,prevT=0,idle=0;
+  const moveThumb=()=>{
     const th=nav.querySelector(".thumb"),a=nav.querySelector('button[aria-current="true"]');
     if(th&&a){th.style.transition="none";th.style.translate=`${a.offsetLeft}px ${a.offsetTop}px`;th.style.width=a.offsetWidth+"px";th.style.height=a.offsetHeight+"px"}
-    if(performance.now()<follow)requestAnimationFrame(track);
-    else{delete nav.dataset.resizing;if(th)requestAnimationFrame(()=>{th.style.transition=""})}
-  };
-  const kick=ms=>{const run=follow>performance.now();nav.dataset.resizing="1";follow=Math.max(follow,performance.now()+ms);if(!run)requestAnimationFrame(track)};
-  const apply=(v,settle)=>{v=Math.min(1,Math.max(0,v));
-    if(v===p&&!settle)return;p=v;
-    nav.classList.toggle("settle",!!settle);nav.style.setProperty("--np",v.toFixed(3));
-    nav.classList.toggle("mini",v>.5);kick(settle?420:120)};
-  const snap=()=>apply(p>.5?1:0,true);
+    return th};
+  const step=t=>{
+    const dt=Math.min(.05,prevT?(t-prevT)/1000:1/60);prevT=t;
+    vel+=(-2*W*vel-W*W*(x-target))*dt;x+=vel*dt;
+    const done=Math.abs(x-target)<.002&&Math.abs(vel)<.01;
+    if(done){x=target;vel=0}
+    nav.style.setProperty("--np",x.toFixed(4));nav.classList.toggle("mini",x>.5);
+    const th=moveThumb();
+    if(done){raf=0;prevT=0;delete nav.dataset.resizing;if(th)requestAnimationFrame(()=>{th.style.transition=""})}
+    else raf=requestAnimationFrame(step)};
+  const aim=v=>{target=Math.min(1,Math.max(0,v));
+    if(!raf&&target!==x){nav.dataset.resizing="1";raf=requestAnimationFrame(step)}};
+  const snap=()=>aim(target>.5?1:0);
   window.addEventListener("scroll",()=>{
     // il rimbalzo elastico di iOS (oltre l'inizio o la fine della pagina) non conta come scorrimento
     const max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
     const y=Math.min(Math.max(window.scrollY,0),max),d=y-last;last=y;
     if(!d)return;
-    if(!mq.matches){apply(0,true);return}
     clearTimeout(idle);
-    if(y<30){apply(0,true);return}
-    // in giù segue il dito; in su si riallarga un po' più in fretta
-    apply(p+(d>0?d/RANGE:d/(RANGE*.7)));
+    if(!mq.matches||y<30){aim(0);return}
+    // in giù segue lo scorrimento; in su si riallarga un po' più in fretta
+    aim(target+(d>0?d/RANGE:d/(RANGE*.7)));
     idle=setTimeout(snap,140);
   },{passive:true});
-  nav.addEventListener("click",()=>{clearTimeout(idle);apply(0,true)});
-  mq.addEventListener?mq.addEventListener("change",()=>apply(0,true)):0;
+  nav.addEventListener("click",()=>{clearTimeout(idle);aim(0)});
+  mq.addEventListener?mq.addEventListener("change",()=>aim(0)):0;
 })();
 
 // --- Orario della settimana ---------------------------------------------------
