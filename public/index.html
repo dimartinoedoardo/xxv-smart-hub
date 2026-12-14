@@ -971,10 +971,14 @@ dialog:focus,dialog:focus-visible{outline:none}
   html.fixv,html.fixv body{overflow:hidden}
   html.fixv .dcol{-webkit-mask-image:linear-gradient(transparent 0,#000 14px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(transparent 0,#000 14px,#000 calc(100% - 24px),transparent);overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 28px;margin:-2px -8px 0;box-sizing:border-box;scrollbar-gutter:stable;position:relative;top:auto}
   #v-prof .pcard{max-width:none}
-  #v-prof button.ghost[style*="width:100%"]{width:auto!important;min-width:220px;padding:0 22px}
-  #v-prof .btns{display:flex;flex-wrap:wrap;gap:8px}
-  #v-prof .btns>button{flex:0 0 auto;min-width:180px;padding:0 20px}
-  #v-prof .row{max-width:520px}
+  /* Profilo: pulsanti a tutta larghezza della colonna, affiancati sempre in parti uguali */
+  #v-prof .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #v-prof .btns>button{min-width:0;padding:0 16px;white-space:nowrap}
+  #v-prof .btns>button:only-child,#v-prof .btns>button[style*="grid-column"]{grid-column:1/-1}
+  #v-prof .btns:has(>button:nth-child(2)[hidden])>button:first-child{grid-column:1/-1}
+  #v-prof .row{max-width:none}
+  #v-prof .btns+.btns{margin-top:8px}
+  #v-prof #themeSeg{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:unset}
   /* Chat: conversazione al centro, cronologia in un pannello fluttuante a destra (solo se ci sono più chat) */
   #v-chat.on{display:block}
   #v-chat.on.hasHist{display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:clamp(24px,3vw,44px);align-items:start}
@@ -1189,7 +1193,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <p class="lbl" style="margin-top:18px">Sicurezza</p>
     <div class="btns">
       <button class="ghost" type="button" id="secPw">Cambia password</button>
-      <button class="ghost" type="button" id="secReveal">Mostra credenziali ClasseViva</button>
+      <button class="ghost" type="button" id="secReveal">Credenziali ClasseViva</button>
     </div>
     <div class="btns">
       <button class="ghost" type="button" id="cvRegOff">Esci</button>
