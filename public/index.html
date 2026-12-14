@@ -859,6 +859,26 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 #a2hsInstall{display:flex;align-items:center;justify-content:center;gap:8px}#a2hsInstall svg{width:19px;height:19px}
 .verbadge{display:inline-flex;align-items:center;gap:7px;margin-top:8px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--mute)}
 .verbadge i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--accent);padding:2px 8px;border-radius:9px}
+.privdlg{width:min(760px,96vw);max-width:none;height:min(86dvh,900px);padding:0;display:flex;flex-direction:column;overflow:hidden}
+.privdlg:not([open]){display:none}
+.privhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.privhd b{font-size:18px}
+.privhd .ghost{width:auto;min-height:38px;padding:0 16px;border-radius:19px}
+.privbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 28px;font-size:15px;line-height:1.6}
+.privbody h1{font-size:28px;line-height:1.1;margin:16px 0 4px}
+.privbody h2{font-size:18px;margin:26px 0 8px}
+.privbody h3{font-size:15px;margin:16px 0 4px}
+.privbody .box{background:var(--chip);border-radius:16px;padding:12px 14px;margin:12px 0}
+.privbody .sub{color:var(--mute);font-size:13px}
+.privbody table{width:100%;border-collapse:collapse;font-size:13.5px}
+.privbody th,.privbody td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+.privbody th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.privbody .wrapt{overflow-x:auto}
+.privbody code{font-size:12.5px;background:var(--chip);padding:1px 5px;border-radius:5px}
+.privbody .toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.privbody .toc a{font-size:13px;font-weight:600;text-decoration:none;padding:5px 10px;border-radius:13px;background:var(--chip);color:var(--ink)}
+.privbody header,.privbody footer{display:none}
+.privlink{text-decoration:underline;text-underline-offset:2px;font-weight:600;padding:0}
 .prprev{margin:14px 0 2px;height:240px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 6%,transparent);border-radius:18px;padding:14px}
 .prprev img{max-width:100%;max-height:100%;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.16)}
 #printSheet{display:none}
@@ -1158,6 +1178,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   <p class="note" id="a2hsNote"></p>
   <div class="btns"><button class="go" type="button" id="a2hsClose" style="grid-column:1/-1">Fatto</button></div>
 </dialog>
+<dialog id="privDlg" class="authdlg privdlg"><div class="privhd"><b>Privacy e cookie</b><button type="button" class="ghost" id="privClose">Chiudi</button></div><div id="privBody" class="privbody"><p class="note">Caricamento…</p></div></dialog>
 <dialog id="fsDlg" class="authdlg fsdlg"><h3 id="fsTitle">Filtra e ordina</h3><div id="fsBody"></div><div class="btns"><button class="ghost" type="button" id="fsReset">Azzera</button><button class="go" type="button" id="fsDone">Fine</button></div></dialog>
 <dialog id="prDlg" class="authdlg"><h3>Stampa o PDF</h3><p>Scegli come disporre l'orario sul foglio A4.</p>
 <div class="seg" id="prOri" style="grid-template-columns:1fr 1fr" role="group" aria-label="Orientamento del foglio"><button type="button" data-o="l" aria-pressed="true">Orizzontale</button><button type="button" data-o="p" aria-pressed="false">Verticale</button></div>
@@ -1289,20 +1310,20 @@ dialog:focus,dialog:focus-visible{outline:none}
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
     <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
-    <button class="ghost" type="button" id="ckManage" style="width:100%">Gestisci cookie</button>
+    <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
     <p class="note" id="ckStatus"></p>
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.12</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.13</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
-    <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
+    <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
     </div>
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.12</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.8.13</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1343,7 +1364,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auSCvPass"></label>
     <div class="btns"><button class="go" type="button" id="auSGo" style="grid-column:1/-1">Crea account</button></div>
     <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack1">Ho già un account</button></p>
-    <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici.</p>
+    <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici. Creando l'account dichiari di avere almeno 14 anni (o il consenso di un genitore) e di aver letto l'<button type="button" class="linkbtn privlink">informativa privacy</button>.</p>
   </div>
   <div id="auGoogle" hidden>
     <h3>Completa la registrazione</h3>
@@ -1354,7 +1375,7 @@ dialog:focus,dialog:focus-visible{outline:none}
     <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auGCvPass"></label>
     <div class="btns"><button class="go" type="button" id="auGGo" style="grid-column:1/-1">Crea account</button></div>
     <p class="pwhelp"><button type="button" class="pwforgot linkbtn" id="auBack3">Annulla</button></p>
-    <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici.</p>
+    <p class="note" style="margin-top:8px">Le credenziali ClasseViva vengono verificate, salvate cifrate sul server e usate solo per sincronizzare i tuoi dati scolastici. Creando l'account dichiari di avere almeno 14 anni (o il consenso di un genitore) e di aver letto l'<button type="button" class="linkbtn privlink">informativa privacy</button>.</p>
   </div>
   <div id="auReset" hidden>
     <h3>Reimposta la password</h3>
@@ -1381,7 +1402,7 @@ dialog:focus,dialog:focus-visible{outline:none}
 </dialog>
 <dialog id="cookieDlg">
   <h3>Cookie e privacy</h3>
-  <p>XXV Hub usa la memoria del browser solo per farti restare connesso e ricordare le tue impostazioni (strettamente necessario). Con il tuo consenso usa anche cookie statistici: Google Analytics in forma anonima e il conteggio delle sezioni che apri, per capire quanto e come viene usata l'app. Puoi cambiare idea in qualsiasi momento da Profilo → Privacy e cookie.</p>
+  <p>XXV Hub usa la memoria del browser solo per farti restare connesso e ricordare le tue impostazioni (strettamente necessario). Con il tuo consenso usa anche cookie statistici: Google Analytics in forma anonima e il conteggio delle sezioni che apri, per capire quanto e come viene usata l'app. Puoi cambiare idea in qualsiasi momento da Profilo → Privacy e cookie. <button type="button" class="linkbtn privlink">Leggi l'informativa completa</button></p>
   <div class="btns">
     <button class="go" type="button" id="ckNo">Rifiuta</button>
     <button class="go" type="button" id="ckYes">Accetta</button>
@@ -3187,7 +3208,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.8.12";
+var APP_VER="0.8.13";
 function pvBump(k){if(ls("ssh-consent")!=="yes"||!/^[a-z-]+$/.test(k))return;let o={};try{o=JSON.parse(ls("ssh-pv")||"{}")||{}}catch(e){}o[k]=(o[k]||0)+1;ls("ssh-pv",JSON.stringify(o))}
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn,#regSeg [data-t]");if(!b)return;pvBump(b.id==="settBtn"?"sett":b.dataset.v||("reg-"+b.dataset.t))});
 function devInfo(){
@@ -3614,6 +3635,20 @@ document.addEventListener("click",e=>{
   matchMedia("(display-mode: standalone)").addEventListener?.("change",paint);
   paint();
 })();
+// --- Informativa completa (privacy e cookie) dentro l'app ---
+var privLoaded=false;
+async function openPrivacy(){
+  try{$("privDlg").showModal()}catch(e){$("privDlg").setAttribute("open","")}
+  if(privLoaded)return;
+  try{const t=await (await fetch("/privacy.html",{cache:"no-cache"})).text();const d=new DOMParser().parseFromString(t,"text/html");const m=d.querySelector("main");
+    m.querySelectorAll("script,style,iframe").forEach(x=>x.remove());
+    $("privBody").innerHTML=m.innerHTML;privLoaded=true;
+    $("privBody").querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const el=$("privBody").querySelector(a.getAttribute("href"));if(el)el.scrollIntoView({behavior:reduced()?"auto":"smooth"})}));
+    $("privBody").querySelectorAll('a[href^="http"]').forEach(a=>{a.target="_blank";a.rel="noopener"});
+  }catch(e){$("privBody").innerHTML='<p class="note">Non riesco a caricare l\'informativa. La trovi anche su xxvhub.pages.dev/privacy.</p>'}
+}
+document.addEventListener("click",e=>{if(e.target.closest("#privOpen,.privlink")){e.preventDefault();openPrivacy()}});
+$("privClose").addEventListener("click",()=>$("privDlg").close());
 // --- Stati vuoti: illustrazione animata + titolo + spiegazione -------------
 function emptyState(kind,title,text,o){
   o=o||{};

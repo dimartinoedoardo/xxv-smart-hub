@@ -2,22 +2,32 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy · XXV Hub</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Privacy e cookie · XXV Hub</title>
 <link rel="icon" href="/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26)}
+:root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:720px;margin:0 auto;padding:48px 22px 64px}
+main{max-width:760px;margin:0 auto;padding:48px 22px 64px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
 header img{width:44px;height:44px;border-radius:12px}
 header b{font-size:18px;font-weight:800}
 h1{font-size:clamp(30px,6vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
-h2{font-size:19px;margin:30px 0 8px}
-p,li{color:color-mix(in srgb,var(--ink) 85%,transparent)}
-.sub{color:var(--mute);margin:0 0 20px}
+h2{font-size:21px;margin:36px 0 10px;letter-spacing:-.01em}
+h3{font-size:16px;margin:20px 0 6px}
+p,li,td{color:color-mix(in srgb,var(--ink) 86%,transparent)}
+.sub{color:var(--mute);margin:0 0 18px}
+.box{background:var(--chip);border-radius:18px;padding:16px 18px;margin:14px 0}
+.box p{margin:4px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 6px}
+.toc a{font-size:13.5px;font-weight:600;text-decoration:none;padding:6px 11px;border-radius:14px;background:var(--chip);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.wrapt{overflow-x:auto}
+code{font-size:13px;background:var(--chip);padding:1px 6px;border-radius:6px}
 a{color:inherit}
 footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 </style>
@@ -25,34 +35,121 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <body>
 <main>
 <header><img src="/icon-192.png" alt=""><b>XXV Hub</b></header>
-<h1>Informativa sulla privacy</h1>
-<p class="sub">Ultimo aggiornamento: 14 dicembre 2026</p>
+<h1>Informativa privacy e cookie</h1>
+<p class="sub">Ultimo aggiornamento: 14 dicembre 2026 · versione 0.8.13 (Beta)</p>
 
-<p>XXV Hub è un organizer scolastico per gli studenti del Liceo XXV Aprile, progettato e sviluppato da Edoardo Di Martino. Non contiene pubblicità e non vende né cede dati a terzi.</p>
+<div class="box">
+<p><b>In breve.</b> XXV Hub non contiene pubblicità e non vende né cede dati. Usiamo i tuoi dati solo per farti funzionare l'app: account, collegamento a ClasseViva, agenda e compiti. Le statistiche facoltative (Google Analytics e conteggio delle sezioni aperte) partono solo se accetti i cookie statistici. Puoi cancellare tutto in qualsiasi momento da Profilo → Elimina account.</p>
+</div>
 
-<h2>Quali dati vengono salvati</h2>
+<div class="toc">
+<a href="#titolare">Titolare</a><a href="#dati">Dati raccolti</a><a href="#finalita">Finalità e basi</a><a href="#conservazione">Conservazione</a><a href="#destinatari">Chi li tratta</a><a href="#estero">Trasferimenti</a><a href="#admin">Amministratore</a><a href="#minori">Minori</a><a href="#cookie">Cookie</a><a href="#diritti">I tuoi diritti</a><a href="#sicurezza">Sicurezza</a><a href="#modifiche">Modifiche</a>
+</div>
+
+<h2 id="titolare">1. Titolare del trattamento</h2>
+<p>Il titolare è <b>Edoardo Di Martino</b>, che ha progettato e gestisce XXV Hub, organizzatore scolastico per gli studenti del Liceo XXV Aprile. XXV Hub è un progetto indipendente: non è un servizio ufficiale della scuola né di Spaggiari/ClasseViva.</p>
+<p>Contatto per qualsiasi domanda o richiesta sulla privacy: <a href="mailto:edoardodimartinomusic@gmail.com">edoardodimartinomusic@gmail.com</a>.</p>
+
+<h2 id="dati">2. Quali dati trattiamo</h2>
+<div class="wrapt"><table>
+<tr><th>Categoria</th><th>Dati</th><th>Da dove arrivano</th></tr>
+<tr><td>Account</td><td>Nome, cognome, email; password solo in forma non leggibile (hash con sale). Con l'accesso Google: un codice anonimo (hash) dell'identificativo Google.</td><td>Da te, o da Google quando scegli «Continua con Google» (solo nome ed email).</td></tr>
+<tr><td>ClasseViva</td><td>Nome utente e password di ClasseViva, cifrati; voti, verifiche, assenze, lezioni, note, circolari scaricati dal registro.</td><td>Da te (credenziali) e dal registro elettronico ClasseViva.</td></tr>
+<tr><td>Contenuti che inserisci</td><td>Agenda, compiti, note personali, stelline, profilo (classe, scuola), tema, immagine del profilo (foto o colore).</td><td>Da te.</td></tr>
+<tr><td>Dati tecnici e di sicurezza</td><td>Data e numero degli accessi, metodo di accesso, tipo di dispositivo, sistema operativo e browser, risoluzione dello schermo, se l'app è installata sulla Home, lingua, Paese di connessione (non l'indirizzo esatto), versione dell'app; indirizzo IP usato per pochi minuti per limitare i tentativi di accesso.</td><td>Raccolti automaticamente quando usi l'app.</td></tr>
+<tr><td>Statistiche facoltative</td><td>Quante volte apri ogni sezione (solo numeri) e dati di utilizzo anonimi di Google Analytics.</td><td>Solo se accetti i cookie statistici.</td></tr>
+<tr><td>Chat con l'assistente</td><td>Le domande che fai e il contesto necessario (voti, agenda) vengono inviati al modello di intelligenza artificiale per generare la risposta. La cronologia delle chat resta solo sul tuo dispositivo.</td><td>Da te.</td></tr>
+<tr><td>Google Classroom (facoltativo)</td><td>Corsi e compiti, letti solo dal tuo browser e mai inviati ai nostri server.</td><td>Da Google, se colleghi Classroom.</td></tr>
+</table></div>
+<p>Non trattiamo dati particolari (salute, religione, ecc.) e ti chiediamo di non inserirli nelle note.</p>
+
+<h2 id="finalita">3. Perché e su quale base</h2>
+<div class="wrapt"><table>
+<tr><th>Finalità</th><th>Base giuridica (GDPR)</th></tr>
+<tr><td>Creare e gestire il tuo account, sincronizzare ClasseViva, salvare agenda e compiti, farti usare l'assistente</td><td>Esecuzione del servizio che hai richiesto (art. 6.1.b)</td></tr>
+<tr><td>Sicurezza: limitare i tentativi di accesso, prevenire abusi, registrare accessi e dispositivi</td><td>Legittimo interesse a proteggere il servizio e gli utenti (art. 6.1.f)</td></tr>
+<tr><td>Statistiche di utilizzo (Google Analytics, conteggio delle sezioni)</td><td>Consenso, revocabile in ogni momento (art. 6.1.a e art. 122 Codice privacy)</td></tr>
+<tr><td>Rispondere alle tue richieste e adempiere a obblighi di legge</td><td>Obbligo legale (art. 6.1.c)</td></tr>
+</table></div>
+<p>Non facciamo profilazione a fini pubblicitari e non prendiamo decisioni automatiche che abbiano effetti giuridici su di te.</p>
+
+<h2 id="conservazione">4. Per quanto tempo</h2>
 <ul>
-<li><b>Account:</b> nome, cognome ed email. Se accedi con email, la password è salvata solo in forma non leggibile (hash). Se accedi con Google, riceviamo da Google solo nome, email e un identificativo dell'account, che salviamo in forma anonima (hash) per riconoscerti.</li>
-<li><b>ClasseViva:</b> nome utente e password di ClasseViva, cifrati, usati solo per scaricare i tuoi dati scolastici (voti, verifiche, assenze, lezioni, note, circolari).</li>
-<li><b>Dati che inserisci:</b> agenda, compiti, profilo e preferenze, cifrati sul server per ritrovarli su ogni dispositivo.</li>
-<li><b>Dati tecnici:</b> data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, Paese di connessione e versione dell'app, per la sicurezza e il funzionamento del servizio.</li>
-<li><b>Statistiche facoltative:</b> solo se accetti i cookie statistici, il conteggio delle sezioni che apri e Google Analytics in forma anonima.</li>
+<li><b>Account, credenziali, contenuti e dati ClasseViva:</b> finché hai l'account. Se lo elimini vengono cancellati subito e in modo definitivo.</li>
+<li><b>Statistiche di utilizzo per giorno:</b> al massimo gli ultimi 90 giorni; il resto con l'account.</li>
+<li><b>Indirizzo IP per i limiti di accesso:</b> da 15 minuti a 1 ora.</li>
+<li><b>Registri tecnici del server (Cloudflare):</b> pochi giorni.</li>
+<li><b>Google Analytics:</b> secondo le impostazioni della proprietà (massimo 14 mesi).</li>
+<li><b>Dati salvati sul dispositivo:</b> finché non esci, non cancelli i dati o non elimini l'account.</li>
 </ul>
 
-<h2>Google Classroom</h2>
-<p>Se colleghi Google Classroom, l'app legge i tuoi corsi e compiti direttamente dal browser, solo in lettura, per mostrarli nell'agenda. Questi dati non vengono inviati ai nostri server. L'uso delle informazioni ricevute dalle API di Google rispetta le <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Norme sui dati utente dei servizi API di Google</a>, inclusi i requisiti di utilizzo limitato.</p>
+<h2 id="destinatari">5. Chi tratta i dati per conto nostro</h2>
+<ul>
+<li><b>Cloudflare, Inc.</b>: hosting del sito e dei server (Workers, KV) dove i dati sono salvati cifrati.</li>
+<li><b>Google</b>: accesso con Google, Google Analytics (solo con consenso), Google Classroom (solo se lo colleghi).</li>
+<li><b>Cloudflare Workers AI</b>: modello di intelligenza artificiale che genera le risposte della chat.</li>
+<li><b>Spaggiari (ClasseViva)</b>: usiamo le tue credenziali solo per leggere i tuoi dati dal registro, come faresti tu dall'app ufficiale.</li>
+</ul>
+<p>I dati non vengono venduti, ceduti o usati per pubblicità.</p>
 
-<h2>Dove sono conservati</h2>
-<p>Sui server di Cloudflare (Workers e KV), cifrati con AES-256. Le chiavi non sono salvate insieme ai dati.</p>
+<h2 id="estero">6. Trasferimenti fuori dall'Unione europea</h2>
+<p>Cloudflare e Google possono trattare dati negli Stati Uniti. Questi trasferimenti avvengono sulla base dell'EU-U.S. Data Privacy Framework e/o delle clausole contrattuali standard approvate dalla Commissione europea.</p>
 
-<h2>Chi li vede</h2>
-<p>L'amministratore vede l'elenco degli account con nome, email, nome utente ClasseViva, dati tecnici di accesso e quanti elementi sono stati sincronizzati. Non vede mai le password, i voti né il contenuto di agenda e compiti.</p>
+<h2 id="admin">7. Cosa vede l'amministratore</h2>
+<p>Dal pannello di amministrazione si vedono: nome, cognome, email, nome utente ClasseViva, immagine del profilo, date e numero degli accessi, metodo di accesso, dispositivi e browser, Paese, versione dell'app, quanti elementi sono stati sincronizzati e, se hai accettato i cookie statistici, quante volte hai aperto ogni sezione.</p>
+<p><b>Non</b> si vedono mai: password (né di XXV Hub né di ClasseViva), voti, assenze, note e il contenuto di agenda, compiti e chat. L'amministratore può creare una password temporanea su tua richiesta o eliminare l'account.</p>
 
-<h2>I tuoi diritti</h2>
-<p>Puoi eliminare in qualsiasi momento il tuo account e tutti i dati da Profilo → Elimina account: la cancellazione è immediata e definitiva. Puoi anche ritirare il consenso ai cookie statistici da Profilo → Privacy e cookie.</p>
+<h2 id="minori">8. Minori</h2>
+<p>XXV Hub è pensato per studenti delle scuole superiori. In Italia chi ha compiuto <b>14 anni</b> può dare da solo il consenso al trattamento dei propri dati per i servizi online (art. 2-quinquies del Codice privacy). Se hai meno di 14 anni puoi usare XXV Hub solo con il consenso di un genitore o di chi esercita la responsabilità genitoriale. Se ci accorgiamo che un account è di un minore di 14 anni senza consenso, lo eliminiamo.</p>
 
-<h2>Contatti</h2>
-<p>Per domande sulla privacy: <a href="mailto:edoardodimartinomusic@gmail.com">edoardodimartinomusic@gmail.com</a></p>
+<h2 id="cookie">9. Cookie e memoria del dispositivo</h2>
+<p>Il banner che compare al primo accesso ti permette di <b>accettare</b> o <b>rifiutare</b> i cookie statistici con due pulsanti uguali. Scorrere la pagina o chiudere il banner non vale come consenso. Puoi cambiare idea quando vuoi da Profilo → Privacy e cookie → Gestisci cookie.</p>
+<h3>Strumenti tecnici (sempre attivi, senza consenso)</h3>
+<p>Servono a far funzionare l'app e non tracciano la navigazione. Sono salvati nella memoria del browser (localStorage/sessionStorage), non sono cookie di terze parti.</p>
+<div class="wrapt"><table>
+<tr><th>Nome</th><th>A cosa serve</th><th>Durata</th></tr>
+<tr><td><code>ssh-cvuserid</code>, <code>ssh-acct*</code></td><td>Tenerti collegato al tuo account</td><td>Fino all'uscita</td></tr>
+<tr><td><code>ssh-agenda</code>, <code>ssh-hw</code>, <code>ssh-star</code>, <code>ssh-evnote</code>, <code>ssh-profile</code>, <code>ssh-avatar</code>, <code>ssh-theme</code>, <code>ssh-subjov</code>, <code>ssh-termcut</code>, <code>ssh-pentend</code>, <code>ssh-udts</code></td><td>Agenda, compiti, preferenze, immagine del profilo, tema, date del periodo scolastico e sincronizzazione tra dispositivi</td><td>Fino alla cancellazione</td></tr>
+<tr><td><code>ssh-cv*</code>, <code>ssh-gc*</code></td><td>Copia locale dei dati ClasseViva/Classroom per vederli anche offline</td><td>Fino all'uscita</td></tr>
+<tr><td><code>ssh-chat*</code></td><td>Cronologia delle chat con l'assistente (solo sul dispositivo)</td><td>Fino alla cancellazione</td></tr>
+<tr><td><code>ssh-consent</code></td><td>Ricordare la tua scelta sui cookie</td><td>Fino a quando la cambi</td></tr>
+<tr><td><code>ssh-fs</code>, <code>ssh-avgmode</code>, <code>ssh-avgbrief</code>, <code>ssh-notified</code>, <code>ssh-ses*</code>, <code>ssh-pinglast</code>, <code>ssh-a2hs-*</code></td><td>Filtri, preferenze di visualizzazione, promemoria già mostrati, numero di aperture e ultimo invio delle statistiche tecniche</td><td>Fino alla cancellazione</td></tr>
+<tr><td><code>ssh-gnonce</code>, <code>xxv-adm*</code></td><td>Sicurezza dell'accesso con Google e del pannello admin</td><td>Pochi minuti / sessione</td></tr>
+</table></div>
+<h3>Cookie statistici (solo con il tuo consenso)</h3>
+<div class="wrapt"><table>
+<tr><th>Nome</th><th>Fornitore</th><th>A cosa serve</th><th>Durata</th></tr>
+<tr><td><code>_ga</code>, <code>_ga_*</code></td><td>Google Analytics 4 (Google Ireland Ltd.)</td><td>Statistiche anonime su quanto e come viene usata l'app</td><td>Fino a 2 anni</td></tr>
+<tr><td><code>ssh-pv</code></td><td>XXV Hub</td><td>Conteggio delle sezioni aperte, inviato in forma numerica</td><td>Fino all'invio (al massimo poche ore)</td></tr>
+</table></div>
+<p>Non usiamo cookie di profilazione o pubblicitari.</p>
+
+<h2 id="diritti">10. I tuoi diritti</h2>
+<p>In base agli articoli 15–22 del GDPR puoi chiedere in qualsiasi momento di:</p>
+<ul>
+<li><b>accedere</b> ai tuoi dati e riceverne una copia (anche da Profilo → Esporta backup);</li>
+<li><b>correggerli</b> o aggiornarli;</li>
+<li><b>cancellarli</b> (Profilo → Elimina account, oppure scrivendoci);</li>
+<li><b>limitare</b> il trattamento o <b>opporti</b> a quello basato sul legittimo interesse;</li>
+<li>ricevere i dati in un formato leggibile (<b>portabilità</b>);</li>
+<li><b>revocare il consenso</b> ai cookie statistici, senza conseguenze sul resto dell'app.</li>
+</ul>
+<p>Rispondiamo entro un mese. Se ritieni che i tuoi dati siano trattati in modo non corretto puoi presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+
+<h2 id="sicurezza">11. Sicurezza</h2>
+<ul>
+<li>Connessioni sempre cifrate (HTTPS) e intestazioni di sicurezza restrittive.</li>
+<li>Credenziali ClasseViva, nome ed email cifrati con AES-256; password dell'account mai salvate in chiaro.</li>
+<li>Ogni utente vede solo i propri dati; limiti ai tentativi di accesso.</li>
+<li>Le chiavi di cifratura non sono salvate insieme ai dati.</li>
+</ul>
+<p>Le credenziali ClasseViva sono le tue: usandole in XXV Hub accetti che vengano usate per leggere i tuoi dati dal registro. Se preferisci, puoi cambiarle su ClasseViva e aggiornarle in Profilo.</p>
+
+<h2 id="classroom">12. Google Classroom e servizi Google</h2>
+<p>Se colleghi Google Classroom, l'app legge i tuoi corsi e compiti direttamente dal browser, solo in lettura. L'uso delle informazioni ricevute dalle API di Google rispetta le <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Norme sui dati utente dei servizi API di Google</a>, inclusi i requisiti di utilizzo limitato.</p>
+
+<h2 id="modifiche">13. Modifiche</h2>
+<p>XXV Hub è in Beta e questa informativa può cambiare. La data in cima indica l'ultimo aggiornamento; per modifiche importanti te lo segnaleremo nell'app.</p>
 
 <footer>XXV Hub · da studenti, per studenti · <a href="/">Apri l'app</a></footer>
 </main>
