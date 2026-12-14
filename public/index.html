@@ -2,6 +2,15 @@
 <html lang="it">
 <head>
 <script>
+// Niente zoom (pinch) su iPad/iPhone: Safari ignora user-scalable=no, quindi lo blocchiamo qui.
+// Il ritaglio della foto profilo (#avStage) gestisce il pinch da solo.
+(function(){
+  const ok=e=>e.target&&e.target.closest&&e.target.closest("#avStage");
+  ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>{if(!ok(e))e.preventDefault()},{passive:false}));
+  document.addEventListener("touchmove",e=>{if(e.touches&&e.touches.length>1&&!ok(e))e.preventDefault()},{passive:false});
+  document.addEventListener("wheel",e=>{if(e.ctrlKey&&!ok(e))e.preventDefault()},{passive:false});
+})();
+
 (function(){if(!window.HTMLDialogElement)return;const o=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){o.call(this);if(!this.hasAttribute("tabindex"))this.setAttribute("tabindex","-1");try{this.focus({preventScroll:true})}catch(e){}}})();
 
 // Trasloco su xxvhub.pages.dev: il vecchio indirizzo passa al nuovo l'accesso e le
