@@ -415,6 +415,15 @@ dialog form{background:none;padding:0}
 .avatar.big{width:96px;height:96px;font-size:38px;cursor:default}
 .btns:has(#avRemove[hidden]) #avPhoto{grid-column:1/-1}
 .avprev{display:flex;justify-content:center;margin:6px 0 4px}
+.avcrophint{text-align:center;color:var(--mute);font-size:14px;margin:0 0 14px}
+.avstage{position:relative;width:min(260px,70vw);aspect-ratio:1;margin:0 auto;border-radius:24px;overflow:hidden;background:var(--chip);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.avstage:active{cursor:grabbing}
+.avstage img{position:absolute;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.avmask{position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle closest-side,transparent 99.5%,rgba(0,0,0,.5) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.avmask::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.avzoom{display:flex;align-items:center;gap:10px;margin:16px auto 4px;max-width:300px;color:var(--mute)}
+.avzoom svg{width:18px;height:18px;flex:none}
+.avzoom input{flex:1;accent-color:var(--ink)}
 .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;justify-items:center}
 .sw{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
@@ -906,6 +915,9 @@ dialog:focus,dialog:focus-visible{outline:none}
   #voti-and>.srow{grid-column:1;margin:0;max-width:520px}
   #voti{display:contents}
   #voti>#termSeg{grid-column:2;margin:0}
+  /* i due selettori di Voti hanno la stessa larghezza e le stesse colonne */
+  #votiSeg,#voti #termSeg,#pagella>#termSeg{width:420px!important;min-width:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-columns:unset}
+  #votiSeg button,#voti #termSeg button,#pagella>#termSeg button{padding:0 10px}
   #voti>*:not(#termSeg){grid-column:1/-1}
   /* controlli segmentati: larghi quanto il contenuto */
   .seg{width:fit-content;max-width:100%;grid-auto-columns:minmax(min-content,1fr)}
@@ -1318,9 +1330,10 @@ dialog:focus,dialog:focus-visible{outline:none}
 </dialog>
 
 <dialog id="avatarDlg">
-  <h3>Immagine del profilo</h3>
+  <h3 style="text-align:center">Immagine del profilo</h3>
+  <div id="avMain">
   <div class="avprev"><div class="avatar big" id="avPrev"><span id="avPrevTxt">S</span></div></div>
-  <p class="lbl" style="margin:14px 0 8px">Colore</p>
+  <p class="lbl" style="margin:14px 0 8px;text-align:center">Colore</p>
   <div class="swatches" id="avSwatches"></div>
   <div class="btns">
     <button class="ghost" type="button" id="avPhoto">Scegli una foto</button>
@@ -1328,6 +1341,13 @@ dialog:focus,dialog:focus-visible{outline:none}
   </div>
   <input type="file" id="avFile" accept="image/*" hidden>
   <div class="btns"><button class="go" type="button" id="avDone" style="grid-column:1/-1">Fatto</button></div>
+  </div>
+  <div id="avCrop" hidden>
+    <p class="avcrophint">Trascina per spostare, avvicina le dita o usa il cursore per ingrandire.</p>
+    <div class="avstage" id="avStage"><img id="avCropImg" alt="" draggable="false"><i class="avmask"></i></div>
+    <div class="avzoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2M8.5 11h5"/></svg><input type="range" id="avZoom" min="1" max="4" step="0.01" value="1" aria-label="Ingrandimento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2M8.5 11h5M11 8.5v5"/></svg></div>
+    <div class="btns"><button class="ghost" type="button" id="avCropNo">Annulla</button><button class="go" type="button" id="avCropOk">Usa foto</button></div>
+  </div>
 </dialog>
 
 <dialog id="chatHistDlg">
@@ -2817,19 +2837,54 @@ $("avSwatches").addEventListener("click",e=>{const b=e.target.closest("[data-c]"
 $("avPhoto").addEventListener("click",()=>$("avFile").click());
 $("avRemove").addEventListener("click",()=>{AVATAR.img="";saveAvatar();renderAvatarDlg();renderProfilo()});
 $("avDone").addEventListener("click",()=>$("avatarDlg").close());
+// Ritaglio della foto: si sposta trascinando, si ingrandisce con il cursore,
+// con due dita (pinch) o con la rotella; il cerchio mostra cosa resterà.
+var avC={im:null,url:"",V:260,bs:1,z:1,ox:0,oy:0,pts:new Map(),pinch:null};
+function avCropLayout(){
+  const im=avC.im;if(!im)return;const dw=im.naturalWidth*avC.bs*avC.z,dh=im.naturalHeight*avC.bs*avC.z,V=avC.V;
+  const mx=Math.max(0,(dw-V)/2),my=Math.max(0,(dh-V)/2);
+  avC.ox=Math.max(-mx,Math.min(mx,avC.ox));avC.oy=Math.max(-my,Math.min(my,avC.oy));
+  const el=$("avCropImg");el.style.width=dw+"px";el.style.height=dh+"px";el.style.left=(V/2-dw/2+avC.ox)+"px";el.style.top=(V/2-dh/2+avC.oy)+"px";
+  $("avZoom").value=avC.z;
+}
+function avSetZoom(z,cx,cy){ // ingrandisce tenendo fermo il punto (cx,cy) dello schermo
+  z=Math.max(1,Math.min(4,z));const k=z/avC.z,V=avC.V;
+  if(cx!=null){const px=cx-V/2,py=cy-V/2;avC.ox=px-(px-avC.ox)*k;avC.oy=py-(py-avC.oy)*k}else{avC.ox*=k;avC.oy*=k}
+  avC.z=z;avCropLayout();
+}
+function avCropClose(){if(avC.url)URL.revokeObjectURL(avC.url);avC.im=null;avC.url="";$("avCrop").hidden=true;$("avMain").hidden=false;$("avFile").value=""}
 $("avFile").addEventListener("change",()=>{
   const f=$("avFile").files&&$("avFile").files[0];if(!f)return;
   const url=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{
-    const S=256,c=document.createElement("canvas");c.width=c.height=S;
-    const s=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-s)/2,sy=(im.naturalHeight-s)/2;
-    c.getContext("2d").drawImage(im,sx,sy,s,s,0,0,S,S);
-    AVATAR.img=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(url);$("avFile").value="";
-    saveAvatar();renderAvatarDlg();renderProfilo();
+    avC.im=im;avC.url=url;$("avCropImg").src=url;
+    $("avMain").hidden=true;$("avCrop").hidden=false;
+    avC.V=$("avStage").clientWidth||260;avC.bs=Math.max(avC.V/im.naturalWidth,avC.V/im.naturalHeight);avC.z=1;avC.ox=avC.oy=0;avCropLayout();
   };
-  im.onerror=()=>{URL.revokeObjectURL(url);alert("Non riesco ad aprire questa immagine. Prova con una foto JPG o PNG.")};
+  im.onerror=()=>{URL.revokeObjectURL(url);$("avFile").value="";alert("Non riesco ad aprire questa immagine. Prova con una foto JPG o PNG.")};
   im.src=url;
 });
+$("avZoom").addEventListener("input",e=>avSetZoom(+e.target.value));
+$("avStage").addEventListener("wheel",e=>{e.preventDefault();const r=$("avStage").getBoundingClientRect();avSetZoom(avC.z*Math.exp(-e.deltaY*.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$("avStage").addEventListener("pointerdown",e=>{$("avStage").setPointerCapture(e.pointerId);avC.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(avC.pts.size===2){const[a,b]=[...avC.pts.values()];avC.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:avC.z}}});
+$("avStage").addEventListener("pointermove",e=>{
+  const p=avC.pts.get(e.pointerId);if(!p)return;
+  if(avC.pts.size===1){avC.ox+=e.clientX-p.x;avC.oy+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;avCropLayout();return}
+  p.x=e.clientX;p.y=e.clientY;const[a,b]=[...avC.pts.values()],r=$("avStage").getBoundingClientRect();
+  if(avC.pinch)avSetZoom(avC.pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/avC.pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);
+});
+const avUp=e=>{avC.pts.delete(e.pointerId);if(avC.pts.size<2)avC.pinch=null};
+$("avStage").addEventListener("pointerup",avUp);$("avStage").addEventListener("pointercancel",avUp);
+$("avCropNo").addEventListener("click",avCropClose);
+$("avCropOk").addEventListener("click",()=>{
+  const im=avC.im;if(!im)return;const sc=avC.bs*avC.z,V=avC.V,dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
+  const sx=(dw/2-avC.ox-V/2)/sc,sy=(dh/2-avC.oy-V/2)/sc,ss=V/sc;
+  const S=256,c=document.createElement("canvas");c.width=c.height=S;
+  const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,sx,sy,ss,ss,0,0,S,S);
+  AVATAR.img=c.toDataURL("image/jpeg",.85);avCropClose();
+  saveAvatar();renderAvatarDlg();renderProfilo();
+});
+$("avatarDlg").addEventListener("close",()=>{if(avC.im)avCropClose()});
 
 // --- Lezioni: storico degli argomenti trattati, per materia ----------------
 // Arriva da ClasseViva insieme al resto (sincronizzazione automatica). Le ore
