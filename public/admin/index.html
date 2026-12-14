@@ -884,6 +884,25 @@ fromGoogle().then(done=>{if(!done)load()});
 // iPhone: senza un ascoltatore "touchstart" Safari non mostra lo stato premuto (:active) dei
 // pulsanti al tocco, ma solo dopo; con questo la risposta visiva è immediata.
 document.addEventListener("touchstart",()=>{},{passive:true});
+// Finestre: toccando lo sfondo sfocato attorno si chiudono e si torna dove eri, come col
+// pulsante di chiusura. Non per quelle obbligatorie (accesso, cookie). Si usa il pulsante di
+// chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
+(function(){
+  const NOBACK=new Set([]);
+  const CLOSER={"delDlg": "delNo"};
+  let downOut=false;
+  const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
+    return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+  // il tocco deve iniziare e finire sullo sfondo: trascinare fuori da un campo non chiude niente
+  document.addEventListener("pointerdown",e=>{const d=e.target;downOut=d&&d.tagName==="DIALOG"&&d.open&&outside(d,e)},true);
+  document.addEventListener("click",e=>{
+    const d=e.target;if(!d||d.tagName!=="DIALOG"||!d.open||NOBACK.has(d.id))return;
+    if(!outside(d,e)||!downOut)return;downOut=false;
+    const b=CLOSER[d.id]&&document.getElementById(CLOSER[d.id]);
+    if(b){if(b.hidden||b.disabled||!b.offsetParent)return;b.click();return}
+    const ev=new Event("cancel",{cancelable:true});d.dispatchEvent(ev);
+    if(!ev.defaultPrevented)d.close()},true);
+})();
 // --- Come nell'app: barra schede che si rimpicciolisce e lente di vetro sotto il dito --------
 (function(){
   const nav=$("tabs"),mq=matchMedia("(max-width:699px)");

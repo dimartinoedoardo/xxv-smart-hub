@@ -1576,7 +1576,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.25</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.26</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1584,7 +1584,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.25</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.26</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3701,7 +3701,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.25";
+var APP_VER="0.9.26";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4398,6 +4398,25 @@ window.addEventListener("pageshow",tick);
 // iPhone: senza un ascoltatore "touchstart" Safari non mostra lo stato premuto (:active) dei
 // pulsanti al tocco, ma solo dopo; con questo la risposta visiva è immediata.
 document.addEventListener("touchstart",()=>{},{passive:true});
+// Finestre: toccando lo sfondo sfocato attorno si chiudono e si torna dove eri, come col
+// pulsante di chiusura. Non per quelle obbligatorie (accesso, cookie). Si usa il pulsante di
+// chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
+(function(){
+  const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice"]);
+  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "subjAskDlg": "subjAskLater"};
+  let downOut=false;
+  const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
+    return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+  // il tocco deve iniziare e finire sullo sfondo: trascinare fuori da un campo non chiude niente
+  document.addEventListener("pointerdown",e=>{const d=e.target;downOut=d&&d.tagName==="DIALOG"&&d.open&&outside(d,e)},true);
+  document.addEventListener("click",e=>{
+    const d=e.target;if(!d||d.tagName!=="DIALOG"||!d.open||NOBACK.has(d.id))return;
+    if(!outside(d,e)||!downOut)return;downOut=false;
+    const b=CLOSER[d.id]&&document.getElementById(CLOSER[d.id]);
+    if(b){if(b.hidden||b.disabled||!b.offsetParent)return;b.click();return}
+    const ev=new Event("cancel",{cancelable:true});d.dispatchEvent(ev);
+    if(!ev.defaultPrevented)d.close()},true);
+})();
 // --- Lente di vetro trascinabile (schede e segmentati, solo dita) -------------
 // Come nelle app iOS: tieni premuto su una scheda o su un segmentato e l'indicatore si solleva
 // diventando una lente di vetro più grande; trascinando segue il dito (e si allunga con la
