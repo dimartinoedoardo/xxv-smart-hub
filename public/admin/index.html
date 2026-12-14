@@ -234,6 +234,9 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 }
 /* ---------- Telefono: stessa grammatica dell'app (titolo grande, barra schede in basso) ---------- */
 @media (max-width:699px){
+  /* iPhone (app sulla Home): se la pagina è più corta dello schermo, iOS sposta in alto
+     la barra fissa in basso. La pagina deve sempre poter riempire tutto lo schermo. */
+  body{min-height:100vh;min-height:calc(100lvh + 1px)}
   body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   .bar{position:static;margin:calc(8px + env(safe-area-inset-top)) auto 0;width:calc(100% - 32px);height:auto;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .brand{padding:0;height:44px}
