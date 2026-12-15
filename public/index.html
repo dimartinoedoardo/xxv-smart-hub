@@ -4901,6 +4901,9 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     const st=Math.min(14,Math.abs(S.xv)*.02);
     const W=w+w*.12*p+st,H=h0+h0*.26*p-st*.2,L=x+w/2-W/2,T=t0+h0/2-H/2,R=H/2;
     th.style.translate=`${L}px ${T}px`;th.style.width=W+"px";th.style.height=H+"px";
+    // l'indicatore pieno sparisce mentre la lente è sollevata: su Safari il vetro arriva un
+    // fotogramma dopo, e trascinando veloce il nero spuntava ai lati. Ricompare quando si appoggia.
+    th.style.opacity=Math.max(0,1-p*3);
     rim.style.translate=`${L}px ${T}px`;rim.style.width=W+"px";rim.style.height=H+"px";rim.style.borderRadius=R+"px";rim.style.opacity=p;
     // copia ingrandita attorno al centro della lente; il ritaglio è nelle coordinate della copia
     const M=1+.14*p,cx=L+W/2+B,cy=T+H/2+B,lw=W/M,lh=H/M,lx=cx-lw/2,ly=cy-lh/2;
@@ -4911,7 +4914,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
   function finish(){
     const s=S;S=null;if(!s)return;
     s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();
-    delete s.g.dataset.drag;delete s.g.dataset.lens;s.th.style.borderRadius="";
+    delete s.g.dataset.drag;delete s.g.dataset.lens;s.th.style.borderRadius="";s.th.style.opacity="";
     requestAnimationFrame(()=>{if(s.g.dataset.drag)return;s.th.style.transition="";s.th._place&&s.th._place()})}
   // La lente compare solo se tieni premuto un attimo o se trascini: un tocco veloce resta un
   // tocco normale, istantaneo, senza niente che cambi sullo schermo prima del click.
