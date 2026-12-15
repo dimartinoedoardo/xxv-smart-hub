@@ -192,16 +192,18 @@ nav button[aria-current=true]{color:var(--ink)}
 /* Chat: la pagina non scorre mai, scorre solo la conversazione nel suo riquadro.
    Così la barra di scrittura resta sempre ferma, su telefono, tablet e computer. */
 html:has(#v-chat.on),html:has(#v-chat.on) body{overflow:hidden;overscroll-behavior:none}
-html:has(#v-chat.on) body{position:fixed;inset:0;width:100%}
+html{background:var(--bg)}
+html:has(#v-chat.on) .wrap{box-sizing:border-box;height:100vh;height:100dvh;min-height:0;padding-bottom:0;overflow:hidden}
 #v-chat .chatlog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   -webkit-mask-image:linear-gradient(to bottom,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 /* schermata iniziale: niente scorrimento, si compatta finché ci sta tutta */
-#v-chat .chatlog.empty{overflow:hidden;-webkit-mask-image:none;mask-image:none}
+#v-chat .chatlog.isempty{overflow:hidden;-webkit-mask-image:none;mask-image:none}
 .chatEmpty.fe1 .aimas.ar-lg{width:76px;height:76px}.chatEmpty.fe1 h2{margin-top:8px;font-size:20px}
 .chatEmpty.fe2 .lbl{display:none}.chatEmpty.fe2 h2{margin-bottom:12px}
 .chatEmpty.fe3 .aimas.ar-lg{width:56px;height:56px}.chatEmpty.fe3 .sugg{gap:6px}
 .chatEmpty.fe3 .sugg button{min-height:46px;padding:9px 11px;font-size:12.5px;border-radius:15px}
 .chatEmpty.fe4 .aimas.ar-lg{display:none}.chatEmpty.fe4 h2{margin-top:0}
+.chatEmpty.fe5 .sugg button:nth-child(n+3){display:none}
 #v-chat.tight .chatHead .lbl{display:none}
 .chatArea,.chatlog,.composer{min-width:0;max-width:100%}
 .msg{font-size:15px;line-height:1.48;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
@@ -1989,24 +1991,27 @@ function sizeChatArea(fitting){
   const el=$("chatArea");if(!el||!el.offsetParent)return;
   const nav=document.querySelector("nav"),vv=window.visualViewport,desk=matchMedia("(min-width:1024px)").matches;
   const kb=!desk&&vv&&vv.height<window.innerHeight-120&&document.activeElement===$("c_in");
-  // con la tastiera aperta iOS sposta la vista: il contenuto la segue, la barra resta appena sopra la tastiera
-  document.body.style.top=kb?Math.round(vv.offsetTop)+"px":"";
-  const top=el.getBoundingClientRect().top-(kb?vv.offsetTop:0);
-  const bottom=kb?vv.height-8:nav&&!desk?nav.getBoundingClientRect().top-14:window.innerHeight-24;
+  // con la tastiera aperta il riquadro finisce al bordo della tastiera (parte visibile dello schermo)
+  if(!kb&&window.scrollY)window.scrollTo(0,0);
+  const top=el.getBoundingClientRect().top;
+  const bottom=kb?vv.offsetTop+vv.height-8:nav&&!desk?nav.getBoundingClientRect().top-14:window.innerHeight-24;
   el.style.height=Math.max(kb?160:240,bottom-top)+"px";
   if(!fitting)fitChatEmpty();
 }
 function fitChatEmpty(){
   const box=$("chatlog"),e=box&&box.querySelector(".chatEmpty"),v=$("v-chat");
   if(!e){v.classList.remove("tight");return}
-  e.classList.remove("fe1","fe2","fe3","fe4");v.classList.remove("tight");sizeChatArea(1);
-  const fits=()=>e.offsetHeight<=box.clientHeight-4;
-  for(const c of["fe1","fe2","fe3","tight","fe4"]){if(fits())return;
+  e.classList.remove("fe1","fe2","fe3","fe4","fe5");v.classList.remove("tight");sizeChatArea(1);
+  const fits=()=>box.scrollHeight<=box.clientHeight+1;
+  for(const c of["fe1","fe2","fe3","tight","fe4","fe5"]){if(fits())return;
     if(c==="tight"){v.classList.add("tight");sizeChatArea(1)}else e.classList.add(c)}
 }
 // tastiera: aperta o chiusa ridimensiona il riquadro e mostra l'ultimo messaggio
 document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="c_in")[60,300].forEach(t=>setTimeout(()=>{sizeChatArea(1);const b=$("chatlog");if(b)b.scrollTop=b.scrollHeight},t))});
 document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="c_in")setTimeout(()=>sizeChatArea(),80)});
+// il font vero arriva dopo e manda a capo i testi: si rimisura quando è pronto e a ogni cambio di misura
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($("v-chat")?.classList.contains("on"))sizeChatArea()});
+if(window.ResizeObserver){let fq=0,lastW=0;new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(w===lastW||fq)return;lastW=w;fq=requestAnimationFrame(()=>{fq=0;if($("v-chat")?.classList.contains("on"))sizeChatArea()})}).observe($("chatlog"))}
 if(window.visualViewport){const vvf=()=>{if($("v-chat")?.classList.contains("on"))sizeChatArea(1)};visualViewport.addEventListener("resize",vvf);visualViewport.addEventListener("scroll",vvf)}
 function nextLesson(m){
   for(let k=0;k<8;k++){
@@ -2776,7 +2781,7 @@ function renderChat(){
   if(!CHAT.length){
     const nm=(dispName()||"").split(" ")[0],SI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c.4 3.2 2.3 5.1 5.5 5.5-3.2.4-5.1 2.3-5.5 5.5-.4-3.2-2.3-5.1-5.5-5.5 3.2-.4 5.1-2.3 5.5-5.5Z"/></svg>`;
     box.innerHTML=`<div class="chatEmpty">${AI_ORB("ar-lg")}<h2>${nm?`Ciao ${esc(nm)}, sono Arco`:"Ciao, sono Arco"}</h2><p class="lbl">L'assistente di XXV Hub: conosco il tuo orario, i voti, l'agenda e il calendario. Prova con una di queste:</p><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}">${SI}<span>${esc(q)}</span></button>`).join("")}</div></div>`;
-    box.classList.add("empty");requestAnimationFrame(()=>sizeChatArea());
+    box.classList.add("isempty");requestAnimationFrame(()=>sizeChatArea());
     return;
   }
   // animati solo i messaggi appena aggiunti (e la risposta che prende il posto dei puntini)
@@ -2788,7 +2793,7 @@ function renderChat(){
   ).join("");
   chatSeen={id:activeChatId,n:CHAT.length,pend:!!(CHAT[CHAT.length-1]||{}).pending};
   const smooth=anyNew&&!reduced()?"smooth":"auto";
-  box.classList.remove("empty");$("v-chat").classList.remove("tight");
+  box.classList.remove("isempty");$("v-chat").classList.remove("tight");
   box.scrollTo({top:box.scrollHeight,behavior:smooth});
 }
 function chatHasHistory(){return CHATS.filter(c=>c.msgs.length||c.id===activeChatId).length>=2}
@@ -3228,7 +3233,7 @@ $("editNameSave").addEventListener("click",()=>{
 $("all").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;E=E.filter(x=>x.id!==b.dataset.del);save();render()});
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;
   document.querySelectorAll("nav button[data-v]").forEach(x=>x.setAttribute("aria-current",x===b));$("settBtn").removeAttribute("aria-current");
-  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));document.body.style.top="";window.scrollTo(0,0);
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));window.scrollTo(0,0);
   $("subjSheet").hidden=true;
   if(b.dataset.v==="chat"){suggCache=null;if(!CHAT.length)renderChat();sizeChatArea();syncAiq()}
   if(b.dataset.v==="reg")renderReg();});
