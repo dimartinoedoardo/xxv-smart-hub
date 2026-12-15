@@ -34,6 +34,6 @@ class_name = "Presence"
 tag = "v1"
 new_sqlite_classes = ["Presence"]
 
-# Workers AI: modello della chat con Arco (Qwen3 30B), chiamato direttamente dal ponte.
+# Workers AI: modello della chat con Arco (Gemma 4 26B), chiamato direttamente dal ponte.
 [ai]
 binding = "AI"
