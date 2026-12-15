@@ -602,7 +602,7 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .tkm small{display:block;font-size:11.5px;opacity:.7;margin-top:4px}
 .tkm.user{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
 .tkm.admin{align-self:flex-start;background:var(--chip);border-bottom-left-radius:6px}
-.tkm.admin .tkwho{display:block;font-size:12px;font-weight:800;margin-bottom:2px;color:var(--mute)}
+
 /* animazioni: messaggi nuovi che "salgono" dalla barra, conversazioni che scorrono dentro */
 #chatlog .msg{animation:none}
 #chatlog .msg.fresh.user,.tkm.fresh.user{animation:bubU .46s cubic-bezier(.3,1.3,.5,1) both;transform-origin:100% 100%}
@@ -627,7 +627,8 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .tkimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .tkimg{width:96px;height:96px;padding:0;border:0;border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent);cursor:zoom-in;display:grid;place-items:center;font-size:11px;color:inherit}
 .tkimg img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.tkimg img.ok{opacity:1}
-.tkm .tkwho{display:flex;align-items:center;gap:6px}.tkm .tkwho img{width:16px;height:16px;border-radius:5px}
+.tkm.admin .tkwho{display:flex;align-items:center;gap:7px;margin:0 0 5px;font-size:12px;font-weight:800;color:var(--mute);line-height:1}
+.tksup{flex:none;width:20px;height:20px;border-radius:50%;background:#d9623b;color:#fff;display:grid;place-items:center}.tksup svg{width:12px;height:12px}
 .imgview{padding:0;background:transparent;box-shadow:none;max-width:96vw;max-height:92dvh;overflow:visible}
 .imgview::backdrop{background:rgba(0,0,0,.82)}
 .imgview img{display:block;max-width:96vw;max-height:88dvh;border-radius:18px;object-fit:contain}
@@ -3067,7 +3068,7 @@ function renderTickets(){
     return `<button class="tkcard" type="button" data-id="${esc(t.id)}"><span class="tkt"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")} · ${esc(tkWhen(t.at))}</b>${t.unread?'<b class="hbadge">Nuova risposta</b>':""}</span><p>${last.by==="admin"?"XXV Hub: ":""}${esc(last.t||"")}</p></button>`}).join(""):`<p class="note" style="margin-top:14px">Non hai ancora aperto ticket. Se qualcosa non va, toccando "Nuovo ticket" ci scrivi direttamente.</p>`}
 function renderThread(t,fresh){$("tkHead").dataset.st=t.status;
   $("tkHead").innerHTML=`<div class="tkt" style="display:flex;gap:8px;align-items:center"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")}</b><span class="note" style="margin:0 0 0 auto">aperto il ${esc(new Date(t.at).toLocaleDateString("it-IT",{day:"numeric",month:"long"}))}</span></div>`;
-  $("tkMsgs").innerHTML=t.thread.map((m,i)=>`<div class="tkm ${m.by==="admin"?"admin":"user"}${fresh&&i===t.thread.length-1?" fresh":""}">${m.by==="admin"?'<span class="tkwho"><img src="icon-192.png" alt="">XXV Hub</span>':""}${esc(m.t)}${(m.imgs||[]).length?`<div class="tkimgs">${m.imgs.map(k=>`<button class="tkimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"");
+  $("tkMsgs").innerHTML=t.thread.map((m,i)=>`<div class="tkm ${m.by==="admin"?"admin":"user"}${fresh&&i===t.thread.length-1?" fresh":""}">${m.by==="admin"?'<span class="tkwho"><span class="tksup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="3.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M18.5 18.5c0 1.5-1.5 2.5-4 2.5h-1.5"/></svg></span><span>Assistenza XXV Hub</span></span>':""}${esc(m.t)}${(m.imgs||[]).length?`<div class="tkimgs">${m.imgs.map(k=>`<button class="tkimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"");
   loadTkImgs($("tkMsgs"));tkSendState()}
 function openThread(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;tkOpen=id;
   $("helpTk").hidden=true;$("helpThread").hidden=false;$("tkOut").textContent="";renderThread(t);slideIn($("helpThread"));
@@ -3116,7 +3117,7 @@ $("imgViewX").addEventListener("click",()=>$("imgView").close());$("imgView").ad
 // "XXV Hub sta scrivendo…" sotto la conversazione aperta (sparisce dopo qualche secondo)
 let tkTypT=0;
 window.tkTyping=id=>{if(id!==tkOpen||$("helpThread").hidden)return;let el=$("tkTyp");
-  if(!el){el=document.createElement("div");el.id="tkTyp";el.className="tkm admin tktyp fresh";el.innerHTML='<span class="tkwho"><img src="icon-192.png" alt="">XXV Hub</span><span class="dots"><i></i><i></i><i></i></span>';$("tkMsgs").appendChild(el);el.scrollIntoView({block:"nearest",behavior:"smooth"})}
+  if(!el){el=document.createElement("div");el.id="tkTyp";el.className="tkm admin tktyp fresh";el.innerHTML='<span class="tkwho"><span class="tksup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="3.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M18.5 18.5c0 1.5-1.5 2.5-4 2.5h-1.5"/></svg></span><span>Assistenza XXV Hub</span></span><span class="dots"><i></i><i></i><i></i></span>';$("tkMsgs").appendChild(el);el.scrollIntoView({block:"nearest",behavior:"smooth"})}
   clearTimeout(tkTypT);tkTypT=setTimeout(()=>el.remove(),4500)};
 let tkTypSent=0;
 $("tkReply").addEventListener("input",()=>{if(tkOpen&&Date.now()-tkTypSent>2500&&window.presenceSend){tkTypSent=Date.now();presenceSend({t:"typing",id:tkOpen})}});
