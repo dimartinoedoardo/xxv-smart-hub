@@ -1,7 +1,15 @@
 {
- "current": "0.9.28",
+ "current": "0.9.29",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.29",
+   "d": "2026-12-15",
+   "t": "Correzione selettori",
+   "items": [
+    "Risolto: le scritte dei selettori restavano grigie, anche quella dell'opzione scelta (ora è di nuovo bianca)"
+   ]
+  },
   {
    "v": "0.9.28",
    "d": "2026-12-15",
