@@ -331,6 +331,9 @@ nav button[aria-current=true]{color:var(--ink)}
 .sugg button svg{width:16px;height:16px;flex-shrink:0;margin-top:1px;color:#d9623b}
 .sugg button:active{transform:scale(.97)}
 @media (hover:hover){.sugg button:hover{background:var(--chip)}}
+.msg.bot .bubble b{font-weight:700}.msg.bot .bubble .mdh{display:inline-block;font-size:16px;margin-top:4px}
+.msg.bot .bubble code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--chip);padding:1px 5px;border-radius:6px}
+.msg.bot .bubble .mdl{margin:4px 0 6px;padding-left:22px;white-space:normal;list-style:disc}.msg.bot .bubble ol.mdl{list-style:decimal}.msg.bot .bubble .mdl li{display:list-item;margin:3px 0;padding:0;background:none}.msg.bot .bubble .mdl li::marker{color:#d9623b}
 .msg.bot .bubble{padding-top:3px;white-space:pre-wrap;flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .dots{display:inline-flex;gap:4px;padding:6px 0}
 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
@@ -1644,7 +1647,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.34</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.35</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1652,7 +1655,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.34</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.35</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -2462,7 +2465,7 @@ function avgBrief(a,rows){
   const prompt=`Scrivi una sola frase breve (massimo 14 parole), in italiano, rivolta allo studente, che commenti la sua media generale di ${a.toFixed(2)} su ${rows.length} materie. Materia più debole: ${weak[0]} (${weak[1].toFixed(1)}); più forte: ${strong[0]} (${strong[1].toFixed(1)}). Tono onesto e incoraggiante. Niente virgolette, niente emoji, niente saluti.`;
   fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:prompt,context:"",history:[]})})
     .then(r=>r.json()).then(j=>{
-      const txt=String(j&&j.reply||"").replace(/^["'«“\s]+|["'»”\s]+$/g,"").split("\n")[0].trim();
+      const txt=String(j&&j.reply||"").replace(/\*\*|__|`/g,"").replace(/^["'«“\s]+|["'»”\s]+$/g,"").split("\n")[0].trim();
       if(!txt||txt.length>160)return;
       ls("ssh-avgbrief",JSON.stringify({k:key,t:txt}));
       const el=$("avgBrief");if(el&&el.dataset.k===key){el.style.opacity=0;setTimeout(()=>{el.textContent=txt;el.style.opacity=1},200)}
@@ -2699,6 +2702,22 @@ function chatSuggest(){
 const AI_ORB=(cls="")=>`<span class="aimas ${cls}" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="61" rx="15" ry="2.4" fill="currentColor" opacity=".10"/><g class="ar-b"><path d="M13 57V31a19 19 0 0 1 38 0v26a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#d9623b"/><path d="M13 49h38v8a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#b84a28"/><path d="M17 33a15 15 0 0 1 9-13.7" fill="none" stroke="#f08a5f" stroke-width="2.6" stroke-linecap="round"/><path d="M21 50V33.5a11 11 0 0 1 22 0V50Z" fill="#fff3e3"/><g class="ar-p"><g class="ar-e"><ellipse cx="27.6" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><ellipse cx="36.4" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><circle cx="28.3" cy="36.8" r=".8" fill="#fff"/><circle cx="37.1" cy="36.8" r=".8" fill="#fff"/></g><circle cx="24.6" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><circle cx="39.4" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><path d="M29.6 43.6q2.4 2.3 4.8 0" fill="none" stroke="#2a1a12" stroke-width="1.5" stroke-linecap="round"/></g><path d="M32 12v-3.2" stroke="#b84a28" stroke-width="2" stroke-linecap="round"/><path class="ar-s" d="M32 0.5c.5 2.6 1.6 3.7 4.2 4.2-2.6.5-3.7 1.6-4.2 4.2-.5-2.6-1.6-3.7-4.2-4.2 2.6-.5 3.7-1.6 4.2-4.2Z" fill="#f2b33d"/></g></svg></span>`;
 const BOT_AV=AI_ORB("ar-sm");
 var chatSeen={id:null,n:0,pend:false};
+// Formattazione leggera delle risposte di Arco (stile Markdown): **grassetto**, *corsivo*,
+// `codice`, titoletti con #, elenchi puntati e numerati. Il testo viene prima "ripulito"
+// (niente HTML dall'esterno), poi si applicano solo questi stili.
+function mdLite(t){
+  const inl=x=>x.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g,"<b>$1</b>").replace(/__(?=\S)([^_]*?\S)__/g,"<b>$1</b>")
+    .replace(/(^|[^*\w])\*(?=\S)([^*\n]*?\S)\*(?!\w)/g,"$1<i>$2</i>").replace(/`([^`\n]+)`/g,"<code>$1</code>");
+  const out=[];let list=null;
+  const flush=()=>{if(list){out.push(`<${list.t} class="mdl">${list.items.map(x=>`<li>${x}</li>`).join("")}</${list.t}>`);list=null}};
+  for(const raw of esc(String(t||"")).split("\n")){
+    const ul=raw.match(/^\s*[-*•]\s+(.*)$/),ol=raw.match(/^\s*(\d+)[.)]\s+(.*)$/),h=raw.match(/^\s*#{1,4}\s+(.*)$/);
+    if(ul||ol){const tp=ul?"ul":"ol";if(!list||list.t!==tp){flush();list={t:tp,items:[]}}list.items.push(inl(ul?ul[1]:ol[2]));continue}
+    flush();
+    out.push(h?`<b class="mdh">${inl(h[1])}</b>`:inl(raw))}
+  flush();
+  return out.join("\n").replace(/\n(?=<(ul|ol) class="mdl">)|(<\/(ul|ol)>)\n/g,"$2")}
+const mdPlain=t=>String(t||"").replace(/\*\*|__|`/g,"").replace(/^\s*#{1,4}\s+/gm,"");
 function renderChat(){
   renderChatHistList();renderAiq();
   const box=$("chatlog");if(!box)return;
@@ -2712,7 +2731,7 @@ function renderChat(){
   const anyNew=same&&CHAT.length>chatSeen.n;
   box.innerHTML=CHAT.map((m,i)=>m.role==="user"
     ?`<div class="msg user${fr(m,i)}">${esc(m.text).replace(/\n/g,"<br>")}</div>`
-    :`<div class="msg bot${m.pending?" wait":""}${fr(m,i)}">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':esc(m.text).replace(/\n/g,"<br>")}</div></div>`
+    :`<div class="msg bot${m.pending?" wait":""}${fr(m,i)}">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':mdLite(m.text)}</div></div>`
   ).join("");
   chatSeen={id:activeChatId,n:CHAT.length,pend:!!(CHAT[CHAT.length-1]||{}).pending};
   const smooth=anyNew&&!reduced()?"smooth":"auto";
@@ -2754,7 +2773,7 @@ function aiChatTitle(c){
       if(!t||t.length>48)return;
       t=t.charAt(0).toUpperCase()+t.slice(1);
       const cc=CHATS.find(x=>x.id===c.id);if(!cc)return;
-      cc.title=t;cc.aiTitle=true;
+      cc.title=mdPlain(t);cc.aiTitle=true;
       ls("ssh-chats",JSON.stringify(CHATS.slice(0,25)));renderChatHistList();
     }).catch(()=>{}).finally(()=>aiTitling.delete(c.id));
 }
@@ -3965,7 +3984,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.34";
+var APP_VER="0.9.35";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();

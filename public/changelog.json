@@ -1,7 +1,15 @@
 {
- "current": "0.9.34",
+ "current": "0.9.35",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.35",
+   "d": "2026-12-15",
+   "t": "Risposte di Arco formattate",
+   "items": [
+    "Nella chat le risposte di Arco mostrano grassetto, corsivo, elenchi puntati e numerati e titoletti, invece degli asterischi"
+   ]
+  },
   {
    "v": "0.9.34",
    "d": "2026-12-15",
