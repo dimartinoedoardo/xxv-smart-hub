@@ -881,6 +881,10 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 .wkacts{display:flex;align-items:center;gap:8px}
 /* Stampa: stessa altezza, raggio, fondo e testo del selettore Orario/Calendario, ma separato */
 #wkSeg{margin:0!important}
+#agSeg{margin:4px 0 14px}
+#v-agenda.agc>.dmain,#v-agenda.agc>.dside{display:none!important}
+#v-agenda>.agcal{grid-column:1/-1}
+#v-agenda>.agcal .mcv{margin-top:2px}
 #wkPrint{height:40px;min-height:40px;border:0;border-radius:20px;background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;padding:0 18px 0 15px;box-shadow:none}
 #wkPrint:hover{background:color-mix(in srgb,var(--ink) 9%,var(--chip))}
 @media (max-width:520px){#wkPrint{width:40px;height:40px;padding:0}}
@@ -1208,6 +1212,7 @@ dialog:focus,dialog:focus-visible{outline:none}
   /* due colonne: Oggi e Agenda */
   #v-oggi.on,#v-agenda.on{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);column-gap:clamp(28px,3vw,48px);align-items:start}
   #v-oggi.on>h1,#v-agenda.on>h1{grid-column:1/-1;margin-bottom:18px}
+  #v-agenda.on>#agSeg{grid-column:1/-1;justify-self:start;min-width:320px}
   .dside{position:sticky;top:calc(80px + var(--navtop))}
   /* colonne con scorrimento indipendente: la colonna di destra scorre per conto suo
      quando il puntatore è sopra di lei, la sinistra scorre con la pagina */
@@ -1318,6 +1323,23 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
   <section class="view" id="v-agenda">
     <h1>Agenda</h1>
+    <div class="seg seg2" id="agSeg" role="group" aria-label="Vista agenda"><button type="button" data-w="list" aria-pressed="true">Elenco</button><button type="button" data-w="cal" aria-pressed="false">Calendario</button></div>
+    <div id="wkCal" class="agcal" hidden>
+      <div class="mcv">
+        <div class="mcmain">
+          <div class="mcbar"><h2 id="calTitle"></h2><div class="mcnav"><button type="button" class="mcbtn" id="calPrev" aria-label="Mese precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="mcbtn mctoday" id="calToday">Oggi</button><button type="button" class="mcbtn" id="calNext" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
+          <div class="mcwd"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="mcgrid" id="calGrid"></div>
+        </div>
+        <div class="mcday" id="calDay"></div>
+      </div>
+      <section class="icscard"><div class="icsic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg></div>
+        <div class="icstx"><h3>Porta tutto nel tuo calendario</h3><p>Verifiche, interrogazioni e compiti nel Calendario di iPhone, Android o Google.</p>
+          <label class="icschk"><input type="checkbox" id="icsHol" checked> Includi vacanze e festività</label>
+</div>
+        <div class="icsbtns"><button class="go" type="button" id="icsCal">Esporta (.ics)</button><button class="ghost" type="button" id="icsHelp">Come importarlo</button></div></section>
+      <section class="holsec" id="holSec"><div class="holhd"><h2>Vacanze e festività</h2><p class="lbl" id="holSub"></p></div><div class="hollist" id="holList"></div></section>
+    </div>
     <div class="dmain">
     <p class="lbl" id="cvstat" hidden></p>
     <div class="lhd"><h2 id="agTitle">Prossimi</h2><button type="button" class="fbtn" data-fk="agenda" aria-label="Filtra e ordina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtra</span><b class="fcount" hidden></b></button></div>
@@ -1366,7 +1388,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
       <div><h1>Settimana</h1><p class="wkprint-sub" id="wkPrintSub">Orario · Liceo XXV Aprile</p></div>
       <div class="wkacts">
       <button class="ghost wkbtn" type="button" id="wkPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg><span>Stampa o PDF</span></button>
-      <div class="seg seg2" id="wkSeg" role="group" aria-label="Vista"><button type="button" data-w="orario" aria-pressed="true">Orario</button><button type="button" data-w="cal" aria-pressed="false">Calendario</button></div>
+
 
       </div>
     </div>
@@ -1374,22 +1396,6 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <div class="wklegend" id="wkLegend"></div>
     <div class="wk" id="grid"></div>
     <p class="note wknote">Tocca una materia nella legenda per evidenziarla, una lezione per aprirne la pagina, il bollino per vedere compiti e verifiche di quel giorno.</p>
-    </div>
-    <div id="wkCal" hidden>
-      <div class="mcv">
-        <div class="mcmain">
-          <div class="mcbar"><h2 id="calTitle"></h2><div class="mcnav"><button type="button" class="mcbtn" id="calPrev" aria-label="Mese precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="mcbtn mctoday" id="calToday">Oggi</button><button type="button" class="mcbtn" id="calNext" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
-          <div class="mcwd"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>
-          <div class="mcgrid" id="calGrid"></div>
-        </div>
-        <div class="mcday" id="calDay"></div>
-      </div>
-      <section class="icscard"><div class="icsic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg></div>
-        <div class="icstx"><h3>Porta tutto nel tuo calendario</h3><p>Verifiche, interrogazioni e compiti nel Calendario di iPhone, Android o Google.</p>
-          <label class="icschk"><input type="checkbox" id="icsHol" checked> Includi vacanze e festività</label>
-</div>
-        <div class="icsbtns"><button class="go" type="button" id="icsCal">Esporta (.ics)</button><button class="ghost" type="button" id="icsHelp">Come importarlo</button></div></section>
-      <section class="holsec" id="holSec"><div class="holhd"><h2>Vacanze e festività</h2><p class="lbl" id="holSub"></p></div><div class="hollist" id="holList"></div></section>
     </div>
   </section>
 <dialog id="a2hsDlg" class="authdlg">
@@ -1576,7 +1582,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.26</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.27</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1584,7 +1590,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.26</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.27</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -2008,7 +2014,7 @@ function renderHolList(){
     `<p class="note" style="margin-top:10px">Dal calendario ufficiale del Liceo XXV Aprile. Le domeniche non c'è mai scuola.</p>`;
 }
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest(".holrow[data-hd]");if(!r)return;const d=new Date(r.dataset.hd+"T12:00");calMonth=new Date(d.getFullYear(),d.getMonth(),1,12);calSel=r.dataset.hd;calRender(0);window.scrollTo({top:0,behavior:reduced()?"auto":"smooth"})});
-function openHolidays(){$("settBtn").click();setTimeout(()=>{const b=document.querySelector('#wkSeg button[data-w="cal"]');if(b)b.click();setTimeout(()=>$("holSec")?.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}),350)},350)}
+function openHolidays(){document.querySelector('nav button[data-v="agenda"]').click();setTimeout(()=>{const b=document.querySelector('#agSeg button[data-w="cal"]');if(b)b.click();setTimeout(()=>$("holSec")?.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}),350)},350)}
 setTimeout(()=>{const b=$("holNext");if(b)b.addEventListener("click",openHolidays)},0);
 // Quanti giorni prima mostrare l'avviso delle vacanze in Oggi (impostazione nel Profilo, di base 2 settimane).
 function holWarnDays(){const v=ls("ssh-holwarn");return v==null||v===""?14:+v}
@@ -3701,7 +3707,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.26";
+var APP_VER="0.9.27";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4038,11 +4044,12 @@ $("calDay").addEventListener("click",e=>{const ev=e.target.closest("[data-evid]"
   g.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   g.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)calShift(dx<0?1:-1)},{passive:true});
 })();
-document.addEventListener("keydown",e=>{if($("wkCal").hidden||!$("v-sett").classList.contains("on")||e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft")calShift(-1);if(e.key==="ArrowRight")calShift(1)});
-$("wkSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  document.querySelectorAll("#wkSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  const cal=b.dataset.w==="cal";$("wkCal").hidden=!cal;$("wkOrario").hidden=cal;$("wkPrint").hidden=cal;
-  if(cal)calRender(0);else renderWeek()});
+document.addEventListener("keydown",e=>{if($("wkCal").hidden||!$("v-agenda").classList.contains("on")||e.target.closest("input,textarea"))return;if(e.key==="ArrowLeft")calShift(-1);if(e.key==="ArrowRight")calShift(1)});
+// Agenda: Elenco (prossimi + aggiungi) o Calendario del mese, vacanze ed esportazione
+$("agSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#agSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  const cal=b.dataset.w==="cal";$("wkCal").hidden=!cal;$("v-agenda").classList.toggle("agc",cal);
+  if(cal)calRender(0)});
 // --- Pagella simulata: media di ogni materia arrotondata all'intero più vicino
 // (7,53 -> 8; 7,5 -> 8), poi la media di questi voti = "media in pagella".
 function pagRound(v){return Math.min(10,Math.max(1,Math.round(v+1e-9)))}
