@@ -244,6 +244,72 @@ async function verifyGoogle(env, idToken, nonce) {
     adminHashes(env).google.includes(await emailHash(t.email));
 }
 
+// ---------- Presenza in tempo reale ("online ora" nel pannello admin) ----------
+// Un Durable Object unico tiene aperte le connessioni WebSocket: l'app di ogni utente con
+// l'account (mentre è aperta e visibile) e i pannelli admin. Appena qualcuno entra, cambia
+// sezione o esce, gli admin lo vedono subito. Niente su KV: nessuna scrittura per ogni battito.
+// L'autenticazione arriva nel primo messaggio (mai nell'indirizzo, che finirebbe nei log).
+// Agli admin arriva solo l'"handle" anonimo dell'account (lo stesso del pannello), mai l'id.
+export class Presence {
+  constructor(state, env) {
+    this.state = state; this.env = env;
+    // "ping" -> "pong" senza svegliare l'oggetto: tiene viva la connessione
+    try { state.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (e) {}
+  }
+  async fetch(req) {
+    if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
+    const pair = new WebSocketPair(), [client, server] = Object.values(pair);
+    this.state.acceptWebSocket(server);
+    server.serializeAttachment({ role: "pending", at: Date.now(), dev: clip(new URL(req.url).searchParams.get("dev"), 60) });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  users() { // stato attuale per account: { h, page, since, dev, n (schede aperte) }
+    const by = {};
+    for (const ws of this.state.getWebSockets()) {
+      const a = ws.deserializeAttachment() || {}; if (a.role !== "user" || !a.h || ws.readyState > 1) continue;
+      const o = by[a.h] || (by[a.h] = { h: a.h, page: "", since: a.since, dev: a.dev || "", n: 0, last: 0 });
+      o.n++; o.since = Math.min(o.since, a.since);
+      if ((a.pat || 0) >= o.last) { o.last = a.pat || 0; o.page = a.page || ""; o.dev = a.dev || o.dev; }
+    }
+    return Object.values(by).map(({ last, ...o }) => o);
+  }
+  tell(obj) { const m = JSON.stringify(obj); for (const ws of this.state.getWebSockets()) { if ((ws.deserializeAttachment() || {}).role === "admin") { try { ws.send(m); } catch (e) {} } } }
+  async webSocketMessage(ws, raw) {
+    let m = null; try { m = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw)); } catch (e) {}
+    const a = ws.deserializeAttachment() || {};
+    if (!m || typeof m !== "object") return;
+    if (a.role === "pending") {
+      if (m.t !== "auth" || Date.now() - a.at > 15000) { ws.close(1008, "auth"); return; }
+      const k = String(m.k || "");
+      if (k.startsWith("adm:")) {
+        const ok = k.length > 30 && !!(await this.env.CVKV.get("admsess:" + (await sha256(k.slice(4)))));
+        if (!ok) { ws.close(1008, "auth"); return; }
+        ws.serializeAttachment({ role: "admin", at: Date.now() });
+        ws.send(JSON.stringify({ t: "all", list: this.users(), at: Date.now() }));
+        return;
+      }
+      if (!k || k.length > 64 || !(await this.env.CVKV.get("creds:" + k))) { ws.close(1008, "auth"); return; }
+      const u = { role: "user", h: await admHandle(k), since: Date.now(), dev: a.dev, page: clip(m.page, 20), pat: Date.now() };
+      ws.serializeAttachment(u);
+      ws.send(JSON.stringify({ t: "ok" }));
+      this.tell({ t: "on", u: this.users().find((x) => x.h === u.h) });
+      return;
+    }
+    if (a.role === "user") {
+      if (m.t === "pg") { a.page = clip(m.page, 20); a.pat = Date.now(); ws.serializeAttachment(a); this.tell({ t: "pg", h: a.h, page: a.page }); }
+    }
+  }
+  async webSocketClose(ws) { this.gone(ws); try { ws.close(); } catch (e) {} }
+  async webSocketError(ws) { this.gone(ws); }
+  gone(ws) {
+    const a = ws.deserializeAttachment() || {};
+    if (a.role === "user") {
+      const still = this.state.getWebSockets().some((w) => w !== ws && w.readyState <= 1 && (w.deserializeAttachment() || {}).h === a.h);
+      if (!still) this.tell({ t: "off", h: a.h, at: Date.now() });
+    }
+  }
+}
+
 export default {
   async fetch(req, env) {
     const reqOrigin = req.headers.get("origin") || "";
@@ -267,6 +333,17 @@ export default {
     const auth = req.headers.get("x-hub-key") || "";
     const isHub = safeEq(auth, env.HUB_KEY);
     const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw new Error("too_big"); return JSON.parse(t || "{}"); };
+
+    // presenza in tempo reale: WebSocket verso il Durable Object (auth nel primo messaggio)
+    if (path === "/presence") {
+      if (req.headers.get("upgrade") !== "websocket") return J({ error: "expected_websocket" }, 426);
+      if (!APP_ORIGINS.includes(reqOrigin)) return J({ error: "forbidden" }, 403);
+      if (!env.PRESENCE) return J({ error: "unavailable" }, 503);
+      const ua = req.headers.get("user-agent") || "";
+      const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "Linux";
+      const u = new URL("https://presence/ws"); u.searchParams.set("dev", os);
+      return env.PRESENCE.get(env.PRESENCE.idFromName("global")).fetch(new Request(u.toString(), req));
+    }
 
     try {
       // ---------- account XXV Hub ----------

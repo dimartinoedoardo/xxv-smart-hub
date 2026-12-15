@@ -558,6 +558,7 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
+.cknew{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#d9623b 12%,var(--chip));font-size:14.5px;line-height:1.45}
 .cmail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 /* --- Aiuto: guida e ticket --- */
 .helpcard{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border:0;border-radius:20px;background:var(--chip);color:var(--ink);text-align:left;cursor:pointer;font:inherit;position:relative}
@@ -1623,7 +1624,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.30</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.31</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1631,7 +1632,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.30</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.31</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1710,11 +1711,12 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 </dialog>
 <dialog id="cookieDlg">
   <h3>Cookie e privacy</h3>
+  <p class="cknew" id="ckNew" hidden><b>Abbiamo aggiornato l'informativa</b> (15 dicembre 2026): ora il pannello di amministrazione vede quando sei online sull'app e, solo se consenti "Uso delle sezioni", quale sezione stai usando. Conferma le tue scelte per continuare.</p>
   <p>Scegli cosa consentire. Puoi cambiare idea quando vuoi da Profilo → Privacy e cookie. <button type="button" class="linkbtn privlink">Leggi l'informativa completa</button></p>
   <div class="ckcats">
-    <label><span>Necessari<small>Ti tengono connesso e ricordano le impostazioni. Sempre attivi.</small></span><input type="checkbox" checked disabled aria-label="Necessari (sempre attivi)"></label>
+    <label><span>Necessari<small>Ti tengono connesso, ricordano le impostazioni e segnalano quando sei online, per l'assistenza e la sicurezza. Sempre attivi.</small></span><input type="checkbox" checked disabled aria-label="Necessari (sempre attivi)"></label>
     <label><span>Statistiche anonime<small>Google Analytics, senza pubblicità né profilazione.</small></span><input type="checkbox" id="ckGa" aria-label="Statistiche anonime (Google Analytics)"></label>
-    <label><span>Uso delle sezioni<small>Conta quali sezioni apri, per migliorare l'app.</small></span><input type="checkbox" id="ckPv" aria-label="Uso delle sezioni"></label>
+    <label><span>Uso delle sezioni<small>Conta quali sezioni apri e, mentre sei online, mostra all'amministratore quale stai usando.</small></span><input type="checkbox" id="ckPv" aria-label="Uso delle sezioni"></label>
   </div>
   <div class="btns ckbtns">
     <button class="go" type="button" id="ckNo">Rifiuta tutti</button>
@@ -2988,6 +2990,31 @@ $("tkSend").addEventListener("click",async()=>{const t=$("tkReply").value.trim()
 setTimeout(loadTickets,2500);setInterval(()=>{if(!document.hidden)loadTickets()},300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTickets()});
 
+// --- Presenza in tempo reale: con l'account e l'app aperta e visibile, il pannello admin vede
+// che sei online; la sezione aperta solo se hai consentito "Uso delle sezioni".
+// Connessione WebSocket leggera: si chiude appena l'app va in secondo piano.
+(function(){
+  const URLW=CV_ACCT.replace(/^https:/,"wss:").replace(/\/account$/,"/presence");
+  let ws=null,retry=0,timer=0,ping=0,sent="";
+  const page=()=>consentFor("pv")?((document.querySelector(".view.on")||{}).id||"").replace(/^v-/,""):"";
+  function close(){clearInterval(ping);clearTimeout(timer);if(ws){try{ws.onclose=null;ws.close()}catch(e){}ws=null}}
+  function open(){
+    if(ws||document.hidden||!CV_USER_ID||!("WebSocket" in window))return;
+    try{ws=new WebSocket(URLW)}catch(e){ws=null;return}
+    ws.onopen=()=>{sent=page();ws.send(JSON.stringify({t:"auth",k:CV_USER_ID,page:sent}));retry=0;
+      clearInterval(ping);ping=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)};
+    ws.onclose=()=>{clearInterval(ping);ws=null;if(!document.hidden&&CV_USER_ID){timer=setTimeout(open,Math.min(30000,1500*2**retry++))}};
+    ws.onerror=()=>{};
+  }
+  function update(){const p=page();if(ws&&ws.readyState===1&&p!==sent){sent=p;ws.send(JSON.stringify({t:"pg",page:p}))}}
+  const mo=new MutationObserver(update);document.querySelectorAll(".view").forEach(v=>mo.observe(v,{attributes:true,attributeFilter:["class"]}));
+  window.presenceUpdate=update;
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)close();else open()});
+  window.addEventListener("pagehide",close);
+  window.presenceRestart=()=>{close();retry=0;open()};
+  setTimeout(open,1200);setInterval(()=>{if(!ws)open()},20000);
+})();
+
 $("editNameSave").addEventListener("click",()=>{
   PROFILE.name=$("editNameInput").value.trim();ls("ssh-profile",JSON.stringify(PROFILE));udPush();
   $("editNameDlg").close();renderProfilo();
@@ -3503,7 +3530,7 @@ $("cvRegGo").addEventListener("click",async()=>{
 });
 $("cvRegOff").addEventListener("click",()=>{
   if(!confirm("Uscire dall'account su questo dispositivo? Agenda, compiti e profilo restano salvati sul tuo account."))return;
-  CV_USER_ID="";["ssh-cvuserid","ssh-cvuname","ssh-udts","ssh-acct","ssh-acctname","ssh-acctemail"].forEach(k=>ls(k,null));
+  CV_USER_ID="";setTimeout(()=>window.presenceRestart&&presenceRestart(),0);["ssh-cvuserid","ssh-cvuname","ssh-udts","ssh-acct","ssh-acctname","ssh-acctemail"].forEach(k=>ls(k,null));
   E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);
   renderProfilo();render();cvShowLoginIfNeeded();
@@ -3580,7 +3607,7 @@ async function auCall(btn,path,body){
 async function auDone(d,cvUid){
   const switching=CV_USER_ID&&CV_USER_ID!==d.userId;
   if(switching){E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");ls("ssh-udts",null);CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null)}
-  CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
+  CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);setTimeout(()=>window.presenceRestart&&presenceRestart(),0);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
   if(cvUid)ls("ssh-cvuname",cvUid);
   if(d.name&&(!PROFILE.name||PROFILE.name==="Studente")){PROFILE.name=d.name.split(" ")[0];ls("ssh-profile",JSON.stringify(PROFILE))}
   await udPull(true);
@@ -3867,23 +3894,26 @@ function clearGACookies(){
 // "ssh-consent" resta "yes" (tutto), "no" (niente) o "some" (solo alcune).
 function consentOf(){let o=null;try{o=JSON.parse(ls("ssh-consent-cat")||"null")}catch(e){}const c=ls("ssh-consent");
   if(o&&typeof o==="object")return{ga:!!o.ga,pv:!!o.pv};return{ga:c==="yes",pv:c==="yes"}}
+// Versione delle condizioni: quando cambia, a tutti viene richiesto di confermare le scelte.
+const CONSENT_VER="2026-12-15";
+const consentCurrent=()=>!!ls("ssh-consent")&&ls("ssh-consent-v")===CONSENT_VER;
 function consentFor(k){return !!ls("ssh-consent")&&consentOf()[k]}
 function setConsent(ga,pv){
   const was=consentOf().ga;
-  ls("ssh-consent-cat",JSON.stringify({ga:!!ga,pv:!!pv}));ls("ssh-consent",ga&&pv?"yes":!ga&&!pv?"no":"some");
+  ls("ssh-consent-cat",JSON.stringify({ga:!!ga,pv:!!pv}));ls("ssh-consent",ga&&pv?"yes":!ga&&!pv?"no":"some");ls("ssh-consent-v",CONSENT_VER);
   if(!pv)ls("ssh-pv",null);
   try{$("cookieDlg").close()}catch(e){$("cookieDlg").removeAttribute("open")}
   if(ga)loadGA();else if(gaLoaded||was){clearGACookies();if(gaLoaded){location.reload();return}}
-  renderProfilo();cvShowLoginIfNeeded();
+  renderProfilo();cvShowLoginIfNeeded();if(window.presenceUpdate)presenceUpdate();
 }
-function openCookieDlg(){const c=consentOf(),set=!!ls("ssh-consent");$("ckGa").checked=set&&c.ga;$("ckPv").checked=set&&c.pv;try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}}
+function openCookieDlg(){const c=consentOf(),set=!!ls("ssh-consent");$("ckNew").hidden=!(set&&!consentCurrent());$("ckGa").checked=set&&c.ga;$("ckPv").checked=set&&c.pv;try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}}
 $("ckYes").addEventListener("click",()=>setConsent(true,true));
 $("ckNo").addEventListener("click",()=>setConsent(false,false));
 $("ckSave").addEventListener("click",()=>setConsent($("ckGa").checked,$("ckPv").checked));
-$("cookieDlg").addEventListener("cancel",e=>{e.preventDefault();if(ls("ssh-consent"))$("cookieDlg").close();else setConsent(false,false)});
+$("cookieDlg").addEventListener("cancel",e=>{e.preventDefault();if(consentCurrent())$("cookieDlg").close()});
 $("ckManage").addEventListener("click",()=>{if(!GA_ID){alert("Al momento XXV Hub non usa cookie di analisi: c'è solo la memoria del browser strettamente necessaria all'accesso.");return}openCookieDlg()});
 function consentThenLogin(){
-  if(GA_ID&&!ls("ssh-consent")){openCookieDlg();return}
+  if(!consentCurrent()){openCookieDlg();return} // prima volta o condizioni aggiornate
   if(consentFor("ga"))loadGA();
   cvShowLoginIfNeeded();
 }
@@ -3892,7 +3922,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.30";
+var APP_VER="0.9.31";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();

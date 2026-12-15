@@ -1,7 +1,16 @@
 {
- "current": "0.9.30",
+ "current": "0.9.31",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.31",
+   "d": "2026-12-15",
+   "t": "Online in tempo reale e nuove condizioni",
+   "items": [
+    "Pannello admin: si vede in tempo reale chi sta usando l'app, da quando e (con il consenso \"Uso delle sezioni\") in quale sezione",
+    "Informativa privacy e cookie aggiornate: a tutti viene chiesto di confermare di nuovo le scelte sui cookie"
+   ]
+  },
   {
    "v": "0.9.30",
    "d": "2026-12-15",

@@ -147,6 +147,18 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .macts a.btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 .badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:var(--chip);font-size:12px;font-weight:700;margin-right:4px}
 .badge svg{width:12px;height:12px}
+.onlcard{margin-bottom:14px}
+.onlhd{display:flex;align-items:center;gap:10px}.onlhd h2{margin:0;font-size:17px}
+.onln{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--line)}.live.on i{background:var(--green);animation:livep 1.6s ease-in-out infinite}
+@keyframes livep{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}50%{box-shadow:0 0 0 5px transparent}}
+.onll{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.onlu{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--chip);border:0;cursor:pointer;font:inherit;color:var(--ink)}
+.onlu .av{width:28px;height:28px;font-size:11px}.onlu b{font-size:13.5px}.onlu small{color:var(--mute);font-size:12px}
+.onl-empty{color:var(--mute);font-size:14px;margin:10px 0 0}
+.ondot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.onltxt{color:var(--green);font-weight:700}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--line)}
 .dot.g{background:var(--green)}.dot.o{background:var(--orange)}.dot.r{background:var(--red)}
 
@@ -417,6 +429,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
   <section id="vDash" hidden>
     <div class="head"><div><h1>Panoramica</h1><p class="sub" id="dUpd"></p></div></div>
+    <div class="card onlcard" id="onl"></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid" id="charts"></div>
   </section>
@@ -519,6 +532,34 @@ function moveThumb(){const b=document.querySelector("#tabs button[aria-current]"
 let rzT=0;window.addEventListener("resize",()=>{moveThumb();clearTimeout(rzT);rzT=setTimeout(()=>{if(USERS.length&&!$("vDash").hidden)renderDash()},200)});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab(b.dataset.t)});
 function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.t===t));moveThumb();show(t==="dash"?"vDash":t==="ver"?"vVer":t==="ai"?"vAi":t==="msg"?"vMsgs":"vUsers");if(t==="users")renderTable();if(t==="msg")renderMsgs();if(t==="ver")renderVer();if(t==="ai")renderAi();window.scrollTo({top:0})}
+// --- Online in tempo reale: WebSocket con il ponte (Durable Object "Presence") ---
+let ONLINE={},pws=null,pRetry=0,pTimer=0,pPing=0,pPaint=0;
+const PWS=B.replace(/^https:/,"wss:")+"/presence";
+function paintOnline(){clearTimeout(pPaint);pPaint=setTimeout(()=>{
+  const live=!!(pws&&pws.readyState===1&&pws._ok),list=Object.values(ONLINE).sort((a,b)=>a.since-b.since);
+  const box=$("onl");
+  if(box)box.innerHTML=`<div class="onlhd"><span class="onln">${list.length}</span><h2>${list.length===1?"persona online ora":"persone online ora"}</h2><span class="live${live?" on":""}"><i></i>${live?"In tempo reale":"Connessione…"}</span></div>`+
+    (list.length?`<div class="onll">${list.map(o=>{const u=USERS.find(x=>x.id===o.h)||{name:"Account",id:o.h};return `<button class="onlu" type="button" data-u="${esc(o.h)}">${avHTML(u)}<span><b>${esc(u.name||u.cvUid||"Account")}</b> <small>${o.page?"in "+esc(VIEWN[o.page]||o.page)+" · ":""}${esc(o.dev||"")} · da ${esc(ago(o.since).replace(" fa",""))}</small></span></button>`}).join("")}</div>`:`<p class="onl-empty">Nessuno sta usando l'app in questo momento.</p>`);
+  if(!$("vUsers").hidden)renderTable();
+  if(sel){const u=USERS.find(x=>x.id===sel);if(u)openUser(u.id,true)}
+},120)}
+function presenceConnect(){
+  if(pws||!ss.get("xxv-adm")||document.hidden)return;
+  try{pws=new WebSocket(PWS)}catch(e){pws=null;return}
+  pws.onopen=()=>{pws.send(JSON.stringify({t:"auth",k:"adm:"+ss.get("xxv-adm")}));clearInterval(pPing);pPing=setInterval(()=>{if(pws&&pws.readyState===1)pws.send("ping")},25000)};
+  pws.onmessage=e=>{let m=null;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.t==="all"){pws._ok=true;pRetry=0;ONLINE={};(m.list||[]).forEach(o=>ONLINE[o.h]=o)}
+    else if(m.t==="on"&&m.u)ONLINE[m.u.h]=m.u;
+    else if(m.t==="pg"&&ONLINE[m.h])ONLINE[m.h].page=m.page;
+    else if(m.t==="off"){delete ONLINE[m.h];const u=USERS.find(x=>x.id===m.h);if(u)u.seen=Math.max(u.seen||0,m.at||Date.now())}
+    paintOnline()};
+  pws.onclose=()=>{clearInterval(pPing);pws=null;paintOnline();if(!document.hidden&&ss.get("xxv-adm"))pTimer=setTimeout(presenceConnect,Math.min(30000,1500*2**pRetry++))};
+  pws.onerror=()=>{};
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeout(pTimer);if(pws){pws.onclose=null;pws.close();pws=null}}else presenceConnect()});
+setInterval(()=>{if(!pws)presenceConnect();else if(Object.keys(ONLINE).length)paintOnline()},30000);
+document.addEventListener("click",e=>{const b=e.target.closest(".onlu");if(b){setTab("users");openUser(b.dataset.u)}});
+
 // --- Messaggi "Scrivici" dall'app (cifrati sul server, solo admin) ---
 let MSGS=[],mFilt="all";
 const MCAT={bug:"Problema",idea:"Idea",privacy:"Privacy",altro:"Altro"};
@@ -594,7 +635,7 @@ async function load(){
     if(r.status===401){ss.set("xxv-adm",null);return start()}
     if(!r.ok)throw 0;
     const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;
-    loadMsgs();fillClassFilter();renderDash();renderTable();if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
+    loadMsgs();presenceConnect();fillClassFilter();renderDash();paintOnline();renderTable();if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
     setTab(tab);
   }catch(e){offline()}
   finally{$("refresh").classList.remove("spin")}
@@ -831,7 +872,7 @@ function renderTable(){
       <div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
       <div class="c hide">${esc(u.cvUid)}</div>
       <div class="c hide">${methodBadges(u)}</div>
-      <div class="c">${ago(u.seen)}<small class="hide">${u.seen?when(u.seen):""}</small></div>
+      <div class="c">${ONLINE[u.id]?`<span class="onltxt"><i class="ondot"></i>Online ora</span><small class="hide">${ONLINE[u.id].page?"in "+esc(VIEWN[ONLINE[u.id].page]||ONLINE[u.id].page):"da "+ago(ONLINE[u.id].since).replace(" fa","")}</small>`:`${ago(u.seen)}<small class="hide">${u.seen?when(u.seen):""}</small>`}</div>
       <div class="c hide">${u.logins||0}</div>
       <div class="c hide">${d?`${esc(d.os)} · ${esc(d.br)}${d.pwa?" · app":""}`:"—"}</div>
       <div class="c hide"><i class="dot ${s[1]}"></i>${u.updated?ago(Date.parse(u.updated)):"mai"}</div>
@@ -858,7 +899,7 @@ function openUser(id,quiet){
     ${nameDrawerHTML(u)}
     <div class="dsec"><p>Account</p><div class="kv">
       <div><span>Registrato</span><b>${u.acctCreated||u.created?when(u.acctCreated||u.created):"—"}</b></div>
-      <div><span>Ultimo accesso</span><b>${when(u.seen)}</b></div>
+      <div><span>${ONLINE[u.id]?"Adesso":"Ultimo accesso"}</span><b>${ONLINE[u.id]?`<span class="onltxt"><i class="ondot"></i>Online</span>${ONLINE[u.id].page?" · in "+esc(VIEWN[ONLINE[u.id].page]||ONLINE[u.id].page):""} · da ${esc(ago(ONLINE[u.id].since).replace(" fa",""))}${ONLINE[u.id].n>1?` · ${ONLINE[u.id].n} schede`:""}`:when(u.seen)}</b></div>
       <div><span>Accessi totali</span><b>${u.logins||0}${u.methods&&Object.keys(u.methods).length?` <small style="color:var(--mute);font-weight:600">(${Object.entries(u.methods).map(([k,v])=>k+" "+v).join(", ")})</small>`:""}</b></div>
       <div><span>Ultimo login</span><b>${when(u.lastLogin)}</b></div>
       <div><span>Classe</span><b>${esc(u.cls||"non scelta")}</b></div>
@@ -970,7 +1011,7 @@ $("sGo").onclick=async()=>{
 $("toSet").onclick=()=>{$("setTitle").textContent="Reimposta la password";setMode("set");show("vSet")};
 $("toLogin").onclick=()=>{idToken=null;start()};
 $("refresh").onclick=load;
-$("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);closeUser();try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};
+$("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);closeUser();if(pws){pws.onclose=null;pws.close();pws=null}ONLINE={};try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};
 fromGoogle().then(done=>{if(!done)load()});
 
 // iPhone: senza un ascoltatore "touchstart" Safari non mostra lo stato premuto (:active) dei
