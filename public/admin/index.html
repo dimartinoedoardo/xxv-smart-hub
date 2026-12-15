@@ -186,9 +186,10 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .csic{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}.csic svg{width:22px;height:22px}
 .chatsw.off .csic{background:var(--chip);color:var(--mute)}
 .cstx{flex:1;display:flex;flex-direction:column;min-width:0}.cstx b{font-size:15.5px}.cstx span{color:var(--mute);font-size:13px;line-height:1.4}
-#chatOn{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
-#chatOn::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
-#chatOn:checked{background:var(--green)}#chatOn:checked::after{transform:translateX(20px)}
+.swi,#chatOn{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.swi::after,#chatOn::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.swi:checked,#chatOn:checked{background:var(--green)}.swi:checked::after,#chatOn:checked::after{transform:translateX(20px)}
+.chatsw.usw{padding:10px 12px;border-radius:16px;margin:0 0 10px;gap:12px}.chatsw.usw .csic{width:34px;height:34px}
 #ntBtn{position:relative}.ntdot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--thumb)}.ntdot[hidden]{display:none}
 .ntsub{color:var(--mute);margin:0 0 12px;font-size:14.5px;line-height:1.45}
 .ntopts{display:grid;gap:2px;background:var(--chip);border-radius:18px;padding:4px 14px;margin-bottom:10px}
@@ -261,7 +262,7 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .aiset label{font-size:12.5px;font-weight:700;color:var(--mute)}
 .aiset input.f{padding:11px 13px;font-weight:700}
 .aisave{margin-top:12px;width:100%}
-.aimodes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.aimodes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .aimodes .chip{height:38px;padding:0 6px;font-size:13px}
 .aimodes .chip[aria-pressed=true],.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ailist{display:flex;flex-direction:column}
@@ -961,15 +962,15 @@ function orariCard(){
 }
 
 // --- assistente AI: limiti e utilizzo ---
-const AIMODE={std:"Standard",unl:"Illimitato",custom:"Personalizzato",off:"Bloccato"};
-function aiOf(u){const a=u.ai||{mode:"std",n:0,days:{}},S=AIS||{max:15,winH:5,words:120,dayAll:200};const max=a.mode==="custom"&&a.max?a.max:S.max,words=a.mode==="unl"?null:a.mode==="custom"&&a.words?a.words:S.words;return{...a,max,words,unl:a.mode==="unl",off:a.mode==="off"}}
+const AIMODE={std:"Standard",unl:"Illimitato",custom:"Personalizzato"};
+function aiOf(u){const a=u.ai||{mode:"std",n:0,days:{}},S=AIS||{max:12,winH:5,words:120,dayAll:130};const max=a.mode==="custom"&&a.max?a.max:S.max,words=a.mode==="unl"?null:a.mode==="custom"&&a.words?a.words:S.words;return{...a,mode:a.mode&&a.mode!=="off"?a.mode:"std",max,words,unl:a.mode==="unl",off:a.chat===false||a.mode==="off"}}
 const aiSum=(u,days)=>{let t=0;for(let i=0;i<days;i++)t+=((u.ai||{}).days||{})[dayKey(AT-i*D)]||0;return t};
 function renderAi(){
   if(!$("aiGrid"))return;
   const S=AIS||{max:12,winH:5,words:120,dayAll:130,today:0},U=USERS;
   const keys=[...Array(30)].map((_,i)=>dayKey(AT-(29-i)*D));
   const perDay=keys.map(k=>U.reduce((a,u)=>a+(((u.ai||{}).days||{})[k]||0),0));
-  const w7=U.reduce((a,u)=>a+aiSum(u,7),0),users7=U.filter(u=>aiSum(u,7)>0).length,spec=U.filter(u=>(u.ai||{}).mode&&(u.ai||{}).mode!=="std"&&!(u.ai||{}).owner).length;
+  const w7=U.reduce((a,u)=>a+aiSum(u,7),0),users7=U.filter(u=>aiSum(u,7)>0).length,spec=U.filter(u=>((u.ai||{}).mode&&(u.ai||{}).mode!=="std"||(u.ai||{}).chat===false)&&!(u.ai||{}).owner).length;
   const tot=U.reduce((a,u)=>a+((u.ai||{}).tot||0),0);
   const on=!S.chatOff;$("chatOn").checked=on;$("chatSw").classList.toggle("off",!on);
   $("chatSwTx").textContent=on?"Attiva: la scheda Chat è nella barra dell'app per tutti.":"Spenta: la scheda Chat non compare nell'app. Consigli e commenti automatici sui voti restano attivi.";
@@ -984,7 +985,7 @@ function renderAi(){
   const L=[...U].sort((a,b)=>aiSum(b,7)-aiSum(a,7)||((b.ai||{}).tot||0)-((a.ai||{}).tot||0)||(a.name||"").localeCompare(b.name||""));
   const row=u=>{const a=aiOf(u),nm=u.name||u.cvUid,pct=a.unl||a.off?0:Math.min(100,Math.round((a.n||0)/a.max*100));
     const use=a.off?`<div class="ainum">Chat disattivata</div>`:a.unl?`<div class="ainum">${a.n||0} messaggi nella finestra · nessun limite</div>`:`<div class="aibar${pct>=100?" full":""}"><i style="width:${pct}%"></i></div><div class="ainum">${a.n||0} di ${a.max} nella finestra${a.reset?` · si ricarica alle ${hm(a.reset)}`:""}</div>`;
-    return `<div class="airow" data-u="${esc(u.id)}" role="button" tabindex="0"><div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div><div class="use">${use}</div><div class="n">${aiSum(u,1)}<small>oggi</small></div><div class="n">${a.tot||0}<small>totale</small></div><span class="aitag ${a.mode}">${a.owner?"Admin · illimitato":AIMODE[a.mode]||"Standard"}${a.mode==="custom"?` · ${a.max}`:""}</span></div>`};
+    return `<div class="airow" data-u="${esc(u.id)}" role="button" tabindex="0"><div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div><div class="use">${use}</div><div class="n">${aiSum(u,1)}<small>oggi</small></div><div class="n">${a.tot||0}<small>totale</small></div><span class="aitag ${a.off?"off":a.mode}">${a.owner?"Admin · illimitato":a.off?"Chat spenta":AIMODE[a.mode]||"Standard"}${a.mode==="custom"&&!a.off?` · ${a.max}`:""}</span></div>`};
   $("aiGrid").innerHTML=
     card("s8","Messaggi in chat al giorno","ultimi 30 giorni · tutti gli utenti",bars(perDay,keys.map(k=>{const d=new Date(k+"T12:00");return d.getDate()+" "+MESI[d.getMonth()]}),{unit:" messaggi",W:WW(cw<1000?12:8)}))+
     card("s4","Limiti standard","valgono per chi non ha limiti speciali",`<div class="aiset">
@@ -1027,23 +1028,31 @@ function nameDrawerWire(u){
   $("nmIn").onkeydown=e=>{if(e.key==="Enter")$("nmSave").click()};
 }
 function aiDrawerHTML(u){
-  const a=aiOf(u),S=AIS||{max:15,words:120};
+  const a=aiOf(u),S=AIS||{max:12,words:120};
   const kv=`<div class="kv">
     <div><span>Nella finestra</span><b>${a.n||0}${a.unl||a.off?"":` di ${a.max}`}</b></div>
     <div><span>Si ricarica</span><b>${a.reset?hm(a.reset):"—"}</b></div>
     <div><span>Oggi · 7 giorni</span><b>${aiSum(u,1)} · ${aiSum(u,7)}</b></div>
     <div><span>Totale</span><b>${a.tot||0}${a.last?` <small style="color:var(--mute);font-weight:600">(ultimo ${ago(a.last)})</small>`:""}</b></div></div>`;
   if(a.owner)return `<div class="dsec"><p>Assistente AI</p>${kv}<p class="note">Account admin: sempre senza limiti.</p></div>`;
-  return `<div class="dsec"><p>Assistente AI</p>${kv}
+  return `<div class="dsec"><p>Assistente AI</p>
+    <div class="chatsw usw${a.off?" off":""}" id="aiUSw"><span class="csic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg></span>
+      <span class="cstx"><b>Chat con Arco</b><span id="aiUSwTx">${a.off?"Spenta per questo account: la scheda Chat non compare.":"Attiva per questo account."}</span></span>
+      <input type="checkbox" class="swi" id="aiUChat" aria-label="Chat con Arco attiva per questo account"${a.off?"":" checked"}></div>
+    ${kv}
     <div class="aimodes" id="aiModes" style="margin-top:10px">${Object.entries(AIMODE).map(([k,v])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="${a.mode===k}">${v}</button>`).join("")}</div>
     <div class="aiset" id="aiCus" style="margin-top:10px"${a.mode==="custom"?"":" hidden"}>
       <label>Messaggi per finestra<input class="f" type="number" inputmode="numeric" id="aiUMax" min="1" max="500" value="${u.ai&&u.ai.max||S.max}"></label>
       <label>Parole per messaggio<input class="f" type="number" inputmode="numeric" id="aiUWords" min="10" max="1500" value="${u.ai&&u.ai.words||S.words}"></label></div>
     <div class="dacts"><button class="btn i-save" type="button" id="aiUSave">Salva limiti AI</button><button class="btn i-bolt" type="button" id="aiUReset">Ricarica messaggi ora</button></div>
-    <p class="note">Standard usa i limiti generali. Illimitato toglie ogni limite, Bloccato disattiva la chat per questo utente. «Ricarica messaggi ora» azzera la finestra in corso.</p></div>`;
+    <p class="note">Standard usa i limiti generali, Illimitato toglie ogni limite. L'interruttore in alto spegne la chat solo per questo account: consigli e commenti sui voti restano. «Ricarica messaggi ora» azzera la finestra in corso.</p></div>`;
 }
 function aiDrawerWire(u){
   if(!$("aiModes"))return;let mode=aiOf(u).mode;
+  $("aiUChat").onchange=async e=>{const on=e.target.checked;e.target.disabled=true;
+    const ui=v=>{$("aiUSw").classList.toggle("off",!v);$("aiUSwTx").textContent=v?"Attiva per questo account.":"Spenta per questo account: la scheda Chat non compare."};ui(on);
+    try{const r=await post("/admin/user",{id:u.id,action:"aichat",on},tokH());if(!r.ok)throw 0;u.ai=Object.assign(u.ai||{},{chat:on});if(u.ai.mode==="off")u.ai.mode="std";load()}
+    catch(x){e.target.checked=!on;ui(!on);alert("Non riesco a salvare: riprova.")}finally{e.target.disabled=false}};
   $("aiModes").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;$("aiModes").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));$("aiCus").hidden=mode!=="custom"};
   const done=(b,ok,txt,lbl)=>{b.textContent=ok?txt:"Errore, riprova";setTimeout(()=>{b.textContent=lbl;b.disabled=false},2000);if(ok)load()};
   $("aiUSave").onclick=async()=>{const b=$("aiUSave");b.disabled=true;try{const r=await post("/admin/user",{id:u.id,action:"ai",mode,max:$("aiUMax").value,words:$("aiUWords").value},tokH());done(b,r.ok,"Salvati ✓","Salva limiti AI")}catch(e){done(b,false,"","Salva limiti AI")}};

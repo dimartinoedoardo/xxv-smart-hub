@@ -3152,7 +3152,8 @@ function tkSendState(){$("tkSend").disabled=!$("tkReply").value.trim()&&!TK_IMGS
 $("tkReply").addEventListener("input",e=>{const t=e.target;t.style.height="40px";t.style.height=Math.min(140,t.scrollHeight)+"px";tkSendState()});
 $("tkReply").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();$("tkSend").click()}});
 
-// --- Chat con Arco accesa o spenta dal pannello admin: se è spenta sparisce dalla barra.
+// --- Chat con Arco accesa o spenta dal pannello admin, per tutti o per il singolo account:
+// se è spenta sparisce dalla barra.
 // Consigli, commenti automatici sui voti e il resto continuano a funzionare.
 window.applyChatOn=applyChatOn;
 function applyChatOn(on){
@@ -3162,7 +3163,7 @@ function applyChatOn(on){
   if(!on&&$("v-chat").classList.contains("on"))nav.querySelector(':scope>button[data-v="oggi"]').click();
   const cur=nav.querySelector(':scope>button[aria-current="true"]');if(cur){cur.setAttribute("aria-current","false");cur.setAttribute("aria-current","true")}}
 applyChatOn(ls("ssh-chaton")!=="0");
-function syncChatOn(){fetch(AI_URL+"/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&"chat" in j)applyChatOn(!!j.chat)}).catch(()=>{})}
+function syncChatOn(){fetch(AI_URL+"/status",{cache:"no-store",headers:CV_USER_ID?{"x-hub-key":CV_USER_ID}:{}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&"chat" in j)applyChatOn(!!j.chat)}).catch(()=>{})}
 setTimeout(syncChatOn,800);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncChatOn()});
 
 // i ticket si ricontrollano all'avvio e ogni 5 minuti con l'app aperta
@@ -3186,6 +3187,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTicket
     ws.onmessage=e=>{let m=null;try{m=JSON.parse(e.data)}catch(x){return}
       if(m.t==="ok"){loadTickets();return}
       if(m.t==="tk"){loadTickets();return}
+      if(m.t==="chat"){syncChatOn();syncAiq();return}
       if(m.t==="typing"&&window.tkTyping)tkTyping(m.id)};
     ws.onclose=()=>{clearInterval(ping);ws=null;if(!document.hidden&&CV_USER_ID){timer=setTimeout(open,Math.min(30000,1500*2**retry++))}};
     ws.onerror=()=>{};

@@ -221,8 +221,9 @@ async function aiIsOwner(env, cid) {
 }
 async function aiLimitsFor(env, cfg, cid) {
   const o = cfg.users[cid] || {}, owner = await aiIsOwner(env, cid);
-  const unl = owner || o.mode === "unl", off = !owner && o.mode === "off", cus = o.mode === "custom";
-  return { owner, mode: owner ? "unl" : o.mode || "std", unl, off, max: cus && o.max ? o.max : cfg.max, words: unl ? AI_UNL_WORDS : cus && o.words ? o.words : cfg.words };
+  // chat spenta per il singolo account (interruttore nel pannello; "off" è il vecchio «Bloccato»)
+  const unl = owner || o.mode === "unl", off = !owner && (o.chat === false || o.mode === "off"), cus = o.mode === "custom";
+  return { owner, mode: owner ? "unl" : o.mode && o.mode !== "off" ? o.mode : "std", unl, off, max: cus && o.max ? o.max : cfg.max, words: unl ? AI_UNL_WORDS : cus && o.words ? o.words : cfg.words };
 }
 async function aiUsage(env, cid) { try { return JSON.parse((await env.CVKV.get("aiq:" + cid)) || "null") || { n: 0, reset: 0 }; } catch (e) { return { n: 0, reset: 0 }; } }
 const intIn = (v, lo, hi) => { v = Math.round(+v); return Number.isFinite(v) && v >= lo && v <= hi ? v : null; };
@@ -673,13 +674,17 @@ export default {
       // Gli admin (hash email in ADMIN_HASHES) non hanno limiti. I commenti automatici sui
       // voti chiamano l'assistente direttamente e restano sempre disponibili.
       // chat con l'assistente accesa o spenta per tutti dal pannello admin (i commenti automatici restano)
-      if (path === "/ai/status" && req.method === "GET") return J({ chat: !(await aiCfg(env)).chatOff });
+      if (path === "/ai/status" && req.method === "GET") { // chat accesa per tutti e, se l'app manda la chiave, per questo account
+        const cfg = await aiCfg(env); let on = !cfg.chatOff;
+        if (on && auth && auth.length <= 64 && (await env.CVKV.get("creds:" + auth))) on = !(await aiLimitsFor(env, cfg, auth)).off;
+        return J({ chat: on });
+      }
       if ((path === "/ai/quota" && req.method === "GET") || (path === "/ai/chat" && req.method === "POST")) {
         if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
         const cfg = await aiCfg(env), lim = await aiLimitsFor(env, cfg, auth), now = Date.now();
         const q = await aiUsage(env, auth); const win = q.reset > now ? q.n : 0, reset = q.reset > now ? q.reset : 0;
         const info = { max: lim.max, words: lim.words, hours: cfg.winH, unl: lim.unl, off: lim.off, left: lim.unl ? null : Math.max(0, lim.max - win), reset };
-        info.chat = !cfg.chatOff;
+        info.chat = !cfg.chatOff && !lim.off;
         if (path === "/ai/quota") return J(info);
         if (cfg.chatOff) return J({ ...info, error: "chat_off" }, 403);
         if (lim.off) return J({ ...info, error: "off" }, 403);
@@ -914,7 +919,7 @@ export default {
             names: a ? (await nameHist(env, a)).slice(-30) : [],
             cls: ud && ud.cls ? ud.cls : "",
             ai: await (async () => { const L = await aiLimitsFor(env, aicfg, cid), q = await aiUsage(env, cid), live = q.reset > Date.now(); const o = aicfg.users[cid] || {};
-              return { mode: L.mode, owner: L.owner, max: o.max || null, words: o.words || null, n: live ? q.n : 0, reset: live ? q.reset : 0, tot: q.tot || 0, last: q.last || null, days: q.days || {} }; })(),
+              return { mode: L.mode, owner: L.owner, chat: !L.off, max: o.max || null, words: o.words || null, n: live ? q.n : 0, reset: live ? q.reset : 0, tot: q.tot || 0, last: q.last || null, days: q.days || {} }; })(),
             data: { ...(cv || {}), ...(ud ? { agenda: ud.agenda, hw: ud.hw, stars: ud.stars } : {}), chats: st.chats || 0 },
           });
         });
@@ -1045,10 +1050,20 @@ export default {
         if (act === "ai") { // limiti AI del singolo utente
           const c = await aiCfg(env), mode = String(p.mode || "std");
           if (!["std", "unl", "custom", "off"].includes(mode)) return J({ error: "bad_mode" }, 400);
-          if (mode === "std") delete c.users[found];
-          else { const max = intIn(p.max, 1, 500), words = intIn(p.words, 10, 1500); if (mode === "custom" && !max && !words) return J({ error: "bad_values" }, 400); c.users[found] = { mode, ...(mode === "custom" ? { max, words } : {}) }; }
+          const old = c.users[found] || {}, keep = old.chat === false || old.mode === "off" || mode === "off" ? { chat: false } : {}; // l'interruttore della chat resta com'è
+          if (mode === "std" || mode === "off") { if (keep.chat === false) c.users[found] = keep; else delete c.users[found]; }
+          else { const max = intIn(p.max, 1, 500), words = intIn(p.words, 10, 1500); if (mode === "custom" && !max && !words) return J({ error: "bad_values" }, 400); c.users[found] = { mode, ...(mode === "custom" ? { max, words } : {}), ...keep }; }
           await env.CVKV.put("aicfg", JSON.stringify(c));
           return J({ ok: true });
+        }
+        if (act === "aichat") { // accende o spegne la chat con Arco solo per questo account
+          const c = await aiCfg(env), o = { ...(c.users[found] || {}) };
+          if (o.mode === "off") delete o.mode;
+          if (p.on) delete o.chat; else o.chat = false;
+          if (!o.mode && o.chat !== false) delete c.users[found]; else c.users[found] = o;
+          await env.CVKV.put("aicfg", JSON.stringify(c));
+          live({ to: "user", h, msg: { t: "chat" } }); // l'app aggiorna subito la barra
+          return J({ ok: true, chat: !!p.on });
         }
         if (act === "aireset") { await env.CVKV.put("aiq:" + found, JSON.stringify({ ...(await aiUsage(env, found)), n: 0, reset: 0 })); return J({ ok: true }); }
         if (act === "resync") { await env.CVKV.delete("rl:sync:" + found); return J({ ok: true }); }
