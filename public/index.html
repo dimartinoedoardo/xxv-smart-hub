@@ -2651,7 +2651,7 @@ function renderAiq(){
   else if(!q.unl&&w>q.words*.75)h=`<b>${w}/${q.words}</b> parole`;
   else if(q.unl)h="Messaggi <b>illimitati</b>";
   else h=`<b>${q.left}</b> di ${q.max} messaggi ogni ${q.hours} ore`+(q.reset&&q.left<q.max?` · si ricaricano alle ${aiTime(q.reset)}`:"");
-  el.innerHTML=h;el.classList.toggle("warn",warn);if(btn)btn.disabled=block;
+  if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle("warn",warn);if(btn)btn.disabled=block;
 }
 function syncAiq(){if(!CV_USER_ID)return;fetch(AI_URL+"/quota",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j){aiSave(j);renderAiq()}}).catch(()=>{})}
 // Domande di esempio: cambiano ogni volta, mescolando idee generali e i dati veri dello studente.
@@ -3014,7 +3014,19 @@ $("note").addEventListener("click",e=>{const b=e.target.closest("[data-delnote]"
 $("note").addEventListener("change",e=>{const b=e.target.closest("[data-donehw]");if(!b)return;
   const it=HW.find(n=>n.id===b.dataset.donehw);if(it){it.done=b.checked;saveHW();renderNotes()}});
 $("cf").addEventListener("submit",e=>{e.preventDefault();const t=$("c_in").value.trim();if(!t)return;{const q=aiQuota();if(q.off||aiWords(t)>q.words||(!q.unl&&q.left<=0)){renderAiq();return}}$("c_in").value="";$("c_in").style.height="";askBot(t)});
-$("c_in").addEventListener("input",e=>{renderAiq();requestAnimationFrame(sizeChatArea);e.target.style.height="";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"});
+// Altezza della casella di scrittura: misurata su una copia nascosta, così la casella vera non
+// si "schiaccia" a ogni lettera (su iPad faceva saltare giù la barra mentre scrivevi).
+// La pagina si ricalcola solo quando l'altezza cambia davvero (a capo in più o in meno).
+const cInMirror=(()=>{const m=document.createElement("textarea");m.setAttribute("aria-hidden","true");m.tabIndex=-1;m.rows=1;
+  Object.assign(m.style,{position:"absolute",left:"-9999px",top:"0",visibility:"hidden",height:"0",minHeight:"0",overflow:"hidden",pointerEvents:"none"});document.body.appendChild(m);return m})();
+function fitChatInput(){const t=$("c_in"),cs=getComputedStyle(t);
+  for(const k of ["width","fontSize","fontFamily","fontWeight","lineHeight","letterSpacing","paddingTop","paddingBottom","paddingLeft","paddingRight","borderTopWidth","borderBottomWidth","boxSizing","wordBreak","whiteSpace"])cInMirror.style[k]=cs[k];
+  const bd=cs.boxSizing==="border-box"?(parseFloat(cs.borderTopWidth)||0)+(parseFloat(cs.borderBottomWidth)||0):0;
+  cInMirror.value="";const one=cInMirror.scrollHeight;cInMirror.value=t.value;const need=cInMirror.scrollHeight;
+  // finché sta su una riga resta l'altezza normale; poi cresce fino a 120px
+  const h=need>one+2?Math.min(120,need+bd)+"px":"";
+  if(t.style.height!==h){t.style.height=h;requestAnimationFrame(sizeChatArea)}}
+$("c_in").addEventListener("input",()=>{renderAiq();fitChatInput()});
 $("c_in").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("cf").requestSubmit()}});
 $("cNew").addEventListener("click",()=>{if(!CHAT.length)return;newChat()});
 $("cHist").addEventListener("click",()=>{renderChatHistList();try{$("chatHistDlg").showModal()}catch(e){$("chatHistDlg").setAttribute("open","")}});
