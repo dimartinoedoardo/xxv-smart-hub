@@ -215,6 +215,8 @@ async function deleteAccount(env, uid, c) {
   const ak = await env.CVKV.get("acctof:" + uid);
   if (ak) { try { const raw = JSON.parse(await env.CVKV.get(ak) || "null"); if (raw && raw.g) await env.CVKV.delete("gsub:" + raw.g); } catch (e) {} await env.CVKV.delete(ak); }
   for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:", "aiq:"]) await env.CVKV.delete(k + uid);
+  // messaggi inviati con "Scrivici": spariscono insieme all'account
+  await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r && r.cid === uid) await env.CVKV.delete(k); } catch (e) {} });
   try { const c2 = JSON.parse((await env.CVKV.get("aicfg")) || "null"); if (c2 && c2.users && c2.users[uid]) { delete c2.users[uid]; await env.CVKV.put("aicfg", JSON.stringify(c2)); } } catch (e) {}
 }
 const admHandle = (id) => sha256("adm-handle|" + id).then((h) => h.slice(0, 20));
@@ -382,6 +384,28 @@ export default {
       // La chat passa da qui. Limiti modificabili dal pannello admin (chiave KV "aicfg"):
       // messaggi per finestra di ore, parole per messaggio, tetto giornaliero per tutta
       // l'app, e per ogni utente: standard, illimitato, personalizzato o bloccato.
+      // ---------- "Scrivici": segnalazioni e messaggi dagli utenti ----------
+      // Salvati cifrati (chiave fb:<id>), letti solo dal pannello admin. Si può scrivere anche
+      // senza account; limiti per evitare spam: 8 l'ora con account, 3 l'ora senza, 300 al giorno in tutto.
+      if (path === "/feedback" && req.method === "POST") {
+        const logged = !!auth && auth.length <= 64 && !auth.startsWith("adm:") && !!(await env.CVKV.get("creds:" + auth));
+        if (await limited(env, "fb:" + (logged ? auth : ip), logged ? 8 : 3, 3600)) return J({ error: "rate" }, 429);
+        if (await limited(env, "fball", 300, 86400)) return J({ error: "busy" }, 429);
+        const p = await readJson(10000);
+        const msg = String(p.msg || "").trim().slice(0, 3000);
+        if (msg.length < 5) return J({ error: "empty" }, 400);
+        const cat = ["bug", "idea", "privacy", "altro"].includes(p.cat) ? p.cat : "altro";
+        const reply = String(p.reply || "").trim().slice(0, 254);
+        if (reply && !EMAIL_RE.test(reply)) return J({ error: "bad_email" }, 400);
+        let name = "", email = "";
+        if (logged) { const ak = await env.CVKV.get("acctof:" + auth); const a = ak ? await readAcct(env, ak) : null; if (a) { name = a.name; email = a.email; } }
+        const now = Date.now(), id = now.toString(36) + "-" + (await sha256(now + "|" + Math.random() + "|" + ip)).slice(0, 8);
+        const rec = { id, at: now, cat, msg, reply, name: clip(name, 80), email: clip(email, 254), cid: logged ? auth : "",
+          ver: clip(p.ver, 16), page: clip(p.page, 24), ua: clip(req.headers.get("user-agent"), 180), country: clip((req.cf && req.cf.country) || "", 4), read: false };
+        await putSealed(env, "fb:" + id, JSON.stringify(rec));
+        return J({ ok: true });
+      }
+
       // Gli admin (hash email in ADMIN_HASHES) non hanno limiti. I commenti automatici sui
       // voti chiamano l'assistente direttamente e restano sempre disponibili.
       if ((path === "/ai/quota" && req.method === "GET") || (path === "/ai/chat" && req.method === "POST")) {
@@ -618,6 +642,24 @@ export default {
         await eachKey(env, "uid:", (k) => env.CVKV.delete(k)); // vecchi indici in chiaro
         const { users: _u, ...aiSet } = aicfg;
         return J({ users, at: Date.now(), ai: { ...aiSet, today: +(await env.CVKV.get("aiday:" + dayOf(Date.now()))) || 0 } });
+      }
+
+      if (path === "/admin/msgs" && req.method === "GET") { // messaggi "Scrivici"
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const msgs = [];
+        await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r) { const { cid, ...o } = r; msgs.push({ ...o, from: cid ? await admHandle(cid) : "" }); } } catch (e) {} });
+        msgs.sort((a, b) => b.at - a.at);
+        return J({ msgs: msgs.slice(0, 500) });
+      }
+      if (path === "/admin/msg" && req.method === "POST") {
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(500), id = String(p.id || ""), act = String(p.action || "");
+        if (!/^[a-z0-9]{6,12}-[0-9a-f]{8}$/.test(id)) return J({ error: "bad_id" }, 400);
+        const raw = await getSealed(env, "fb:" + id);
+        if (!raw) return J({ error: "not_found" }, 404);
+        if (act === "delete") { await env.CVKV.delete("fb:" + id); return J({ ok: true }); }
+        if (act === "read" || act === "unread") { const r = JSON.parse(raw); r.read = act === "read"; await putSealed(env, "fb:" + id, JSON.stringify(r)); return J({ ok: true }); }
+        return J({ error: "bad_action" }, 400);
       }
 
       if (path === "/admin/ai" && req.method === "POST") { // limiti AI generali

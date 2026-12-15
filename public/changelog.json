@@ -1,7 +1,17 @@
 {
- "current": "0.9.28",
+ "current": "0.9.29",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.29",
+   "d": "2026-12-15",
+   "t": "Scrivici",
+   "items": [
+    "Nuovo in Profilo → Assistenza: \"Scrivici\" per segnalare un problema, proporre un'idea o fare una domanda sulla privacy, direttamente dall'app",
+    "Nuovo indirizzo di contatto info.xxvhub@gmail.com (anche nell'informativa privacy)",
+    "Informativa privacy aggiornata con i messaggi"
+   ]
+  },
   {
    "v": "0.9.28",
    "d": "2026-12-15",

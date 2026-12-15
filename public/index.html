@@ -558,6 +558,7 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
+.cmail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .seg{touch-action:pan-y}
 .seg[data-lens]>button,nav[data-lens]>button{color:var(--mute)!important}
 @media (max-width:1023px){nav{touch-action:none}}
@@ -1578,13 +1579,16 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <div id="expBox" hidden style="margin-top:10px"><textarea id="ex" readonly></textarea><div class="btns"><button class="ghost" type="button" id="exCopy">Copia</button><button class="ghost" type="button" id="exClose">Chiudi</button></div></div>
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
+    <p class="lbl" style="margin-top:18px">Assistenza</p>
+    <div class="btns"><button class="ghost" type="button" id="fbOpen">Scrivici · segnala un problema</button></div>
+    <p class="note">Oppure scrivi a <a class="cmail" href="#"></a></p>
     <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
     <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
     <p class="note" id="ckStatus"></p>
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.28</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.29</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1592,7 +1596,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.28</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.29</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1704,6 +1708,17 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="dpquick" id="dpQuick"></div>
   <div class="dpgrid" id="dpGrid"></div>
   <div class="dpfoot"><button class="ghost" type="button" id="dpClear">Nessuna data</button><button class="go" type="button" id="dpClose">Chiudi</button></div>
+</dialog>
+
+<dialog id="fbDlg">
+  <h3>Scrivici</h3>
+  <p class="lbl" style="margin:2px 0 12px">Un problema, un'idea o una domanda: arriva direttamente a chi sviluppa XXV Hub.</p>
+  <div class="seg seg4" id="fbCat" role="group" aria-label="Tipo di messaggio"><button type="button" data-c="bug" aria-pressed="true">Problema</button><button type="button" data-c="idea" aria-pressed="false">Idea</button><button type="button" data-c="privacy" aria-pressed="false">Privacy</button><button type="button" data-c="altro" aria-pressed="false">Altro</button></div>
+  <label style="margin-top:12px">Messaggio<textarea id="fbMsg" maxlength="3000" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea></label>
+  <label>Email per la risposta (facoltativa)<input id="fbReply" type="email" maxlength="254" autocomplete="email" placeholder="nome@esempio.it"></label>
+  <p class="note" id="fbOut" aria-live="polite"></p>
+  <div class="btns"><button class="ghost" type="button" id="fbClose">Annulla</button><button class="go" type="button" id="fbSend">Invia</button></div>
+  <p class="note" style="margin-top:10px">Insieme al messaggio vengono inviati il tuo nome e la tua email (se hai fatto l'accesso), la versione dell'app e il tipo di dispositivo, solo per capire e risolvere il problema. Oppure scrivi a <a class="cmail" href="#"></a></p>
 </dialog>
 
 <dialog id="editNameDlg">
@@ -2817,6 +2832,32 @@ $("editNameBtn").addEventListener("click",()=>{
   setTimeout(()=>$("editNameInput").focus(),50);
 });
 $("editNameCancel").addEventListener("click",()=>$("editNameDlg").close());
+// --- Scrivici: i messaggi arrivano nel pannello admin (scheda Messaggi) ---
+// Indirizzo email di contatto: si cambia solo qui (e in privacy.html).
+const CONTACT_MAIL="info.xxvhub@gmail.com";
+document.querySelectorAll(".cmail").forEach(a=>{a.textContent=CONTACT_MAIL;a.href="mailto:"+CONTACT_MAIL});
+const FB_URL=CV_ACCT.replace(/\/account$/,"/feedback");
+$("fbOpen").addEventListener("click",()=>{
+  $("fbOut").textContent="";$("fbSend").disabled=false;
+  if(!$("fbReply").value)$("fbReply").value=ls("ssh-acctemail")||"";
+  try{$("fbDlg").showModal()}catch(e){$("fbDlg").setAttribute("open","")}});
+$("fbClose").addEventListener("click",()=>$("fbDlg").close());
+$("fbCat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("fbCat").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("fbSend").addEventListener("click",async()=>{
+  const msg=$("fbMsg").value.trim(),reply=$("fbReply").value.trim(),out=$("fbOut");
+  if(msg.length<5){out.textContent="Scrivi qualche parola in più.";$("fbMsg").focus();return}
+  if(reply&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(reply)){out.textContent="Controlla l'email per la risposta.";$("fbReply").focus();return}
+  const cat=($("fbCat").querySelector('[aria-pressed="true"]')||{}).dataset?.c||"altro";
+  const page=(document.querySelector(".view.on")||{}).id||"";
+  $("fbSend").disabled=true;out.textContent="Invio…";
+  try{
+    const r=await fetch(FB_URL,{method:"POST",headers:{"content-type":"application/json",...(CV_USER_ID?{"x-hub-key":CV_USER_ID}:{})},body:JSON.stringify({msg,cat,reply,ver:APP_VER,page:page.replace(/^v-/,"")})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ok){$("fbMsg").value="";out.textContent="Messaggio inviato, grazie!";setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close()},1400);return}
+    out.textContent=j.error==="rate"||j.error==="busy"?"Hai già scritto da poco: riprova tra un po'.":"Non è stato possibile inviarlo. Riprova o scrivi a "+CONTACT_MAIL+".";
+  }catch(e){out.textContent="Sei offline? Riprova o scrivi a "+CONTACT_MAIL+"."}
+  $("fbSend").disabled=false});
+
 $("editNameSave").addEventListener("click",()=>{
   PROFILE.name=$("editNameInput").value.trim();ls("ssh-profile",JSON.stringify(PROFILE));udPush();
   $("editNameDlg").close();renderProfilo();
@@ -3709,7 +3750,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.28";
+var APP_VER="0.9.29";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4412,7 +4453,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice"]);
-  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "subjAskDlg": "subjAskLater"};
+  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
