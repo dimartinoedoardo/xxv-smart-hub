@@ -1631,7 +1631,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="note">Agenda, compiti, profilo e immagine sono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server account, credenziali e dati in modo definitivo.</p>
 
     <p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
-    <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida e ticket</b><span>Come funziona ogni sezione, problemi comuni e le tue richieste di aiuto</span></span><b class="hbadge" id="helpBadge" hidden></b><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida</b><span>Come funziona ogni sezione e i problemi più comuni</span></span><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="btns" id="tkBtns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen" style="grid-column:1/-1;width:100%">Apri un ticket</button><button class="ghost" type="button" id="myTk" hidden>I miei ticket<b class="hbadge sm" id="myTkBadge" hidden></b></button></div>
     <p class="note">Oppure scrivi a <a class="cmail" href="#"></a></p>
     <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
@@ -1792,13 +1792,12 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 </dialog>
 
 <dialog id="helpDlg" class="helpdlg">
-  <div class="hdhead"><h3>Aiuto</h3><button class="hdx" type="button" id="helpClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="seg seg2" id="helpSeg" role="group" aria-label="Sezione aiuto"><button type="button" data-h="guide" aria-pressed="true">Guida</button><button type="button" data-h="tk" aria-pressed="false">I miei ticket<b class="hbadge sm" id="helpBadge2" hidden></b></button></div>
+  <div class="hdhead"><h3 id="helpTitle">Guida</h3><button class="hdx" type="button" id="helpClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div id="helpGuide">
     <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="helpQ" placeholder="Cerca nella guida…" autocomplete="off"></div>
     <div id="helpList"></div>
-    <div class="hcta"><p><b>Non hai trovato la risposta?</b><br>Apri un ticket: ti rispondiamo qui, in "I miei ticket".</p><button class="go" type="button" id="helpNew">Apri un ticket</button></div>
+    <div class="hcta"><p><b>Non hai trovato la risposta?</b><br>Apri un ticket: la risposta la trovi in Profilo → I miei ticket.</p><button class="go" type="button" id="helpNew">Apri un ticket</button></div>
   </div>
   <div id="helpTk" hidden>
     <button class="go" type="button" id="tkNew" style="width:100%;margin-top:14px">Nuovo ticket</button>
@@ -1818,7 +1817,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
 <dialog id="fbDlg">
   <h3>Apri un ticket</h3>
-  <p class="lbl" style="margin:2px 0 12px">Un problema, un'idea o una domanda: arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → Guida e ticket.</p>
+  <p class="lbl" style="margin:2px 0 12px">Un problema, un'idea o una domanda: arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → I miei ticket.</p>
   <div class="seg seg4" id="fbCat" role="group" aria-label="Tipo di messaggio"><button type="button" data-c="bug" aria-pressed="true">Problema</button><button type="button" data-c="idea" aria-pressed="false">Idea</button><button type="button" data-c="privacy" aria-pressed="false">Privacy</button><button type="button" data-c="altro" aria-pressed="false">Altro</button></div>
   <label style="margin-top:12px">Messaggio<textarea id="fbMsg" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea></label>
   <p class="fbcount" id="fbCount" aria-live="polite"></p>
@@ -2995,7 +2994,7 @@ $("fbSend").addEventListener("click",async()=>{
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){$("fbMsg").value="";fbAtt.clear();
       fbCount();
-      if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();fbSay("Ticket aperto! Trovi la risposta in Guida e ticket.","ok");
+      if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();fbSay("Ticket aperto! Trovi la risposta in Profilo → I miei ticket.","ok");
         setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close();if(!$("helpDlg").open)openHelp("tk");else helpTab("tk");openThread(j.ticket.id)},1100)}
       else{fbSay("Messaggio inviato, grazie! Ti risponderemo all'email indicata.","ok");setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close()},1600)}
       return}
@@ -3043,7 +3042,7 @@ const tkWhen=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.to
 function tkBadges(){const n=TICKETS.filter(t=>t.unread).length,has=TICKETS.length>0;
   // "I miei ticket" compare solo se ne hai aperti: allora i due pulsanti stanno affiancati
   $("myTk").hidden=!has;$("fbOpen").style.gridColumn=has?"auto":"1/-1";$("myTkBadge").hidden=!n;$("myTkBadge").textContent=n;
-  [$("helpBadge"),$("helpBadge2")].forEach(b=>{b.hidden=!n;b.textContent=n});
+
   const nb=document.querySelector('nav>button[data-v="prof"]');if(nb){let d=nb.querySelector(".ndot");if(n&&!d){d=document.createElement("i");d.className="ndot";nb.appendChild(d)}else if(!n&&d)d.remove()}}
 async function loadTickets(){if(!CV_USER_ID){TICKETS=[];tkBadges();return}
   try{const r=await fetch(FB_URL,{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"});if(!r.ok)return;TICKETS=(await r.json()).tickets||[];tkBadges();
@@ -3060,14 +3059,13 @@ function openThread(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;tkOpen=i
   $("helpTk").hidden=true;$("helpThread").hidden=false;$("tkOut").textContent="";renderThread(t);slideIn($("helpThread"));
   if(t.unread){t.unread=false;tkBadges();fetch(FB_URL+"/seen",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id})}).catch(()=>{})}}
 function slideIn(el,back){el.classList.remove("hslide","back");void el.offsetWidth;el.classList.add("hslide");if(back)el.classList.add("back")}
-function helpTab(h,back){document.querySelectorAll("#helpSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.h===h));
+function helpTab(h,back){$("helpTitle").textContent=h==="tk"?"I miei ticket":"Guida";
   const was=$("helpGuide").hidden?"tk":"guide";
   $("helpGuide").hidden=h!=="guide";$("helpTk").hidden=h!=="tk";$("helpThread").hidden=true;tkOpen=null;if(h==="tk"){renderTickets();loadTickets()}
   if($("helpDlg").open)slideIn(h==="guide"?$("helpGuide"):$("helpTk"),back||h==="guide"&&was==="tk")}
 function openHelp(h){renderHelp();helpTab(h||"guide");try{$("helpDlg").showModal()}catch(e){$("helpDlg").setAttribute("open","")}}
-$("helpOpen").addEventListener("click",()=>openHelp(TICKETS.some(t=>t.unread)?"tk":"guide"));
+$("helpOpen").addEventListener("click",()=>openHelp("guide"));
 $("helpClose").addEventListener("click",()=>$("helpDlg").close());
-$("helpSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)helpTab(b.dataset.h)});
 $("helpNew").addEventListener("click",()=>$("fbOpen").click());
 $("myTk").addEventListener("click",()=>openHelp("tk"));
 $("tkNew").addEventListener("click",()=>$("fbOpen").click());
