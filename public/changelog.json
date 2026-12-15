@@ -1,7 +1,15 @@
 {
- "current": "0.9.31",
+ "current": "0.9.32",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.32",
+   "d": "2026-12-15",
+   "t": "Notifiche per l'amministrazione",
+   "items": [
+    "Pannello admin: notifiche push sul telefono o sul computer per nuovi ticket e risposte, crediti AI quasi finiti o finiti, problemi del server o dell'assistente e nuovi account, ognuna attivabile a parte"
+   ]
+  },
   {
    "v": "0.9.31",
    "d": "2026-12-15",

@@ -148,6 +148,16 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:var(--chip);font-size:12px;font-weight:700;margin-right:4px}
 .badge svg{width:12px;height:12px}
 .onlcard{margin-bottom:14px}
+#ntBtn{position:relative}.ntdot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--thumb)}.ntdot[hidden]{display:none}
+.ntsub{color:var(--mute);margin:0 0 12px;font-size:14.5px;line-height:1.45}
+.ntopts{display:grid;gap:2px;background:var(--chip);border-radius:18px;padding:4px 14px;margin-bottom:10px}
+.ntopts label{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.ntopts label:last-child{border-bottom:0}
+.ntopts label span{flex:1;display:flex;flex-direction:column}.ntopts b{font-size:15px;color:var(--ink)}.ntopts small{color:var(--mute);font-size:12.5px;line-height:1.35}
+.ntopts input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+.ntopts input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.ntopts input:checked{background:var(--green)}.ntopts input:checked::after{transform:translateX(18px)}
+#ntOn.on{color:var(--red)}#ntOn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nthelp{color:var(--mute);font-size:12.5px;line-height:1.45;margin:12px 0 0}
 .onlhd{display:flex;align-items:center;gap:10px}.onlhd h2{margin:0;font-size:17px}
 .onln{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
@@ -385,6 +395,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <button type="button" data-t="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Ticket</span><b class="tbadge" id="msgBadge" hidden></b></button>
   </div>
   <div class="acts" id="acts" hidden>
+    <button class="ib" type="button" id="ntBtn" aria-label="Notifiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><i class="ntdot" id="ntDot" hidden></i></button>
     <button class="ib" type="button" id="refresh" aria-label="Aggiorna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg></button>
     <a class="ib" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Analytics</span></a>
     <button class="ib" type="button" id="logout"><span>Esci</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></button>
@@ -479,6 +490,20 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
 <div class="tip" id="tip"></div>
 
+<dialog id="ntDlg">
+  <h3>Notifiche</h3>
+  <p class="ntsub" id="ntState">—</p>
+  <div class="ntopts">
+    <label><span><b>Ticket</b><small>Nuovi ticket e risposte degli utenti</small></span><input type="checkbox" data-p="tk" checked></label>
+    <label><span><b>Crediti AI</b><small>All'80% e quando finiscono i messaggi della giornata</small></span><input type="checkbox" data-p="ai" checked></label>
+    <label><span><b>Problemi</b><small>Errori del server o dell'assistente (al massimo uno l'ora)</small></span><input type="checkbox" data-p="err" checked></label>
+    <label><span><b>Nuovi account</b><small>Quando qualcuno si registra</small></span><input type="checkbox" data-p="acc" checked></label>
+  </div>
+  <p class="msg" id="ntMsg"></p>
+  <div class="row"><button class="btn" type="button" id="ntClose">Chiudi</button><button class="btn danger" type="button" id="ntOn">Attiva qui</button></div>
+  <p class="nthelp" id="ntHelp"></p>
+</dialog>
+
 <dialog id="delDlg">
   <h3>Eliminare l'account?</h3>
   <p id="delTxt"></p>
@@ -532,6 +557,44 @@ function moveThumb(){const b=document.querySelector("#tabs button[aria-current]"
 let rzT=0;window.addEventListener("resize",()=>{moveThumb();clearTimeout(rzT);rzT=setTimeout(()=>{if(USERS.length&&!$("vDash").hidden)renderDash()},200)});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab(b.dataset.t)});
 function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.t===t));moveThumb();show(t==="dash"?"vDash":t==="ver"?"vVer":t==="ai"?"vAi":t==="msg"?"vMsgs":"vUsers");if(t==="users")renderTable();if(t==="msg")renderMsgs();if(t==="ver")renderVer();if(t==="ai")renderAi();window.scrollTo({top:0})}
+// --- Notifiche push su questo dispositivo (service worker /admin/sw.js) ---
+const NT_OK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const ntPrefs=()=>{const o={};document.querySelectorAll("#ntDlg [data-p]").forEach(i=>o[i.dataset.p]=i.checked);return o};
+const isIOS=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+async function ntSub(){if(!NT_OK)return null;const r=await navigator.serviceWorker.getRegistration("/admin/");return r?await r.pushManager.getSubscription():null}
+const u8key=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");s+="===".slice((s.length+3)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function ntSync(test){const sub=await ntSub();if(!sub)return false;
+  const r=await post("/admin/push",{sub:sub.toJSON(),prefs:ntPrefs(),dev:(isIOS?"iPhone/iPad":/Android/.test(navigator.userAgent)?"Android":"Computer"),test:!!test},tokH());return r.ok}
+async function ntRender(){const sub=await ntSub().catch(()=>null),on=!!sub&&Notification.permission==="granted",b=$("ntOn");
+  $("ntDot").hidden=!on;
+  if(!NT_OK){$("ntState").textContent=isIOS&&!standalone?"Su iPhone e iPad le notifiche funzionano solo con il pannello aggiunto alla schermata Home.":"Questo browser non supporta le notifiche push.";b.hidden=true}
+  else if(Notification.permission==="denied"){$("ntState").textContent="Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser o del telefono.";b.hidden=true}
+  else{b.hidden=false;$("ntState").textContent=on?"Attive su questo dispositivo. Scegli cosa ricevere:":"Ricevi un avviso su questo dispositivo quando serve. Scegli cosa ricevere e attivale:";
+    b.textContent=on?"Disattiva qui":"Attiva qui";b.className="btn "+(on?"danger":"go")}
+  $("ntHelp").innerHTML=isIOS&&!standalone?"<b>iPhone/iPad:</b> apri il pannello in Safari, tocca Condividi → <b>Aggiungi alla schermata Home</b>, poi aprilo dall'icona \"XXV Admin\" e attiva le notifiche da qui (serve iOS 16.4 o successivo).":"Le notifiche arrivano anche a pannello chiuso. Puoi attivarle su più dispositivi."}
+$("ntBtn").addEventListener("click",()=>{msg("ntMsg","");try{const p=JSON.parse(ss.get("xxv-adm-np")||"null");if(p)document.querySelectorAll("#ntDlg [data-p]").forEach(i=>i.checked=p[i.dataset.p]!==false)}catch(e){}ntRender();$("ntDlg").showModal()});
+$("ntClose").addEventListener("click",()=>$("ntDlg").close());
+document.querySelectorAll("#ntDlg [data-p]").forEach(i=>i.addEventListener("change",async()=>{ss.set("xxv-adm-np",JSON.stringify(ntPrefs()));if(await ntSub().catch(()=>null)){const ok=await ntSync().catch(()=>false);msg("ntMsg",ok?"Preferenze salvate.":"Non riesco a salvare: riprova.",ok)}}));
+$("ntOn").addEventListener("click",async()=>{const b=$("ntOn");b.disabled=true;msg("ntMsg","");
+  try{let sub=await ntSub();
+    if(sub&&Notification.permission==="granted"){await post("/admin/push",{sub:sub.toJSON(),action:"remove"},tokH()).catch(()=>{});await sub.unsubscribe();msg("ntMsg","Notifiche disattivate su questo dispositivo.",true)}
+    else{
+      const perm=await Notification.requestPermission();if(perm!=="granted"){msg("ntMsg","Permesso non concesso.");return}
+      const reg=await navigator.serviceWorker.register("/admin/sw.js",{scope:"/admin/"});await navigator.serviceWorker.ready;
+      const kr=await fetch(B+"/admin/push/key",{headers:tokH(),cache:"no-store"});if(!kr.ok)throw 0;const {key}=await kr.json();
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8key(key)});
+      ss.set("xxv-adm-np",JSON.stringify(ntPrefs()));
+      if(!(await ntSync(true)))throw 0;msg("ntMsg","Fatto! Ti ho mandato una notifica di prova.",true)}
+  }catch(e){msg("ntMsg","Non è stato possibile attivarle. Riprova.")}
+  finally{b.disabled=false;ntRender()}});
+// toccando una notifica a pannello aperto: vai alla scheda indicata (#msg, #ai, #users)
+const goHash=h=>{const t={"#msg":"msg","#ai":"ai","#users":"users"}[h];if(t&&ss.get("xxv-adm"))setTab(t)};
+if(NT_OK)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.open)goHash(new URL(e.data.open).hash)});
+window.addEventListener("hashchange",()=>goHash(location.hash));
+// il service worker si registra di nuovo a ogni apertura (così si aggiorna), l'iscrizione resta
+if(NT_OK)navigator.serviceWorker.getRegistration("/admin/").then(r=>{if(r)r.update().catch(()=>{});ntRender().catch(()=>{})});
+
 // --- Online in tempo reale: WebSocket con il ponte (Durable Object "Presence") ---
 let ONLINE={},pws=null,pRetry=0,pTimer=0,pPing=0,pPaint=0;
 const PWS=B.replace(/^https:/,"wss:")+"/presence";
@@ -635,7 +698,8 @@ async function load(){
     if(r.status===401){ss.set("xxv-adm",null);return start()}
     if(!r.ok)throw 0;
     const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;
-    loadMsgs();presenceConnect();fillClassFilter();renderDash();paintOnline();renderTable();if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
+    loadMsgs();presenceConnect();fillClassFilter();renderDash();paintOnline();renderTable();
+    if(location.hash&&!load._h){load._h=1;const t={"#msg":"msg","#ai":"ai","#users":"users"}[location.hash];if(t)tab=t}if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
     setTab(tab);
   }catch(e){offline()}
   finally{$("refresh").classList.remove("spin")}
@@ -1022,7 +1086,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set([]);
-  const CLOSER={"delDlg": "delNo"};
+  const CLOSER={"delDlg": "delNo", "ntDlg": "ntClose"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

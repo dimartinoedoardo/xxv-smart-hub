@@ -244,6 +244,63 @@ async function verifyGoogle(env, idToken, nonce) {
     adminHashes(env).google.includes(await emailHash(t.email));
 }
 
+// ---------- Notifiche push per gli admin (Web Push, RFC 8291 + VAPID RFC 8292) ----------
+// Le chiavi VAPID si creano da sole al primo uso e restano su KV, cifrate. Ogni dispositivo
+// admin che attiva le notifiche salva la sua iscrizione in "apush:<hash>" con le preferenze:
+// tk = ticket e risposte, ai = crediti AI, err = problemi, acc = nuovi account.
+const b64u = (u8) => b64(u8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = (s) => unb64(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(s).length + 3) % 4));
+const cat8 = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+async function hmac(key, data) { const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]); return new Uint8Array(await crypto.subtle.sign("HMAC", k, data)); }
+async function vapid(env) {
+  try { const v = JSON.parse((await getSealed(env, "vapid")) || "null"); if (v && v.pub && v.jwk) return v; } catch (e) {}
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const v = { pub: b64u(new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey))), jwk: await crypto.subtle.exportKey("jwk", kp.privateKey) };
+  await putSealed(env, "vapid", JSON.stringify(v));
+  return v;
+}
+async function webPush(env, sub, payload) {
+  const v = await vapid(env), ep = new URL(sub.endpoint);
+  // firma VAPID (JWT ES256)
+  const hdr = b64u(te.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const clm = b64u(te.encode(JSON.stringify({ aud: ep.origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: "mailto:info.xxvhub@gmail.com" })));
+  const pk = await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, pk, te.encode(hdr + "." + clm)));
+  const jwt = hdr + "." + clm + "." + b64u(sig);
+  // cifratura del contenuto (aes128gcm)
+  const uaPub = unb64u(sub.keys.p256dh), auth = unb64u(sub.keys.auth);
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPub, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const prkKey = await hmac(auth, shared);
+  const ikm = (await hmac(prkKey, cat8(te.encode("WebPush: info\0"), uaPub, asPub, new Uint8Array([1])))).slice(0, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, cat8(te.encode("Content-Encoding: aes128gcm\0"), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, cat8(te.encode("Content-Encoding: nonce\0"), new Uint8Array([1])))).slice(0, 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat8(te.encode(JSON.stringify(payload)), new Uint8Array([2]))));
+  const body = cat8(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([65]), asPub, ct);
+  return fetch(sub.endpoint, { method: "POST", body, headers: { "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "86400", urgency: "high", authorization: `vapid t=${jwt}, k=${v.pub}` } });
+}
+const PUSH_TYPES = ["tk", "ai", "err", "acc"];
+// Manda una notifica a tutti i dispositivi admin che hanno quel tipo attivo.
+// "once": chiave per non ripetere la stessa notifica (es. crediti dell'80% una volta al giorno).
+async function notifyAdmins(env, type, msg, once, onceTtl) {
+  try {
+    if (once) { const k = "an:" + once; if (await env.CVKV.get(k)) return; await env.CVKV.put(k, "1", { expirationTtl: Math.max(60, onceTtl || 3600) }); }
+    const jobs = [];
+    await eachKey(env, "apush:", async (k) => {
+      let r = null; try { r = JSON.parse((await getSealed(env, k)) || "null"); } catch (e) {}
+      if (!r || !r.sub || !(r.prefs || {})[type]) return;
+      jobs.push(webPush(env, r.sub, { title: msg.title, body: msg.body || "", url: msg.url || "/admin/", tag: msg.tag || type })
+        .then((res) => { if (res.status === 404 || res.status === 410) return env.CVKV.delete(k); }).catch(() => {}));
+    });
+    await Promise.all(jobs);
+  } catch (e) {}
+}
+
 // ---------- Presenza in tempo reale ("online ora" nel pannello admin) ----------
 // Un Durable Object unico tiene aperte le connessioni WebSocket: l'app di ogni utente con
 // l'account (mentre è aperta e visibile) e i pannelli admin. Appena qualcuno entra, cambia
@@ -311,7 +368,9 @@ export class Presence {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    // le notifiche agli admin partono "in background", senza rallentare la risposta
+    const bg = (pr) => { try { ctx && ctx.waitUntil ? ctx.waitUntil(pr) : pr.catch(() => {}); } catch (e) {} };
     const reqOrigin = req.headers.get("origin") || "";
     const CORS = {
       "access-control-allow-origin": APP_ORIGINS.includes(reqOrigin) ? reqOrigin : APP_ORIGINS[0],
@@ -371,6 +430,7 @@ export default {
         await env.CVKV.put(ak, JSON.stringify({ id, salt, hash: await pwHash(password, salt), ne: await enc(env, JSON.stringify({ name, email })), created: Date.now() }));
         await env.CVKV.put("acctof:" + id, ak);
         await noteLogin(env, id, "email", req);
+        bg(notifyAdmins(env, "acc", { title: "Nuovo account", body: name + " si è registrato con l'email", url: "/admin/#users", tag: "acc" }));
         return J({ userId: id, name, email });
       }
 
@@ -465,6 +525,7 @@ export default {
         await env.CVKV.put("acctof:" + id, ak);
         await env.CVKV.delete(tk);
         await noteLogin(env, id, "google", req);
+        bg(notifyAdmins(env, "acc", { title: "Nuovo account", body: name + " si è registrato con Google", url: "/admin/#users", tag: "acc" }));
         return J({ userId: id, name, email: g.email });
       }
 
@@ -494,6 +555,8 @@ export default {
           status: "open", upd: now, useen: now, thread: [{ by: "user", t: msg, at: now }] };
         await fbPut(env, rec);
         if (logged) { const ix = await fbIndex(env, auth); ix.push(id); await env.CVKV.put("fbu:" + auth, JSON.stringify(ix.slice(-100))); }
+        const CATN = { bug: "Problema", idea: "Idea", privacy: "Privacy", altro: "Messaggio" };
+        bg(notifyAdmins(env, "tk", { title: `Nuovo ticket · ${CATN[cat]}${name ? " da " + name : ""}`, body: clip(msg, 180), url: "/admin/#msg", tag: "tk-" + id }));
         return J({ ok: true, id, ticket: logged ? fbForUser(rec) : null });
       }
       // I miei ticket (solo con account): elenco, risposta, "letto"
@@ -520,6 +583,7 @@ export default {
           const now = Date.now(); th.push({ by: "user", t, at: now });
           Object.assign(r, { thread: th, upd: now, useen: now, read: false, status: r.status === "done" ? "open" : (r.status || "open") });
           await fbPut(env, r);
+          bg(notifyAdmins(env, "tk", { title: `Risposta a un ticket${r.name ? " · " + r.name : ""}`, body: clip(t, 180), url: "/admin/#msg", tag: "tk-" + id }));
           return J({ ok: true, ticket: fbForUser(r) });
         }
         return J({ error: "not_found" }, 404);
@@ -546,11 +610,18 @@ export default {
         const r = await env.ASSIST.fetch("https://assistant/ask", { method: "POST", headers: { "content-type": "application/json", origin: "https://xxvhub.pages.dev" }, // l'assistente accetta solo richieste con questa origine
            body: JSON.stringify({ message, context: clip(p.context, 4000), history }) });
         const j = await r.json().catch(() => ({}));
-        if (!j || !j.reply) return J({ ...info, error: (j && j.error) || "ai_failed" }, 502);
+        if (!j || !j.reply) {
+          bg(notifyAdmins(env, "err", { title: "Problema con l'assistente AI", body: "Una richiesta alla chat non ha avuto risposta (" + clip((j && j.error) || "errore", 60) + "). Altre segnalazioni simili non arriveranno per un'ora.", url: "/admin/#ai", tag: "err-ai" }, "err-ai", 3600));
+          return J({ ...info, error: (j && j.error) || "ai_failed" }, 502);
+        }
         if (q.reset <= now) { q.n = 0; q.reset = now + cfg.winH * 3600e3; }
         q.n++; q.tot = (q.tot || 0) + 1; q.last = now; q.days = q.days || {}; const d = dayOf(now); q.days[d] = (q.days[d] || 0) + 1; q.days = trimDays(q.days);
         await env.CVKV.put("aiq:" + auth, JSON.stringify(q));
         await env.CVKV.put(dk, String(day + 1), { expirationTtl: 3 * 86400 });
+        // crediti AI della giornata: avviso all'80% e quando finiscono (una volta al giorno)
+        const used = day + 1, cap = cfg.dayAll || 0;
+        if (cap && used >= cap) bg(notifyAdmins(env, "ai", { title: "Crediti AI di oggi finiti", body: `Usati ${used} messaggi su ${cap}: la chat è ferma per tutti (tranne gli admin) fino a domani. Puoi alzare il limite nella scheda AI.`, url: "/admin/#ai", tag: "ai-cap" }, "ai100-" + dayOf(now), 86400));
+        else if (cap && used >= Math.ceil(cap * 0.8)) bg(notifyAdmins(env, "ai", { title: "Crediti AI quasi finiti", body: `Usati ${used} messaggi su ${cap} oggi (${Math.round(used / cap * 100)}%).`, url: "/admin/#ai", tag: "ai-cap" }, "ai80-" + dayOf(now), 86400));
         return J({ ...info, reply: j.reply, left: lim.unl ? null : Math.max(0, lim.max - q.n), reset: q.reset });
       }
 
@@ -793,6 +864,21 @@ export default {
         return J({ error: "bad_action" }, 400);
       }
 
+      // iscrizioni alle notifiche push dei dispositivi admin
+      if (path === "/admin/push/key" && req.method === "GET") { if (!(await admSession())) return J({ error: "unauthorized" }, 401); return J({ key: (await vapid(env)).pub }); }
+      if (path === "/admin/push" && req.method === "POST") {
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(4000), sub = p.sub || {};
+        const ep = String(sub.endpoint || "");
+        if (!/^https:\/\/[^/]+\//.test(ep) || ep.length > 1000 || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return J({ error: "bad_sub" }, 400);
+        const k = "apush:" + (await sha256("push|" + ep)).slice(0, 32);
+        if (p.action === "remove") { await env.CVKV.delete(k); return J({ ok: true }); }
+        const prefs = {}; for (const t of PUSH_TYPES) prefs[t] = !p.prefs || p.prefs[t] !== false;
+        await putSealed(env, k, JSON.stringify({ sub: { endpoint: ep, keys: { p256dh: clip(sub.keys.p256dh, 200), auth: clip(sub.keys.auth, 100) } }, prefs, dev: clip(p.dev, 40), at: Date.now() }));
+        if (p.test) bg(notifyAdmins(env, Object.keys(prefs).find((t) => prefs[t]) || "tk", { title: "Notifiche attive", body: "Da ora qui arrivano gli avvisi di XXV Hub: ticket, crediti AI, problemi.", url: "/admin/", tag: "test" }));
+        return J({ ok: true, prefs });
+      }
+
       if (path === "/admin/ai" && req.method === "POST") { // limiti AI generali
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);
         const p = await readJson(1000), c = await aiCfg(env);
@@ -854,6 +940,8 @@ export default {
       return J({ error: "not_found" }, 404);
     } catch (e) {
       const big = e && e.message === "too_big";
+      // errori veri del server (non JSON sbagliato o richieste troppo grandi): avviso agli admin, max 1 l'ora
+      if (!big && !(e instanceof SyntaxError)) bg(notifyAdmins(env, "err", { title: "Errore nel server di XXV Hub", body: clip(path + ": " + ((e && e.message) || e), 160), url: "/admin/", tag: "err-srv" }, "err-srv", 3600));
       return J({ error: big ? "too_big" : "bad_request" }, big ? 413 : 400);
     }
   },
