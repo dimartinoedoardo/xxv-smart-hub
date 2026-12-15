@@ -966,7 +966,7 @@ function aiOf(u){const a=u.ai||{mode:"std",n:0,days:{}},S=AIS||{max:15,winH:5,wo
 const aiSum=(u,days)=>{let t=0;for(let i=0;i<days;i++)t+=((u.ai||{}).days||{})[dayKey(AT-i*D)]||0;return t};
 function renderAi(){
   if(!$("aiGrid"))return;
-  const S=AIS||{max:15,winH:5,words:120,dayAll:200,today:0},U=USERS;
+  const S=AIS||{max:12,winH:5,words:120,dayAll:130,today:0},U=USERS;
   const keys=[...Array(30)].map((_,i)=>dayKey(AT-(29-i)*D));
   const perDay=keys.map(k=>U.reduce((a,u)=>a+(((u.ai||{}).days||{})[k]||0),0));
   const w7=U.reduce((a,u)=>a+aiSum(u,7),0),users7=U.filter(u=>aiSum(u,7)>0).length,spec=U.filter(u=>(u.ai||{}).mode&&(u.ai||{}).mode!=="std"&&!(u.ai||{}).owner).length;
@@ -993,7 +993,7 @@ function renderAi(){
       <label>Parole per messaggio<input class="f" type="number" inputmode="numeric" id="aiWords" min="10" max="1500" value="${S.words}"></label>
       <label>Tetto app al giorno<input class="f" type="number" inputmode="numeric" id="aiDay" min="1" max="100000" value="${S.dayAll}"></label></div>
       <button class="btn aisave i-save" type="button" id="aiSave">Salva limiti</button>
-      <p class="note">Il tetto giornaliero vale per tutta l'app (illimitati esclusi) e tiene libera la quota per i commenti automatici sui voti.</p>`)+
+      <p class="note">Il tetto giornaliero vale per tutta l'app (illimitati esclusi) e tiene libera la quota per i commenti automatici sui voti. Con il modello attuale (Gemma 4) il piano gratuito di Cloudflare regge circa <b>170 messaggi al giorno</b> in tutto: oltre i 150 si rischia di finire i crediti.</p>`)+
     card("s12","Utilizzo per utente","tocca un utente per cambiare i suoi limiti",`<div class="ailist" id="aiList">${L.length?L.map(row).join(""):`<p class="empty">Nessun account.</p>`}</div>`);
   $("aiSave").onclick=async()=>{const b=$("aiSave");b.disabled=true;
     try{const r=await post("/admin/ai",{max:$("aiMax").value,winH:$("aiWin").value,words:$("aiWords").value,dayAll:$("aiDay").value},tokH());b.textContent=r.ok?"Salvati ✓":r.status===400?"Valori non validi":"Errore, riprova";if(r.ok)load()}catch(e){b.textContent="Errore, riprova"}

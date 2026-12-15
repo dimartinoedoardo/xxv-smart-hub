@@ -2697,7 +2697,7 @@ function notifHelpRender(p){document.querySelectorAll("#notifSeg button").forEac
 // --- assistente (Claude, via il ponte Cloudflare) ---
 const CHAT_API="https://smarthub-assistant.edoardodimartinomusic.workers.dev/ask";
 // Limiti della chat (li decide il ponte; qui servono solo per avvisare prima).
-const AI_URL="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/ai",AI_MAX=15,AI_WORDS=120,AI_WIN_H=5;
+const AI_URL="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/ai",AI_MAX=12,AI_WORDS=120,AI_WIN_H=5;
 const aiTime=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 const aiWords=t=>(t.trim().match(/\S+/g)||[]).length;
 function aiQuota(){const d={left:AI_MAX,reset:0,max:AI_MAX,words:AI_WORDS,hours:AI_WIN_H,unl:false,off:false};try{const q=JSON.parse(ls("ssh-aiq")||"null");if(!q)return d;const o={...d,...q};if(!o.unl&&!(o.reset>Date.now()))o.left=o.max;return o}catch(e){return d}}

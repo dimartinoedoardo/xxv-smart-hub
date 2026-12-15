@@ -198,16 +198,21 @@ async function arcoReply(env, message, context, history) {
   const messages = [{ role: "system", content: ARCO_SYS + "\n\n# Dati dello studente e dell'app in questo momento\n" + (context || "(nessun dato)") },
     ...history, { role: "user", content: message }];
   // senza "ragionamento" nascosto: risposte più rapide e nessun token sprecato
-  const out = await env.AI.run(ARCO_MODEL, { messages, max_tokens: 1000, temperature: 0.5, top_p: 0.9, chat_template_kwargs: { enable_thinking: false } });
+  const out = await env.AI.run(ARCO_MODEL, { messages, max_tokens: 700, temperature: 0.5, top_p: 0.9, chat_template_kwargs: { enable_thinking: false } });
   let t = out && (out.response ?? (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content));
   if (t && typeof t !== "string") t = typeof t.text === "string" ? t.text : JSON.stringify(t);
   t = String(t || "").replace(/<think>[\s\S]*?<\/think>/g, "").replace(/<\/?think>/g, "").replace(/^\s*(Arco|Assistente)\s*:\s*/i, "").trim();
   return t;
 }
-const AI_DEF = { max: 15, winH: 5, words: 120, dayAll: 200 }, AI_HIST = 10, AI_UNL_WORDS = 1500;
+// Limiti predefiniti tarati sul modello Gemma 4 26B e sui 10.000 "neuroni" gratuiti al giorno di
+// Workers AI: un messaggio costa ~50-60 neuroni (istruzioni + dati + ultimi messaggi + risposta),
+// quindi ~170 al giorno in tutto; 130 lascia margine ai commenti automatici sui voti e ai titoli.
+const AI_DEF = { max: 12, winH: 5, words: 120, dayAll: 130 }, AI_HIST = 8, AI_UNL_WORDS = 1500, AI_CFG_V = 2;
 async function aiCfg(env) {
   let c = null; try { c = JSON.parse((await env.CVKV.get("aicfg")) || "null"); } catch (e) {}
   c = c && typeof c === "object" ? c : {};
+  // limiti salvati prima del modello nuovo: non oltre i nuovi valori predefiniti (finché l'admin non li salva di nuovo)
+  if ((c.v || 0) < AI_CFG_V) { if (c.dayAll) c.dayAll = Math.min(c.dayAll, AI_DEF.dayAll); if (c.max) c.max = Math.min(c.max, AI_DEF.max); }
   return { ...AI_DEF, ...c, users: c.users && typeof c.users === "object" ? c.users : {} };
 }
 async function aiIsOwner(env, cid) {
@@ -1008,7 +1013,7 @@ export default {
         const p = await readJson(1000), c = await aiCfg(env);
         const max = intIn(p.max, 1, 500), winH = intIn(p.winH, 1, 168), words = intIn(p.words, 10, 1500), dayAll = intIn(p.dayAll, 1, 100000);
         if (!max || !winH || !words || !dayAll) return J({ error: "bad_values" }, 400);
-        Object.assign(c, { max, winH, words, dayAll });
+        Object.assign(c, { max, winH, words, dayAll, v: AI_CFG_V });
         await env.CVKV.put("aicfg", JSON.stringify(c));
         return J({ ok: true });
       }
