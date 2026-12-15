@@ -146,6 +146,8 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .mb{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.45;-webkit-user-select:text;user-select:text}
 .mb small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
 .mb.user{align-self:flex-start;background:var(--chip)}
+.mtyp .dots{display:inline-flex;gap:4px;padding:3px 0}.mtyp .dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45;animation:mdot 1.2s infinite}.mtyp .dots i:nth-child(2){animation-delay:.15s}.mtyp .dots i:nth-child(3){animation-delay:.3s}
+@keyframes mdot{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
 .mimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .mimg{width:110px;height:110px;padding:0;border:0;border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent);cursor:zoom-in;font-size:11px;color:inherit}
 .mimg img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.mimg img.ok{opacity:1}
@@ -676,6 +678,8 @@ function presenceConnect(){
     else if(m.t==="on"&&m.u)ONLINE[m.u.h]=m.u;
     else if(m.t==="pg"&&ONLINE[m.h])ONLINE[m.h].page=m.page;
     else if(m.t==="off"){delete ONLINE[m.h];const u=USERS.find(x=>x.id===m.h);if(u)u.seen=Math.max(u.seen||0,m.at||Date.now())}
+    else if(m.t==="tk"){loadMsgs();return}
+    else if(m.t==="typing"){mTyping(m.id);return}
     paintOnline()};
   pws.onclose=()=>{clearInterval(pPing);pws=null;paintOnline();if(!document.hidden&&ss.get("xxv-adm"))pTimer=setTimeout(presenceConnect,Math.min(30000,1500*2**pRetry++))};
   pws.onerror=()=>{};
@@ -694,8 +698,25 @@ const MCAT={bug:"Problema",idea:"Idea",privacy:"Privacy",altro:"Altro"};
 const uaShort=ua=>{ua=String(ua||"");const os=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":/Android/.test(ua)?"Android":/Mac OS X/.test(ua)?"Mac":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"";
   const br=/EdgA?\//.test(ua)?"Edge":/CriOS|Chrome\//.test(ua)?"Chrome":/FxiOS|Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"";return [os,br].filter(Boolean).join(" · ")||"—"};
 let FBCFG=null;
-async function loadMsgs(){try{const r=await fetch(B+"/admin/msgs",{headers:tokH(),cache:"no-store"});if(!r.ok)return;const jj=await r.json();MSGS=jj.msgs||[];
-    if(jj.cfg){FBCFG=jj.cfg;if(document.activeElement!==$("fbMin")&&document.activeElement!==$("fbMax")){$("fbMin").value=FBCFG.min;$("fbMax").value=FBCFG.max}}msgBadge();if(tab==="msg"&&!document.activeElement?.closest?.("#msgList textarea"))renderMsgs()}catch(e){}}
+async function loadMsgs(){try{const r=await fetch(B+"/admin/msgs",{headers:tokH(),cache:"no-store"});if(!r.ok)return;const jj=await r.json();
+    // messaggi nuovi nella conversazione aperta: compaiono con l'animazione
+    const prev={};MSGS.forEach(m=>prev[m.id]=(m.thread||[]).length);MSGS=jj.msgs||[];
+    MSGS.forEach(m=>{if(prev[m.id]!=null&&(m.thread||[]).length>prev[m.id])m._fresh=true});
+    if(jj.cfg){FBCFG=jj.cfg;if(document.activeElement!==$("fbMin")&&document.activeElement!==$("fbMax")){$("fbMin").value=FBCFG.min;$("fbMax").value=FBCFG.max}}msgBadge();
+    if(tab!=="msg")return;
+    if(!document.activeElement?.closest?.("#msgList textarea"))renderMsgs();
+    else if(mOpen){ // stai scrivendo una risposta: si aggiorna solo la conversazione, il testo resta
+      const m=MSGS.find(x=>x.id===mOpen),card=document.querySelector(`#msgList .mcard[data-id="${CSS.escape(mOpen)}"]`);
+      if(m&&card){const tmp=document.createElement("div");tmp.innerHTML=msgDetail(m);const nth=tmp.querySelector(".mth"),oth=card.querySelector(".mth");if(nth&&oth){oth.replaceWith(nth);loadMImgs(card)}delete m._fresh}}
+  }catch(e){}}
+// "sta scrivendo…": quello dell'utente compare nella conversazione aperta; il tuo lo vede l'utente
+let mTypT=0;
+function mTyping(id){const card=document.querySelector(`#msgList .mcard.open[data-id="${CSS.escape(id)}"]`);if(!card)return;const th=card.querySelector(".mth");if(!th)return;
+  let el=th.querySelector(".mtyp");if(!el){el=document.createElement("div");el.className="mb user mtyp fresh";el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';th.appendChild(el)}
+  clearTimeout(mTypT);mTypT=setTimeout(()=>el.remove(),4500)}
+let mTypSent=0;
+$("msgList").addEventListener("input",e=>{const ta=e.target.closest("textarea");if(!ta||!pws||pws.readyState!==1||Date.now()-mTypSent<2500)return;
+  const m=MSGS.find(x=>x.id===ta.closest(".mcard").dataset.id);if(!m||!m.from)return;mTypSent=Date.now();pws.send(JSON.stringify({t:"typing",h:m.from,id:m.id}))});
 function msgBadge(){const n=MSGS.filter(m=>!m.read).length,b=$("msgBadge");b.hidden=!n;b.textContent=n>99?"99+":n}
 let mOpen=null;
 const MSTN={open:"Aperto",progress:"In lavorazione",done:"Risolto"};

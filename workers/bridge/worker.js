@@ -345,6 +345,13 @@ export class Presence {
     try { state.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (e) {}
   }
   async fetch(req) {
+    // avvisi interni dal ponte (non raggiungibili da fuori): ticket nuovi, risposte, stati
+    if (new URL(req.url).pathname === "/notify" && req.method === "POST") {
+      let p = {}; try { p = await req.json(); } catch (e) {}
+      if (p.to === "admin") this.tell(p.msg || {});
+      else if (p.to === "user" && p.h) this.toUser(p.h, p.msg || {});
+      return new Response("ok");
+    }
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     this.state.acceptWebSocket(server);
@@ -361,6 +368,7 @@ export class Presence {
     }
     return Object.values(by).map(({ last, ...o }) => o);
   }
+  toUser(h, obj) { const m = JSON.stringify(obj); for (const ws of this.state.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.role === "user" && a.h === h) { try { ws.send(m); } catch (e) {} } } }
   tell(obj) { const m = JSON.stringify(obj); for (const ws of this.state.getWebSockets()) { if ((ws.deserializeAttachment() || {}).role === "admin") { try { ws.send(m); } catch (e) {} } } }
   async webSocketMessage(ws, raw) {
     let m = null; try { m = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw)); } catch (e) {}
@@ -385,7 +393,10 @@ export class Presence {
     }
     if (a.role === "user") {
       if (m.t === "pg") { a.page = clip(m.page, 20); a.pat = Date.now(); ws.serializeAttachment(a); this.tell({ t: "pg", h: a.h, page: a.page }); }
+      // "sta scrivendo…" in un ticket: lo vedono gli admin
+      if (m.t === "typing" && typeof m.id === "string") this.tell({ t: "typing", h: a.h, id: clip(m.id, 30) });
     }
+    if (a.role === "admin" && m.t === "typing" && typeof m.h === "string" && typeof m.id === "string") this.toUser(clip(m.h, 40), { t: "typing", id: clip(m.id, 30) });
   }
   async webSocketClose(ws) { this.gone(ws); try { ws.close(); } catch (e) {} }
   async webSocketError(ws) { this.gone(ws); }
@@ -401,6 +412,8 @@ export class Presence {
 export default {
   async fetch(req, env, ctx) {
     // le notifiche agli admin partono "in background", senza rallentare la risposta
+    // avviso in tempo reale alle app/pannelli collegati (WebSocket del Durable Object)
+    const live = (payload) => { try { if (env.PRESENCE) bg(env.PRESENCE.get(env.PRESENCE.idFromName("global")).fetch("https://presence/notify", { method: "POST", body: JSON.stringify(payload) })); } catch (e) {} };
     const bg = (pr) => { try { ctx && ctx.waitUntil ? ctx.waitUntil(pr) : pr.catch(() => {}); } catch (e) {} };
     const reqOrigin = req.headers.get("origin") || "";
     const CORS = {
@@ -590,6 +603,7 @@ export default {
         await fbPut(env, rec);
         if (logged) { const ix = await fbIndex(env, auth); ix.push(id); await env.CVKV.put("fbu:" + auth, JSON.stringify(ix.slice(-100))); }
         const CATN = { bug: "Problema", idea: "Idea", privacy: "Privacy", altro: "Messaggio" };
+        live({ to: "admin", msg: { t: "tk", id } });
         bg(notifyAdmins(env, "tk", { title: `Nuovo ticket · ${CATN[cat]}${name ? " da " + name : ""}`, body: clip(msg, 180) + (imgs.length ? ` · ${imgs.length} foto` : ""), url: "/admin/#msg", tag: "tk-" + id }));
         return J({ ok: true, id, ticket: logged ? fbForUser(rec) : null });
       }
@@ -618,6 +632,7 @@ export default {
           const now = Date.now(), m = { by: "user", t, at: now }, imgs = await fbSaveImgs(env, r, p.imgs); if (imgs.length) m.imgs = imgs; th.push(m);
           Object.assign(r, { thread: th, upd: now, useen: now, read: false, status: r.status === "done" ? "open" : (r.status || "open") });
           await fbPut(env, r);
+          live({ to: "admin", msg: { t: "tk", id } });
           bg(notifyAdmins(env, "tk", { title: `Risposta a un ticket${r.name ? " · " + r.name : ""}`, body: clip(t || "📷 foto", 180), url: "/admin/#msg", tag: "tk-" + id }));
           return J({ ok: true, ticket: fbForUser(r) });
         }
@@ -917,13 +932,17 @@ export default {
         if (act === "read" || act === "unread") { r.read = act === "read"; await fbPut(env, r); return J({ ok: true }); }
         if (act === "status") { const st = String(p.status || ""); if (!["open", "progress", "done"].includes(st)) return J({ error: "bad_status" }, 400);
           if (st !== r.status) await fbImgsTtl(env, r, st === "done" ? IMG_TTL_DONE : IMG_TTL); // risolto: le foto spariscono tra 7 giorni
-          r.status = st; r.upd = Date.now(); r.read = true; await fbPut(env, r); return J({ ok: true }); }
+          r.status = st; r.upd = Date.now(); r.read = true; await fbPut(env, r);
+          if (r.cid) live({ to: "user", h: await admHandle(r.cid), msg: { t: "tk", id } });
+          return J({ ok: true }); }
         if (act === "reply") { // risposta dell'admin: la vede l'utente nell'app, sotto "I miei ticket"
           const t = String(p.text || "").trim().slice(0, 4000);
           if (t.length < 1) return J({ error: "empty" }, 400);
           const th = fbThread(r), now = Date.now(); th.push({ by: "admin", t, at: now });
           const st = String(p.status || ""); Object.assign(r, { thread: th, upd: now, read: true, status: ["open", "progress", "done"].includes(st) ? st : "progress" });
-          await fbPut(env, r); return J({ ok: true });
+          await fbPut(env, r);
+          if (r.cid) live({ to: "user", h: await admHandle(r.cid), msg: { t: "tk", id } }); // la risposta compare subito nell'app
+          return J({ ok: true });
         }
         return J({ error: "bad_action" }, 400);
       }
