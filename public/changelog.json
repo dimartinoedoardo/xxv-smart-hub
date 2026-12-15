@@ -1,7 +1,18 @@
 {
- "current": "0.9.35",
+ "current": "0.9.36",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.36",
+   "d": "2026-12-15",
+   "t": "Foto nei ticket",
+   "items": [
+    "Ticket: puoi allegare fino a 3 foto (vengono rimpicciolite e si cancellano da sole dopo 30 giorni, 7 giorni dopo che il ticket è risolto)",
+    "Nuova barra di risposta nei ticket, allineata e con il pulsante per le foto; le risposte di XXV Hub hanno il logo",
+    "Nuova icona per \"Apri un ticket\"",
+    "Pannello admin: interruttore per accendere o spegnere la chat con Arco nell'app (consigli e commenti automatici restano)"
+   ]
+  },
   {
    "v": "0.9.35",
    "d": "2026-12-15",

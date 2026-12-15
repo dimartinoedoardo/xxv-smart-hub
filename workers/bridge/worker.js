@@ -220,6 +220,21 @@ function fbThread(r) { return Array.isArray(r.thread) && r.thread.length ? r.thr
 function fbForUser(r) { const th = fbThread(r); return { id: r.id, at: r.at, cat: r.cat, status: r.status || "open", upd: r.upd || r.at, thread: th, unread: th.some((m) => m.by === "admin" && m.at > (r.useen || 0)) }; }
 // lunghezza dei messaggi dei ticket, regolabile dal pannello admin
 async function fbCfg(env) { let c = null; try { c = JSON.parse((await env.CVKV.get("fbcfg")) || "null"); } catch (e) {} return { min: (c && c.min) || 3, max: (c && c.max) || 3000 }; }
+// Foto nei ticket: salvate cifrate su KV con scadenza automatica (30 giorni; 7 giorni dopo che
+// il ticket è risolto; subito se il ticket o l'account vengono eliminati). Niente server di file.
+const IMG_RE = /^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/, IMG_MAX = 700000, IMG_TTL = 30 * 86400, IMG_TTL_DONE = 7 * 86400;
+async function fbSaveImgs(env, r, list) {
+  const keys = [];
+  for (const d of (Array.isArray(list) ? list : []).slice(0, 3)) {
+    const v = String(d || ""); if (v.length > IMG_MAX || !IMG_RE.test(v)) continue;
+    r.imgn = (r.imgn || 0) + 1; const k = r.id + ":" + r.imgn;
+    await env.CVKV.put("fbimg:" + k, await enc(env, v), { expirationTtl: IMG_TTL });
+    keys.push(k);
+  }
+  return keys;
+}
+async function fbImgsTtl(env, r, ttl) { for (const m of fbThread(r)) for (const k of m.imgs || []) { const v = await env.CVKV.get("fbimg:" + k); if (v) await env.CVKV.put("fbimg:" + k, v, { expirationTtl: ttl }); } }
+async function fbImgsDel(env, id) { await eachKey(env, "fbimg:" + id + ":", (k) => env.CVKV.delete(k)); }
 async function fbIndex(env, cid) { try { const a = JSON.parse((await env.CVKV.get("fbu:" + cid)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 
 async function deleteAccount(env, uid, c) {
@@ -229,7 +244,7 @@ async function deleteAccount(env, uid, c) {
   if (ak) { try { const raw = JSON.parse(await env.CVKV.get(ak) || "null"); if (raw && raw.g) await env.CVKV.delete("gsub:" + raw.g); } catch (e) {} await env.CVKV.delete(ak); }
   for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:", "aiq:"]) await env.CVKV.delete(k + uid);
   // messaggi inviati con "Scrivici": spariscono insieme all'account
-  await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r && r.cid === uid) await env.CVKV.delete(k); } catch (e) {} });
+  await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r && r.cid === uid) { await fbImgsDel(env, r.id); await env.CVKV.delete(k); } } catch (e) {} });
   await env.CVKV.delete("fbu:" + uid);
   try { const c2 = JSON.parse((await env.CVKV.get("aicfg")) || "null"); if (c2 && c2.users && c2.users[uid]) { delete c2.users[uid]; await env.CVKV.put("aicfg", JSON.stringify(c2)); } } catch (e) {}
 }
@@ -544,7 +559,7 @@ export default {
         const logged = !!auth && auth.length <= 64 && !auth.startsWith("adm:") && !!(await env.CVKV.get("creds:" + auth));
         if (await limited(env, "fb:" + (logged ? auth : ip), logged ? 8 : 3, 3600)) return J({ error: "rate" }, 429);
         if (await limited(env, "fball", 300, 86400)) return J({ error: "busy" }, 429);
-        const p = await readJson(60000), fc = await fbCfg(env);
+        const p = await readJson(2300000), fc = await fbCfg(env);
         const msg = String(p.msg || "").trim();
         if (msg.length < fc.min) return J({ error: "short", min: fc.min }, 400);
         if (msg.length > fc.max) return J({ error: "long", max: fc.max }, 400);
@@ -557,14 +572,15 @@ export default {
         const rec = { id, at: now, cat, msg, reply, name: clip(name, 80), email: clip(email, 254), cid: logged ? auth : "",
           ver: clip(p.ver, 16), page: clip(p.page, 24), ua: clip(req.headers.get("user-agent"), 180), country: clip((req.cf && req.cf.country) || "", 4), read: false,
           status: "open", upd: now, useen: now, thread: [{ by: "user", t: msg, at: now }] };
+        const imgs = await fbSaveImgs(env, rec, p.imgs); if (imgs.length) rec.thread[0].imgs = imgs;
         await fbPut(env, rec);
         if (logged) { const ix = await fbIndex(env, auth); ix.push(id); await env.CVKV.put("fbu:" + auth, JSON.stringify(ix.slice(-100))); }
         const CATN = { bug: "Problema", idea: "Idea", privacy: "Privacy", altro: "Messaggio" };
-        bg(notifyAdmins(env, "tk", { title: `Nuovo ticket · ${CATN[cat]}${name ? " da " + name : ""}`, body: clip(msg, 180), url: "/admin/#msg", tag: "tk-" + id }));
+        bg(notifyAdmins(env, "tk", { title: `Nuovo ticket · ${CATN[cat]}${name ? " da " + name : ""}`, body: clip(msg, 180) + (imgs.length ? ` · ${imgs.length} foto` : ""), url: "/admin/#msg", tag: "tk-" + id }));
         return J({ ok: true, id, ticket: logged ? fbForUser(rec) : null });
       }
       // I miei ticket (solo con account): elenco, risposta, "letto"
-      if (path.startsWith("/feedback/") || (path === "/feedback" && req.method === "GET")) {
+      if ((path.startsWith("/feedback/") && path !== "/feedback/img") || (path === "/feedback" && req.method === "GET")) {
         if (!auth || auth.length > 64 || auth.startsWith("adm:") || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
         const ix = await fbIndex(env, auth);
         if (path === "/feedback") {
@@ -574,21 +590,21 @@ export default {
           return J({ tickets: out });
         }
         if (req.method !== "POST") return J({ error: "not_found" }, 404);
-        const p = await readJson(60000), id = String(p.id || "");
+        const p = await readJson(2300000), id = String(p.id || "");
         if (!FB_ID.test(id) || !ix.includes(id)) return J({ error: "not_found" }, 404);
         const r = await fbGet(env, id);
         if (!r || r.cid !== auth) return J({ error: "not_found" }, 404);
         if (path === "/feedback/seen") { r.useen = Date.now(); await fbPut(env, r); return J({ ok: true }); }
         if (path === "/feedback/reply") {
           if (await limited(env, "fbr:" + auth, 30, 3600)) return J({ error: "rate" }, 429);
-          const fc = await fbCfg(env), t = String(p.msg || "").trim();
-          if (t.length < 1) return J({ error: "empty" }, 400);
+          const fc = await fbCfg(env), t = String(p.msg || "").trim(), hasImg = Array.isArray(p.imgs) && p.imgs.length > 0;
+          if (t.length < 1 && !hasImg) return J({ error: "empty" }, 400);
           if (t.length > fc.max) return J({ error: "long", max: fc.max }, 400);
           const th = fbThread(r); if (th.length >= 80) return J({ error: "too_long" }, 400);
-          const now = Date.now(); th.push({ by: "user", t, at: now });
+          const now = Date.now(), m = { by: "user", t, at: now }, imgs = await fbSaveImgs(env, r, p.imgs); if (imgs.length) m.imgs = imgs; th.push(m);
           Object.assign(r, { thread: th, upd: now, useen: now, read: false, status: r.status === "done" ? "open" : (r.status || "open") });
           await fbPut(env, r);
-          bg(notifyAdmins(env, "tk", { title: `Risposta a un ticket${r.name ? " · " + r.name : ""}`, body: clip(t, 180), url: "/admin/#msg", tag: "tk-" + id }));
+          bg(notifyAdmins(env, "tk", { title: `Risposta a un ticket${r.name ? " · " + r.name : ""}`, body: clip(t || "📷 foto", 180), url: "/admin/#msg", tag: "tk-" + id }));
           return J({ ok: true, ticket: fbForUser(r) });
         }
         return J({ error: "not_found" }, 404);
@@ -596,12 +612,16 @@ export default {
 
       // Gli admin (hash email in ADMIN_HASHES) non hanno limiti. I commenti automatici sui
       // voti chiamano l'assistente direttamente e restano sempre disponibili.
+      // chat con l'assistente accesa o spenta per tutti dal pannello admin (i commenti automatici restano)
+      if (path === "/ai/status" && req.method === "GET") return J({ chat: !(await aiCfg(env)).chatOff });
       if ((path === "/ai/quota" && req.method === "GET") || (path === "/ai/chat" && req.method === "POST")) {
         if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
         const cfg = await aiCfg(env), lim = await aiLimitsFor(env, cfg, auth), now = Date.now();
         const q = await aiUsage(env, auth); const win = q.reset > now ? q.n : 0, reset = q.reset > now ? q.reset : 0;
         const info = { max: lim.max, words: lim.words, hours: cfg.winH, unl: lim.unl, off: lim.off, left: lim.unl ? null : Math.max(0, lim.max - win), reset };
+        info.chat = !cfg.chatOff;
         if (path === "/ai/quota") return J(info);
+        if (cfg.chatOff) return J({ ...info, error: "chat_off" }, 403);
         if (lim.off) return J({ ...info, error: "off" }, 403);
         if (!env.ASSIST) return J({ error: "ai_unavailable" }, 503);
         const p = await readJson(40000);
@@ -839,6 +859,18 @@ export default {
         return J({ users, at: Date.now(), ai: { ...aiSet, today: +(await env.CVKV.get("aiday:" + dayOf(Date.now()))) || 0 } });
       }
 
+      if (path === "/feedback/img" && req.method === "GET") {
+        const k = String(url.searchParams.get("k") || ""), m = k.match(/^([a-z0-9]{6,12}-[0-9a-f]{8}):(\d{1,3})$/);
+        if (!m) return J({ error: "bad_id" }, 400);
+        let ok = await admSession();
+        if (!ok && auth && auth.length <= 64 && !auth.startsWith("adm:") && (await env.CVKV.get("creds:" + auth))) ok = (await fbIndex(env, auth)).includes(m[1]);
+        if (!ok) return J({ error: "unauthorized" }, 401);
+        const raw = await env.CVKV.get("fbimg:" + k);
+        if (!raw) return J({ error: "gone" }, 404);
+        const d = await dec(env, raw), mm = d.match(/^data:(image\/[a-z]+);base64,(.*)$/);
+        if (!mm) return J({ error: "gone" }, 404);
+        return new Response(unb64(mm[2]), { headers: { ...CORS, "content-type": mm[1], "cache-control": "private, max-age=3600" } });
+      }
       if (path === "/admin/fbcfg" && req.method === "POST") { // lunghezza minima e massima dei ticket
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);
         const p = await readJson(500), min = intIn(p.min, 1, 500), max = intIn(p.max, 50, 20000);
@@ -861,11 +893,13 @@ export default {
         if (!raw) return J({ error: "not_found" }, 404);
         if (act === "delete") {
           try { const r0 = JSON.parse(raw); if (r0.cid) { const ix = await fbIndex(env, r0.cid); await env.CVKV.put("fbu:" + r0.cid, JSON.stringify(ix.filter((x) => x !== id))); } } catch (e) {}
-          await env.CVKV.delete("fb:" + id); return J({ ok: true });
+          await fbImgsDel(env, id); await env.CVKV.delete("fb:" + id); return J({ ok: true });
         }
         const r = JSON.parse(raw);
         if (act === "read" || act === "unread") { r.read = act === "read"; await fbPut(env, r); return J({ ok: true }); }
-        if (act === "status") { const st = String(p.status || ""); if (!["open", "progress", "done"].includes(st)) return J({ error: "bad_status" }, 400); r.status = st; r.upd = Date.now(); r.read = true; await fbPut(env, r); return J({ ok: true }); }
+        if (act === "status") { const st = String(p.status || ""); if (!["open", "progress", "done"].includes(st)) return J({ error: "bad_status" }, 400);
+          if (st !== r.status) await fbImgsTtl(env, r, st === "done" ? IMG_TTL_DONE : IMG_TTL); // risolto: le foto spariscono tra 7 giorni
+          r.status = st; r.upd = Date.now(); r.read = true; await fbPut(env, r); return J({ ok: true }); }
         if (act === "reply") { // risposta dell'admin: la vede l'utente nell'app, sotto "I miei ticket"
           const t = String(p.text || "").trim().slice(0, 4000);
           if (t.length < 1) return J({ error: "empty" }, 400);
@@ -891,6 +925,12 @@ export default {
         return J({ ok: true, prefs });
       }
 
+      if (path === "/admin/chat" && req.method === "POST") { // accende o spegne la chat nell'app
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(200), c = await aiCfg(env); c.chatOff = !p.on;
+        await env.CVKV.put("aicfg", JSON.stringify(c));
+        return J({ ok: true, chat: !c.chatOff });
+      }
       if (path === "/admin/ai" && req.method === "POST") { // limiti AI generali
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);
         const p = await readJson(1000), c = await aiCfg(env);

@@ -147,7 +147,7 @@ textarea{min-height:70px;resize:vertical}
 .cell b{display:block;color:#16171b;font-weight:700;font-size:12px;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell time{display:block;font-size:10.5px;font-weight:600;color:#16171b;opacity:.72;margin-top:2px}
 .cell:active{filter:brightness(.94)}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(1.5vw,4px) calc(6px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--nb,6),1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(1.5vw,4px) calc(6px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;color:var(--mute);font-weight:600;font-size:10.5px;min-height:54px;display:grid;justify-items:center;gap:3px;cursor:pointer;border-radius:10px;padding:0 1px}
 nav button svg{width:22px;height:22px}
 nav button[aria-current=true]{color:var(--ink)}
@@ -566,6 +566,7 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .fbout.err{background:color-mix(in srgb,#e5484d 13%,var(--chip));color:#c0393d;animation:fbShake .4s cubic-bezier(.3,.7,.4,1)}
 .fbout.ok{background:color-mix(in srgb,#1f8a4c 13%,var(--chip));color:#1f7a45}
 @keyframes fbShake{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+nav>button[hidden]{display:none!important}
 .cknew{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#d9623b 12%,var(--chip));font-size:14.5px;line-height:1.45}
 .cmail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 /* --- Aiuto: guida e ticket --- */
@@ -611,7 +612,23 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 @keyframes hsIn{from{opacity:0;transform:translateX(28px)}}@keyframes hsBack{from{opacity:0;transform:translateX(-28px)}}
 .tkcard{transition:transform .25s cubic-bezier(.3,1.3,.5,1),background-color .2s}.tkcard:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){#chatlog .msg.fresh,.tkm.fresh,.hslide{animation:none!important}}
-.tkform{display:flex;gap:8px;align-items:flex-end}.tkform textarea{flex:1;min-height:46px;margin:0}.tkform .go{flex:none;padding:0 20px;height:46px}
+.tkform{display:flex;gap:6px;align-items:flex-end;padding:5px;border-radius:26px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line),0 4px 14px -8px rgba(0,0,0,.25)}
+.tkform textarea{flex:1;min-width:0;min-height:40px;height:40px;max-height:140px;margin:0;padding:9px 4px;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;font:inherit;font-size:15.5px;line-height:22px;outline:none}
+.tkatt,.tksend{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .2s}
+.tkatt{background:var(--chip);color:var(--ink)}.tksend{background:var(--ink);color:var(--bg)}.tksend:disabled{opacity:.35}
+.tkatt svg,.tksend svg{width:20px;height:20px}.tkatt:active,.tksend:active{transform:scale(.9)}
+.attrow{display:flex;align-items:center;gap:10px;margin:-2px 0 8px}.attrow .ghost{flex:none;min-height:38px;padding:0 14px}.attrow span{color:var(--mute);font-size:12px;line-height:1.35}
+.attprev{display:flex;gap:8px;flex-wrap:wrap}.attprev:empty{display:none}#tkPrev{margin-bottom:8px}#fbPrev{margin:0 0 10px}
+.attprev .ap{position:relative;width:64px;height:64px;border-radius:14px;background:var(--chip) center/cover no-repeat;animation:popin .3s cubic-bezier(.3,1.3,.5,1) both}
+.attprev .ap button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:2px solid var(--bg);background:var(--ink);color:var(--bg);font-size:13px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.tkimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tkimg{width:96px;height:96px;padding:0;border:0;border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent);cursor:zoom-in;display:grid;place-items:center;font-size:11px;color:inherit}
+.tkimg img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.tkimg img.ok{opacity:1}
+.tkm .tkwho{display:flex;align-items:center;gap:6px}.tkm .tkwho img{width:16px;height:16px;border-radius:5px}
+.imgview{padding:0;background:transparent;box-shadow:none;max-width:96vw;max-height:92dvh;overflow:visible}
+.imgview::backdrop{background:rgba(0,0,0,.82)}
+.imgview img{display:block;max-width:96vw;max-height:88dvh;border-radius:18px;object-fit:contain}
+.imgview .hdx{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff}
 .seg{touch-action:pan-y}
 .seg[data-lens]>button,nav[data-lens]>button{color:var(--mute)!important}
 @media (max-width:1023px){nav{touch-action:none}}
@@ -841,8 +858,8 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
   /* l'indicatore è calcolato dal CSS con le stesse misure della barra, così resta incollato
      alla scheda anche mentre la barra si rimpicciolisce scorrendo velocissimo */
   nav{--pd:calc(6px - 2px*var(--np));transition:--ti .3s cubic-bezier(.3,1.18,.5,1)}
-  nav:not([data-drag])>.thumb{translate:none!important;left:calc(var(--pd) + var(--ti)*(100% - 2*var(--pd))/6)!important;top:var(--pd)!important;
-    width:calc((100% - 2*var(--pd))/6)!important;height:calc(50px - 12px*var(--np))!important;border-radius:calc(25px - 3px*var(--np))!important;transition:opacity .25s!important}
+  nav:not([data-drag])>.thumb{translate:none!important;left:calc(var(--pd) + var(--ti)*(100% - 2*var(--pd))/var(--nb,6))!important;top:var(--pd)!important;
+    width:calc((100% - 2*var(--pd))/var(--nb,6))!important;height:calc(50px - 12px*var(--np))!important;border-radius:calc(25px - 3px*var(--np))!important;transition:opacity .25s!important}
   nav button{min-height:calc(50px - 12px*var(--np));gap:calc(2px - 2px*var(--np));border-radius:calc(25px - 3px*var(--np));
     transition:color .35s cubic-bezier(.2,.9,.3,1)}
   nav button svg{width:calc(23px - 4px*var(--np));height:calc(23px - 4px*var(--np))}
@@ -1647,7 +1664,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.35</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.36</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1655,7 +1672,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.35</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.36</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1787,10 +1804,13 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <button class="linkbtn tkback" type="button" id="tkBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>I miei ticket</button>
     <div id="tkHead"></div>
     <div class="tkmsgs" id="tkMsgs"></div>
-    <div class="tkform" id="tkForm"><textarea id="tkReply" maxlength="3000" placeholder="Scrivi una risposta…"></textarea><button class="go" type="button" id="tkSend">Invia</button></div>
+    <div class="attprev" id="tkPrev"></div>
+    <div class="tkform" id="tkForm"><button class="tkatt" type="button" id="tkAtt" aria-label="Allega foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/></svg></button><input type="file" id="tkFile" accept="image/*" multiple hidden><textarea id="tkReply" rows="1" maxlength="3000" placeholder="Scrivi una risposta…"></textarea><button class="tksend" type="button" id="tkSend" aria-label="Invia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
     <p class="note" id="tkOut" aria-live="polite"></p>
   </div>
 </dialog>
+
+<dialog id="imgView" class="imgview" aria-label="Foto allegata"><img id="imgViewI" alt="Foto allegata"><button class="hdx" type="button" id="imgViewX" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 
 <dialog id="fbDlg">
   <h3>Apri un ticket</h3>
@@ -1798,6 +1818,8 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="seg seg4" id="fbCat" role="group" aria-label="Tipo di messaggio"><button type="button" data-c="bug" aria-pressed="true">Problema</button><button type="button" data-c="idea" aria-pressed="false">Idea</button><button type="button" data-c="privacy" aria-pressed="false">Privacy</button><button type="button" data-c="altro" aria-pressed="false">Altro</button></div>
   <label style="margin-top:12px">Messaggio<textarea id="fbMsg" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea></label>
   <p class="fbcount" id="fbCount" aria-live="polite"></p>
+  <div class="attrow"><button class="ghost" type="button" id="fbAtt">Allega foto</button><input type="file" id="fbFile" accept="image/*" multiple hidden><span>Fino a 3 foto. Si cancellano da sole dopo 30 giorni (7 giorni dopo che il ticket è risolto).</span></div>
+  <div class="attprev" id="fbPrev"></div>
   <label>Email per la risposta (facoltativa)<input id="fbReply" type="email" maxlength="254" autocomplete="email" placeholder="nome@esempio.it"></label>
   <p class="note fbout" id="fbOut" aria-live="polite"></p>
   <div class="btns"><button class="ghost" type="button" id="fbClose">Annulla</button><button class="go" type="button" id="fbSend">Invia</button></div>
@@ -2680,7 +2702,7 @@ function renderAiq(){
   else h=`<b>${q.left}</b> di ${q.max} messaggi ogni ${q.hours} ore`+(q.reset&&q.left<q.max?` · si ricaricano alle ${aiTime(q.reset)}`:"");
   if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle("warn",warn);if(btn)btn.disabled=block;
 }
-function syncAiq(){if(!CV_USER_ID)return;fetch(AI_URL+"/quota",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j){aiSave(j);renderAiq()}}).catch(()=>{})}
+function syncAiq(){if(!CV_USER_ID)return;fetch(AI_URL+"/quota",{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j){aiSave(j);renderAiq();if("chat" in j&&window.applyChatOn)applyChatOn(!!j.chat)}}).catch(()=>{})}
 // Domande di esempio: cambiano ogni volta, mescolando idee generali e i dati veri dello studente.
 let suggCache=null;
 function chatSuggest(){
@@ -2965,9 +2987,9 @@ $("fbSend").addEventListener("click",async()=>{
   const page=(document.querySelector(".view.on")||{}).id||"";
   $("fbSend").disabled=true;fbSay("Invio…");
   try{
-    const r=await fetch(FB_URL,{method:"POST",headers:{"content-type":"application/json",...(CV_USER_ID?{"x-hub-key":CV_USER_ID}:{})},body:JSON.stringify({msg,cat,reply,ver:APP_VER,page:page.replace(/^v-/,"")})});
+    const r=await fetch(FB_URL,{method:"POST",headers:{"content-type":"application/json",...(CV_USER_ID?{"x-hub-key":CV_USER_ID}:{})},body:JSON.stringify({msg,cat,reply,ver:APP_VER,page:page.replace(/^v-/,""),imgs:FB_IMGS.slice()})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){$("fbMsg").value="";
+    if(r.ok&&j.ok){$("fbMsg").value="";fbAtt.clear();
       fbCount();
       if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();fbSay("Ticket aperto! Trovi la risposta in Guida e ticket.","ok");
         setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close();if(!$("helpDlg").open)openHelp("tk");else helpTab("tk");openThread(j.ticket.id)},1100)}
@@ -3026,7 +3048,8 @@ function renderTickets(){
     return `<button class="tkcard" type="button" data-id="${esc(t.id)}"><span class="tkt"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")} · ${esc(tkWhen(t.at))}</b>${t.unread?'<b class="hbadge">Nuova risposta</b>':""}</span><p>${last.by==="admin"?"XXV Hub: ":""}${esc(last.t||"")}</p></button>`}).join(""):`<p class="note" style="margin-top:14px">Non hai ancora aperto ticket. Se qualcosa non va, toccando "Nuovo ticket" ci scrivi direttamente.</p>`}
 function renderThread(t,fresh){
   $("tkHead").innerHTML=`<div class="tkt" style="display:flex;gap:8px;align-items:center"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")}</b><span class="note" style="margin:0 0 0 auto">aperto il ${esc(new Date(t.at).toLocaleDateString("it-IT",{day:"numeric",month:"long"}))}</span></div>`;
-  $("tkMsgs").innerHTML=t.thread.map((m,i)=>`<div class="tkm ${m.by==="admin"?"admin":"user"}${fresh&&i===t.thread.length-1?" fresh":""}">${m.by==="admin"?'<span class="tkwho">XXV Hub</span>':""}${esc(m.t)}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"")}
+  $("tkMsgs").innerHTML=t.thread.map((m,i)=>`<div class="tkm ${m.by==="admin"?"admin":"user"}${fresh&&i===t.thread.length-1?" fresh":""}">${m.by==="admin"?'<span class="tkwho"><img src="icon-192.png" alt="">XXV Hub</span>':""}${esc(m.t)}${(m.imgs||[]).length?`<div class="tkimgs">${m.imgs.map(k=>`<button class="tkimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"");
+  loadTkImgs($("tkMsgs"));tkSendState()}
 function openThread(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;tkOpen=id;
   $("helpTk").hidden=true;$("helpThread").hidden=false;$("tkOut").textContent="";renderThread(t);slideIn($("helpThread"));
   if(t.unread){t.unread=false;tkBadges();fetch(FB_URL+"/seen",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id})}).catch(()=>{})}}
@@ -3043,11 +3066,51 @@ $("helpNew").addEventListener("click",()=>$("fbOpen").click());
 $("tkNew").addEventListener("click",()=>$("fbOpen").click());
 $("tkList").addEventListener("click",e=>{const b=e.target.closest(".tkcard");if(b)openThread(b.dataset.id)});
 $("tkBack").addEventListener("click",()=>helpTab("tk",true));
-$("tkSend").addEventListener("click",async()=>{const t=$("tkReply").value.trim();if(!tkOpen)return;if(!t){$("tkReply").focus();return}$("tkSend").disabled=true;$("tkOut").textContent="";
-  try{const r=await fetch(FB_URL+"/reply",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id:tkOpen,msg:t})});const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ticket){$("tkReply").value="";const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket,true);$("tkMsgs").lastElementChild?.scrollIntoView({block:"nearest",behavior:reduced()?"auto":"smooth"})}
+$("tkSend").addEventListener("click",async()=>{const t=$("tkReply").value.trim();if(!tkOpen)return;if(!t&&!TK_IMGS.length){$("tkReply").focus();return}$("tkSend").disabled=true;$("tkOut").textContent="";
+  try{const r=await fetch(FB_URL+"/reply",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id:tkOpen,msg:t,imgs:TK_IMGS.slice()})});const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ticket){$("tkReply").value="";$("tkReply").style.height="40px";tkAtt.clear();const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket,true);$("tkMsgs").lastElementChild?.scrollIntoView({block:"nearest",behavior:reduced()?"auto":"smooth"})}
     else $("tkOut").textContent=j.error==="rate"?"Hai scritto tanti messaggi: riprova tra un po'.":j.error==="long"?`Il messaggio è troppo lungo: al massimo ${j.max||FBC.max} caratteri.`:"Non è stato possibile inviarlo. Riprova."}catch(e){$("tkOut").textContent="Sei offline? Riprova."}
   $("tkSend").disabled=false});
+// --- foto allegate ai ticket: rimpicciolite sul telefono (JPEG, ~500 KB al massimo) ---
+async function shrinkImg(file){
+  let src=null;try{src=await createImageBitmap(file)}catch(e){src=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)}).catch(()=>null)}
+  if(!src)return null;let max=1600,q=.82,out="";
+  for(let k=0;k<7;k++){const w=src.width,h=src.height,sc=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+    c.getContext("2d").drawImage(src,0,0,c.width,c.height);out=c.toDataURL("image/jpeg",q);if(out.length<=600000)return out;max*=.8;q=Math.max(.6,q-.06)}
+  return out.length<=690000?out:null}
+function attacher(btn,input,prev,arr,onChange){
+  const draw=()=>{prev.innerHTML=arr.map((d,i)=>`<div class="ap" style="background-image:url('${d}')"><button type="button" data-i="${i}" aria-label="Togli foto">×</button></div>`).join("");onChange&&onChange()};
+  btn.addEventListener("click",()=>{if(arr.length>=3)return;input.click()});
+  input.addEventListener("change",async()=>{for(const f of [...input.files].slice(0,3-arr.length)){if(!/^image\//.test(f.type))continue;const d=await shrinkImg(f);if(d)arr.push(d)}input.value="";draw()});
+  prev.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b){arr.splice(+b.dataset.i,1);draw()}});
+  return{clear(){arr.length=0;draw()},draw}}
+const FB_IMGS=[],TK_IMGS=[];
+const fbAtt=attacher($("fbAtt"),$("fbFile"),$("fbPrev"),FB_IMGS);
+const tkAtt=attacher($("tkAtt"),$("tkFile"),$("tkPrev"),TK_IMGS,()=>tkSendState());
+const IMGC=new Map();
+function loadTkImgs(root){root.querySelectorAll(".tkimg[data-k]:not([data-l])").forEach(b=>{b.dataset.l="1";const k=b.dataset.k,img=b.querySelector("img"),show=u=>{img.src=u;img.onload=()=>img.classList.add("ok")};
+  if(IMGC.has(k))return show(IMGC.get(k));
+  fetch(FB_URL+"/img?k="+encodeURIComponent(k),{headers:CV_USER_ID?{"x-hub-key":CV_USER_ID}:{}}).then(r=>r.ok?r.blob():Promise.reject(r.status)).then(bl=>{const u=URL.createObjectURL(bl);IMGC.set(k,u);show(u)})
+    .catch(()=>{b.textContent="Foto scaduta";b.style.cursor="default";b.removeAttribute("data-k")})})}
+document.addEventListener("click",e=>{const b=e.target.closest(".tkimg[data-k]");if(!b||!IMGC.has(b.dataset.k))return;$("imgViewI").src=IMGC.get(b.dataset.k);try{$("imgView").showModal()}catch(x){}});
+$("imgViewX").addEventListener("click",()=>$("imgView").close());$("imgView").addEventListener("click",e=>{if(e.target.id!=="imgViewX")$("imgView").close()});
+function tkSendState(){$("tkSend").disabled=!$("tkReply").value.trim()&&!TK_IMGS.length}
+$("tkReply").addEventListener("input",e=>{const t=e.target;t.style.height="40px";t.style.height=Math.min(140,t.scrollHeight)+"px";tkSendState()});
+$("tkReply").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();$("tkSend").click()}});
+
+// --- Chat con Arco accesa o spenta dal pannello admin: se è spenta sparisce dalla barra.
+// Consigli, commenti automatici sui voti e il resto continuano a funzionare.
+window.applyChatOn=applyChatOn;
+function applyChatOn(on){
+  ls("ssh-chaton",on?"1":"0");const nav=document.querySelector("nav"),b=nav.querySelector(':scope>button[data-v="chat"]');if(!b)return;
+  if(b.hidden===!on)return;b.hidden=!on;
+  nav.style.setProperty("--nb",[...nav.querySelectorAll(":scope>button")].filter(x=>!x.hidden).length);
+  if(!on&&$("v-chat").classList.contains("on"))nav.querySelector(':scope>button[data-v="oggi"]').click();
+  const cur=nav.querySelector(':scope>button[aria-current="true"]');if(cur){cur.setAttribute("aria-current","false");cur.setAttribute("aria-current","true")}}
+applyChatOn(ls("ssh-chaton")!=="0");
+function syncChatOn(){fetch(AI_URL+"/status",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&"chat" in j)applyChatOn(!!j.chat)}).catch(()=>{})}
+setTimeout(syncChatOn,800);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncChatOn()});
+
 // i ticket si ricontrollano all'avvio e ogni 5 minuti con l'app aperta
 setTimeout(loadTickets,2500);setInterval(()=>{if(!document.hidden)loadTickets()},300000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTickets()});
@@ -3984,7 +4047,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.35";
+var APP_VER="0.9.36";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4093,7 +4156,7 @@ document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="E
   // l'etichetta di ogni scheda va in uno <span> così può sfumare separatamente dall'icona
   nav.querySelectorAll(":scope>button").forEach(b=>{[...b.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const sp=document.createElement("span");sp.className="nl";sp.textContent=n.textContent.trim();n.replaceWith(sp)}})});
   // indice della scheda attiva per l'indicatore calcolato dal CSS
-  const setTi=()=>{const bs=[...nav.querySelectorAll(":scope>button")],i=bs.findIndex(b=>b.getAttribute("aria-current")==="true");if(i<0)return;
+  const setTi=()=>{const bs=[...nav.querySelectorAll(":scope>button:not([hidden])")],i=bs.findIndex(b=>b.getAttribute("aria-current")==="true");if(i<0)return;
     if(nav.dataset.drag){nav.style.transition="none";nav.style.setProperty("--ti",i);nav.offsetWidth;nav.style.transition=""}
     else nav.style.setProperty("--ti",i)};
   setTi();new MutationObserver(setTi).observe(nav,{attributes:true,subtree:true,attributeFilter:["aria-current"]});
@@ -4376,12 +4439,12 @@ document.addEventListener("click",e=>{
     classBtn:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5M21.5 9.5V15"/>',
     a2hsHow:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
     privOpen:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>',
-    fbOpen:'<path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M12 8v6M9 11h6"/>',
+    fbOpen:'<path d="M3.5 8.5V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/>',
     icsCal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
     icsHelp:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/>',
     exClose:'<path d="M6 6l12 12M18 6 6 18"/>',imClose:'<path d="M6 6l12 12M18 6 6 18"/>',imGo:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
-    tkNew:'<path d="M12 5v14M5 12h14"/>',helpNew:'<path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M12 8v6M9 11h6"/>',
-    fbSend:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>',tkSend:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>',
+    tkNew:'<path d="M12 5v14M5 12h14"/>',helpNew:'<path d="M3.5 8.5V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/>',
+    fbSend:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>',fbAtt:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/>',
     ckManage:'<path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><path d="M8.5 10.5h.01M9.5 15h.01M14 14h.01"/>',
     wipeBtn:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
   };
@@ -4696,7 +4759,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice"]);
-  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "subjAskDlg": "subjAskLater"};
+  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

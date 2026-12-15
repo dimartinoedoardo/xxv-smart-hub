@@ -146,6 +146,11 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .mb{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.45;-webkit-user-select:text;user-select:text}
 .mb small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
 .mb.user{align-self:flex-start;background:var(--chip)}
+.mimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mimg{width:110px;height:110px;padding:0;border:0;border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent);cursor:zoom-in;font-size:11px;color:inherit}
+.mimg img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.mimg img.ok{opacity:1}
+dialog.imgv{padding:0;background:transparent;box-shadow:none;width:auto;max-width:96vw;max-height:92dvh;overflow:visible}dialog.imgv::backdrop{background:rgba(0,0,0,.82)}
+dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px}
 .mb.admin{align-self:flex-end;background:var(--ink);color:var(--bg)}.mb.admin small{color:inherit;opacity:.7}
 .mst{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:700;color:#fff}
 .mst.open{background:#d9623b}.mst.progress{background:#3a6ea5}.mst.done{background:#1f8a4c}
@@ -170,6 +175,13 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:var(--chip);font-size:12px;font-weight:700;margin-right:4px}
 .badge svg{width:12px;height:12px}
 .onlcard{margin-bottom:14px}
+.chatsw{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 18px;margin-bottom:14px}
+.csic{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}.csic svg{width:22px;height:22px}
+.chatsw.off .csic{background:var(--chip);color:var(--mute)}
+.cstx{flex:1;display:flex;flex-direction:column;min-width:0}.cstx b{font-size:15.5px}.cstx span{color:var(--mute);font-size:13px;line-height:1.4}
+#chatOn{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+#chatOn::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+#chatOn:checked{background:var(--green)}#chatOn:checked::after{transform:translateX(20px)}
 #ntBtn{position:relative}.ntdot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--thumb)}.ntdot[hidden]{display:none}
 .ntsub{color:var(--mute);margin:0 0 12px;font-size:14.5px;line-height:1.45}
 .ntopts{display:grid;gap:2px;background:var(--chip);border-radius:18px;padding:4px 14px;margin-bottom:10px}
@@ -498,6 +510,9 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
   <section id="vAi" hidden>
     <div class="head"><div><h1>Assistente AI</h1><p class="sub" id="aiSub"></p></div></div>
+    <div class="chatsw" id="chatSw"><span class="csic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg></span>
+      <span class="cstx"><b>Chat con Arco nell'app</b><span id="chatSwTx">—</span></span>
+      <input type="checkbox" id="chatOn" aria-label="Chat con Arco attiva nell'app"></div>
     <div class="kpis" id="aiKpis"></div>
     <div class="grid" id="aiGrid"></div>
   </section>
@@ -535,6 +550,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
 <div class="tip" id="tip"></div>
 
+<dialog id="imgV" class="imgv"><img id="imgVI" alt="Foto allegata"></dialog>
 <dialog id="ntDlg">
   <h3>Notifiche</h3>
   <p class="ntsub" id="ntState">—</p>
@@ -668,6 +684,10 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){clearTimeo
 setInterval(()=>{if(!pws)presenceConnect();else if(Object.keys(ONLINE).length)paintOnline()},30000);
 document.addEventListener("click",e=>{const b=e.target.closest(".onlu");if(b){setTab("users");openUser(b.dataset.u)}});
 
+$("chatOn").addEventListener("change",async e=>{const on=e.target.checked;e.target.disabled=true;
+  try{const r=await post("/admin/chat",{on},tokH());if(!r.ok)throw 0;AIS=Object.assign(AIS||{},{chatOff:!on});renderAi()}
+  catch(x){e.target.checked=!on;alert("Non riesco a salvare: riprova.")}finally{e.target.disabled=false}});
+
 // --- Messaggi "Scrivici" dall'app (cifrati sul server, solo admin) ---
 let MSGS=[],mFilt="all";
 const MCAT={bug:"Problema",idea:"Idea",privacy:"Privacy",altro:"Altro"};
@@ -683,7 +703,7 @@ function msgDetail(m){
   const to=m.reply||m.email,u=m.from&&USERS.find(x=>x.id===m.from),th=m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}],st=m.status||"open";
   const subj=encodeURIComponent("Re: il tuo ticket a XXV Hub"),body=encodeURIComponent("\n\n---\n"+th[0].t.slice(0,600));
   const tw=t=>new Date(t).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  return `<div class="mth">${th.map((x,i)=>`<div class="mb ${x.by==="admin"?"admin":"user"}${m._fresh&&i===th.length-1?" fresh":""}">${esc(x.t)}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}</small></div>`).join("")}</div>
+  return `<div class="mth">${th.map((x,i)=>`<div class="mb ${x.by==="admin"?"admin":"user"}${m._fresh&&i===th.length-1?" fresh":""}">${esc(x.t)}${(x.imgs||[]).length?`<div class="mimgs">${x.imgs.map(k=>`<button class="mimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}</small></div>`).join("")}</div>
     <p class="mmeta">${to?`Email <b>${esc(to)}</b> · `:"Nessuna email · "}${m.page?"da "+esc(VIEWN[m.page]||m.page)+" · ":""}${m.ver?"v"+esc(m.ver)+" · ":""}${esc(uaShort(m.ua))}${m.country?" · "+esc(m.country):""}</p>
     <div class="mrep">
       ${m.from?`<textarea placeholder="Scrivi una risposta: compare nell'app, in Profilo → Guida e ticket" maxlength="4000"></textarea>`:`<p class="mhint">Inviato senza account: puoi rispondere solo via email${to?"":" (non ha lasciato un indirizzo)"}.</p>`}
@@ -710,14 +730,20 @@ function renderMsgs(){
       </button>
       <div class="mdet"><div class="mdin">${mOpen===m.id?msgDetail(m):""}</div></div>
     </article>`}).join("");
-  MSGS.forEach(m=>delete m._fresh);
+  MSGS.forEach(m=>delete m._fresh);loadMImgs($("msgList"));
   document.querySelectorAll("#msgList .mcard").forEach(c=>{const t=c.querySelector("textarea");if(t&&drafts[c.dataset.id])t.value=drafts[c.dataset.id]})}
+// foto allegate ai ticket (scadono da sole: 30 giorni, 7 dopo "Risolto")
+const AIMG=new Map();
+function loadMImgs(root){root.querySelectorAll(".mimg[data-k]:not([data-l])").forEach(b=>{b.dataset.l="1";const k=b.dataset.k,img=b.querySelector("img"),show=u=>{img.src=u;img.onload=()=>img.classList.add("ok")};
+  if(AIMG.has(k))return show(AIMG.get(k));
+  fetch(B+"/feedback/img?k="+encodeURIComponent(k),{headers:tokH()}).then(r=>r.ok?r.blob():Promise.reject()).then(bl=>{const u=URL.createObjectURL(bl);AIMG.set(k,u);show(u)}).catch(()=>{b.textContent="Foto scaduta";b.removeAttribute("data-k")})})}
+document.addEventListener("click",e=>{const b=e.target.closest(".mimg[data-k]");if(!b||!AIMG.has(b.dataset.k))return;$("imgVI").src=AIMG.get(b.dataset.k);$("imgV").showModal()});
 function msgToggle(card){
   const id=card.dataset.id,m=MSGS.find(x=>x.id===id);if(!m)return;
   const opening=!card.classList.contains("open");
   document.querySelectorAll("#msgList .mcard.open").forEach(c=>{if(c!==card){c.classList.remove("open");c.querySelector(".mhead").setAttribute("aria-expanded","false")}});
   mOpen=opening?id:null;
-  if(opening){card.querySelector(".mdin").innerHTML=msgDetail(m);
+  if(opening){card.querySelector(".mdin").innerHTML=msgDetail(m);loadMImgs(card);
     if(!m.read){m.read=true;card.classList.remove("new");msgBadge();post("/admin/msg",{id,action:"read"},tokH()).catch(()=>{})}}
   requestAnimationFrame(()=>{card.classList.toggle("open",opening);card.querySelector(".mhead").setAttribute("aria-expanded",String(opening));
     if(opening)setTimeout(()=>card.scrollIntoView({block:"nearest",behavior:"smooth"}),260)})}
@@ -900,6 +926,8 @@ function renderAi(){
   const perDay=keys.map(k=>U.reduce((a,u)=>a+(((u.ai||{}).days||{})[k]||0),0));
   const w7=U.reduce((a,u)=>a+aiSum(u,7),0),users7=U.filter(u=>aiSum(u,7)>0).length,spec=U.filter(u=>(u.ai||{}).mode&&(u.ai||{}).mode!=="std"&&!(u.ai||{}).owner).length;
   const tot=U.reduce((a,u)=>a+((u.ai||{}).tot||0),0);
+  const on=!S.chatOff;$("chatOn").checked=on;$("chatSw").classList.toggle("off",!on);
+  $("chatSwTx").textContent=on?"Attiva: la scheda Chat è nella barra dell'app per tutti.":"Spenta: la scheda Chat non compare nell'app. Consigli e commenti automatici sui voti restano attivi.";
   $("aiSub").textContent=`${S.max} messaggi ogni ${S.winH} ore · max ${S.words} parole · tetto app ${S.dayAll} al giorno`;
   $("aiKpis").innerHTML=[
     ["Messaggi oggi",S.today||0,`<em>${Math.round((S.today||0)/S.dayAll*100)}% del tetto giornaliero</em>`,spark(perDay.slice(-14),"var(--ink)")],
@@ -1162,6 +1190,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 (function(){
   const NOBACK=new Set([]);
   const CLOSER={"delDlg": "delNo", "ntDlg": "ntClose"};
+  setTimeout(()=>$("imgV").addEventListener("click",()=>$("imgV").close()),0);void 0;
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
