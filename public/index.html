@@ -951,7 +951,10 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 .wk .cell .clive i::after{content:"";position:absolute;right:-3.5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff5a5f;animation:livepulse 1.8s ease-out infinite}
 @keyframes wkring{0%,100%{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 10px 22px -10px var(--ring)}50%{box-shadow:0 0 0 2px var(--bg),0 0 0 6px color-mix(in srgb,var(--ring) 50%,transparent),0 12px 26px -10px var(--ring)}}
 @keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.75)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
-@media (prefers-reduced-motion:reduce){.wk .cell.live,.wk .cell .clive i::after{animation:none}.wk .cell .clive i{transition:none}}
+/* telefono: niente barra (troppo ingombrante nelle celle strette), solo un puntino che pulsa accanto al nome */
+.wk .cell .cdot{display:none}
+@media (max-width:699px){.wk .cell .clive{display:none}.wk .cell .cdot{display:inline-block;width:6px;height:6px;margin-right:4px;vertical-align:1.5px;border-radius:50%;background:#e5484d;animation:livepulse 1.8s ease-out infinite}}
+@media (prefers-reduced-motion:reduce){.wk .cell.live,.wk .cell .clive i::after,.wk .cell .cdot{animation:none}.wk .cell .clive i{transition:none}}
 .wk .cell.dim{opacity:.22}
 .wknow{position:absolute;left:-3px;right:-3px;height:2px;background:var(--red);border-radius:2px;z-index:0;pointer-events:none}
 .wknow::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
@@ -4310,7 +4313,7 @@ function renderWeek(){
   const cols=D.map((day,i)=>{const dd=new Date(mon);dd.setDate(mon.getDate()+i);const off=noSchool(iso(dd));if(off)return `<div class="wkday${i===dow?" today":""} wkoff"><span class="wkofft">${esc(off)}</span></div>`;return `<div class="wkday${i===dow?" today":""}">${day.map(([a,b,m,t])=>{
     const live=i===dow&&nm>=mins(a)&&nm<mins(b);
     return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
-      <span class="cn">${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
+      <span class="cn">${live?'<i class="cdot" aria-hidden="true"></i>':""}${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
       <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive"><i style="width:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></i></span>`:""}</button>`}).join("")}</div>`}).join("");
   g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
   const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
