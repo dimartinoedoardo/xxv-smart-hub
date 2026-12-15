@@ -209,6 +209,17 @@ async function aiUsage(env, cid) { try { return JSON.parse((await env.CVKV.get("
 const intIn = (v, lo, hi) => { v = Math.round(+v); return Number.isFinite(v) && v >= lo && v <= hi ? v : null; };
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 
+// Ticket di assistenza ("Scrivici"): record cifrato fb:<id> con la conversazione in "thread"
+// ([{ by: "user"|"admin", t, at }]) e lo stato: open (aperto), progress (in lavorazione), done (risolto).
+// fbu:<cid> = elenco degli id dei ticket di quell'account, per mostrarglieli nell'app.
+const FB_ID = /^[a-z0-9]{6,12}-[0-9a-f]{8}$/;
+async function fbGet(env, id) { try { return JSON.parse((await getSealed(env, "fb:" + id)) || "null"); } catch (e) { return null; } }
+const fbPut = (env, r) => putSealed(env, "fb:" + r.id, JSON.stringify(r));
+function fbThread(r) { return Array.isArray(r.thread) && r.thread.length ? r.thread : [{ by: "user", t: r.msg, at: r.at }]; }
+// vista per l'utente: niente dati tecnici, solo conversazione e stato
+function fbForUser(r) { const th = fbThread(r); return { id: r.id, at: r.at, cat: r.cat, status: r.status || "open", upd: r.upd || r.at, thread: th, unread: th.some((m) => m.by === "admin" && m.at > (r.useen || 0)) }; }
+async function fbIndex(env, cid) { try { const a = JSON.parse((await env.CVKV.get("fbu:" + cid)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+
 async function deleteAccount(env, uid, c) {
   c = c || (await readCreds(env, uid));
   if (c && c.cvUid) { await env.CVKV.delete(await uidIndex(env, c.cvUid)); await env.CVKV.delete("uid:" + String(c.cvUid).toLowerCase()); }
@@ -217,6 +228,7 @@ async function deleteAccount(env, uid, c) {
   for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:", "aiq:"]) await env.CVKV.delete(k + uid);
   // messaggi inviati con "Scrivici": spariscono insieme all'account
   await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r && r.cid === uid) await env.CVKV.delete(k); } catch (e) {} });
+  await env.CVKV.delete("fbu:" + uid);
   try { const c2 = JSON.parse((await env.CVKV.get("aicfg")) || "null"); if (c2 && c2.users && c2.users[uid]) { delete c2.users[uid]; await env.CVKV.put("aicfg", JSON.stringify(c2)); } } catch (e) {}
 }
 const admHandle = (id) => sha256("adm-handle|" + id).then((h) => h.slice(0, 20));
@@ -401,9 +413,39 @@ export default {
         if (logged) { const ak = await env.CVKV.get("acctof:" + auth); const a = ak ? await readAcct(env, ak) : null; if (a) { name = a.name; email = a.email; } }
         const now = Date.now(), id = now.toString(36) + "-" + (await sha256(now + "|" + Math.random() + "|" + ip)).slice(0, 8);
         const rec = { id, at: now, cat, msg, reply, name: clip(name, 80), email: clip(email, 254), cid: logged ? auth : "",
-          ver: clip(p.ver, 16), page: clip(p.page, 24), ua: clip(req.headers.get("user-agent"), 180), country: clip((req.cf && req.cf.country) || "", 4), read: false };
-        await putSealed(env, "fb:" + id, JSON.stringify(rec));
-        return J({ ok: true });
+          ver: clip(p.ver, 16), page: clip(p.page, 24), ua: clip(req.headers.get("user-agent"), 180), country: clip((req.cf && req.cf.country) || "", 4), read: false,
+          status: "open", upd: now, useen: now, thread: [{ by: "user", t: msg, at: now }] };
+        await fbPut(env, rec);
+        if (logged) { const ix = await fbIndex(env, auth); ix.push(id); await env.CVKV.put("fbu:" + auth, JSON.stringify(ix.slice(-100))); }
+        return J({ ok: true, id, ticket: logged ? fbForUser(rec) : null });
+      }
+      // I miei ticket (solo con account): elenco, risposta, "letto"
+      if (path.startsWith("/feedback/") || (path === "/feedback" && req.method === "GET")) {
+        if (!auth || auth.length > 64 || auth.startsWith("adm:") || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        const ix = await fbIndex(env, auth);
+        if (path === "/feedback") {
+          const out = [];
+          for (const id of ix) { const r = await fbGet(env, id); if (r && r.cid === auth) out.push(fbForUser(r)); }
+          out.sort((a, b) => b.upd - a.upd);
+          return J({ tickets: out });
+        }
+        if (req.method !== "POST") return J({ error: "not_found" }, 404);
+        const p = await readJson(8000), id = String(p.id || "");
+        if (!FB_ID.test(id) || !ix.includes(id)) return J({ error: "not_found" }, 404);
+        const r = await fbGet(env, id);
+        if (!r || r.cid !== auth) return J({ error: "not_found" }, 404);
+        if (path === "/feedback/seen") { r.useen = Date.now(); await fbPut(env, r); return J({ ok: true }); }
+        if (path === "/feedback/reply") {
+          if (await limited(env, "fbr:" + auth, 30, 3600)) return J({ error: "rate" }, 429);
+          const t = String(p.msg || "").trim().slice(0, 3000);
+          if (t.length < 2) return J({ error: "empty" }, 400);
+          const th = fbThread(r); if (th.length >= 80) return J({ error: "too_long" }, 400);
+          const now = Date.now(); th.push({ by: "user", t, at: now });
+          Object.assign(r, { thread: th, upd: now, useen: now, read: false, status: r.status === "done" ? "open" : (r.status || "open") });
+          await fbPut(env, r);
+          return J({ ok: true, ticket: fbForUser(r) });
+        }
+        return J({ error: "not_found" }, 404);
       }
 
       // Gli admin (hash email in ADMIN_HASHES) non hanno limiti. I commenti automatici sui
@@ -647,18 +689,30 @@ export default {
       if (path === "/admin/msgs" && req.method === "GET") { // messaggi "Scrivici"
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);
         const msgs = [];
-        await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r) { const { cid, ...o } = r; msgs.push({ ...o, from: cid ? await admHandle(cid) : "" }); } } catch (e) {} });
-        msgs.sort((a, b) => b.at - a.at);
+        await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r) { const { cid, useen, ...o } = r; msgs.push({ ...o, thread: fbThread(r), status: r.status || "open", upd: r.upd || r.at, seenByUser: useen || 0, from: cid ? await admHandle(cid) : "" }); } } catch (e) {} });
+        msgs.sort((a, b) => b.upd - a.upd);
         return J({ msgs: msgs.slice(0, 500) });
       }
       if (path === "/admin/msg" && req.method === "POST") {
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);
         const p = await readJson(500), id = String(p.id || ""), act = String(p.action || "");
-        if (!/^[a-z0-9]{6,12}-[0-9a-f]{8}$/.test(id)) return J({ error: "bad_id" }, 400);
+        if (!FB_ID.test(id)) return J({ error: "bad_id" }, 400);
         const raw = await getSealed(env, "fb:" + id);
         if (!raw) return J({ error: "not_found" }, 404);
-        if (act === "delete") { await env.CVKV.delete("fb:" + id); return J({ ok: true }); }
-        if (act === "read" || act === "unread") { const r = JSON.parse(raw); r.read = act === "read"; await putSealed(env, "fb:" + id, JSON.stringify(r)); return J({ ok: true }); }
+        if (act === "delete") {
+          try { const r0 = JSON.parse(raw); if (r0.cid) { const ix = await fbIndex(env, r0.cid); await env.CVKV.put("fbu:" + r0.cid, JSON.stringify(ix.filter((x) => x !== id))); } } catch (e) {}
+          await env.CVKV.delete("fb:" + id); return J({ ok: true });
+        }
+        const r = JSON.parse(raw);
+        if (act === "read" || act === "unread") { r.read = act === "read"; await fbPut(env, r); return J({ ok: true }); }
+        if (act === "status") { const st = String(p.status || ""); if (!["open", "progress", "done"].includes(st)) return J({ error: "bad_status" }, 400); r.status = st; r.upd = Date.now(); r.read = true; await fbPut(env, r); return J({ ok: true }); }
+        if (act === "reply") { // risposta dell'admin: la vede l'utente nell'app, sotto "I miei ticket"
+          const t = String(p.text || "").trim().slice(0, 4000);
+          if (t.length < 1) return J({ error: "empty" }, 400);
+          const th = fbThread(r), now = Date.now(); th.push({ by: "admin", t, at: now });
+          const st = String(p.status || ""); Object.assign(r, { thread: th, upd: now, read: true, status: ["open", "progress", "done"].includes(st) ? st : "progress" });
+          await fbPut(env, r); return J({ ok: true });
+        }
         return J({ error: "bad_action" }, 400);
       }
 

@@ -123,6 +123,22 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .mtop .who{font-weight:700}.mtop .when{margin-left:auto;color:var(--mute);font-size:13px}
 .mcat{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:700;color:#fff}
 .mcat.bug{background:#d9623b}.mcat.idea{background:#3a6ea5}.mcat.privacy{background:#1f8a4c}.mcat.altro{background:#7a7268}
+.mth{display:flex;flex-direction:column;gap:6px;margin:12px 0 8px}
+.mb{max-width:88%;padding:9px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.45;-webkit-user-select:text;user-select:text}
+.mb small{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+.mb.user{align-self:flex-start;background:var(--chip)}
+.mb.admin{align-self:flex-end;background:var(--ink);color:var(--bg)}.mb.admin small{color:inherit;opacity:.7}
+.mst{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:700;color:#fff}
+.mst.open{background:#d9623b}.mst.progress{background:#3a6ea5}.mst.done{background:#1f8a4c}
+.mrep{margin-top:12px;display:grid;gap:8px}
+.mrep textarea{width:100%;min-height:70px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical;-webkit-user-select:text;user-select:text}
+.mrep .mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mrep .mrow .btn{height:38px;padding:0 16px;font-size:13.5px}
+.mrep .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.msts{display:inline-flex;padding:3px;border-radius:999px;background:var(--chip);gap:2px;margin-left:auto}
+.msts button{height:30px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:600;font-size:12.5px;cursor:pointer}
+.msts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mhint{color:var(--mute);font-size:12.5px;margin:0}
 .mtext{margin:10px 0 8px;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.5;-webkit-user-select:text;user-select:text}
 .mmeta{color:var(--mute);font-size:12.5px}
 .mmeta b{-webkit-user-select:text;user-select:text;font-weight:600;color:var(--ink)}
@@ -354,7 +370,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/></svg><span>Account</span></button>
     <button type="button" data-t="ver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Versioni</span></button>
     <button type="button" data-t="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg><span>AI</span></button>
-    <button type="button" data-t="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Messaggi</span><b class="tbadge" id="msgBadge" hidden></b></button>
+    <button type="button" data-t="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Ticket</span><b class="tbadge" id="msgBadge" hidden></b></button>
   </div>
   <div class="acts" id="acts" hidden>
     <button class="ib" type="button" id="refresh" aria-label="Aggiorna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg></button>
@@ -406,8 +422,8 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   </section>
 
   <section id="vMsgs" hidden>
-    <div class="head"><div><h1>Messaggi</h1><p class="sub" id="msgSub"></p></div>
-      <div class="mfilt" id="msgFilt" role="group" aria-label="Filtro messaggi"><button type="button" data-f="all" aria-pressed="true">Tutti</button><button type="button" data-f="new" aria-pressed="false">Da leggere</button></div></div>
+    <div class="head"><div><h1>Ticket</h1><p class="sub" id="msgSub"></p></div>
+      <div class="mfilt" id="msgFilt" role="group" aria-label="Filtro messaggi"><button type="button" data-f="all" aria-pressed="true">Tutti</button><button type="button" data-f="new" aria-pressed="false">Da leggere</button><button type="button" data-f="openx" aria-pressed="false">Non risolti</button></div></div>
     <div id="msgList"></div>
   </section>
 
@@ -508,28 +524,46 @@ let MSGS=[],mFilt="all";
 const MCAT={bug:"Problema",idea:"Idea",privacy:"Privacy",altro:"Altro"};
 const uaShort=ua=>{ua=String(ua||"");const os=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":/Android/.test(ua)?"Android":/Mac OS X/.test(ua)?"Mac":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"";
   const br=/EdgA?\//.test(ua)?"Edge":/CriOS|Chrome\//.test(ua)?"Chrome":/FxiOS|Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"";return [os,br].filter(Boolean).join(" · ")||"—"};
-async function loadMsgs(){try{const r=await fetch(B+"/admin/msgs",{headers:tokH(),cache:"no-store"});if(!r.ok)return;MSGS=(await r.json()).msgs||[];msgBadge();if(tab==="msg")renderMsgs()}catch(e){}}
+async function loadMsgs(){try{const r=await fetch(B+"/admin/msgs",{headers:tokH(),cache:"no-store"});if(!r.ok)return;MSGS=(await r.json()).msgs||[];msgBadge();if(tab==="msg"&&!document.activeElement?.closest?.("#msgList textarea"))renderMsgs()}catch(e){}}
 function msgBadge(){const n=MSGS.filter(m=>!m.read).length,b=$("msgBadge");b.hidden=!n;b.textContent=n>99?"99+":n}
 function renderMsgs(){
-  const n=MSGS.filter(m=>!m.read).length;
-  $("msgSub").textContent=MSGS.length?`${MSGS.length} ${MSGS.length===1?"messaggio":"messaggi"} · ${n} da leggere`:"";
-  const list=MSGS.filter(m=>mFilt==="all"||!m.read);
-  if(!list.length){$("msgList").innerHTML=`<p class="empty">${MSGS.length?"Nessun messaggio da leggere.":"Ancora nessun messaggio. Arrivano qui quando qualcuno usa Profilo → Scrivici nell'app."}</p>`;return}
+  // le risposte a metà non si perdono quando la lista si aggiorna
+  const drafts={},foc=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#msgList .mcard");
+  document.querySelectorAll("#msgList .mcard textarea").forEach(t=>{if(t.value)drafts[t.closest(".mcard").dataset.id]=t.value});
+  requestAnimationFrame(()=>{document.querySelectorAll("#msgList .mcard").forEach(c=>{const t=c.querySelector("textarea");if(t&&drafts[c.dataset.id])t.value=drafts[c.dataset.id];if(t&&foc&&foc.dataset.id===c.dataset.id&&document.activeElement===document.body)t.focus()})});
+  const n=MSGS.filter(m=>!m.read).length,open=MSGS.filter(m=>m.status!=="done").length;
+  $("msgSub").textContent=MSGS.length?`${MSGS.length} ticket · ${n} da leggere · ${open} non risolti`:"";
+  const list=MSGS.filter(m=>mFilt==="all"||(mFilt==="new"?!m.read:m.status!=="done"));
+  if(!list.length){$("msgList").innerHTML=`<p class="empty">${MSGS.length?"Niente da mostrare con questo filtro.":"Ancora nessun ticket. Arrivano qui quando qualcuno usa Profilo → Apri un ticket nell'app."}</p>`;return}
+  const tw=t=>new Date(t).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   $("msgList").innerHTML=list.map(m=>{
-    const who=m.name||m.email||"Senza account",to=m.reply||m.email,u=m.from&&USERS.find(x=>x.id===m.from);
-    const subj=encodeURIComponent("Re: il tuo messaggio a XXV Hub"),body=encodeURIComponent("\n\n---\n"+m.msg.slice(0,600));
+    const who=m.name||m.email||"Senza account",to=m.reply||m.email,u=m.from&&USERS.find(x=>x.id===m.from),th=m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}];
+    const subj=encodeURIComponent("Re: il tuo ticket a XXV Hub"),body=encodeURIComponent("\n\n---\n"+th[0].t.slice(0,600));
+    const st=m.status||"open";
     return `<article class="mcard${m.read?"":" new"}" data-id="${esc(m.id)}">
-      <div class="mtop"><span class="mcat ${esc(m.cat)}">${esc(MCAT[m.cat]||"Altro")}</span><span class="who">${esc(who)}</span><span class="when" title="${esc(new Date(m.at).toLocaleString("it-IT"))}">${esc(ago(m.at))}</span></div>
-      <p class="mtext">${esc(m.msg)}</p>
-      <p class="mmeta">${to?`Risposta a <b>${esc(to)}</b> · `:"Nessuna email per rispondere · "}${m.page?"da "+esc(VIEWN[m.page]||m.page)+" · ":""}${m.ver?"v"+esc(m.ver)+" · ":""}${esc(uaShort(m.ua))}${m.country?" · "+esc(m.country):""}</p>
-      <div class="macts">${to?`<a class="btn" data-a="reply" href="mailto:${esc(to)}?subject=${subj}&body=${body}">Rispondi</a>`:""}<button class="btn" type="button" data-a="${m.read?"unread":"read"}">${m.read?"Segna da leggere":"Segna come letto"}</button>${u?`<button class="btn" type="button" data-a="user">Apri account</button>`:""}<button class="btn danger" type="button" data-a="delete">Elimina</button></div>
+      <div class="mtop"><span class="mcat ${esc(m.cat)}">${esc(MCAT[m.cat]||"Altro")}</span><span class="mst ${esc(st)}">${{open:"Aperto",progress:"In lavorazione",done:"Risolto"}[st]}</span><span class="who">${esc(who)}</span><span class="when" title="${esc(new Date(m.at).toLocaleString("it-IT"))}">${esc(ago(m.upd||m.at))}</span></div>
+      <div class="mth">${th.map(x=>`<div class="mb ${x.by==="admin"?"admin":"user"}">${esc(x.t)}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}</small></div>`).join("")}</div>
+      <p class="mmeta">${to?`Email <b>${esc(to)}</b> · `:"Nessuna email · "}${m.page?"da "+esc(VIEWN[m.page]||m.page)+" · ":""}${m.ver?"v"+esc(m.ver)+" · ":""}${esc(uaShort(m.ua))}${m.country?" · "+esc(m.country):""}</p>
+      <div class="mrep">
+        ${m.from?`<textarea placeholder="Rispondi: la risposta compare nell'app, in Profilo → Guida e ticket" maxlength="4000"></textarea>`:`<p class="mhint">Inviato senza account: puoi rispondere solo via email${to?"":" (non ha lasciato un indirizzo)"}.</p>`}
+        <div class="mrow">${m.from?`<button class="btn go" type="button" data-a="send">Invia risposta</button>`:""}${to?`<a class="btn" data-a="reply" href="mailto:${esc(to)}?subject=${subj}&body=${body}">Rispondi via email</a>`:""}
+          <span class="msts" role="group" aria-label="Stato">${["open","progress","done"].map(k=>`<button type="button" data-a="st" data-s="${k}" aria-pressed="${st===k}">${{open:"Aperto",progress:"In lavorazione",done:"Risolto"}[k]}</button>`).join("")}</span></div>
+        <div class="mrow">${m.read?`<button class="btn" type="button" data-a="unread">Segna da leggere</button>`:`<button class="btn" type="button" data-a="read">Segna come letto</button>`}${u?`<button class="btn" type="button" data-a="user">Apri account</button>`:""}<button class="btn danger" type="button" data-a="delete">Elimina</button></div>
+      </div>
     </article>`}).join("")}
-async function msgAct(id,action){const m=MSGS.find(x=>x.id===id);if(!m)return;
-  try{const r=await post("/admin/msg",{id,action},tokH());if(!r.ok)throw 0;
-    if(action==="delete")MSGS=MSGS.filter(x=>x.id!==id);else m.read=action==="read";msgBadge();renderMsgs()}catch(e){loadMsgs()}}
+async function msgAct(id,action,extra){const m=MSGS.find(x=>x.id===id);if(!m)return false;
+  try{const r=await post("/admin/msg",Object.assign({id,action},extra||{}),tokH());if(!r.ok)throw 0;
+    if(action==="delete")MSGS=MSGS.filter(x=>x.id!==id);
+    else if(action==="read"||action==="unread")m.read=action==="read";
+    else if(action==="status"){m.status=extra.status;m.read=true;m.upd=Date.now()}
+    else if(action==="reply"){const now=Date.now();m.thread=(m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}]).concat({by:"admin",t:extra.text,at:now});m.read=true;m.upd=now;if(m.status!=="done")m.status="progress"}
+    msgBadge();renderMsgs();return true}catch(e){loadMsgs();return false}}
 $("msgList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".mcard").dataset.id,a=b.dataset.a,m=MSGS.find(x=>x.id===id);
   if(a==="reply"){if(m&&!m.read)msgAct(id,"read");return}
   if(a==="user"){if(m&&m.from){setTab("users");openUser(m.from)}return}
+  if(a==="st"){msgAct(id,"status",{status:b.dataset.s});return}
+  if(a==="send"){const ta=b.closest(".mcard").querySelector("textarea"),t=ta.value.trim();if(!t){ta.focus();return}b.disabled=true;b.textContent="Invio…";
+    msgAct(id,"reply",{text:t,status:m.status==="done"?"done":"progress"}).then(ok=>{if(!ok){b.disabled=false;b.textContent="Invia risposta"}});return}
   if(a==="delete"&&!b.dataset.sure){b.dataset.sure="1";b.textContent="Tocca di nuovo per eliminare";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Elimina"}},3000);return}
   msgAct(id,a)});
 $("msgFilt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mFilt=b.dataset.f;$("msgFilt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderMsgs()});

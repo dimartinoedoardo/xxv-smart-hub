@@ -559,6 +559,40 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
 .cmail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+/* --- Aiuto: guida e ticket --- */
+.helpcard{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;border:0;border-radius:20px;background:var(--chip);color:var(--ink);text-align:left;cursor:pointer;font:inherit;position:relative}
+.hcic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--ink);color:var(--bg)}.hcic svg{width:22px;height:22px}
+.hctx{display:flex;flex-direction:column;min-width:0;flex:1}.hctx b{font-size:16px}.hctx span{color:var(--mute);font-size:13.5px;line-height:1.35}
+.hcgo{width:18px;height:18px;flex:none;color:var(--mute)}
+.hbadge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;line-height:20px;text-align:center;flex:none}
+.hbadge.sm{min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px;margin-left:6px;display:inline-block;vertical-align:1px}
+.hbadge[hidden]{display:none!important}
+nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--bg)}
+.helpdlg{width:min(560px,94vw);max-width:none;max-height:88dvh;overflow-y:auto;padding-top:18px}
+.hdhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.hdhead h3{margin:0;font-size:26px;letter-spacing:-.02em}
+.hdx{width:38px;height:38px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer}.hdx svg{width:18px;height:18px}
+.helpdlg .srch{margin:14px 0 10px}
+.hgrp{margin:18px 0 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.hq{border-radius:16px;background:var(--chip);margin-bottom:8px;overflow:hidden}
+.hq summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:700;position:relative;line-height:1.35}
+.hq summary::-webkit-details-marker{display:none}
+.hq summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.2px solid var(--mute);border-bottom:2.2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+.hq[open] summary::after{transform:translateY(-25%) rotate(-135deg)}
+.hq .ha{padding:0 16px 14px;color:var(--ink);line-height:1.55;font-size:15px}.hq .ha p{margin:0 0 8px}.hq .ha ol,.hq .ha ul{margin:0 0 8px;padding-left:20px}.hq .ha b{font-weight:700}
+.hcta{margin-top:18px;padding:16px;border-radius:20px;border:1.5px dashed var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hcta p{margin:0;flex:1;min-width:200px;line-height:1.45}
+.tkcard{width:100%;display:block;text-align:left;border:0;border-radius:18px;background:var(--chip);padding:14px 16px;margin-top:10px;cursor:pointer;font:inherit;color:var(--ink)}
+.tkcard .tkt{display:flex;align-items:center;gap:8px}.tkcard .tkt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkcard p{margin:6px 0 0;color:var(--mute);font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tkst{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:12px;font-weight:700;color:#fff;flex:none}
+.tkst.open{background:#d9623b}.tkst.progress{background:#3a6ea5}.tkst.done{background:#1f8a4c}
+.tkback{display:inline-flex;align-items:center;gap:4px;font-weight:700;padding:4px 0;margin-bottom:8px}.tkback svg{width:18px;height:18px}
+.tkmsgs{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.tkm{max-width:86%;padding:10px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.tkm small{display:block;font-size:11.5px;opacity:.7;margin-top:4px}
+.tkm.user{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+.tkm.admin{align-self:flex-start;background:var(--chip);border-bottom-left-radius:6px}
+.tkm.admin .tkwho{display:block;font-size:12px;font-weight:800;margin-bottom:2px;color:var(--mute)}
+.tkform{display:flex;gap:8px;align-items:flex-end}.tkform textarea{flex:1;min-height:46px;margin:0}.tkform .go{flex:none;padding:0 20px;height:46px}
 .seg{touch-action:pan-y}
 .seg[data-lens]>button,nav[data-lens]>button{color:var(--mute)!important}
 @media (max-width:1023px){nav{touch-action:none}}
@@ -768,7 +802,7 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
    campi di scrittura, testo originale di avvisi ed eventi, messaggi della chat, appunti,
    argomenti delle lezioni, note, codici mostrati nelle impostazioni. */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg *,.nt p,.seltxt,.secout b,.sel,.sel *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg *,.nt p,.seltxt,.secout b,.tkm,.hq .ha,.sel,.sel *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .secout b{-webkit-user-select:all;user-select:all}
 .top .brand img,.top .brand b,.navbrand{cursor:pointer;-webkit-user-select:none;user-select:none}
 .top .brand img:active,.top .brand b:active,.navbrand:active{opacity:.6}
@@ -1579,8 +1613,9 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <div id="expBox" hidden style="margin-top:10px"><textarea id="ex" readonly></textarea><div class="btns"><button class="ghost" type="button" id="exCopy">Copia</button><button class="ghost" type="button" id="exClose">Chiudi</button></div></div>
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
-    <p class="lbl" style="margin-top:18px">Assistenza</p>
-    <div class="btns"><button class="ghost" type="button" id="fbOpen">Scrivici · segnala un problema</button></div>
+    <p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
+    <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida e ticket</b><span>Come funziona ogni sezione, problemi comuni e le tue richieste di aiuto</span></span><b class="hbadge" id="helpBadge" hidden></b><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <div class="btns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen">Apri un ticket · segnala un problema</button></div>
     <p class="note">Oppure scrivi a <a class="cmail" href="#"></a></p>
     <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
     <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
@@ -1588,7 +1623,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.29</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.30</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1596,7 +1631,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.29</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.30</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1710,9 +1745,30 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="dpfoot"><button class="ghost" type="button" id="dpClear">Nessuna data</button><button class="go" type="button" id="dpClose">Chiudi</button></div>
 </dialog>
 
+<dialog id="helpDlg" class="helpdlg">
+  <div class="hdhead"><h3>Aiuto</h3><button class="hdx" type="button" id="helpClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="seg seg2" id="helpSeg" role="group" aria-label="Sezione aiuto"><button type="button" data-h="guide" aria-pressed="true">Guida</button><button type="button" data-h="tk" aria-pressed="false">I miei ticket<b class="hbadge sm" id="helpBadge2" hidden></b></button></div>
+  <div id="helpGuide">
+    <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="helpQ" placeholder="Cerca nella guida…" autocomplete="off"></div>
+    <div id="helpList"></div>
+    <div class="hcta"><p><b>Non hai trovato la risposta?</b><br>Apri un ticket: ti rispondiamo qui, in "I miei ticket".</p><button class="go" type="button" id="helpNew">Apri un ticket</button></div>
+  </div>
+  <div id="helpTk" hidden>
+    <button class="go" type="button" id="tkNew" style="width:100%;margin-top:14px">Nuovo ticket</button>
+    <div id="tkList"></div>
+  </div>
+  <div id="helpThread" hidden style="margin-top:12px">
+    <button class="linkbtn tkback" type="button" id="tkBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>I miei ticket</button>
+    <div id="tkHead"></div>
+    <div class="tkmsgs" id="tkMsgs"></div>
+    <div class="tkform" id="tkForm"><textarea id="tkReply" maxlength="3000" placeholder="Scrivi una risposta…"></textarea><button class="go" type="button" id="tkSend">Invia</button></div>
+    <p class="note" id="tkOut" aria-live="polite"></p>
+  </div>
+</dialog>
+
 <dialog id="fbDlg">
-  <h3>Scrivici</h3>
-  <p class="lbl" style="margin:2px 0 12px">Un problema, un'idea o una domanda: arriva direttamente a chi sviluppa XXV Hub.</p>
+  <h3>Apri un ticket</h3>
+  <p class="lbl" style="margin:2px 0 12px">Un problema, un'idea o una domanda: arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → Guida e ticket.</p>
   <div class="seg seg4" id="fbCat" role="group" aria-label="Tipo di messaggio"><button type="button" data-c="bug" aria-pressed="true">Problema</button><button type="button" data-c="idea" aria-pressed="false">Idea</button><button type="button" data-c="privacy" aria-pressed="false">Privacy</button><button type="button" data-c="altro" aria-pressed="false">Altro</button></div>
   <label style="margin-top:12px">Messaggio<textarea id="fbMsg" maxlength="3000" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea></label>
   <label>Email per la risposta (facoltativa)<input id="fbReply" type="email" maxlength="254" autocomplete="email" placeholder="nome@esempio.it"></label>
@@ -2853,10 +2909,84 @@ $("fbSend").addEventListener("click",async()=>{
   try{
     const r=await fetch(FB_URL,{method:"POST",headers:{"content-type":"application/json",...(CV_USER_ID?{"x-hub-key":CV_USER_ID}:{})},body:JSON.stringify({msg,cat,reply,ver:APP_VER,page:page.replace(/^v-/,"")})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ok){$("fbMsg").value="";out.textContent="Messaggio inviato, grazie!";setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close()},1400);return}
+    if(r.ok&&j.ok){$("fbMsg").value="";
+      if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();out.textContent="Ticket aperto! Trovi la risposta in Guida e ticket.";
+        setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close();if(!$("helpDlg").open)openHelp("tk");else helpTab("tk");openThread(j.ticket.id)},1100)}
+      else{out.textContent="Messaggio inviato, grazie! Ti risponderemo all'email indicata.";setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close()},1600)}
+      return}
     out.textContent=j.error==="rate"||j.error==="busy"?"Hai già scritto da poco: riprova tra un po'.":"Non è stato possibile inviarlo. Riprova o scrivi a "+CONTACT_MAIL+".";
   }catch(e){out.textContent="Sei offline? Riprova o scrivi a "+CONTACT_MAIL+"."}
   $("fbSend").disabled=false});
+
+// --- Aiuto: guida (domande frequenti) e "I miei ticket" collegati al pannello admin ---
+const HELP=[
+ ["Per iniziare",[
+  ["Cos'è XXV Hub?","<p>È l'organizer scolastico del Liceo XXV Aprile: mette insieme <b>orario</b>, <b>agenda</b> (verifiche, interrogazioni, compiti), <b>voti</b>, <b>registro</b> (assenze, lezioni, note) e una <b>chat</b> con l'assistente Arco. I dati arrivano da ClasseViva e, se vuoi, da Google Classroom.</p>"],
+  ["Come creo l'account e collego ClasseViva?","<ol><li>Accedi con Google oppure crea un account con email e password.</li><li>Inserisci nome utente e password di ClasseViva: servono solo per scaricare i tuoi dati dal registro e sono salvati cifrati.</li><li>Dopo qualche secondo trovi voti, agenda e registro già compilati.</li></ol><p>Puoi cambiarle quando vuoi da <b>Profilo → ClasseViva collegato</b>.</p>"],
+  ["Come scelgo la mia classe e l'orario?","<p>Vai in <b>Profilo → Classe e orario → Scegli la tua classe</b>. L'orario di tutte le classi viene preso dal sito della scuola e si aggiorna da solo quando la scuola lo cambia. Lo vedi in <b>Settimana</b> (il pulsante accanto al logo in alto).</p>"],
+  ["Come la metto sulla schermata Home come un'app?","<p><b>iPhone</b>: apri il sito in Safari, tocca Condividi e poi <b>Aggiungi alla schermata Home</b>.</p><p><b>Android</b>: in Chrome apri il menu ⋮ e tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p><p>Trovi la guida con le immagini in <b>Profilo → App sulla Home</b>.</p>"]]],
+ ["Le sezioni",[
+  ["Oggi","<p>Il riepilogo della giornata: le lezioni di oggi (o del prossimo giorno di scuola), cosa c'è in arrivo, le ultime novità e gli avvisi delle vacanze in arrivo. Tocca un impegno per aprirlo in Agenda.</p>"],
+  ["Agenda: elenco e calendario","<p>In alto scegli tra <b>Elenco</b> (i prossimi impegni, con <b>Filtra</b> per materia e tipo) e <b>Calendario</b> (il mese intero: tocca un giorno per vedere impegni e lezioni).</p><p>Per aggiungere una verifica, un'interrogazione o un compito usa <b>Aggiungi</b>: scegli tipo, materia e giorno. Tocca la stellina per tenere un impegno in evidenza.</p>"],
+  ["Voti: andamento, consigli e pagella","<p><b>Andamento</b>: medie per materia e voti uno per uno; scegli il periodo (trimestre o pentamestre). Tocca un cerchio per l'animazione e i dettagli.</p><p><b>Consigli</b>: analisi automatica di voti e agenda, calcolata sul telefono.</p><p><b>Pagella</b>: una simulazione con le medie arrotondate.</p>"],
+  ["Registro: assenze, lezioni, note e compiti","<p>Tutto quello che c'è su ClasseViva: assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti. In <b>Compiti</b> puoi aggiungere anche quelli dati a voce.</p>"],
+  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
+  ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Avviso vacanze in Oggi</b> scegli quanto prima vederle annunciate.</p>"]]],
+ ["Impostazioni utili",[
+  ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere: verifiche e compiti, voti, avvisi, vacanze.</li></ol><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
+  ["Collegare Google Classroom","<p>Tocca <b>Collega Classroom</b> in alto e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo scolleghi da <b>Profilo → Connessioni</b>.</p>"],
+  ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
+  ["Tema, backup, account","<p>In <b>Profilo</b> scegli il tema chiaro o scuro, esporti o importi un backup dei tuoi dati, cambi password o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
+ ["Problemi comuni",[
+  ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → ClasseViva collegato</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
+  ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
+  ["Le notifiche non arrivano","<p>Controlla che siano attive in <b>Profilo → Notifiche</b> e nelle impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
+  ["L'orario è sbagliato o manca","<p>Controlla di aver scelto la classe giusta in <b>Profilo → Classe e orario</b>. Se la scuola ha appena cambiato l'orario, l'app lo aggiorna entro un giorno. Se è ancora sbagliato, apri un ticket.</p>"],
+  ["Ho dimenticato la password","<p>Nella schermata di accesso tocca <b>Password dimenticata?</b>. Se non riesci, apri un ticket indicando l'email dell'account.</p>"]]]];
+function renderHelp(){
+  const q=$("helpQ").value.trim().toLowerCase(),strip=h=>h.replace(/<[^>]+>/g," ");
+  let html="";
+  HELP.forEach(([g,items])=>{const it=items.filter(([t,a])=>!q||(t+" "+strip(a)).toLowerCase().includes(q));if(!it.length)return;
+    html+=`<p class="hgrp">${esc(g)}</p>`+it.map(([t,a])=>`<details class="hq"${q?" open":""}><summary>${esc(t)}</summary><div class="ha">${a}</div></details>`).join("")});
+  $("helpList").innerHTML=html||`<p class="note">Nessun risultato per "${esc(q)}". Prova con altre parole o apri un ticket.</p>`}
+$("helpQ").addEventListener("input",renderHelp);
+let TICKETS=[],tkOpen=null;
+const TKST={open:"Aperto",progress:"In lavorazione",done:"Risolto"},TKCAT={bug:"Problema",idea:"Idea",privacy:"Privacy",altro:"Altro"};
+const tkWhen=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})};
+function tkBadges(){const n=TICKETS.filter(t=>t.unread).length;
+  [$("helpBadge"),$("helpBadge2")].forEach(b=>{b.hidden=!n;b.textContent=n});
+  const nb=document.querySelector('nav>button[data-v="prof"]');if(nb){let d=nb.querySelector(".ndot");if(n&&!d){d=document.createElement("i");d.className="ndot";nb.appendChild(d)}else if(!n&&d)d.remove()}}
+async function loadTickets(){if(!CV_USER_ID){TICKETS=[];tkBadges();return}
+  try{const r=await fetch(FB_URL,{headers:{"x-hub-key":CV_USER_ID},cache:"no-store"});if(!r.ok)return;TICKETS=(await r.json()).tickets||[];tkBadges();
+    if(!$("helpTk").hidden)renderTickets();if(tkOpen&&!$("helpThread").hidden){const t=TICKETS.find(x=>x.id===tkOpen);if(t)renderThread(t)}}catch(e){}}
+function renderTickets(){
+  if(!CV_USER_ID){$("tkList").innerHTML=`<p class="note" style="margin-top:14px">Accedi al tuo account per vedere i ticket e le risposte. Puoi comunque aprirne uno: per riceverne la risposta lascia la tua email.</p>`;return}
+  $("tkList").innerHTML=TICKETS.length?TICKETS.map(t=>{const last=t.thread[t.thread.length-1]||{};
+    return `<button class="tkcard" type="button" data-id="${esc(t.id)}"><span class="tkt"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")} · ${esc(tkWhen(t.at))}</b>${t.unread?'<b class="hbadge">Nuova risposta</b>':""}</span><p>${last.by==="admin"?"XXV Hub: ":""}${esc(last.t||"")}</p></button>`}).join(""):`<p class="note" style="margin-top:14px">Non hai ancora aperto ticket. Se qualcosa non va, toccando "Nuovo ticket" ci scrivi direttamente.</p>`}
+function renderThread(t){
+  $("tkHead").innerHTML=`<div class="tkt" style="display:flex;gap:8px;align-items:center"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")}</b><span class="note" style="margin:0 0 0 auto">aperto il ${esc(new Date(t.at).toLocaleDateString("it-IT",{day:"numeric",month:"long"}))}</span></div>`;
+  $("tkMsgs").innerHTML=t.thread.map(m=>`<div class="tkm ${m.by==="admin"?"admin":"user"}">${m.by==="admin"?'<span class="tkwho">XXV Hub</span>':""}${esc(m.t)}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"")}
+function openThread(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;tkOpen=id;
+  $("helpTk").hidden=true;$("helpThread").hidden=false;$("tkOut").textContent="";renderThread(t);
+  if(t.unread){t.unread=false;tkBadges();fetch(FB_URL+"/seen",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id})}).catch(()=>{})}}
+function helpTab(h){document.querySelectorAll("#helpSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.h===h));
+  $("helpGuide").hidden=h!=="guide";$("helpTk").hidden=h!=="tk";$("helpThread").hidden=true;tkOpen=null;if(h==="tk"){renderTickets();loadTickets()}}
+function openHelp(h){renderHelp();helpTab(h||"guide");try{$("helpDlg").showModal()}catch(e){$("helpDlg").setAttribute("open","")}}
+$("helpOpen").addEventListener("click",()=>openHelp(TICKETS.some(t=>t.unread)?"tk":"guide"));
+$("helpClose").addEventListener("click",()=>$("helpDlg").close());
+$("helpSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)helpTab(b.dataset.h)});
+$("helpNew").addEventListener("click",()=>$("fbOpen").click());
+$("tkNew").addEventListener("click",()=>$("fbOpen").click());
+$("tkList").addEventListener("click",e=>{const b=e.target.closest(".tkcard");if(b)openThread(b.dataset.id)});
+$("tkBack").addEventListener("click",()=>helpTab("tk"));
+$("tkSend").addEventListener("click",async()=>{const t=$("tkReply").value.trim();if(t.length<2||!tkOpen)return;$("tkSend").disabled=true;$("tkOut").textContent="";
+  try{const r=await fetch(FB_URL+"/reply",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id:tkOpen,msg:t})});const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.ticket){$("tkReply").value="";const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket);$("tkMsgs").lastElementChild?.scrollIntoView({block:"nearest"})}
+    else $("tkOut").textContent=j.error==="rate"?"Hai scritto tanti messaggi: riprova tra un po'.":"Non è stato possibile inviarlo. Riprova."}catch(e){$("tkOut").textContent="Sei offline? Riprova."}
+  $("tkSend").disabled=false});
+// i ticket si ricontrollano all'avvio e ogni 5 minuti con l'app aperta
+setTimeout(loadTickets,2500);setInterval(()=>{if(!document.hidden)loadTickets()},300000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTickets()});
 
 $("editNameSave").addEventListener("click",()=>{
   PROFILE.name=$("editNameInput").value.trim();ls("ssh-profile",JSON.stringify(PROFILE));udPush();
@@ -3750,7 +3880,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.29";
+var APP_VER="0.9.30";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4453,7 +4583,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice"]);
-  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "subjAskDlg": "subjAskLater"};
+  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

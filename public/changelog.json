@@ -1,7 +1,17 @@
 {
- "current": "0.9.29",
+ "current": "0.9.30",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.30",
+   "d": "2026-12-15",
+   "t": "Guida e ticket",
+   "items": [
+    "Nuovo in Profilo: \"Guida e ticket\" con le istruzioni di ogni sezione, i problemi più comuni e una ricerca",
+    "Ticket di assistenza: apri una richiesta, segui lo stato (Aperto, In lavorazione, Risolto) e leggi e rispondi alle risposte direttamente nell'app",
+    "Un pallino sul Profilo avvisa quando arriva una nuova risposta"
+   ]
+  },
   {
    "v": "0.9.29",
    "d": "2026-12-15",
