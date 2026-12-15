@@ -106,7 +106,7 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .now .b::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.38) 50%,transparent 65%);transform:translateX(-100%);animation:nowsheen 3.6s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
 .now .t{color:var(--ink)}
 .lpill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 8px;border-radius:99px;background:rgb(22 23 27/.88);color:#fff;font-size:12.5px;font-weight:700;position:relative}
-.lpill i{width:7px;height:7px;border-radius:50%;background:#ff5a5f;animation:livepulse 1.8s ease-out infinite}
+.lpill i{width:7px;height:7px;border-radius:50%;background:#ff5a5f;animation:livepulse 1.6s ease-in-out infinite}
 .lprog{position:absolute;left:16px;right:16px;bottom:9px;height:4px;border-radius:4px;background:rgb(0 0 0/.1);overflow:hidden}
 .lprog i{display:block;height:100%;border-radius:inherit;background:rgb(22 23 27/.7);transition:width 1s cubic-bezier(.2,.8,.2,1)}
 @keyframes nowring{0%,100%{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--ring),0 16px 30px -14px var(--ring)}50%{box-shadow:0 0 0 2.5px var(--bg),0 0 0 7px color-mix(in srgb,var(--ring) 55%,transparent),0 18px 34px -12px var(--ring)}}
@@ -948,14 +948,13 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
   box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 10px 22px -10px var(--ring)}
 .wk .cell .clive{position:absolute;left:7px;right:7px;bottom:5px;height:3px;border-radius:3px;background:rgb(0 0 0/.13);pointer-events:none}
 .wk .cell .clive i{position:absolute;left:0;top:0;bottom:0;background:rgb(22 23 27/.72);border-radius:3px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
-.wk .cell .clive i::after{content:"";position:absolute;right:-3.5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff5a5f;animation:livepulse 1.8s ease-out infinite}
+.wk .cell .clive i::after{content:"";position:absolute;right:-3.5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff5a5f;animation:livepulse 1.6s ease-in-out infinite}
 @keyframes wkring{0%,100%{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 10px 22px -10px var(--ring)}50%{box-shadow:0 0 0 2px var(--bg),0 0 0 6px color-mix(in srgb,var(--ring) 50%,transparent),0 12px 26px -10px var(--ring)}}
-@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.75)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+@keyframes livepulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.62);opacity:.5}}
 /* telefono: niente barra (troppo ingombrante nelle celle strette), solo un puntino che pulsa accanto al nome */
 .wk .cell .cdot{display:none}
-@media (max-width:699px){.wk .cell .clive{display:none}.wk .cell .cdot{display:inline-block;width:6px;height:6px;margin-right:4px;vertical-align:1.5px;border-radius:50%;background:#e5484d;animation:cdotp 1.6s ease-in-out infinite}}
-/* pulsa dentro il suo spazio: il nome ha overflow nascosto e taglierebbe un alone */
-@keyframes cdotp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.62);opacity:.5}}
+@media (max-width:699px){.wk .cell .clive{display:none}.wk .cell .cdot{display:inline-block;width:6px;height:6px;margin-right:4px;vertical-align:1.5px;border-radius:50%;background:#e5484d;animation:livepulse 1.6s ease-in-out infinite}}
+
 @media (prefers-reduced-motion:reduce){.wk .cell.live,.wk .cell .clive i::after,.wk .cell .cdot{animation:none}.wk .cell .clive i{transition:none}}
 .wk .cell.dim{opacity:.22}
 .wknow{position:absolute;left:-3px;right:-3px;height:2px;background:var(--red);border-radius:2px;z-index:0;pointer-events:none}

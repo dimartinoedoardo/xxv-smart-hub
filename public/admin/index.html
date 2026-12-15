@@ -204,7 +204,7 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .onln{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--line)}.live.on i{background:var(--green);animation:livep 1.6s ease-in-out infinite}
-@keyframes livep{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 55%,transparent)}50%{box-shadow:0 0 0 5px transparent}}
+@keyframes livep{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.62);opacity:.5}}
 .onll{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .onlu{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--chip);border:0;cursor:pointer;font:inherit;color:var(--ink)}
 .onlu .av{width:28px;height:28px;font-size:11px}.onlu b{font-size:13.5px}.onlu small{color:var(--mute);font-size:12px}
