@@ -1270,6 +1270,9 @@ dialog:focus,dialog:focus-visible{outline:none}
   .navfoot #sync::before,.navfoot #sync::after{display:none!important}
   .navfoot #sync:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)!important}
   @media (max-width:1180px){.navbrand b,.navfoot .dlabel{display:none}.navbrand{padding-right:8px}nav>button{padding:0 12px}}
+  /* barra in alto (tablet orizzontale e computer): il pallino sta sull'angolo dell'icona */
+  nav>button .ndot{top:7px;right:auto;left:29px;width:8px;height:8px}
+  @media (max-width:1180px){nav>button .ndot{left:25px}}
   /* intestazioni pagina: titolo a sinistra, comandi della pagina a destra sulla stessa riga */
   #v-voti.on,#v-reg.on{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center}
   #v-voti.on>*,#v-reg.on>*{grid-column:1/-1}
