@@ -942,7 +942,7 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 @media (max-width:699px){.wk .cell .ci{display:block}}
 .wk .cell.tiny .ct{display:none}
 /* lezione in corso: anello del suo colore che pulsa e barra del tempo sul bordo basso, senza
-   niente sopra le scritte; la linea rossa dell'ora passa sotto le celle */
+   niente sopra le scritte (la vecchia linea rossa dell'ora è stata tolta) */
 .wk .cell{z-index:1}
 .wk .cell.live{z-index:2;--ring:color-mix(in srgb,var(--c) 70%,#16171b 30%);animation:wkring 2.4s ease-in-out infinite;
   box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 10px 22px -10px var(--ring)}
@@ -4311,7 +4311,7 @@ function renderWeek(){
     const live=i===dow&&nm>=mins(a)&&nm<mins(b);
     return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
       <span class="cn">${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
-      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive"><i style="width:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></i></span>`:""}</button>`}).join("")}${i===dow&&nm>=start&&nm<=end?`<div class="wknow" style="top:${pct(nm)}"></div>`:""}</div>`}).join("");
+      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive"><i style="width:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></i></span>`:""}</button>`}).join("")}</div>`}).join("");
   g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
   const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
   const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+"′":"")};
