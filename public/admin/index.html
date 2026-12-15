@@ -151,7 +151,7 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 @keyframes mdot{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
 .mb small{display:flex;align-items:center;gap:4px}.mb.admin small{justify-content:flex-end}
 .mck{width:17px;height:13px;flex:none;opacity:.75}.mck.read{color:#34b7f1;opacity:1}
-.mb{cursor:pointer}.mb.del{opacity:.7;cursor:default}.mdel{display:inline-flex;align-items:center;gap:6px;font-style:italic}.mdel svg{width:15px;height:15px}
+.mb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.mb.hid{opacity:.6;outline:1.5px dashed color-mix(in srgb,currentColor 35%,transparent);outline-offset:-1.5px}.mhid{display:block;font-size:11px;font-weight:700;color:var(--red);margin-bottom:3px}.mb.del{opacity:.7;cursor:default}.mdel{display:inline-flex;align-items:center;gap:6px;font-style:italic}.mdel svg{width:15px;height:15px}
 .mdelbtn{display:flex;align-items:center;gap:6px;margin:8px 0 2px auto;padding:6px 12px;border:0;border-radius:12px;background:#e5484d;color:#fff;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer}.mdelbtn svg{width:14px;height:14px}
 .mimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .mimg{width:110px;height:110px;padding:0;border:0;border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent);cursor:zoom-in;font-size:11px;color:inherit}
@@ -732,7 +732,7 @@ function msgDetail(m){
   const to=m.reply||m.email,u=m.from&&USERS.find(x=>x.id===m.from),th=m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}],st=m.status||"open";
   const subj=encodeURIComponent("Re: il tuo ticket a XXV Hub"),body=encodeURIComponent("\n\n---\n"+th[0].t.slice(0,600));
   const tw=t=>new Date(t).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  return `<div class="mth">${th.map((x,i)=>`<div class="mb ${x.by==="admin"?"admin":"user"}${x.del?" del":""}${m._fresh&&i===th.length-1?" fresh":""}" data-at="${x.at}">${x.del?M_DEL:esc(x.t)}${!x.del&&(x.imgs||[]).length?`<div class="mimgs">${x.imgs.map(k=>`<button class="mimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}${x.by==="admin"&&!x.del?mTicks(x.at<=(m.seenByUser||0)?"read":x.at<=(m.udel||0)?"deliv":"sent"):""}</small></div>`).join("")}</div>
+  return `<div class="mth">${th.map((x,i)=>`<div class="mb ${x.by==="admin"?"admin":"user"}${x.del?" del":""}${x.hid?" hid":""}${m._fresh&&i===th.length-1?" fresh":""}" data-at="${x.at}">${x.hid&&!x.del?'<span class="mhid">Eliminato dall\'utente · lo vedi solo tu</span>':""}${x.del?M_DEL:esc(x.t)}${!x.del&&(x.imgs||[]).length?`<div class="mimgs">${x.imgs.map(k=>`<button class="mimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}${x.by==="admin"&&!x.del?mTicks(x.at<=(m.seenByUser||0)?"read":x.at<=(m.udel||0)?"deliv":"sent"):""}</small></div>`).join("")}</div>
     <p class="mmeta">${to?`Email <b>${esc(to)}</b> · `:"Nessuna email · "}${m.page?"da "+esc(VIEWN[m.page]||m.page)+" · ":""}${m.ver?"v"+esc(m.ver)+" · ":""}${esc(uaShort(m.ua))}${m.country?" · "+esc(m.country):""}</p>
     <div class="mrep">
       ${m.from?`<textarea placeholder="Scrivi una risposta: compare nell'app, in Profilo → I miei ticket" maxlength="4000"></textarea>`:`<p class="mhint">Inviato senza account: puoi rispondere solo via email${to?"":" (non ha lasciato un indirizzo)"}.</p>`}
@@ -785,14 +785,21 @@ async function msgAct(id,action,extra){const m=MSGS.find(x=>x.id===id);if(!m)ret
     else if(action==="reply"){const now=Date.now();m.thread=(m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}]).concat({by:"admin",t:extra.text,at:now});m.read=true;m.upd=now;m._fresh=true;if(m.status!=="done")m.status="progress"}
     if(action==="delete"&&mOpen===id)mOpen=null;
     msgBadge();renderMsgs();return true}catch(e){loadMsgs();return false}}
+// tieni premuto un messaggio (o tasto destro) per eliminarlo per tutti
+function mShowDel(mb){document.querySelectorAll("#msgList .mdelbtn").forEach(x=>{if(x.closest(".mb")!==mb)x.remove()});
+  if(!mb||mb.querySelector(".mdelbtn"))return;if(navigator.vibrate)navigator.vibrate(12);
+  const btn=document.createElement("button");btn.type="button";btn.className="mdelbtn";btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Elimina per tutti</span>';mb.appendChild(btn)}
+(()=>{let t=0,x0=0,y0=0;const box=$("msgList");
+  box.addEventListener("pointerdown",e=>{const mb=e.target.closest(".mb:not(.del):not(.mtyp)");if(!mb||e.target.closest(".mdelbtn,.mimg"))return;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>mShowDel(mb),480)});
+  box.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)clearTimeout(t)});
+  ["pointerup","pointercancel","pointerleave"].forEach(k=>box.addEventListener(k,()=>clearTimeout(t)));
+  box.addEventListener("contextmenu",e=>{const mb=e.target.closest(".mb:not(.del):not(.mtyp)");if(mb){e.preventDefault();mShowDel(mb)}})})();
 $("msgList").addEventListener("click",e=>{
   const db=e.target.closest(".mdelbtn");
   if(db){const mb=db.closest(".mb"),id=db.closest(".mcard").dataset.id,at=+mb.dataset.at;
     if(!db.dataset.sure){db.dataset.sure="1";db.lastChild.textContent="Tocca di nuovo";return}
     db.disabled=true;post("/admin/msg",{id,action:"delmsg",at},tokH()).then(r=>{if(!r.ok)throw 0;const m=MSGS.find(x=>x.id===id),x=m&&(m.thread||[]).find(y=>y.at===at);if(x){x.del=true;x.t="";x.imgs=[]}renderMsgs()}).catch(()=>{db.disabled=false});return}
-  const mb=e.target.closest(".mb:not(.del):not(.mtyp)");
-  if(mb&&!e.target.closest(".mimg")){document.querySelectorAll("#msgList .mdelbtn").forEach(x=>{if(x.closest(".mb")!==mb)x.remove()});
-    if(!mb.querySelector(".mdelbtn")){const btn=document.createElement("button");btn.type="button";btn.className="mdelbtn";btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Elimina</span>';mb.appendChild(btn)}return}
+  if(!e.target.closest(".mb"))document.querySelectorAll("#msgList .mdelbtn").forEach(x=>x.remove());
   const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".mcard").dataset.id,a=b.dataset.a,m=MSGS.find(x=>x.id===id);
   if(a==="toggle"){msgToggle(b.closest(".mcard"));return}
   if(a==="reply"){if(m&&!m.read)msgAct(id,"read");return}

@@ -234,12 +234,17 @@ function fbThread(r) { return Array.isArray(r.thread) && r.thread.length ? r.thr
 // Spunte come su WhatsApp: una grigia = inviato; due grigie = arrivato all'altra parte
 // (pannello admin aperto / app dell'utente aggiornata); due blu = letto.
 // adel/aseen = consegnato/letto dall'assistenza, udel/useen = consegnato/letto dall'utente.
-function fbForUser(r, adel) { const th = fbThread(r); return { id: r.id, at: r.at, cat: r.cat, status: r.status || "open", upd: r.upd || r.at, thread: th,
+function fbForUser(r, adel) {
+  // i messaggi che l'utente ha eliminato per lui spariscono, ma l'assistenza li vede ancora
+  const th = fbThread(r).map((m) => (m.hid ? { by: m.by, at: m.at, t: "", imgs: [], del: true } : m));
+  return { id: r.id, at: r.at, cat: r.cat, status: r.status || "open", upd: r.upd || r.at, thread: th,
   adel: Math.max(adel || 0, r.aseen || 0), aseen: r.aseen || 0, unread: th.some((m) => m.by === "admin" && !m.del && m.at > (r.useen || 0)) }; }
-// elimina un messaggio (resta "Messaggio eliminato", come su WhatsApp) e le sue foto
+// Elimina un messaggio. L'utente lo nasconde solo per sé ("hid": l'assistenza lo vede ancora);
+// l'admin lo elimina davvero per tutti (resta "Messaggio eliminato") insieme alle foto.
 async function fbDelMsg(env, r, at, by) {
   const th = fbThread(r), m = th.find((x) => x.at === at && (!by || x.by === by));
   if (!m || m.del) return false;
+  if (by === "user") { if (m.hid) return false; m.hid = true; m.hidAt = Date.now(); r.thread = th; return true; }
   for (const k of m.imgs || []) await env.CVKV.delete("fbimg:" + k);
   m.t = ""; m.imgs = []; m.del = true; r.thread = th; return true;
 }

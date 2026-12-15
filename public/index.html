@@ -618,7 +618,7 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .tkm small{display:flex;align-items:center;justify-content:flex-end;gap:4px}.tkm.admin small{justify-content:flex-start}
 .tkck{width:17px;height:13px;flex:none;opacity:.7}.tkck.read{color:#34b7f1;opacity:1}
 .tkm.del{opacity:.75}.tkdel{display:inline-flex;align-items:center;gap:6px;font-style:italic}.tkdel svg{width:15px;height:15px}
-.tkm.user{cursor:pointer}
+.tkm.user{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tkdelbtn{display:flex;align-items:center;gap:6px;margin:8px 0 2px auto;padding:6px 12px;border:0;border-radius:14px;background:rgba(229,72,77,.92);color:#fff;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;animation:popin .25s cubic-bezier(.3,1.3,.5,1) both}
 .tkdelbtn svg{width:15px;height:15px}
 .tkform{display:flex;gap:6px;align-items:flex-end;padding:5px;border-radius:26px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line),0 4px 14px -8px rgba(0,0,0,.25)}
@@ -3129,19 +3129,23 @@ let tkTypT=0;
 window.tkTyping=id=>{if(id!==tkOpen||$("helpThread").hidden)return;let el=$("tkTyp");
   if(!el){el=document.createElement("div");el.id="tkTyp";el.className="tkm admin tktyp fresh";el.innerHTML='<span class="tkwho"><span class="tksup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="3.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M18.5 18.5c0 1.5-1.5 2.5-4 2.5h-1.5"/></svg></span><span>Assistenza XXV Hub</span></span><span class="dots"><i></i><i></i><i></i></span>';$("tkMsgs").appendChild(el);el.scrollIntoView({block:"nearest",behavior:"smooth"})}
   clearTimeout(tkTypT);tkTypT=setTimeout(()=>el.remove(),4500)};
-// tocca un tuo messaggio per eliminarlo (compare il pulsante sotto; secondo tocco per confermare)
+// tieni premuto un tuo messaggio per eliminarlo (sparisce per te; l'assistenza lo vede ancora)
+function tkShowDel(b){$("tkMsgs").querySelectorAll(".tkdelbtn").forEach(x=>{if(x.closest(".tkm")!==b)x.remove()});
+  if(!b||b.querySelector(".tkdelbtn"))return;if(navigator.vibrate)navigator.vibrate(12);
+  const btn=document.createElement("button");btn.type="button";btn.className="tkdelbtn";
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Elimina</span>';b.appendChild(btn)}
+(()=>{let t=0,x0=0,y0=0;const box=$("tkMsgs");
+  box.addEventListener("pointerdown",e=>{const b=e.target.closest(".tkm.user:not(.del):not(.tktyp)");if(!b||e.target.closest(".tkdelbtn,.tkimg"))return;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>tkShowDel(b),480)});
+  box.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)clearTimeout(t)});
+  ["pointerup","pointercancel","pointerleave"].forEach(k=>box.addEventListener(k,()=>clearTimeout(t)));
+  box.addEventListener("contextmenu",e=>{const b=e.target.closest(".tkm.user:not(.del):not(.tktyp)");if(b){e.preventDefault();tkShowDel(b)}})})();
 $("tkMsgs").addEventListener("click",e=>{
   const del=e.target.closest(".tkdelbtn");
   if(del){const b=del.closest(".tkm"),at=+b.dataset.at;
     if(!del.dataset.sure){del.dataset.sure="1";del.lastChild.textContent="Tocca di nuovo per eliminare";return}
     del.disabled=true;fetch(FB_URL+"/delmsg",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id:tkOpen,at})})
       .then(r=>r.json()).then(j=>{if(j&&j.ticket){const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket)}}).catch(()=>{del.disabled=false});return}
-  if(e.target.closest(".tkimg"))return;
-  const b=e.target.closest(".tkm.user:not(.del):not(.tktyp)");
-  $("tkMsgs").querySelectorAll(".tkdelbtn").forEach(x=>{if(!b||x.closest(".tkm")!==b)x.remove()});
-  if(!b||b.querySelector(".tkdelbtn"))return;
-  const btn=document.createElement("button");btn.type="button";btn.className="tkdelbtn";
-  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Elimina</span>';b.appendChild(btn)});
+  if(!e.target.closest(".tkm"))$("tkMsgs").querySelectorAll(".tkdelbtn").forEach(x=>x.remove())});
 let tkTypSent=0;
 $("tkReply").addEventListener("input",()=>{if(tkOpen&&Date.now()-tkTypSent>2500&&window.presenceSend){tkTypSent=Date.now();presenceSend({t:"typing",id:tkOpen})}});
 function tkSendState(){$("tkSend").disabled=!$("tkReply").value.trim()&&!TK_IMGS.length}
