@@ -111,7 +111,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <p>Servono a far funzionare l'app e non tracciano la navigazione. Sono salvati nella memoria del browser (localStorage/sessionStorage), non sono cookie di terze parti.</p>
 <div class="wrapt"><table>
 <tr><th>Nome</th><th>A cosa serve</th><th>Durata</th></tr>
-<tr><td><code>ssh-cvuserid</code>, <code>ssh-acct*</code></td><td>Tenerti collegato al tuo account</td><td>Fino all'uscita</td></tr>
+<tr><td><code>ssh-cvuserid</code>, <code>ssh-tok</code>, <code>ssh-acct*</code></td><td>Tenerti collegato al tuo account</td><td>Fino all'uscita</td></tr>
 <tr><td><code>ssh-agenda</code>, <code>ssh-hw</code>, <code>ssh-star</code>, <code>ssh-evnote</code>, <code>ssh-profile</code>, <code>ssh-avatar</code>, <code>ssh-theme</code>, <code>ssh-subjov</code>, <code>ssh-termcut</code>, <code>ssh-pentend</code>, <code>ssh-udts</code></td><td>Agenda, compiti, preferenze, immagine del profilo, tema, date del periodo scolastico e sincronizzazione tra dispositivi</td><td>Fino alla cancellazione</td></tr>
 <tr><td><code>ssh-cv*</code>, <code>ssh-gc*</code></td><td>Copia locale dei dati ClasseViva/Classroom per vederli anche offline</td><td>Fino all'uscita</td></tr>
 <tr><td><code>ssh-chat*</code></td><td>Cronologia delle chat con l'assistente (solo sul dispositivo)</td><td>Fino alla cancellazione</td></tr>
@@ -144,6 +144,8 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <li>Connessioni sempre cifrate (HTTPS) e intestazioni di sicurezza restrittive.</li>
 <li>Credenziali ClasseViva, nome ed email cifrati con AES-256; password dell'account mai salvate in chiaro.</li>
 <li>Ogni utente vede solo i propri dati; limiti ai tentativi di accesso.</li>
+<li>L'app accede con una sessione personale che scade dopo 60 giorni di inattività (al massimo 180) e si chiude quando esci; sul server ne resta solo un'impronta non reversibile. Cambiando password si chiudono le sessioni sugli altri dispositivi.</li>
+<li>Le pagine possono eseguire solo il codice dell'app stessa (Content Security Policy senza script inline).</li>
 <li>Le chiavi di cifratura non sono salvate insieme ai dati.</li>
 </ul>
 <p>Le credenziali ClasseViva sono le tue: usandole in XXV Hub accetti che vengano usate per leggere i tuoi dati dal registro. Se preferisci, puoi cambiarle su ClasseViva e aggiornarle in Profilo.</p>

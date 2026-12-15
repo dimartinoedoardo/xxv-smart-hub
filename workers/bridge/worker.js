@@ -282,9 +282,56 @@ async function deleteAccount(env, uid, c) {
   // messaggi inviati con "Scrivici": spariscono insieme all'account
   await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r && r.cid === uid) { await fbImgsDel(env, r.id); await env.CVKV.delete(k); } } catch (e) {} });
   await env.CVKV.delete("fbu:" + uid);
+  await revokeSessions(env, uid);
   try { const c2 = JSON.parse((await env.CVKV.get("aicfg")) || "null"); if (c2 && c2.users && c2.users[uid]) { delete c2.users[uid]; await env.CVKV.put("aicfg", JSON.stringify(c2)); } } catch (e) {}
 }
 const admHandle = (id) => sha256("adm-handle|" + id).then((h) => h.slice(0, 20));
+
+// ---------- sessioni dell'app ----------
+// L'app non usa più l'id dell'account come chiave permanente: a ogni accesso riceve una
+// sessione "s1.<casuale>" che scade dopo 60 giorni senza uso (al massimo 180), si chiude
+// davvero con «Esci» e viene revocata se la password cambia o l'account viene eliminato.
+// Sul server ne resta solo l'impronta (sha256), mai il valore.
+// Le vecchie chiavi (id dell'account) restano valide solo fino a LEGACY_UNTIL, il tempo
+// perché ogni dispositivo apra l'app aggiornata e le scambi con una sessione.
+const SESS_IDLE = 60 * 86400, SESS_MAX = 180 * 86400 * 1000, SESS_PER_USER = 10;
+const LEGACY_UNTIL = Date.parse("2027-01-31T23:59:59+01:00");
+async function issueSession(env, cid, req) {
+  const tok = "s1." + b64(crypto.getRandomValues(new Uint8Array(32))).replace(/[+/=]/g, "");
+  const h = await sha256(tok), now = Date.now();
+  const ua = (req && req.headers.get("user-agent")) || "";
+  const dev = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Android/.test(ua) ? "Android" : /Mac OS X/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "altro";
+  await env.CVKV.put("sess:" + h, JSON.stringify({ c: cid, at: now, r: now, dev }), { expirationTtl: SESS_IDLE });
+  let list = []; try { list = JSON.parse((await env.CVKV.get("sessof:" + cid)) || "[]"); } catch (e) {}
+  list = list.filter((x) => typeof x === "string").concat([h]);
+  while (list.length > SESS_PER_USER) await env.CVKV.delete("sess:" + list.shift()); // le più vecchie si chiudono
+  await env.CVKV.put("sessof:" + cid, JSON.stringify(list));
+  return tok;
+}
+// chi è l'utente di questa richiesta: id dell'account oppure "" (mai l'admin, mai HUB_KEY)
+async function resolveUser(env, key) {
+  key = String(key || "");
+  if (key.startsWith("s1.")) {
+    if (key.length > 80) return "";
+    const h = await sha256(key), raw = await env.CVKV.get("sess:" + h);
+    if (!raw) return "";
+    let o = null; try { o = JSON.parse(raw); } catch (e) { return ""; }
+    const now = Date.now();
+    if (!o || !o.c || now - (o.at || 0) > SESS_MAX) { await env.CVKV.delete("sess:" + h); return ""; }
+    if (!(await env.CVKV.get("creds:" + o.c))) return "";
+    if (now - (o.r || 0) > 86400e3) { o.r = now; await env.CVKV.put("sess:" + h, JSON.stringify(o), { expirationTtl: SESS_IDLE }); } // rinnovo al massimo una volta al giorno
+    return o.c;
+  }
+  if (!key || key.length > 64 || key.startsWith("adm:") || Date.now() > LEGACY_UNTIL) return "";
+  return (await env.CVKV.get("creds:" + key)) ? key : "";
+}
+// chiude le sessioni di un utente (tutte, o tutte tranne quella in uso)
+async function revokeSessions(env, cid, keepTok) {
+  const keep = keepTok && keepTok.startsWith("s1.") ? await sha256(keepTok) : "";
+  let list = []; try { list = JSON.parse((await env.CVKV.get("sessof:" + cid)) || "[]"); } catch (e) {}
+  for (const h of list) if (h !== keep) await env.CVKV.delete("sess:" + h);
+  if (keep && list.includes(keep)) await env.CVKV.put("sessof:" + cid, JSON.stringify([keep])); else await env.CVKV.delete("sessof:" + cid);
+}
 
 async function verifyGoogle(env, idToken, nonce) {
   if (!idToken || idToken.length > 4096 || !nonce || nonce.length < 16) return false;
@@ -406,8 +453,9 @@ export class Presence {
         ws.send(JSON.stringify({ t: "all", list: this.users(), at: Date.now() }));
         return;
       }
-      if (!k || k.length > 64 || !(await this.env.CVKV.get("creds:" + k))) { ws.close(1008, "auth"); return; }
-      const u = { role: "user", h: await admHandle(k), since: Date.now(), dev: a.dev, page: clip(m.page, 20), pat: Date.now() };
+      const cid = await resolveUser(this.env, k);
+      if (!cid) { ws.close(1008, "auth"); return; }
+      const u = { role: "user", h: await admHandle(cid), since: Date.now(), dev: a.dev, page: clip(m.page, 20), pat: Date.now() };
       ws.serializeAttachment(u);
       ws.send(JSON.stringify({ t: "ok" }));
       this.tell({ t: "on", u: this.users().find((x) => x.h === u.h) });
@@ -457,6 +505,8 @@ export default {
     const ip = req.headers.get("cf-connecting-ip") || "unknown";
     const auth = req.headers.get("x-hub-key") || "";
     const isHub = safeEq(auth, env.HUB_KEY);
+    // utente dell'app (sessione o, per poco ancora, vecchia chiave); vuoto se non riconosciuto
+    const uid = isHub || !auth || auth.startsWith("adm:") ? "" : await resolveUser(env, auth);
     const readJson = async (max) => { const t = await req.text(); if (t.length > max) throw new Error("too_big"); return JSON.parse(t || "{}"); };
 
     // presenza in tempo reale: WebSocket verso il Durable Object (auth nel primo messaggio)
@@ -497,7 +547,7 @@ export default {
         await env.CVKV.put("acctof:" + id, ak);
         await noteLogin(env, id, "email", req);
         bg(notifyAdmins(env, "acc", { title: "Nuovo account", body: name + " si è registrato con l'email", url: "/admin/#users", tag: "acc" }));
-        return J({ userId: id, name, email });
+        return J({ userId: id, name, email, token: await issueSession(env, id, req) });
       }
 
       if (path === "/account/login" && req.method === "POST") {
@@ -509,7 +559,7 @@ export default {
         const h = await pwHash(password, a ? a.salt : "nessun-account");
         if (!a || !a.hash || !safeEq(h, a.hash) || !(await env.CVKV.get("creds:" + a.id))) return J({ error: (a && !a.hash) ? "google_only" : "bad_login" }, 401);
         await noteLogin(env, a.id, "email", req);
-        return J({ userId: a.id, name: a.name, email: a.email, mustChange: !!a.mustChange });
+        return J({ userId: a.id, name: a.name, email: a.email, mustChange: !!a.mustChange, token: await issueSession(env, a.id, req) });
       }
 
       if (path === "/account/reset" && req.method === "POST") {
@@ -526,14 +576,41 @@ export default {
         const salt = crypto.randomUUID();
         await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(password, salt), ne: a.ne, nh: a.nh || null, created: a.created, g: a.g || null }));
         await writeCreds(env, a.id, c.cvUid, cvPass, c.created);
+        await revokeSessions(env, a.id); // password nuova: tutti i dispositivi devono rientrare
         return J({ ok: true });
       }
 
+      // vecchia chiave (id dell'account) scambiata con una sessione: solo fino a LEGACY_UNTIL
+      if (path === "/account/session" && req.method === "POST") {
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        if (auth.startsWith("s1.")) return J({ ok: true, same: true });
+        const until = await limited(env, "sessup:" + uid, 20, 3600);
+        if (until) return J({ error: "rate_limited", until }, 429);
+        return J({ token: await issueSession(env, uid, req) });
+      }
+      // «Esci»: la sessione di questo dispositivo smette di funzionare subito
+      if (path === "/account/logout" && req.method === "POST") {
+        if (auth.startsWith("s1.") && auth.length <= 80) {
+          const h = await sha256(auth), raw = await env.CVKV.get("sess:" + h);
+          await env.CVKV.delete("sess:" + h);
+          try { const o = JSON.parse(raw || "null"); if (o && o.c) { const l = JSON.parse((await env.CVKV.get("sessof:" + o.c)) || "[]").filter((x) => x !== h); await env.CVKV.put("sessof:" + o.c, JSON.stringify(l)); } } catch (e) {}
+        }
+        return J({ ok: true });
+      }
+      // aggiornamento da ClasseViva su richiesta: passa dal collegamento interno col worker di sync
+      if (path === "/account/sync" && req.method === "POST") {
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        if (!env.SYNC) return J({ error: "unavailable" }, 503);
+        const r = await env.SYNC.fetch("https://sync/sync-user?id=" + encodeURIComponent(uid), { headers: { "x-hub-key": uid } });
+        const j = await r.json().catch(() => ({}));
+        return J({ ok: !!j.ok, skipped: !!j.skipped }, r.ok ? 200 : 502);
+      }
+
       if (path === "/account/me" && req.method === "GET") {
-        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
-        const ak = await env.CVKV.get("acctof:" + auth);
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        const ak = await env.CVKV.get("acctof:" + uid);
         const a = ak ? await readAcct(env, ak) : null;
-        const c = await readCreds(env, auth);
+        const c = await readCreds(env, uid);
         return J({ hasAccount: !!a, name: a ? a.name : "", email: a ? a.email : "", cvUid: c ? c.cvUid : "", hasPw: !!(a && a.hash), google: !!(a && a.g), mustChange: !!(a && a.mustChange) });
       }
 
@@ -559,7 +636,7 @@ export default {
         const a = ak ? await readAcct(env, ak) : null;
         if (a && (await env.CVKV.get("creds:" + a.id))) {
           await noteLogin(env, a.id, "google", req);
-          return J({ userId: a.id, name: a.name, email: a.email });
+          return J({ userId: a.id, name: a.name, email: a.email, token: await issueSession(env, a.id, req) });
         }
         // nuovo utente: biglietto valido 20 minuti per completare la registrazione
         const ticket = b64(crypto.getRandomValues(new Uint8Array(24))).replace(/[+/=]/g, "");
@@ -592,7 +669,7 @@ export default {
         await env.CVKV.delete(tk);
         await noteLogin(env, id, "google", req);
         bg(notifyAdmins(env, "acc", { title: "Nuovo account", body: name + " si è registrato con Google", url: "/admin/#users", tag: "acc" }));
-        return J({ userId: id, name, email: g.email });
+        return J({ userId: id, name, email: g.email, token: await issueSession(env, id, req) });
       }
 
       // ---------- statistiche d'uso inviate dall'app (al massimo ogni 30 min) ----------
@@ -605,8 +682,8 @@ export default {
       // senza account; limiti per evitare spam: 8 l'ora con account, 3 l'ora senza, 300 al giorno in tutto.
       if (path === "/feedback/cfg" && req.method === "GET") return J(await fbCfg(env));
       if (path === "/feedback" && req.method === "POST") {
-        const logged = !!auth && auth.length <= 64 && !auth.startsWith("adm:") && !!(await env.CVKV.get("creds:" + auth));
-        if (await limited(env, "fb:" + (logged ? auth : ip), logged ? 8 : 3, 3600)) return J({ error: "rate" }, 429);
+        const logged = !!uid;
+        if (await limited(env, "fb:" + (logged ? uid : ip), logged ? 8 : 3, 3600)) return J({ error: "rate" }, 429);
         if (await limited(env, "fball", 300, 86400)) return J({ error: "busy" }, 429);
         const p = await readJson(2300000), fc = await fbCfg(env);
         const msg = String(p.msg || "").trim();
@@ -616,14 +693,14 @@ export default {
         const reply = String(p.reply || "").trim().slice(0, 254);
         if (reply && !EMAIL_RE.test(reply)) return J({ error: "bad_email" }, 400);
         let name = "", email = "";
-        if (logged) { const ak = await env.CVKV.get("acctof:" + auth); const a = ak ? await readAcct(env, ak) : null; if (a) { name = a.name; email = a.email; } }
+        if (logged) { const ak = await env.CVKV.get("acctof:" + uid); const a = ak ? await readAcct(env, ak) : null; if (a) { name = a.name; email = a.email; } }
         const now = Date.now(), id = now.toString(36) + "-" + (await sha256(now + "|" + Math.random() + "|" + ip)).slice(0, 8);
-        const rec = { id, at: now, cat, msg, reply, name: clip(name, 80), email: clip(email, 254), cid: logged ? auth : "",
+        const rec = { id, at: now, cat, msg, reply, name: clip(name, 80), email: clip(email, 254), cid: logged ? uid : "",
           ver: clip(p.ver, 16), page: clip(p.page, 24), ua: clip(req.headers.get("user-agent"), 180), country: clip((req.cf && req.cf.country) || "", 4), read: false,
           status: "open", upd: now, useen: now, thread: [{ by: "user", t: msg, at: now }] };
         const imgs = await fbSaveImgs(env, rec, p.imgs); if (imgs.length) rec.thread[0].imgs = imgs;
         await fbPut(env, rec);
-        if (logged) { const ix = await fbIndex(env, auth); ix.push(id); await env.CVKV.put("fbu:" + auth, JSON.stringify(ix.slice(-100))); }
+        if (logged) { const ix = await fbIndex(env, uid); ix.push(id); await env.CVKV.put("fbu:" + uid, JSON.stringify(ix.slice(-100))); }
         const CATN = { bug: "Problema", idea: "Idea", privacy: "Privacy", altro: "Messaggio" };
         live({ to: "admin", msg: { t: "tk", id } });
         bg(notifyAdmins(env, "tk", { title: `Nuovo ticket · ${CATN[cat]}${name ? " da " + name : ""}`, body: clip(msg, 180) + (imgs.length ? ` · ${imgs.length} foto` : ""), url: "/admin/#msg", tag: "tk-" + id }));
@@ -631,12 +708,12 @@ export default {
       }
       // I miei ticket (solo con account): elenco, risposta, "letto"
       if ((path.startsWith("/feedback/") && path !== "/feedback/img") || (path === "/feedback" && req.method === "GET")) {
-        if (!auth || auth.length > 64 || auth.startsWith("adm:") || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
-        const ix = await fbIndex(env, auth);
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        const ix = await fbIndex(env, uid);
         if (path === "/feedback") {
           const out = [];
           const adel = +(await env.CVKV.get("fbadel")) || 0, now = Date.now();
-          for (const id of ix) { const r = await fbGet(env, id); if (!r || r.cid !== auth) continue;
+          for (const id of ix) { const r = await fbGet(env, id); if (!r || r.cid !== uid) continue;
             // le risposte dell'assistenza sono arrivate su questo dispositivo: due spunte grigie per l'admin
             const lastA = fbThread(r).filter((m) => m.by === "admin").reduce((a, m) => Math.max(a, m.at), 0);
             if (lastA > (r.udel || 0)) { r.udel = now; await fbPut(env, r); live({ to: "admin", msg: { t: "tk", id: r.id } }); }
@@ -648,7 +725,7 @@ export default {
         const p = await readJson(2300000), id = String(p.id || "");
         if (!FB_ID.test(id) || !ix.includes(id)) return J({ error: "not_found" }, 404);
         const r = await fbGet(env, id);
-        if (!r || r.cid !== auth) return J({ error: "not_found" }, 404);
+        if (!r || r.cid !== uid) return J({ error: "not_found" }, 404);
         if (path === "/feedback/seen") { r.useen = Date.now(); r.udel = Math.max(r.udel || 0, r.useen); await fbPut(env, r); live({ to: "admin", msg: { t: "tk", id } }); return J({ ok: true }); }
         if (path === "/feedback/delmsg") {
           if (!(await fbDelMsg(env, r, +p.at, "user"))) return J({ error: "not_found" }, 404);
@@ -656,7 +733,7 @@ export default {
           return J({ ok: true, ticket: fbForUser(r, +(await env.CVKV.get("fbadel")) || 0) });
         }
         if (path === "/feedback/reply") {
-          if (await limited(env, "fbr:" + auth, 30, 3600)) return J({ error: "rate" }, 429);
+          if (await limited(env, "fbr:" + uid, 30, 3600)) return J({ error: "rate" }, 429);
           const fc = await fbCfg(env), t = String(p.msg || "").trim(), hasImg = Array.isArray(p.imgs) && p.imgs.length > 0;
           if (t.length < 1 && !hasImg) return J({ error: "empty" }, 400);
           if (t.length > fc.max) return J({ error: "long", max: fc.max }, 400);
@@ -676,13 +753,33 @@ export default {
       // chat con l'assistente accesa o spenta per tutti dal pannello admin (i commenti automatici restano)
       if (path === "/ai/status" && req.method === "GET") { // chat accesa per tutti e, se l'app manda la chiave, per questo account
         const cfg = await aiCfg(env); let on = !cfg.chatOff;
-        if (on && auth && auth.length <= 64 && (await env.CVKV.get("creds:" + auth))) on = !(await aiLimitsFor(env, cfg, auth)).off;
+        if (on && uid) on = !(await aiLimitsFor(env, cfg, uid)).off;
         return J({ chat: on });
       }
+      // testi brevi generati in automatico (titoli delle chat, commenti sui voti): solo utenti con
+      // sessione, con un limite orario; non contano nei messaggi della chat
+      if (path === "/ai/aux" && req.method === "POST") {
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        if (await limited(env, "aiaux:" + uid, 40, 3600)) return J({ error: "rate" }, 429);
+        const p = await readJson(8000), message = clip(String(p.message || "").trim(), 3000);
+        if (!message) return J({ error: "empty" }, 400);
+        let reply = "";
+        if (env.AI) { try {
+          const out = await env.AI.run(ARCO_MODEL, { messages: [{ role: "system", content: "Sei l'assistente di XXV Hub, app per studenti. Rispondi in italiano solo con il testo richiesto, senza preamboli." }, { role: "user", content: message }], max_tokens: 220, temperature: 0.4, chat_template_kwargs: { enable_thinking: false } });
+          let t = out && (out.response ?? (out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content));
+          reply = String(typeof t === "string" ? t : "").replace(/<\/?think>/g, "").trim();
+        } catch (e) {} }
+        if (!reply && env.ASSIST) {
+          const r = await env.ASSIST.fetch("https://assistant/ask", { method: "POST", headers: { "content-type": "application/json", origin: "https://xxvhub.pages.dev" }, body: JSON.stringify({ message, context: "", history: [] }) });
+          const j = await r.json().catch(() => ({})); reply = String(j.reply || "");
+        }
+        return reply ? J({ reply }) : J({ error: "upstream" }, 502);
+      }
+
       if ((path === "/ai/quota" && req.method === "GET") || (path === "/ai/chat" && req.method === "POST")) {
-        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
-        const cfg = await aiCfg(env), lim = await aiLimitsFor(env, cfg, auth), now = Date.now();
-        const q = await aiUsage(env, auth); const win = q.reset > now ? q.n : 0, reset = q.reset > now ? q.reset : 0;
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        const cfg = await aiCfg(env), lim = await aiLimitsFor(env, cfg, uid), now = Date.now();
+        const q = await aiUsage(env, uid); const win = q.reset > now ? q.n : 0, reset = q.reset > now ? q.reset : 0;
         const info = { max: lim.max, words: lim.words, hours: cfg.winH, unl: lim.unl, off: lim.off, left: lim.unl ? null : Math.max(0, lim.max - win), reset };
         info.chat = !cfg.chatOff && !lim.off;
         if (path === "/ai/quota") return J(info);
@@ -710,7 +807,7 @@ export default {
         }
         if (q.reset <= now) { q.n = 0; q.reset = now + cfg.winH * 3600e3; }
         q.n++; q.tot = (q.tot || 0) + 1; q.last = now; q.days = q.days || {}; const d = dayOf(now); q.days[d] = (q.days[d] || 0) + 1; q.days = trimDays(q.days);
-        await env.CVKV.put("aiq:" + auth, JSON.stringify(q));
+        await env.CVKV.put("aiq:" + uid, JSON.stringify(q));
         await env.CVKV.put(dk, String(day + 1), { expirationTtl: 3 * 86400 });
         // crediti AI della giornata: avviso all'80% e quando finiscono (una volta al giorno)
         const used = day + 1, cap = cfg.dayAll || 0;
@@ -720,9 +817,9 @@ export default {
       }
 
       if (path === "/account/ping" && req.method === "POST") {
-        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        if (!uid) return J({ error: "unauthorized" }, 401);
         const p = await readJson(4000);
-        const s = await readStats(env, auth), now = Date.now();
+        const s = await readStats(env, uid), now = Date.now();
         if (s.pw && now - s.pw < 30 * 60e3) return J({ ok: true, skipped: true });
         s.first = s.first || now; s.last = now; s.pw = now; s.pings = (s.pings || 0) + 1;
         const ses = Math.max(1, Math.min(50, +p.sessions || 1));
@@ -740,15 +837,15 @@ export default {
           s.views = s.views || {};
           for (const [k, v] of Object.entries(p.views).slice(0, 20)) { const kk = clip(k, 16); if (/^[a-z-]+$/.test(kk)) s.views[kk] = (s.views[kk] || 0) + Math.max(0, Math.min(500, +v || 0)); }
         }
-        await putSealed(env, "st:" + auth, JSON.stringify(s));
+        await putSealed(env, "st:" + uid, JSON.stringify(s));
         return J({ ok: true });
       }
 
       if ((path === "/account/password" || path === "/account/reveal") && req.method === "POST") {
-        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
-        const until = await limited(env, "acctsec:" + auth, 6, 3600);
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        const until = await limited(env, "acctsec:" + uid, 6, 3600);
         if (until) return J({ error: "rate_limited", until }, 429);
-        const ak = await env.CVKV.get("acctof:" + auth);
+        const ak = await env.CVKV.get("acctof:" + uid);
         const a = ak ? await readAcct(env, ak) : null;
         if (!a) return J({ error: "no_account" }, 404);
         const p = await readJson(8000);
@@ -763,18 +860,19 @@ export default {
           if (!okId) return J({ error: "bad_password" }, 401);
         }
         if (path === "/account/reveal") {
-          const c = await readCreds(env, auth);
+          const c = await readCreds(env, uid);
           return J({ cvUid: c ? c.cvUid : "", cvPass: c ? c.cvPass : "" });
         }
         const np = String(p.password || "");
         if (np.length < 8 || np.length > 200) return J({ error: "weak" }, 400);
         const salt = crypto.randomUUID();
         await env.CVKV.put(ak, JSON.stringify({ id: a.id, salt, hash: await pwHash(np, salt), ne: a.ne, nh: a.nh || null, created: a.created, g: a.g || null }));
+        await revokeSessions(env, a.id, auth); // gli altri dispositivi devono rientrare, questo resta dentro
         return J({ ok: true });
       }
 
       if (path === "/account/cv" && req.method === "POST") {
-        if (!auth || auth.length > 64 || !(await env.CVKV.get("creds:" + auth))) return J({ error: "unauthorized" }, 401);
+        if (!uid) return J({ error: "unauthorized" }, 401);
         const until = await limited(env, "cvupd:" + ip, 10, 3600);
         if (until) return J({ error: "rate_limited", until }, 429);
         const p = await readJson(2000);
@@ -782,11 +880,11 @@ export default {
         if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "cv_missing" }, 400);
         if (!(await cvLoginOk(cvUid, cvPass))) return J({ error: "bad_credentials" }, 401);
         const other = await findCvId(env, cvUid);
-        if (other && other !== auth) return J({ error: "cv_taken" }, 409);
-        const old = await readCreds(env, auth);
+        if (other && other !== uid) return J({ error: "cv_taken" }, 409);
+        const old = await readCreds(env, uid);
         if (old && old.cvUid && old.cvUid.toLowerCase() !== cvUid.toLowerCase()) await env.CVKV.delete(await uidIndex(env, old.cvUid));
-        await writeCreds(env, auth, cvUid, cvPass, old && old.created);
-        await env.CVKV.delete("rl:sync:" + auth);
+        await writeCreds(env, uid, cvUid, cvPass, old && old.created);
+        await env.CVKV.delete("rl:sync:" + uid);
         return J({ ok: true });
       }
 
@@ -805,7 +903,7 @@ export default {
         }
         if (req.method === "GET") {
           const craw = isOwner ? null : await env.CVKV.get("creds:" + userId);
-          const okUser = isOwner ? isHub : (safeEq(auth, userId) && !!craw);
+          const okUser = isOwner ? isHub : (!!uid && safeEq(uid, userId) && !!craw);
           if (!okUser) return J({ error: "unauthorized" }, 401);
           if (craw && !craw.includes('"e":')) await readCreds(env, userId); // cifra le credenziali vecchie
           if (!isOwner) { const s = +(await env.CVKV.get("seen:" + userId)) || 0; if (Date.now() - s > 6 * 3600 * 1000) await env.CVKV.put("seen:" + userId, String(Date.now())); }
@@ -816,9 +914,9 @@ export default {
 
       // ---------- dati dell'account (agenda, compiti, profilo...) ----------
       if (path === "/ud") {
-        const uid = url.searchParams.get("user") || "";
-        if (!uid || uid === OWNER_ID || uid.length > 64) return J({ error: "user" }, 400);
-        if (!safeEq(auth, uid) || !(await env.CVKV.get("creds:" + uid))) return J({ error: "unauthorized" }, 401);
+        const uidQ = url.searchParams.get("user") || "";
+        if (!uidQ || uidQ === OWNER_ID || uidQ.length > 64) return J({ error: "user" }, 400);
+        if (!uid || !safeEq(uid, uidQ)) return J({ error: "unauthorized" }, 401);
         if (req.method === "GET") return RAW((await getSealed(env, "ud:" + uid)) || "null");
         if (req.method === "PUT") {
           const b = await req.text();
@@ -932,7 +1030,7 @@ export default {
         const k = String(url.searchParams.get("k") || ""), m = k.match(/^([a-z0-9]{6,12}-[0-9a-f]{8}):(\d{1,3})$/);
         if (!m) return J({ error: "bad_id" }, 400);
         let ok = await admSession();
-        if (!ok && auth && auth.length <= 64 && !auth.startsWith("adm:") && (await env.CVKV.get("creds:" + auth))) ok = (await fbIndex(env, auth)).includes(m[1]);
+        if (!ok && uid) ok = (await fbIndex(env, uid)).includes(m[1]);
         if (!ok) return J({ error: "unauthorized" }, 401);
         const raw = await env.CVKV.get("fbimg:" + k);
         if (!raw) return J({ error: "gone" }, 404);
@@ -1076,6 +1174,7 @@ export default {
           raw.salt = crypto.randomUUID(); raw.hash = await pwHash(temp, raw.salt); raw.mustChange = true;
           await env.CVKV.put(ak, JSON.stringify(raw));
           await env.CVKV.delete("rl:acctsec:" + found);
+          await revokeSessions(env, found); // tutti i dispositivi devono rientrare con la password temporanea
           return J({ ok: true, temp });
         }
         return J({ error: "action" }, 400);

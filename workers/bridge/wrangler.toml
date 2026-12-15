@@ -17,6 +17,12 @@ id = "b001bc09433b4ef98bd194e8d7aab0bb"
 binding = "ASSIST"
 service = "smarthub-assistant"
 
+# Sincronizzazione ClasseViva su richiesta: collegamento interno al worker di sync
+# (il suo indirizzo pubblico non serve più all'app).
+[[services]]
+binding = "SYNC"
+service = "xxv-cv-sync"
+
 [observability]
 enabled = true
 head_sampling_rate = 1

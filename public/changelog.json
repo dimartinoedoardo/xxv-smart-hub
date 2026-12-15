@@ -1,7 +1,19 @@
 {
- "current": "0.9.39",
+ "current": "0.9.40",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.40",
+   "d": "2026-12-15",
+   "t": "Più sicurezza per il tuo account",
+   "items": [
+    "Accesso con sessioni che scadono dopo 60 giorni senza usare l'app (al massimo 180) e si chiudono davvero quando premi «Esci»",
+    "Se cambi password, o l'amministratore te ne dà una temporanea, gli altri dispositivi devono accedere di nuovo",
+    "Gli accessi fatti con le versioni precedenti passano da soli alle nuove sessioni, senza dover rientrare",
+    "Protezione più rigida contro codice malevolo nelle pagine (Content Security Policy senza script inline), anche nel pannello admin",
+    "Titoli delle chat, commento alla media e aggiornamento da ClasseViva passano tutti dal server, solo con l'account collegato"
+   ]
+  },
   {
    "v": "0.9.39",
    "d": "2026-12-15",
