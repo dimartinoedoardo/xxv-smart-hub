@@ -1,7 +1,16 @@
 {
- "current": "0.9.38",
+ "current": "0.9.39",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.39",
+   "d": "2026-12-15",
+   "t": "Spunte e messaggi eliminabili",
+   "items": [
+    "Ticket: spunte come su WhatsApp (una grigia inviato, due grigie arrivato, due blu letto), anche nel pannello admin",
+    "Puoi eliminare i tuoi messaggi nei ticket toccandoli: al loro posto resta \"Messaggio eliminato\" e le foto vengono cancellate"
+   ]
+  },
   {
    "v": "0.9.38",
    "d": "2026-12-15",

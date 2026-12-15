@@ -231,7 +231,18 @@ async function fbGet(env, id) { try { return JSON.parse((await getSealed(env, "f
 const fbPut = (env, r) => putSealed(env, "fb:" + r.id, JSON.stringify(r));
 function fbThread(r) { return Array.isArray(r.thread) && r.thread.length ? r.thread : [{ by: "user", t: r.msg, at: r.at }]; }
 // vista per l'utente: niente dati tecnici, solo conversazione e stato
-function fbForUser(r) { const th = fbThread(r); return { id: r.id, at: r.at, cat: r.cat, status: r.status || "open", upd: r.upd || r.at, thread: th, unread: th.some((m) => m.by === "admin" && m.at > (r.useen || 0)) }; }
+// Spunte come su WhatsApp: una grigia = inviato; due grigie = arrivato all'altra parte
+// (pannello admin aperto / app dell'utente aggiornata); due blu = letto.
+// adel/aseen = consegnato/letto dall'assistenza, udel/useen = consegnato/letto dall'utente.
+function fbForUser(r, adel) { const th = fbThread(r); return { id: r.id, at: r.at, cat: r.cat, status: r.status || "open", upd: r.upd || r.at, thread: th,
+  adel: Math.max(adel || 0, r.aseen || 0), aseen: r.aseen || 0, unread: th.some((m) => m.by === "admin" && !m.del && m.at > (r.useen || 0)) }; }
+// elimina un messaggio (resta "Messaggio eliminato", come su WhatsApp) e le sue foto
+async function fbDelMsg(env, r, at, by) {
+  const th = fbThread(r), m = th.find((x) => x.at === at && (!by || x.by === by));
+  if (!m || m.del) return false;
+  for (const k of m.imgs || []) await env.CVKV.delete("fbimg:" + k);
+  m.t = ""; m.imgs = []; m.del = true; r.thread = th; return true;
+}
 // lunghezza dei messaggi dei ticket, regolabile dal pannello admin
 async function fbCfg(env) { let c = null; try { c = JSON.parse((await env.CVKV.get("fbcfg")) || "null"); } catch (e) {} return { min: (c && c.min) || 3, max: (c && c.max) || 3000 }; }
 // Foto nei ticket: salvate cifrate su KV con scadenza automatica (30 giorni; 7 giorni dopo che
@@ -605,7 +616,7 @@ export default {
         const CATN = { bug: "Problema", idea: "Idea", privacy: "Privacy", altro: "Messaggio" };
         live({ to: "admin", msg: { t: "tk", id } });
         bg(notifyAdmins(env, "tk", { title: `Nuovo ticket · ${CATN[cat]}${name ? " da " + name : ""}`, body: clip(msg, 180) + (imgs.length ? ` · ${imgs.length} foto` : ""), url: "/admin/#msg", tag: "tk-" + id }));
-        return J({ ok: true, id, ticket: logged ? fbForUser(rec) : null });
+        return J({ ok: true, id, ticket: logged ? fbForUser(rec, +(await env.CVKV.get("fbadel")) || 0) : null });
       }
       // I miei ticket (solo con account): elenco, risposta, "letto"
       if ((path.startsWith("/feedback/") && path !== "/feedback/img") || (path === "/feedback" && req.method === "GET")) {
@@ -613,7 +624,12 @@ export default {
         const ix = await fbIndex(env, auth);
         if (path === "/feedback") {
           const out = [];
-          for (const id of ix) { const r = await fbGet(env, id); if (r && r.cid === auth) out.push(fbForUser(r)); }
+          const adel = +(await env.CVKV.get("fbadel")) || 0, now = Date.now();
+          for (const id of ix) { const r = await fbGet(env, id); if (!r || r.cid !== auth) continue;
+            // le risposte dell'assistenza sono arrivate su questo dispositivo: due spunte grigie per l'admin
+            const lastA = fbThread(r).filter((m) => m.by === "admin").reduce((a, m) => Math.max(a, m.at), 0);
+            if (lastA > (r.udel || 0)) { r.udel = now; await fbPut(env, r); live({ to: "admin", msg: { t: "tk", id: r.id } }); }
+            out.push(fbForUser(r, adel)); }
           out.sort((a, b) => b.upd - a.upd);
           return J({ tickets: out });
         }
@@ -622,7 +638,12 @@ export default {
         if (!FB_ID.test(id) || !ix.includes(id)) return J({ error: "not_found" }, 404);
         const r = await fbGet(env, id);
         if (!r || r.cid !== auth) return J({ error: "not_found" }, 404);
-        if (path === "/feedback/seen") { r.useen = Date.now(); await fbPut(env, r); return J({ ok: true }); }
+        if (path === "/feedback/seen") { r.useen = Date.now(); r.udel = Math.max(r.udel || 0, r.useen); await fbPut(env, r); live({ to: "admin", msg: { t: "tk", id } }); return J({ ok: true }); }
+        if (path === "/feedback/delmsg") {
+          if (!(await fbDelMsg(env, r, +p.at, "user"))) return J({ error: "not_found" }, 404);
+          r.upd = Date.now(); await fbPut(env, r); live({ to: "admin", msg: { t: "tk", id } });
+          return J({ ok: true, ticket: fbForUser(r, +(await env.CVKV.get("fbadel")) || 0) });
+        }
         if (path === "/feedback/reply") {
           if (await limited(env, "fbr:" + auth, 30, 3600)) return J({ error: "rate" }, 429);
           const fc = await fbCfg(env), t = String(p.msg || "").trim(), hasImg = Array.isArray(p.imgs) && p.imgs.length > 0;
@@ -634,7 +655,7 @@ export default {
           await fbPut(env, r);
           live({ to: "admin", msg: { t: "tk", id } });
           bg(notifyAdmins(env, "tk", { title: `Risposta a un ticket${r.name ? " · " + r.name : ""}`, body: clip(t || "📷 foto", 180), url: "/admin/#msg", tag: "tk-" + id }));
-          return J({ ok: true, ticket: fbForUser(r) });
+          return J({ ok: true, ticket: fbForUser(r, +(await env.CVKV.get("fbadel")) || 0) });
         }
         return J({ error: "not_found" }, 404);
       }
@@ -913,8 +934,10 @@ export default {
       }
       if (path === "/admin/msgs" && req.method === "GET") { // messaggi "Scrivici"
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);
-        const msgs = [];
-        await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r) { const { cid, useen, ...o } = r; msgs.push({ ...o, thread: fbThread(r), status: r.status || "open", upd: r.upd || r.at, seenByUser: useen || 0, from: cid ? await admHandle(cid) : "" }); } } catch (e) {} });
+        const msgs = [], nowA = Date.now();
+        // il pannello ha ricevuto i ticket: due spunte grigie per gli utenti (scritto al massimo ogni 20 s)
+        if (nowA - (+(await env.CVKV.get("fbadel")) || 0) > 20000) await env.CVKV.put("fbadel", String(nowA));
+        await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r) { const { cid, useen, ...o } = r; o.udel = r.udel || 0; msgs.push({ ...o, thread: fbThread(r), status: r.status || "open", upd: r.upd || r.at, seenByUser: useen || 0, from: cid ? await admHandle(cid) : "" }); } } catch (e) {} });
         msgs.sort((a, b) => b.upd - a.upd);
         return J({ msgs: msgs.slice(0, 500), cfg: await fbCfg(env) });
       }
@@ -929,7 +952,14 @@ export default {
           await fbImgsDel(env, id); await env.CVKV.delete("fb:" + id); return J({ ok: true });
         }
         const r = JSON.parse(raw);
-        if (act === "read" || act === "unread") { r.read = act === "read"; await fbPut(env, r); return J({ ok: true }); }
+        if (act === "read" || act === "unread") { r.read = act === "read"; if (r.read) r.aseen = Date.now(); await fbPut(env, r);
+          if (r.read && r.cid) live({ to: "user", h: await admHandle(r.cid), msg: { t: "tk", id } }); // spunte blu nell'app
+          return J({ ok: true }); }
+        if (act === "delmsg") { // l'admin può eliminare qualsiasi messaggio del ticket
+          if (!(await fbDelMsg(env, r, +p.at))) return J({ error: "not_found" }, 404);
+          r.upd = Date.now(); await fbPut(env, r); if (r.cid) live({ to: "user", h: await admHandle(r.cid), msg: { t: "tk", id } });
+          return J({ ok: true });
+        }
         if (act === "status") { const st = String(p.status || ""); if (!["open", "progress", "done"].includes(st)) return J({ error: "bad_status" }, 400);
           if (st !== r.status) await fbImgsTtl(env, r, st === "done" ? IMG_TTL_DONE : IMG_TTL); // risolto: le foto spariscono tra 7 giorni
           r.status = st; r.upd = Date.now(); r.read = true; await fbPut(env, r);
@@ -939,7 +969,7 @@ export default {
           const t = String(p.text || "").trim().slice(0, 4000);
           if (t.length < 1) return J({ error: "empty" }, 400);
           const th = fbThread(r), now = Date.now(); th.push({ by: "admin", t, at: now });
-          const st = String(p.status || ""); Object.assign(r, { thread: th, upd: now, read: true, status: ["open", "progress", "done"].includes(st) ? st : "progress" });
+          const st = String(p.status || ""); Object.assign(r, { thread: th, upd: now, read: true, aseen: now, status: ["open", "progress", "done"].includes(st) ? st : "progress" });
           await fbPut(env, r);
           if (r.cid) live({ to: "user", h: await admHandle(r.cid), msg: { t: "tk", id } }); // la risposta compare subito nell'app
           return J({ ok: true });

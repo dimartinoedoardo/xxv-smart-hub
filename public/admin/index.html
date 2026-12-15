@@ -149,6 +149,10 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .mb.user{align-self:flex-start;background:var(--chip)}
 .mtyp .dots{display:inline-flex;gap:4px;padding:3px 0}.mtyp .dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45;animation:mdot 1.2s infinite}.mtyp .dots i:nth-child(2){animation-delay:.15s}.mtyp .dots i:nth-child(3){animation-delay:.3s}
 @keyframes mdot{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
+.mb small{display:flex;align-items:center;gap:4px}.mb.admin small{justify-content:flex-end}
+.mck{width:17px;height:13px;flex:none;opacity:.75}.mck.read{color:#34b7f1;opacity:1}
+.mb{cursor:pointer}.mb.del{opacity:.7;cursor:default}.mdel{display:inline-flex;align-items:center;gap:6px;font-style:italic}.mdel svg{width:15px;height:15px}
+.mdelbtn{display:flex;align-items:center;gap:6px;margin:8px 0 2px auto;padding:6px 12px;border:0;border-radius:12px;background:#e5484d;color:#fff;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer}.mdelbtn svg{width:14px;height:14px}
 .mimgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .mimg{width:110px;height:110px;padding:0;border:0;border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 12%,transparent);cursor:zoom-in;font-size:11px;color:inherit}
 .mimg img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}.mimg img.ok{opacity:1}
@@ -721,11 +725,14 @@ $("msgList").addEventListener("input",e=>{const ta=e.target.closest("textarea");
 function msgBadge(){const n=MSGS.filter(m=>!m.read).length,b=$("msgBadge");b.hidden=!n;b.textContent=n>99?"99+":n}
 let mOpen=null;
 const MSTN={open:"Aperto",progress:"In lavorazione",done:"Risolto"};
+// spunte come su WhatsApp sulle tue risposte: una grigia inviata, due grigie arrivata nell'app, due blu letta
+const M_DEL='<span class="mdel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg>Messaggio eliminato</span>';
+function mTicks(st){return `<svg class="mck ${st}" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="${st==="read"?"Letto":st==="deliv"?"Consegnato":"Inviato"}">${st==="sent"?'<path d="M2.5 8.5 6 12l7.5-8"/>':'<path d="M1.5 8.5 5 12l7.5-8"/><path d="m9.2 10.8 1.2 1.2 7.5-8"/>'}</svg>`}
 function msgDetail(m){
   const to=m.reply||m.email,u=m.from&&USERS.find(x=>x.id===m.from),th=m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}],st=m.status||"open";
   const subj=encodeURIComponent("Re: il tuo ticket a XXV Hub"),body=encodeURIComponent("\n\n---\n"+th[0].t.slice(0,600));
   const tw=t=>new Date(t).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  return `<div class="mth">${th.map((x,i)=>`<div class="mb ${x.by==="admin"?"admin":"user"}${m._fresh&&i===th.length-1?" fresh":""}">${esc(x.t)}${(x.imgs||[]).length?`<div class="mimgs">${x.imgs.map(k=>`<button class="mimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}</small></div>`).join("")}</div>
+  return `<div class="mth">${th.map((x,i)=>`<div class="mb ${x.by==="admin"?"admin":"user"}${x.del?" del":""}${m._fresh&&i===th.length-1?" fresh":""}" data-at="${x.at}">${x.del?M_DEL:esc(x.t)}${!x.del&&(x.imgs||[]).length?`<div class="mimgs">${x.imgs.map(k=>`<button class="mimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}${x.by==="admin"&&!x.del?mTicks(x.at<=(m.seenByUser||0)?"read":x.at<=(m.udel||0)?"deliv":"sent"):""}</small></div>`).join("")}</div>
     <p class="mmeta">${to?`Email <b>${esc(to)}</b> · `:"Nessuna email · "}${m.page?"da "+esc(VIEWN[m.page]||m.page)+" · ":""}${m.ver?"v"+esc(m.ver)+" · ":""}${esc(uaShort(m.ua))}${m.country?" · "+esc(m.country):""}</p>
     <div class="mrep">
       ${m.from?`<textarea placeholder="Scrivi una risposta: compare nell'app, in Profilo → I miei ticket" maxlength="4000"></textarea>`:`<p class="mhint">Inviato senza account: puoi rispondere solo via email${to?"":" (non ha lasciato un indirizzo)"}.</p>`}
@@ -766,7 +773,8 @@ function msgToggle(card){
   document.querySelectorAll("#msgList .mcard.open").forEach(c=>{if(c!==card){c.classList.remove("open");c.querySelector(".mhead").setAttribute("aria-expanded","false")}});
   mOpen=opening?id:null;
   if(opening){card.querySelector(".mdin").innerHTML=msgDetail(m);loadMImgs(card);
-    if(!m.read){m.read=true;card.classList.remove("new");msgBadge();post("/admin/msg",{id,action:"read"},tokH()).catch(()=>{})}}
+    const lastU=(m.thread||[]).filter(x=>x.by==="user").reduce((a,x)=>Math.max(a,x.at),0);
+    if(!m.read||lastU>(m.aseen||0)){m.read=true;m.aseen=Date.now();card.classList.remove("new");msgBadge();post("/admin/msg",{id,action:"read"},tokH()).catch(()=>{})}}
   requestAnimationFrame(()=>{card.classList.toggle("open",opening);card.querySelector(".mhead").setAttribute("aria-expanded",String(opening));
     if(opening)setTimeout(()=>card.scrollIntoView({block:"nearest",behavior:"smooth"}),260)})}
 async function msgAct(id,action,extra){const m=MSGS.find(x=>x.id===id);if(!m)return false;
@@ -777,7 +785,15 @@ async function msgAct(id,action,extra){const m=MSGS.find(x=>x.id===id);if(!m)ret
     else if(action==="reply"){const now=Date.now();m.thread=(m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}]).concat({by:"admin",t:extra.text,at:now});m.read=true;m.upd=now;m._fresh=true;if(m.status!=="done")m.status="progress"}
     if(action==="delete"&&mOpen===id)mOpen=null;
     msgBadge();renderMsgs();return true}catch(e){loadMsgs();return false}}
-$("msgList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".mcard").dataset.id,a=b.dataset.a,m=MSGS.find(x=>x.id===id);
+$("msgList").addEventListener("click",e=>{
+  const db=e.target.closest(".mdelbtn");
+  if(db){const mb=db.closest(".mb"),id=db.closest(".mcard").dataset.id,at=+mb.dataset.at;
+    if(!db.dataset.sure){db.dataset.sure="1";db.lastChild.textContent="Tocca di nuovo";return}
+    db.disabled=true;post("/admin/msg",{id,action:"delmsg",at},tokH()).then(r=>{if(!r.ok)throw 0;const m=MSGS.find(x=>x.id===id),x=m&&(m.thread||[]).find(y=>y.at===at);if(x){x.del=true;x.t="";x.imgs=[]}renderMsgs()}).catch(()=>{db.disabled=false});return}
+  const mb=e.target.closest(".mb:not(.del):not(.mtyp)");
+  if(mb&&!e.target.closest(".mimg")){document.querySelectorAll("#msgList .mdelbtn").forEach(x=>{if(x.closest(".mb")!==mb)x.remove()});
+    if(!mb.querySelector(".mdelbtn")){const btn=document.createElement("button");btn.type="button";btn.className="mdelbtn";btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Elimina</span>';mb.appendChild(btn)}return}
+  const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".mcard").dataset.id,a=b.dataset.a,m=MSGS.find(x=>x.id===id);
   if(a==="toggle"){msgToggle(b.closest(".mcard"));return}
   if(a==="reply"){if(m&&!m.read)msgAct(id,"read");return}
   if(a==="user"){if(m&&m.from){setTab("users");openUser(m.from)}return}

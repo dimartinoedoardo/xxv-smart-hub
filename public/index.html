@@ -615,6 +615,12 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 @media (prefers-reduced-motion:reduce){#chatlog .msg.fresh,.tkm.fresh,.hslide{animation:none!important}}
 .tktyp .dots{display:inline-flex;gap:4px;padding:4px 0}.tktyp .dots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.45;animation:tkdot 1.2s infinite}.tktyp .dots i:nth-child(2){animation-delay:.15s}.tktyp .dots i:nth-child(3){animation-delay:.3s}
 @keyframes tkdot{0%,60%,100%{transform:none;opacity:.35}30%{transform:translateY(-4px);opacity:.9}}
+.tkm small{display:flex;align-items:center;justify-content:flex-end;gap:4px}.tkm.admin small{justify-content:flex-start}
+.tkck{width:17px;height:13px;flex:none;opacity:.7}.tkck.read{color:#34b7f1;opacity:1}
+.tkm.del{opacity:.75}.tkdel{display:inline-flex;align-items:center;gap:6px;font-style:italic}.tkdel svg{width:15px;height:15px}
+.tkm.user{cursor:pointer}
+.tkdelbtn{display:flex;align-items:center;gap:6px;margin:8px 0 2px auto;padding:6px 12px;border:0;border-radius:14px;background:rgba(229,72,77,.92);color:#fff;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;animation:popin .25s cubic-bezier(.3,1.3,.5,1) both}
+.tkdelbtn svg{width:15px;height:15px}
 .tkform{display:flex;gap:6px;align-items:flex-end;padding:5px;border-radius:26px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line),0 4px 14px -8px rgba(0,0,0,.25)}
 .tkform textarea{flex:1;min-width:0;min-height:40px;height:40px;max-height:140px;margin:0;padding:9px 4px;border:0;border-radius:0;background:transparent;box-shadow:none;resize:none;font:inherit;font-size:15.5px;line-height:22px;outline:none}
 .tkatt,.tksend{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .2s}
@@ -1671,7 +1677,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.38</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.39</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1679,7 +1685,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.38</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.39</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3066,9 +3072,13 @@ function renderTickets(){
   if(!CV_USER_ID){$("tkList").innerHTML=`<p class="note" style="margin-top:14px">Accedi al tuo account per vedere i ticket e le risposte. Puoi comunque aprirne uno: per riceverne la risposta lascia la tua email.</p>`;return}
   $("tkList").innerHTML=TICKETS.length?TICKETS.map(t=>{const last=t.thread[t.thread.length-1]||{};
     return `<button class="tkcard" type="button" data-id="${esc(t.id)}"><span class="tkt"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")} · ${esc(tkWhen(t.at))}</b>${t.unread?'<b class="hbadge">Nuova risposta</b>':""}</span><p>${last.by==="admin"?"XXV Hub: ":""}${esc(last.t||"")}</p></button>`}).join(""):`<p class="note" style="margin-top:14px">Non hai ancora aperto ticket. Se qualcosa non va, toccando "Nuovo ticket" ci scrivi direttamente.</p>`}
+// spunte come su WhatsApp: una grigia inviato, due grigie arrivato all'assistenza, due blu letto
+const TK_DEL='<span class="tkdel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg>Messaggio eliminato</span>';
+function tkTicks(st){const one='<path d="M2.5 8.5 6 12l7.5-8"/>',two='<path d="M1.5 8.5 5 12l7.5-8"/><path d="m9.2 10.8 1.2 1.2 7.5-8"/>';
+  return `<svg class="tkck ${st}" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="${st==="read"?"Letto":st==="deliv"?"Consegnato":"Inviato"}">${st==="sent"?one:two}</svg>`}
 function renderThread(t,fresh){$("tkHead").dataset.st=t.status;
   $("tkHead").innerHTML=`<div class="tkt" style="display:flex;gap:8px;align-items:center"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")}</b><span class="note" style="margin:0 0 0 auto">aperto il ${esc(new Date(t.at).toLocaleDateString("it-IT",{day:"numeric",month:"long"}))}</span></div>`;
-  $("tkMsgs").innerHTML=t.thread.map((m,i)=>`<div class="tkm ${m.by==="admin"?"admin":"user"}${fresh&&i===t.thread.length-1?" fresh":""}">${m.by==="admin"?'<span class="tkwho"><span class="tksup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="3.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M18.5 18.5c0 1.5-1.5 2.5-4 2.5h-1.5"/></svg></span><span>Assistenza XXV Hub</span></span>':""}${esc(m.t)}${(m.imgs||[]).length?`<div class="tkimgs">${m.imgs.map(k=>`<button class="tkimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"");
+  $("tkMsgs").innerHTML=t.thread.map((m,i)=>`<div class="tkm ${m.by==="admin"?"admin":"user"}${m.del?" del":""}${fresh&&i===t.thread.length-1?" fresh":""}" data-at="${m.at}">${m.by==="admin"?'<span class="tkwho"><span class="tksup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="3.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M18.5 18.5c0 1.5-1.5 2.5-4 2.5h-1.5"/></svg></span><span>Assistenza XXV Hub</span></span>':""}${m.del?TK_DEL:esc(m.t)}${!m.del&&(m.imgs||[]).length?`<div class="tkimgs">${m.imgs.map(k=>`<button class="tkimg" type="button" data-k="${esc(k)}" aria-label="Apri foto"><img alt=""></button>`).join("")}</div>`:""}<small>${esc(tkWhen(m.at))}${m.by==="admin"||m.del?"":tkTicks(m.at<=(t.aseen||0)?"read":m.at<=(t.adel||0)?"deliv":"sent")}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"");
   loadTkImgs($("tkMsgs"));tkSendState()}
 function openThread(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;tkOpen=id;
   $("helpTk").hidden=true;$("helpThread").hidden=false;$("tkOut").textContent="";renderThread(t);slideIn($("helpThread"));
@@ -3119,6 +3129,19 @@ let tkTypT=0;
 window.tkTyping=id=>{if(id!==tkOpen||$("helpThread").hidden)return;let el=$("tkTyp");
   if(!el){el=document.createElement("div");el.id="tkTyp";el.className="tkm admin tktyp fresh";el.innerHTML='<span class="tkwho"><span class="tksup" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13v-1.5a7.5 7.5 0 0 1 15 0V13"/><rect x="3.5" y="12.5" width="4" height="6" rx="1.6"/><rect x="16.5" y="12.5" width="4" height="6" rx="1.6"/><path d="M18.5 18.5c0 1.5-1.5 2.5-4 2.5h-1.5"/></svg></span><span>Assistenza XXV Hub</span></span><span class="dots"><i></i><i></i><i></i></span>';$("tkMsgs").appendChild(el);el.scrollIntoView({block:"nearest",behavior:"smooth"})}
   clearTimeout(tkTypT);tkTypT=setTimeout(()=>el.remove(),4500)};
+// tocca un tuo messaggio per eliminarlo (compare il pulsante sotto; secondo tocco per confermare)
+$("tkMsgs").addEventListener("click",e=>{
+  const del=e.target.closest(".tkdelbtn");
+  if(del){const b=del.closest(".tkm"),at=+b.dataset.at;
+    if(!del.dataset.sure){del.dataset.sure="1";del.lastChild.textContent="Tocca di nuovo per eliminare";return}
+    del.disabled=true;fetch(FB_URL+"/delmsg",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id:tkOpen,at})})
+      .then(r=>r.json()).then(j=>{if(j&&j.ticket){const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket)}}).catch(()=>{del.disabled=false});return}
+  if(e.target.closest(".tkimg"))return;
+  const b=e.target.closest(".tkm.user:not(.del):not(.tktyp)");
+  $("tkMsgs").querySelectorAll(".tkdelbtn").forEach(x=>{if(!b||x.closest(".tkm")!==b)x.remove()});
+  if(!b||b.querySelector(".tkdelbtn"))return;
+  const btn=document.createElement("button");btn.type="button";btn.className="tkdelbtn";
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Elimina</span>';b.appendChild(btn)});
 let tkTypSent=0;
 $("tkReply").addEventListener("input",()=>{if(tkOpen&&Date.now()-tkTypSent>2500&&window.presenceSend){tkTypSent=Date.now();presenceSend({t:"typing",id:tkOpen})}});
 function tkSendState(){$("tkSend").disabled=!$("tkReply").value.trim()&&!TK_IMGS.length}
@@ -4080,7 +4103,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.38";
+var APP_VER="0.9.39";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
