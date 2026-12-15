@@ -1,15 +1,7 @@
 {
- "current": "0.9.29",
+ "current": "0.9.28",
  "channel": "Beta",
  "versions": [
-  {
-   "v": "0.9.29",
-   "d": "2026-12-15",
-   "t": "Correzione selettori",
-   "items": [
-    "Risolto: le scritte dei selettori restavano grigie, anche quella dell'opzione scelta (ora è di nuovo bianca)"
-   ]
-  },
   {
    "v": "0.9.28",
    "d": "2026-12-15",
@@ -17,7 +9,8 @@
    "items": [
     "L'indicatore nero dei selettori ora scorre in modo rapido e resta insieme alla scritta, anche toccando velocemente",
     "Al rilascio le scritte non restano più grigie e la lente torna a posto più in fretta",
-    "La lente di vetro compare solo con una pressione lunga"
+    "La lente di vetro compare solo con una pressione lunga",
+    "Risolto: le scritte dei selettori restavano grigie, anche quella dell'opzione scelta"
    ]
   },
   {
