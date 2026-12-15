@@ -538,12 +538,14 @@ nav button[aria-current=true] svg{transform:scale(1.08)}
 /* --- Indicatore che scorre (segmentati e barra schede) ------------------- */
 .seg{position:relative;gap:0;padding:3px;border-radius:999px;background:var(--chip)}
 .seg button{position:relative;z-index:1;border:0;background:transparent!important;border-radius:999px;min-height:38px;
-  transition:color .35s cubic-bezier(.2,.9,.3,1)}
+  transition:color .2s ease-out}
+/* l'opzione scelta non si "schiaccia": la risposta la dà l'indicatore che scorre */
+.seg button:active,nav button:active{transform:none}
 .seg button[aria-pressed=true]{color:var(--bg)}
 .seg3 button,.seg4 button{min-height:36px}
 .thumb{position:absolute;left:0;top:0;z-index:0;border-radius:999px;pointer-events:none;will-change:translate;
   background:var(--ink);box-shadow:0 3px 10px var(--lg-shade);
-  transition:translate .55s cubic-bezier(.34,1.28,.5,1),width .45s cubic-bezier(.34,1.2,.5,1),height .45s,opacity .25s}
+  transition:translate .3s cubic-bezier(.3,1.18,.5,1),width .28s cubic-bezier(.3,1.1,.5,1),height .28s,opacity .2s}
 nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--lg-rim) 55%,transparent)}
 .thumb.off{opacity:0}
 /* Lente di vetro mentre tieni premuto su una scheda o un segmentato (come iOS): l'indicatore
@@ -557,7 +559,7 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
 .seg{touch-action:pan-y}
-.seg[data-drag]>button,nav[data-drag]>button{color:var(--mute)!important}
+.seg[data-lens]>button,nav[data-lens]>button{color:var(--mute)!important}
 @media (max-width:1023px){nav{touch-action:none}}
 /* interruttori: tenendo premuto la manopola si allarga e diventa vetro */
 .nprefs input::after,.ckcats input::after{transition:transform .3s cubic-bezier(.2,.8,.2,1),width .25s cubic-bezier(.2,.8,.2,1),background-color .2s,box-shadow .2s}
@@ -779,7 +781,7 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
     padding:calc(6px - 2px*var(--np));bottom:calc(max(10px,env(safe-area-inset-bottom) - 12px) - 4px*var(--np));border-radius:calc(31px - 5px*var(--np))}
   /* l'indicatore è calcolato dal CSS con le stesse misure della barra, così resta incollato
      alla scheda anche mentre la barra si rimpicciolisce scorrendo velocissimo */
-  nav{--pd:calc(6px - 2px*var(--np));transition:--ti .5s cubic-bezier(.34,1.22,.5,1)}
+  nav{--pd:calc(6px - 2px*var(--np));transition:--ti .3s cubic-bezier(.3,1.18,.5,1)}
   nav:not([data-drag])>.thumb{translate:none!important;left:calc(var(--pd) + var(--ti)*(100% - 2*var(--pd))/6)!important;top:var(--pd)!important;
     width:calc((100% - 2*var(--pd))/6)!important;height:calc(50px - 12px*var(--np))!important;border-radius:calc(25px - 3px*var(--np))!important;transition:opacity .25s!important}
   nav button{min-height:calc(50px - 12px*var(--np));gap:calc(2px - 2px*var(--np));border-radius:calc(25px - 3px*var(--np));
@@ -1582,7 +1584,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.27</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.28</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1590,7 +1592,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.27</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.28</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -3707,7 +3709,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.27";
+var APP_VER="0.9.28";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4387,7 +4389,7 @@ window.addEventListener("pageshow",tick);
       }
       if(g.dataset.resizing){th.style.transition="none";th.style.translate=`${p.x}px ${p.y}px`;th.style.width=p.w+"px";th.style.height=p.h+"px";prev=p;return}
       if(moved&&!reduce()&&prev.x!==p.x&&th.animate){
-        th.animate([{scale:"1 1"},{scale:"1.14 .9"},{scale:"1 1"}],{duration:480,easing:"cubic-bezier(.3,.7,.4,1)"});
+        th.animate([{scale:"1 1"},{scale:"1.1 .92"},{scale:"1 1"}],{duration:300,easing:"cubic-bezier(.3,.7,.4,1)"});
       }
       th.style.translate=`${p.x}px ${p.y}px`;th.style.width=p.w+"px";th.style.height=p.h+"px";
       prev=p;if(g.id)lastPos.set(g.id,p);
@@ -4475,11 +4477,11 @@ document.addEventListener("touchstart",()=>{},{passive:true});
   function finish(){
     const s=S;S=null;if(!s)return;
     s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();
-    delete s.g.dataset.drag;s.th.style.borderRadius="";
+    delete s.g.dataset.drag;delete s.g.dataset.lens;s.th.style.borderRadius="";
     requestAnimationFrame(()=>{if(s.g.dataset.drag)return;s.th.style.transition="";s.th._place&&s.th._place()})}
   // La lente compare solo se tieni premuto un attimo o se trascini: un tocco veloce resta un
   // tocco normale, istantaneo, senza niente che cambi sullo schermo prima del click.
-  const HOLD=170;let P=null;
+  const HOLD=280;let P=null;
   function down(e){
     const g=e.currentTarget;
     // un nuovo tocco chiude la "finestra" in cui il click nativo del tocco precedente va ignorato:
@@ -4499,15 +4501,15 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     P.timer=setTimeout(()=>{if(P&&P.pid===e.pointerId)activate()},HOLD)}
   function activate(){
     const{g,b,th,list,from,pid,sx}=P;clearTimeout(P.timer);P=null;
-    g.dataset.drag="1";th.style.transition="none";
+    g.dataset.drag="1";g.dataset.lens="on";th.style.transition="none";
     const copy=makeCopy(g),rim=document.createElement("span");rim.className="lensrim";rim.setAttribute("aria-hidden","true");
     g.append(copy,rim);
     const cur=list.find(x=>x.getAttribute("aria-pressed")==="true"||x.getAttribute("aria-current")==="true")||b;
     S={g,th,list,copy,rim,pid,sx,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
     const isNav=g.tagName==="NAV";
     if(LGE)try{S.glass=LGE.createGlass(copy,{clip:true,refraction:isNav?9:5,bezel:isNav?.6:.35,curvature:3,chroma:0,specular:.7,specularWidth:1.5})}catch(err){S.glass=null}
-    S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);
-    S.ps=spring(0,()=>render(),600,36);
+    S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},700,50);
+    S.ps=spring(0,()=>render(),900,58);
     S.xs.set(b.offsetLeft);S.ps.set(1);render()}
   function move(e){
     if(P&&e.pointerId===P.pid&&!S){if(Math.abs(e.clientX-P.sx)<7)return;activate()}
@@ -4521,7 +4523,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     // tocco veloce: niente lente, ci pensa il click normale
     if(P&&e.pointerId===P.pid){clearTimeout(P.timer);P=null;return}
     if(!S||e.pointerId!==S.pid||S.ending)return;
-    const{g,list}=S;S.ending=true;
+    const{g,list}=S;S.ending=true;delete g.dataset.lens;
     const cancel=e.type==="pointercancel";
     // tocco semplice: l'opzione toccata; trascinamento: quella dove hai lasciato la lente
     const i=cancel?S.start:S.moved?nearest(list,S.tx??S.xs.value):S.tap;

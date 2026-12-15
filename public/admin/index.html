@@ -305,7 +305,7 @@ input,textarea,select,.kv b,.nh b,#dTempOut b,.sel,.sel *{-webkit-user-select:te
 .lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
-.tabs[data-drag]>button{color:var(--mute)!important}
+.tabs[data-lens]>button{color:var(--mute)!important}
 /* telefono: barra schede bassa come le barre native, che si rimpicciolisce scorrendo in giù
    (--np 0 = grande, 1 = piccola, guidata da una molla) con l'indicatore sempre incollato */
 @property --np{syntax:"<number>";inherits:true;initial-value:0}
@@ -313,7 +313,7 @@ input,textarea,select,.kv b,.nh b,#dTempOut b,.sel,.sel *{-webkit-user-select:te
 @media (max-width:699px){
   .tabs{--np:0;--nw:min(400px,calc(100vw - 32px));--pd:calc(6px - 2px*var(--np));touch-action:none;
     width:calc(var(--nw) - (var(--nw) - 220px)*var(--np));padding:var(--pd);border-radius:calc(31px - 5px*var(--np));
-    bottom:calc(max(10px,env(safe-area-inset-bottom) - 12px) - 4px*var(--np));transition:--ti .5s cubic-bezier(.34,1.22,.5,1)}
+    bottom:calc(max(10px,env(safe-area-inset-bottom) - 12px) - 4px*var(--np));transition:--ti .3s cubic-bezier(.3,1.18,.5,1)}
   .tabs button{height:calc(50px - 12px*var(--np));gap:calc(3px - 3px*var(--np));border-radius:calc(25px - 3px*var(--np))}
   .tabs button svg{width:calc(22px - 3px*var(--np));height:calc(22px - 3px*var(--np))}
   .tabs button .nl{display:block;font-size:calc(11.5px*(1 - var(--np)));line-height:1.15;opacity:calc(1 - 1.8*var(--np));transform:translateY(calc(3px*var(--np)));white-space:nowrap}
@@ -946,7 +946,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     if(S.glass)S.glass.update({x:lx,y:ly,width:lw,height:lh,radius:lh/2});
     else copy.style.clipPath=`inset(${ly}px ${copy.offsetWidth-lx-lw}px ${copy.offsetHeight-ly-lh}px ${lx}px round ${lh/2}px)`;
     if(S.ending&&!S.ps.busy&&!S.xs.busy)finish()}
-  function finish(){const s=S;S=null;if(!s)return;s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();delete nav.dataset.drag;
+  function finish(){const s=S;S=null;if(!s)return;s.glass&&s.glass.destroy();s.copy.remove();s.rim.remove();delete nav.dataset.drag;delete nav.dataset.lens;
     ["transform","left","top","width","height","borderRadius","transition"].forEach(k=>th.style[k]="");moveThumb()}
   nav.addEventListener("pointerdown",e=>{nav._noclick=0;
     if(e.pointerType==="mouse"||!e.isPrimary||!mq.matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -954,14 +954,14 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     const b=e.target.closest("button");if(!b||b.parentElement!==nav)return;
     // la lente compare solo tenendo premuto un attimo o trascinando: il tocco veloce resta istantaneo
     if(P)clearTimeout(P.t);const pid=e.pointerId,sx=e.clientX;
-    P={b,from,pid,sx,t:setTimeout(()=>{if(P&&P.pid===pid)activate()},170)}});
+    P={b,from,pid,sx,t:setTimeout(()=>{if(P&&P.pid===pid)activate()},280)}});
   let P=null;
   function activate(){const{b,from,pid,sx}=P;clearTimeout(P.t);P=null;
     const list=btns(),cur=list.find(x=>x.hasAttribute("aria-current"))||b;
-    nav.dataset.drag="1";const copy=makeCopy(),rim=document.createElement("span");rim.className="lensrim";rim.setAttribute("aria-hidden","true");nav.append(copy,rim);
+    nav.dataset.drag="1";nav.dataset.lens="on";const copy=makeCopy(),rim=document.createElement("span");rim.className="lensrim";rim.setAttribute("aria-hidden","true");nav.append(copy,rim);
     S={list,copy,rim,pid,sx,moved:false,ending:false,xv:0,start:list.indexOf(cur),tap:list.indexOf(b)};
     if(LGE)try{S.glass=LGE.createGlass(copy,{clip:true,refraction:9,bezel:.6,curvature:3,chroma:0,specular:.7,specularWidth:1.5})}catch(err){S.glass=null}
-    S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},520,42);S.ps=spring(0,()=>render(),600,36);
+    S.xs=spring(from??cur.offsetLeft,(v,vel)=>{if(S){S.xv=vel;render()}},700,50);S.ps=spring(0,()=>render(),900,58);
     S.xs.set(b.offsetLeft);S.ps.set(1);render()}
   nav.addEventListener("pointermove",e=>{if(P&&e.pointerId===P.pid&&!S){if(Math.abs(e.clientX-P.sx)<7)return;activate()}
     if(!S||e.pointerId!==S.pid||S.ending)return;
@@ -969,7 +969,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     const l=S.list,r=nav.getBoundingClientRect(),w=l[0].offsetWidth,x=e.clientX-r.left-nav.clientLeft-w/2;
     S.tx=Math.min(l[l.length-1].offsetLeft,Math.max(l[0].offsetLeft,x));S.xs.set(S.tx)});
   const up=e=>{if(P&&e.pointerId===P.pid){clearTimeout(P.t);P=null;return}
-    if(!S||e.pointerId!==S.pid||S.ending)return;S.ending=true;const cancel=e.type==="pointercancel";
+    if(!S||e.pointerId!==S.pid||S.ending)return;S.ending=true;delete nav.dataset.lens;const cancel=e.type==="pointercancel";
     const i=cancel?S.start:S.moved?nearest(S.list,S.tx??S.xs.value):S.tap;S.xs.set(S.list[i].offsetLeft);S.ps.set(0);
     // il click lo facciamo partire noi (Safari su iPhone non lo manda se al tocco compare la lente);
     // quello nativo dello stesso tocco viene ignorato
