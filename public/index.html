@@ -100,7 +100,18 @@ ol,ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .b strong{font-size:20px;line-height:1.15}
 .b em{font-style:normal;font-size:15px;opacity:.8}
 .tag{align-self:flex-start;margin-top:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:#16171b;color:#fff}
-.now .b{box-shadow:0 0 0 3px var(--ink)}
+/* lezione in corso: anello del suo colore che pulsa, riflesso che scorre, pillola e barra del tempo */
+.now .b{position:relative;overflow:hidden;padding-bottom:20px;--ring:color-mix(in srgb,var(--c) 70%,#16171b 30%);
+  box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--ring),0 16px 30px -14px var(--ring);animation:nowring 2.4s ease-in-out infinite}
+.now .b::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.38) 50%,transparent 65%);transform:translateX(-100%);animation:nowsheen 3.6s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+.now .t{color:var(--ink)}
+.lpill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px 3px 8px;border-radius:99px;background:rgb(22 23 27/.88);color:#fff;font-size:12.5px;font-weight:700;position:relative}
+.lpill i{width:7px;height:7px;border-radius:50%;background:#ff5a5f;animation:livepulse 1.8s ease-out infinite}
+.lprog{position:absolute;left:16px;right:16px;bottom:9px;height:4px;border-radius:4px;background:rgb(0 0 0/.1);overflow:hidden}
+.lprog i{display:block;height:100%;border-radius:inherit;background:rgb(22 23 27/.7);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+@keyframes nowring{0%,100%{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--ring),0 16px 30px -14px var(--ring)}50%{box-shadow:0 0 0 2.5px var(--bg),0 0 0 7px color-mix(in srgb,var(--ring) 55%,transparent),0 18px 34px -12px var(--ring)}}
+@keyframes nowsheen{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.now .b,.now .b::before,.lpill i{animation:none}}
 .done{opacity:.45}
 .up{display:grid;gap:8px}
 .ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--chip)}
@@ -930,19 +941,19 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 @media (min-width:700px){.wk .cell:not(.tall) .cii{display:inline-block}}
 @media (max-width:699px){.wk .cell .ci{display:block}}
 .wk .cell.tiny .ct{display:none}
-/* lezione in corso: la parte già passata si schiarisce (avanza col tempo, allineata alla linea rossa)
-   e un'etichetta "Adesso" con un puntino che pulsa */
-.wk .cell.live{box-shadow:0 8px 22px -8px color-mix(in srgb,var(--c) 80%,#000 20%)}
-.wk .cell .clive{position:absolute;left:0;right:0;top:0;background:rgba(255,255,255,.34);border-top-left-radius:inherit;border-top-right-radius:inherit;pointer-events:none;transition:height 1.2s cubic-bezier(.2,.8,.2,1);z-index:0}
-.wk .cell .clive::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:rgba(255,255,255,.9)}
-.wk .cell>.cn,.wk .cell>.ct,.wk .cell>.cw{position:relative;z-index:1}
-.wk .cell .cnow{position:absolute;left:8px;bottom:7px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 7px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.wk .cell .cnow i{width:6px;height:6px;border-radius:50%;background:var(--red);animation:livepulse 1.8s ease-out infinite}
+/* lezione in corso: anello del suo colore che pulsa e barra del tempo sul bordo basso, senza
+   niente sopra le scritte; la linea rossa dell'ora passa sotto le celle */
+.wk .cell{z-index:1}
+.wk .cell.live{z-index:2;--ring:color-mix(in srgb,var(--c) 70%,#16171b 30%);animation:wkring 2.4s ease-in-out infinite;
+  box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 10px 22px -10px var(--ring)}
+.wk .cell .clive{position:absolute;left:7px;right:7px;bottom:5px;height:3px;border-radius:3px;background:rgb(0 0 0/.13);pointer-events:none}
+.wk .cell .clive i{position:absolute;left:0;top:0;bottom:0;background:rgb(22 23 27/.72);border-radius:3px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.wk .cell .clive i::after{content:"";position:absolute;right:-3.5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff5a5f;animation:livepulse 1.8s ease-out infinite}
+@keyframes wkring{0%,100%{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 10px 22px -10px var(--ring)}50%{box-shadow:0 0 0 2px var(--bg),0 0 0 6px color-mix(in srgb,var(--ring) 50%,transparent),0 12px 26px -10px var(--ring)}}
 @keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.75)}70%{box-shadow:0 0 0 7px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
-@media (max-width:699px){.wk .cell .cnow{left:5px;padding:0;width:14px;height:14px;justify-content:center;bottom:5px}.wk .cell .cnow span{display:none}}
-@media (prefers-reduced-motion:reduce){.wk .cell .cnow i{animation:none}.wk .cell .clive{transition:none}}
+@media (prefers-reduced-motion:reduce){.wk .cell.live,.wk .cell .clive i::after{animation:none}.wk .cell .clive i{transition:none}}
 .wk .cell.dim{opacity:.22}
-.wknow{position:absolute;left:-3px;right:-3px;height:2px;background:var(--red);border-radius:2px;z-index:2;pointer-events:none}
+.wknow{position:absolute;left:-3px;right:-3px;height:2px;background:var(--red);border-radius:2px;z-index:0;pointer-events:none}
 .wknow::before{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
 .wknote{margin-top:12px}
 @media (min-width:700px){
@@ -2453,7 +2464,9 @@ function render(){
   else $("list").innerHTML=D[sel].map(([a,b,m,p])=>{
     const st=today&&cur>=mins(a)&&cur<mins(b)?"now":today&&cur>=mins(b)?"done":"";
     const tags=evs.filter(e=>e.m===m&&e.k!=="avviso").map(e=>`<span class="tag">${KL[e.k]||""}</span>`).join("");
-    return `<li class="${st}"><div class="t">${hh(a)}<span>${hh(b)}</span></div><button type="button" class="b" data-m="${esc(m)}" style="background:${C[m]};min-height:${Math.max(64,(mins(b)-mins(a))*1.05)}px">${subjIcon(m,"sicon b-icon")}<strong>${esc(m)}</strong><em>${esc(p)}</em>${tags}</button></li>`}).join("");
+    const live=st==="now"?(()=>{const left=mins(b)-cur,pc=((cur-mins(a))/(mins(b)-mins(a))*100).toFixed(1);
+      return `<span class="lpill"><i></i>In corso · ${left<=1?"ultimo minuto":`mancano ${left} min`}</span><span class="lprog"><i style="width:${pc}%"></i></span>`})():"";
+    return `<li class="${st}"><div class="t">${hh(a)}<span>${hh(b)}</span></div><button type="button" class="b" data-m="${esc(m)}" style="background:${C[m]};--c:${C[m]};min-height:${Math.max(64,(mins(b)-mins(a))*1.05)}px">${subjIcon(m,"sicon b-icon")}<strong>${esc(m)}</strong><em>${esc(p)}</em>${tags}${live}</button></li>`}).join("");
   renderHolNext();
   const up=upcoming();
   $("soon").innerHTML=up.length?up.slice(0,4).map(e=>evRow(e,false)).join(""):`<p class="empty">Niente in agenda. Aggiungi verifiche e compiti dalla sezione Agenda.</p>`;
@@ -4298,7 +4311,7 @@ function renderWeek(){
     const live=i===dow&&nm>=mins(a)&&nm<mins(b);
     return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
       <span class="cn">${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
-      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive" style="height:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></span><span class="cnow"><i></i><span>Adesso</span></span>`:""}</button>`}).join("")}${i===dow&&nm>=start&&nm<=end?`<div class="wknow" style="top:${pct(nm)}"></div>`:""}</div>`}).join("");
+      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive"><i style="width:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></i></span>`:""}</button>`}).join("")}${i===dow&&nm>=start&&nm<=end?`<div class="wknow" style="top:${pct(nm)}"></div>`:""}</div>`}).join("");
   g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
   const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
   const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+"′":"")};
