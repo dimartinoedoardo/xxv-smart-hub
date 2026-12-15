@@ -7,7 +7,8 @@
    "d": "2026-12-15",
    "t": "Risposte di Arco formattate",
    "items": [
-    "Nella chat le risposte di Arco mostrano grassetto, corsivo, elenchi puntati e numerati e titoletti, invece degli asterischi"
+    "Nella chat le risposte di Arco mostrano grassetto, corsivo, elenchi puntati e numerati e titoletti, invece degli asterischi",
+    "Risolto: su tablet in orizzontale la lente di vetro della barra in alto mostrava dentro le schede in stile telefono"
    ]
   },
   {
