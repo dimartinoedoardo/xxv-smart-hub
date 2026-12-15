@@ -566,7 +566,8 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .fbout.err{background:color-mix(in srgb,#e5484d 13%,var(--chip));color:#c0393d;animation:fbShake .4s cubic-bezier(.3,.7,.4,1)}
 .fbout.ok{background:color-mix(in srgb,#1f8a4c 13%,var(--chip));color:#1f7a45}
 @keyframes fbShake{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
-nav>button[hidden]{display:none!important}
+nav>button[hidden],#myTk[hidden]{display:none!important}
+#myTk{position:relative}#myTk .hbadge{position:absolute;top:8px;right:10px;margin:0}
 .cknew{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#d9623b 12%,var(--chip));font-size:14.5px;line-height:1.45}
 .cmail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 /* --- Aiuto: guida e ticket --- */
@@ -1631,7 +1632,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
     <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida e ticket</b><span>Come funziona ogni sezione, problemi comuni e le tue richieste di aiuto</span></span><b class="hbadge" id="helpBadge" hidden></b><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
-    <div class="btns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen" style="grid-column:1/-1;width:100%">Apri un ticket</button></div>
+    <div class="btns" id="tkBtns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen" style="grid-column:1/-1;width:100%">Apri un ticket</button><button class="ghost" type="button" id="myTk" hidden>I miei ticket<b class="hbadge sm" id="myTkBadge" hidden></b></button></div>
     <p class="note">Oppure scrivi a <a class="cmail" href="#"></a></p>
     <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
     <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
@@ -3039,7 +3040,9 @@ $("helpQ").addEventListener("input",renderHelp);
 let TICKETS=[],tkOpen=null;
 const TKST={open:"Aperto",progress:"In lavorazione",done:"Risolto"},TKCAT={bug:"Problema",idea:"Idea",privacy:"Privacy",altro:"Altro"};
 const tkWhen=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})};
-function tkBadges(){const n=TICKETS.filter(t=>t.unread).length;
+function tkBadges(){const n=TICKETS.filter(t=>t.unread).length,has=TICKETS.length>0;
+  // "I miei ticket" compare solo se ne hai aperti: allora i due pulsanti stanno affiancati
+  $("myTk").hidden=!has;$("fbOpen").style.gridColumn=has?"auto":"1/-1";$("myTkBadge").hidden=!n;$("myTkBadge").textContent=n;
   [$("helpBadge"),$("helpBadge2")].forEach(b=>{b.hidden=!n;b.textContent=n});
   const nb=document.querySelector('nav>button[data-v="prof"]');if(nb){let d=nb.querySelector(".ndot");if(n&&!d){d=document.createElement("i");d.className="ndot";nb.appendChild(d)}else if(!n&&d)d.remove()}}
 async function loadTickets(){if(!CV_USER_ID){TICKETS=[];tkBadges();return}
@@ -3066,6 +3069,7 @@ $("helpOpen").addEventListener("click",()=>openHelp(TICKETS.some(t=>t.unread)?"t
 $("helpClose").addEventListener("click",()=>$("helpDlg").close());
 $("helpSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)helpTab(b.dataset.h)});
 $("helpNew").addEventListener("click",()=>$("fbOpen").click());
+$("myTk").addEventListener("click",()=>openHelp("tk"));
 $("tkNew").addEventListener("click",()=>$("fbOpen").click());
 $("tkList").addEventListener("click",e=>{const b=e.target.closest(".tkcard");if(b)openThread(b.dataset.id)});
 $("tkBack").addEventListener("click",()=>helpTab("tk",true));
@@ -4446,6 +4450,7 @@ document.addEventListener("click",e=>{
     icsCal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
     icsHelp:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/>',
     exClose:'<path d="M6 6l12 12M18 6 6 18"/>',imClose:'<path d="M6 6l12 12M18 6 6 18"/>',imGo:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+    myTk:'<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
     tkNew:'<path d="M12 5v14M5 12h14"/>',helpNew:'<path d="M3.5 8.5V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/>',
     fbSend:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>',fbAtt:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 15-4.5-4.5L8 19"/>',
     ckManage:'<path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><path d="M8.5 10.5h.01M9.5 15h.01M14 14h.01"/>',
