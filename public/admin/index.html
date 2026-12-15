@@ -49,7 +49,7 @@ a{color:inherit}
 .ib.spin svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.wrap{width:min(1200px,calc(100% - 24px));margin:0 auto;padding:34px 0 64px}
+.wrap{width:min(1200px,calc(100% - 56px));margin:0 auto;padding:34px 0 64px}
 h1{font-weight:800;font-size:clamp(32px,4vw,44px);line-height:1.04;letter-spacing:-.025em;margin:0}
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
 .sub{color:var(--mute);margin:6px 0 0;font-size:15px}
@@ -113,11 +113,12 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .tabs button{position:relative}
 .tbadge{position:static;margin-left:2px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;font-style:normal}
 .tbadge[hidden]{display:none}
-@media (max-width:699px){.tbadge{position:absolute;top:2px;right:calc(50% - 22px);margin:0}}
+@media (max-width:1023px){.tbadge{position:absolute;top:2px;right:calc(50% - 22px);margin:0}}
 .fbset{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px auto;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
 .fbset>div{display:flex;flex-direction:column;align-self:center}.fbset>div b{font-size:14.5px}.fbset>div span{color:var(--mute);font-size:12.5px}
-.fbset label{font-size:12px;color:var(--mute);font-weight:600}.fbset input.f{margin-top:4px;padding:9px 11px;font-weight:700}
-.fbset .btn{height:40px}.fbset .msg{grid-column:1/-1;margin:0}.fbset .msg:empty{display:none}
+.fbset label{margin:0;font-size:12px;color:var(--mute);font-weight:600;display:flex;flex-direction:column;gap:5px;line-height:1.2}.fbset input.f{margin:0;padding:0 11px;font-weight:700}
+.fbset .btn{height:44px}
+.fbset input.f{height:44px;-moz-appearance:textfield;text-align:center}.fbset input.f::-webkit-inner-spin-button,.fbset input.f::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fbset .msg{grid-column:1/-1;margin:0}.fbset .msg:empty{display:none}
 @media (max-width:699px){.fbset{grid-template-columns:1fr 1fr}.fbset>div{grid-column:1/-1}.fbset .btn{grid-column:1/-1}}
 .mfilt{display:inline-flex;padding:3px;border-radius:999px;background:var(--chip);gap:2px}
 .mfilt button{height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
@@ -349,7 +350,7 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
   .airow{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px}.airow .use{grid-column:1/-1;order:3}.airow .n{display:none}
 }
 /* ---------- Telefono: stessa grammatica dell'app (titolo grande, barra schede in basso) ---------- */
-@media (max-width:699px){
+@media (max-width:1023px){
   /* iPhone (app sulla Home): se la pagina è più corta dello schermo, iOS sposta in alto
      la barra fissa in basso. La pagina deve sempre poter riempire tutto lo schermo. */
   body{min-height:100vh;min-height:calc(100lvh + 1px)}
@@ -422,7 +423,7 @@ input,textarea,select,.kv b,.nh b,#dTempOut b,.sel,.sel *{-webkit-user-select:te
    (--np 0 = grande, 1 = piccola, guidata da una molla) con l'indicatore sempre incollato */
 @property --np{syntax:"<number>";inherits:true;initial-value:0}
 @property --ti{syntax:"<number>";inherits:true;initial-value:0}
-@media (max-width:699px){
+@media (max-width:1023px){
   .tabs{--np:0;--nw:min(440px,calc(100vw - 24px));--pd:calc(6px - 2px*var(--np));touch-action:none;
     width:calc(var(--nw) - (var(--nw) - 220px)*var(--np));padding:var(--pd);border-radius:calc(31px - 5px*var(--np));
     bottom:calc(max(10px,env(safe-area-inset-bottom) - 12px) - 4px*var(--np));transition:--ti .3s cubic-bezier(.3,1.18,.5,1)}
@@ -613,7 +614,7 @@ document.querySelectorAll(".pw input").forEach(inp=>{const b=document.createElem
 
 // --- schede con indicatore che scorre ---
 // sul telefono la barra schede esce dalla barra in alto e diventa una capsula in basso, come nell'app
-const mqM=matchMedia("(max-width:699px)");
+const mqM=matchMedia("(max-width:1023px)");
 function placeTabs(){const t=$("tabs");if(mqM.matches){if(t.parentNode!==document.body)document.body.appendChild(t)}else if(t.parentNode!==$("bar"))$("bar").insertBefore(t,$("acts"));requestAnimationFrame(moveThumb)}
 mqM.addEventListener?mqM.addEventListener("change",placeTabs):mqM.addListener(placeTabs);placeTabs();
 function moveThumb(){const b=document.querySelector("#tabs button[aria-current]");if(!b)return;$("thumb").style.width=b.offsetWidth+"px";$("thumb").style.transform=`translateX(${b.offsetLeft}px)`}
@@ -1227,7 +1228,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 })();
 // --- Come nell'app: barra schede che si rimpicciolisce e lente di vetro sotto il dito --------
 (function(){
-  const nav=$("tabs"),mq=matchMedia("(max-width:699px)");
+  const nav=$("tabs"),mq=matchMedia("(max-width:1023px)");
   nav.querySelectorAll(":scope>button").forEach(b=>{[...b.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==="SPAN")n.classList.add("nl");if(n.nodeType===3&&n.textContent.trim()){const sp=document.createElement("span");sp.className="nl";sp.textContent=n.textContent.trim();n.replaceWith(sp)}})});
   const btns=()=>[...nav.children].filter(b=>b.tagName==="BUTTON");
   // indice della scheda attiva: l'indicatore lo calcola il CSS con le stesse misure della barra
