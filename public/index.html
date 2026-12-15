@@ -390,7 +390,7 @@ dialog h3{margin:0 0 6px;font-size:22px}dialog p{margin:0 0 14px;color:var(--mut
 /* Gli aggiornamenti in background (ogni 30 s, sincronizzazioni) ridisegnano le liste:
    le animazioni di comparsa partono solo dopo un tocco o all'apertura, così la
    schermata non "lampeggia" quando sei fermo. */
-html:not(.anim) :is(.subj .sr,#voti .up .gr,.adv,.nt,#list li,.ev,.msg,.ring-wrap,.subjdot,.sr,.holrow,.sugg button){animation:none!important}
+html:not(.anim) :is(.subj .sr,#voti .up .gr,.adv,.nt,#list li,.ev,.msg:not(.fresh),.ring-wrap,.subjdot,.sr,.holrow,.sugg button){animation:none!important}
 html:not(.anim) .ring-fg{transition:none!important}
 button:active,.chip:active{transform:scale(.96)}
 :root[data-theme=light]{color-scheme:light}
@@ -569,8 +569,8 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .hbadge.sm{min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px;margin-left:6px;display:inline-block;vertical-align:1px}
 .hbadge[hidden]{display:none!important}
 nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--bg)}
-.helpdlg{width:min(560px,94vw);max-width:none;max-height:88dvh;overflow-y:auto;padding-top:18px}
-.hdhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.hdhead h3{margin:0;font-size:26px;letter-spacing:-.02em}
+.helpdlg{width:min(560px,94vw);max-width:none;max-height:88dvh;overflow-y:auto}
+.hdhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;row-gap:12px}.hdhead>.seg{flex-basis:100%;margin:0}.hdhead h3{margin:0;font-size:26px;letter-spacing:-.02em}
 .hdx{width:38px;height:38px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer}.hdx svg{width:18px;height:18px}
 .helpdlg .srch{margin:14px 0 10px}
 .hgrp{margin:18px 0 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
@@ -593,6 +593,16 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .tkm.user{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
 .tkm.admin{align-self:flex-start;background:var(--chip);border-bottom-left-radius:6px}
 .tkm.admin .tkwho{display:block;font-size:12px;font-weight:800;margin-bottom:2px;color:var(--mute)}
+/* animazioni: messaggi nuovi che "salgono" dalla barra, conversazioni che scorrono dentro */
+#chatlog .msg{animation:none}
+#chatlog .msg.fresh.user,.tkm.fresh.user{animation:bubU .46s cubic-bezier(.3,1.3,.5,1) both;transform-origin:100% 100%}
+#chatlog .msg.fresh.bot,.tkm.fresh.admin{animation:bubB .42s cubic-bezier(.25,.9,.3,1) both;transform-origin:0 100%}
+@keyframes bubU{from{opacity:0;transform:translateY(14px) scale(.9)}}
+@keyframes bubB{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.hslide{animation:hsIn .38s cubic-bezier(.25,.9,.3,1) both}.hslide.back{animation-name:hsBack}
+@keyframes hsIn{from{opacity:0;transform:translateX(28px)}}@keyframes hsBack{from{opacity:0;transform:translateX(-28px)}}
+.tkcard{transition:transform .25s cubic-bezier(.3,1.3,.5,1),background-color .2s}.tkcard:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){#chatlog .msg.fresh,.tkm.fresh,.hslide{animation:none!important}}
 .tkform{display:flex;gap:8px;align-items:flex-end}.tkform textarea{flex:1;min-height:46px;margin:0}.tkform .go{flex:none;padding:0 20px;height:46px}
 .seg{touch-action:pan-y}
 .seg[data-lens]>button,nav[data-lens]>button{color:var(--mute)!important}
@@ -638,6 +648,11 @@ dialog{border-radius:30px;padding:24px;background:color-mix(in srgb,var(--bg) 78
   box-shadow:inset 0 1px 1px var(--lg-rim),inset 0 0 0 .5px color-mix(in srgb,var(--lg-rim) 40%,transparent),0 30px 80px rgba(0,0,0,.35)}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none}
 dialog{overscroll-behavior:contain}
+/* titolo (e X) dei popup sempre fermi in alto mentre il contenuto scorre sotto, sfocato */
+dialog>h3:first-child,dialog>.hdhead{position:sticky;top:-24px;z-index:6;margin:-24px -24px 12px;padding:22px 24px 12px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 10px 18px -16px rgba(0,0,0,.35)}
+dialog>.hdhead h3{margin:0}
 dialog::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 dialog form{background:none;padding:0}
 .sheetbar{position:sticky;top:0;z-index:5;isolation:isolate;padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 10px}
@@ -1586,6 +1601,14 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
     <p class="note">Agenda, compiti, profilo e immagine sono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server account, credenziali e dati in modo definitivo.</p>
 
+    <p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
+    <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida e ticket</b><span>Come funziona ogni sezione, problemi comuni e le tue richieste di aiuto</span></span><b class="hbadge" id="helpBadge" hidden></b><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <div class="btns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen" style="grid-column:1/-1;width:100%">Apri un ticket</button></div>
+    <p class="note">Oppure scrivi a <a class="cmail" href="#"></a></p>
+    <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
+    <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
+    <p class="note" id="ckStatus"></p>
+
     </div><div class="pcol">
     <div class="sect donly"><h2>Strumenti</h2></div>
     <div id="a2hsSect" hidden>
@@ -1614,17 +1637,9 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <div id="expBox" hidden style="margin-top:10px"><textarea id="ex" readonly></textarea><div class="btns"><button class="ghost" type="button" id="exCopy">Copia</button><button class="ghost" type="button" id="exClose">Chiudi</button></div></div>
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
-    <p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
-    <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida e ticket</b><span>Come funziona ogni sezione, problemi comuni e le tue richieste di aiuto</span></span><b class="hbadge" id="helpBadge" hidden></b><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
-    <div class="btns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen">Apri un ticket · segnala un problema</button></div>
-    <p class="note">Oppure scrivi a <a class="cmail" href="#"></a></p>
-    <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
-    <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
-    <p class="note" id="ckStatus"></p>
-
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.32</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.33</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1632,7 +1647,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.32</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.33</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1748,8 +1763,9 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 </dialog>
 
 <dialog id="helpDlg" class="helpdlg">
-  <div class="hdhead"><h3>Aiuto</h3><button class="hdx" type="button" id="helpClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="seg seg2" id="helpSeg" role="group" aria-label="Sezione aiuto"><button type="button" data-h="guide" aria-pressed="true">Guida</button><button type="button" data-h="tk" aria-pressed="false">I miei ticket<b class="hbadge sm" id="helpBadge2" hidden></b></button></div>
+  <div class="hdhead"><h3>Aiuto</h3><button class="hdx" type="button" id="helpClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="seg seg2" id="helpSeg" role="group" aria-label="Sezione aiuto"><button type="button" data-h="guide" aria-pressed="true">Guida</button><button type="button" data-h="tk" aria-pressed="false">I miei ticket<b class="hbadge sm" id="helpBadge2" hidden></b></button></div>
+  </div>
   <div id="helpGuide">
     <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="helpQ" placeholder="Cerca nella guida…" autocomplete="off"></div>
     <div id="helpList"></div>
@@ -2676,6 +2692,7 @@ function chatSuggest(){
 // Arco: la mascotte dell'assistente (SVG, sfondo trasparente).
 const AI_ORB=(cls="")=>`<span class="aimas ${cls}" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="61" rx="15" ry="2.4" fill="currentColor" opacity=".10"/><g class="ar-b"><path d="M13 57V31a19 19 0 0 1 38 0v26a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#d9623b"/><path d="M13 49h38v8a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#b84a28"/><path d="M17 33a15 15 0 0 1 9-13.7" fill="none" stroke="#f08a5f" stroke-width="2.6" stroke-linecap="round"/><path d="M21 50V33.5a11 11 0 0 1 22 0V50Z" fill="#fff3e3"/><g class="ar-p"><g class="ar-e"><ellipse cx="27.6" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><ellipse cx="36.4" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><circle cx="28.3" cy="36.8" r=".8" fill="#fff"/><circle cx="37.1" cy="36.8" r=".8" fill="#fff"/></g><circle cx="24.6" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><circle cx="39.4" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><path d="M29.6 43.6q2.4 2.3 4.8 0" fill="none" stroke="#2a1a12" stroke-width="1.5" stroke-linecap="round"/></g><path d="M32 12v-3.2" stroke="#b84a28" stroke-width="2" stroke-linecap="round"/><path class="ar-s" d="M32 0.5c.5 2.6 1.6 3.7 4.2 4.2-2.6.5-3.7 1.6-4.2 4.2-.5-2.6-1.6-3.7-4.2-4.2 2.6-.5 3.7-1.6 4.2-4.2Z" fill="#f2b33d"/></g></svg></span>`;
 const BOT_AV=AI_ORB("ar-sm");
+var chatSeen={id:null,n:0,pend:false};
 function renderChat(){
   renderChatHistList();renderAiq();
   const box=$("chatlog");if(!box)return;
@@ -2684,12 +2701,17 @@ function renderChat(){
     box.innerHTML=`<div class="chatEmpty">${AI_ORB("ar-lg")}<h2>${nm?`Ciao ${esc(nm)}, sono Arco`:"Ciao, sono Arco"}</h2><p class="lbl">L'assistente di XXV Hub: conosco il tuo orario, i voti, l'agenda e il calendario. Prova con una di queste:</p><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}">${SI}<span>${esc(q)}</span></button>`).join("")}</div></div>`;
     return;
   }
+  // animati solo i messaggi appena aggiunti (e la risposta che prende il posto dei puntini)
+  const same=chatSeen.id===activeChatId,fr=(m,i)=>same&&(i>=chatSeen.n||(i===chatSeen.n-1&&chatSeen.pend&&!m.pending))?" fresh":"";
+  const anyNew=same&&CHAT.length>chatSeen.n;
   box.innerHTML=CHAT.map((m,i)=>m.role==="user"
-    ?`<div class="msg user">${esc(m.text).replace(/\n/g,"<br>")}</div>`
-    :`<div class="msg bot${m.pending?" wait":""}">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':esc(m.text).replace(/\n/g,"<br>")}</div></div>`
+    ?`<div class="msg user${fr(m,i)}">${esc(m.text).replace(/\n/g,"<br>")}</div>`
+    :`<div class="msg bot${m.pending?" wait":""}${fr(m,i)}">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':esc(m.text).replace(/\n/g,"<br>")}</div></div>`
   ).join("");
-  box.scrollTop=box.scrollHeight;
-  if(!matchMedia("(min-width:1024px)").matches&&$("v-chat").classList.contains("on"))requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight}));
+  chatSeen={id:activeChatId,n:CHAT.length,pend:!!(CHAT[CHAT.length-1]||{}).pending};
+  const smooth=anyNew&&!reduced()?"smooth":"auto";
+  box.scrollTo({top:box.scrollHeight,behavior:smooth});
+  if(!matchMedia("(min-width:1024px)").matches&&$("v-chat").classList.contains("on"))requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:smooth}));
 }
 function chatHasHistory(){return CHATS.filter(c=>c.msgs.length||c.id===activeChatId).length>=2}
 function renderChatHistList(){
@@ -2965,14 +2987,17 @@ function renderTickets(){
   if(!CV_USER_ID){$("tkList").innerHTML=`<p class="note" style="margin-top:14px">Accedi al tuo account per vedere i ticket e le risposte. Puoi comunque aprirne uno: per riceverne la risposta lascia la tua email.</p>`;return}
   $("tkList").innerHTML=TICKETS.length?TICKETS.map(t=>{const last=t.thread[t.thread.length-1]||{};
     return `<button class="tkcard" type="button" data-id="${esc(t.id)}"><span class="tkt"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")} · ${esc(tkWhen(t.at))}</b>${t.unread?'<b class="hbadge">Nuova risposta</b>':""}</span><p>${last.by==="admin"?"XXV Hub: ":""}${esc(last.t||"")}</p></button>`}).join(""):`<p class="note" style="margin-top:14px">Non hai ancora aperto ticket. Se qualcosa non va, toccando "Nuovo ticket" ci scrivi direttamente.</p>`}
-function renderThread(t){
+function renderThread(t,fresh){
   $("tkHead").innerHTML=`<div class="tkt" style="display:flex;gap:8px;align-items:center"><span class="tkst ${esc(t.status)}">${TKST[t.status]||"Aperto"}</span><b>${esc(TKCAT[t.cat]||"Ticket")}</b><span class="note" style="margin:0 0 0 auto">aperto il ${esc(new Date(t.at).toLocaleDateString("it-IT",{day:"numeric",month:"long"}))}</span></div>`;
-  $("tkMsgs").innerHTML=t.thread.map(m=>`<div class="tkm ${m.by==="admin"?"admin":"user"}">${m.by==="admin"?'<span class="tkwho">XXV Hub</span>':""}${esc(m.t)}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"")}
+  $("tkMsgs").innerHTML=t.thread.map((m,i)=>`<div class="tkm ${m.by==="admin"?"admin":"user"}${fresh&&i===t.thread.length-1?" fresh":""}">${m.by==="admin"?'<span class="tkwho">XXV Hub</span>':""}${esc(m.t)}<small>${esc(tkWhen(m.at))}</small></div>`).join("")+(t.status==="done"?`<p class="note" style="text-align:center">Ticket risolto. Se il problema torna, rispondi qui e lo riapriamo.</p>`:"")}
 function openThread(id){const t=TICKETS.find(x=>x.id===id);if(!t)return;tkOpen=id;
-  $("helpTk").hidden=true;$("helpThread").hidden=false;$("tkOut").textContent="";renderThread(t);
+  $("helpTk").hidden=true;$("helpThread").hidden=false;$("tkOut").textContent="";renderThread(t);slideIn($("helpThread"));
   if(t.unread){t.unread=false;tkBadges();fetch(FB_URL+"/seen",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id})}).catch(()=>{})}}
-function helpTab(h){document.querySelectorAll("#helpSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.h===h));
-  $("helpGuide").hidden=h!=="guide";$("helpTk").hidden=h!=="tk";$("helpThread").hidden=true;tkOpen=null;if(h==="tk"){renderTickets();loadTickets()}}
+function slideIn(el,back){el.classList.remove("hslide","back");void el.offsetWidth;el.classList.add("hslide");if(back)el.classList.add("back")}
+function helpTab(h,back){document.querySelectorAll("#helpSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.h===h));
+  const was=$("helpGuide").hidden?"tk":"guide";
+  $("helpGuide").hidden=h!=="guide";$("helpTk").hidden=h!=="tk";$("helpThread").hidden=true;tkOpen=null;if(h==="tk"){renderTickets();loadTickets()}
+  if($("helpDlg").open)slideIn(h==="guide"?$("helpGuide"):$("helpTk"),back||h==="guide"&&was==="tk")}
 function openHelp(h){renderHelp();helpTab(h||"guide");try{$("helpDlg").showModal()}catch(e){$("helpDlg").setAttribute("open","")}}
 $("helpOpen").addEventListener("click",()=>openHelp(TICKETS.some(t=>t.unread)?"tk":"guide"));
 $("helpClose").addEventListener("click",()=>$("helpDlg").close());
@@ -2980,10 +3005,10 @@ $("helpSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("helpNew").addEventListener("click",()=>$("fbOpen").click());
 $("tkNew").addEventListener("click",()=>$("fbOpen").click());
 $("tkList").addEventListener("click",e=>{const b=e.target.closest(".tkcard");if(b)openThread(b.dataset.id)});
-$("tkBack").addEventListener("click",()=>helpTab("tk"));
+$("tkBack").addEventListener("click",()=>helpTab("tk",true));
 $("tkSend").addEventListener("click",async()=>{const t=$("tkReply").value.trim();if(t.length<2||!tkOpen)return;$("tkSend").disabled=true;$("tkOut").textContent="";
   try{const r=await fetch(FB_URL+"/reply",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id:tkOpen,msg:t})});const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.ticket){$("tkReply").value="";const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket);$("tkMsgs").lastElementChild?.scrollIntoView({block:"nearest"})}
+    if(r.ok&&j.ticket){$("tkReply").value="";const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket,true);$("tkMsgs").lastElementChild?.scrollIntoView({block:"nearest",behavior:reduced()?"auto":"smooth"})}
     else $("tkOut").textContent=j.error==="rate"?"Hai scritto tanti messaggi: riprova tra un po'.":"Non è stato possibile inviarlo. Riprova."}catch(e){$("tkOut").textContent="Sei offline? Riprova."}
   $("tkSend").disabled=false});
 // i ticket si ricontrollano all'avvio e ogni 5 minuti con l'app aperta
@@ -3922,7 +3947,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.32";
+var APP_VER="0.9.33";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -4311,6 +4336,15 @@ document.addEventListener("click",e=>{
     expBtn:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     impBtn:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
     exCopy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    classBtn:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5M21.5 9.5V15"/>',
+    a2hsHow:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+    privOpen:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>',
+    fbOpen:'<path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M12 8v6M9 11h6"/>',
+    icsCal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
+    icsHelp:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/>',
+    exClose:'<path d="M6 6l12 12M18 6 6 18"/>',imClose:'<path d="M6 6l12 12M18 6 6 18"/>',imGo:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+    tkNew:'<path d="M12 5v14M5 12h14"/>',helpNew:'<path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M12 8v6M9 11h6"/>',
+    fbSend:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>',tkSend:'<path d="M4 12 20 4l-4 16-4-7z"/><path d="m12 13 8-9"/>',
     ckManage:'<path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><path d="M8.5 10.5h.01M9.5 15h.01M14 14h.01"/>',
     wipeBtn:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
   };

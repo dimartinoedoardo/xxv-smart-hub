@@ -1,7 +1,19 @@
 {
- "current": "0.9.32",
+ "current": "0.9.33",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.33",
+   "d": "2026-12-15",
+   "t": "Rifiniture e animazioni",
+   "items": [
+    "Nei popup il titolo e la X restano fermi in alto mentre scorri",
+    "Profilo su computer più equilibrato: Aiuto e Privacy passano nella colonna di sinistra",
+    "Icone su tutti i pulsanti che ne erano senza, anche nel pannello admin",
+    "Messaggi della chat e dei ticket che compaiono con un'animazione morbida, conversazioni che scorrono dentro quando le apri",
+    "Pannello admin: ticket in una lista compatta che si apre al tocco, pulsanti allineati e coerenti"
+   ]
+  },
   {
    "v": "0.9.32",
    "d": "2026-12-15",

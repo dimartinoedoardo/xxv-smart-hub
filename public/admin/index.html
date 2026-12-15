@@ -117,7 +117,21 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .mfilt{display:inline-flex;padding:3px;border-radius:999px;background:var(--chip);gap:2px}
 .mfilt button{height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
 .mfilt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.mcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:12px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:8px;overflow:hidden;transition:box-shadow .3s,border-color .3s}
+.mcard.open{box-shadow:0 14px 34px -18px rgba(0,0,0,.35)}
+.mhead{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto 18px;align-items:center;gap:12px;padding:12px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mhead:active{background:var(--chip)}
+.mpills{display:flex;gap:6px}
+.msum{display:flex;flex-direction:column;min-width:0}.msum b{font-size:14.5px}.msum span{color:var(--mute);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mside{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px;color:var(--mute);white-space:nowrap}.mcount{font-size:12px}
+.mchev{width:18px;height:18px;color:var(--mute);transition:transform .35s cubic-bezier(.3,1.2,.5,1)}.mcard.open .mchev{transform:rotate(180deg)}
+.mcard.new .msum b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:8px;vertical-align:1px}
+.mdet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.25,.9,.3,1)}.mcard.open .mdet{grid-template-rows:1fr}
+.mdin{overflow:hidden;min-height:0;padding:0 16px}.mcard.open .mdin{padding-bottom:16px}
+.mdin>*{opacity:0;transform:translateY(-6px);transition:opacity .3s .05s,transform .35s cubic-bezier(.25,.9,.3,1) .05s}.mcard.open .mdin>*{opacity:1;transform:none}
+.mb.fresh{animation:mbIn .45s cubic-bezier(.3,1.3,.5,1) both;transform-origin:100% 100%}@keyframes mbIn{from{opacity:0;transform:translateY(12px) scale(.92)}}
+@media (max-width:699px){.mhead{grid-template-columns:minmax(0,1fr) auto 16px;gap:8px 10px;padding:12px 14px}.mpills{grid-column:1/2;order:0}.mside{grid-column:2/3;grid-row:1}.mchev{grid-column:3/4;grid-row:1}.msum{grid-column:1/-1;grid-row:2}.mdin{padding:0 14px}}
+@media (prefers-reduced-motion:reduce){.mdet,.mdin>*,.mchev{transition:none}.mb.fresh{animation:none}}
 .mcard.new{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
 .mtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .mtop .who{font-weight:700}.mtop .when{margin-left:auto;color:var(--mute);font-size:13px}
@@ -133,8 +147,11 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .mrep{margin-top:12px;display:grid;gap:8px}
 .mrep textarea{width:100%;min-height:70px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical;-webkit-user-select:text;user-select:text}
 .mrep .mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.mrep .mrow .btn{height:38px;padding:0 16px;font-size:13.5px}
-.mrep .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mrep .mrow .btn{height:38px;padding:0 15px;font-size:13.5px}
+.mrep .btn{width:auto;flex:none}
+.mrep .mrow.msm .btn{height:34px;font-size:13px;padding:0 13px}
+.mrep .mrow.msm .btn::before{width:15px;height:15px}
+
 .msts{display:inline-flex;padding:3px;border-radius:999px;background:var(--chip);gap:2px;margin-left:auto}
 .msts button{height:30px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:600;font-size:12.5px;cursor:pointer}
 .msts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -245,6 +262,23 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .dacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .btn{height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14.5px;cursor:pointer}
 .btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+/* pulsanti: testo e icona sempre centrati e allineati, anche quando sono link */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;color:var(--ink);text-decoration:none;font-family:inherit;line-height:1;white-space:nowrap;transition:transform .15s,background-color .2s,border-color .2s}
+.btn.danger{color:var(--red)}.btn.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn[class*="i-"]::before{content:"";flex:none;width:17px;height:17px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+.i-send{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012%2020%204l-4%2016-4-7z%22/%3E%3Cpath%20d%3D%22m12%2013%208-9%22/%3E%3C/svg%3E")}
+.i-mail{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%225%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22m4%207%208%206%208-6%22/%3E%3C/svg%3E")}
+.i-check{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2012.5l4.5%204.5L19%207.5%22/%3E%3C/svg%3E")}
+.i-dot{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.5%22/%3E%3C/svg%3E")}
+.i-user{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M4%2020c0-4%204-6%208-6s8%202%208%206%22/%3E%3C/svg%3E")}
+.i-trash{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%207h16M10%2011v6M14%2011v6M6%207l1%2013h10l1-13M9%207V4h6v3%22/%3E%3C/svg%3E")}
+.i-save{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%204h11l3%203v13H5z%22/%3E%3Cpath%20d%3D%22M8%204v5h7V4M8%2020v-6h8v6%22/%3E%3C/svg%3E")}
+.i-key{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2215%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M11%2012l8-8M16%207l2.5%202.5M14%209l2%202%22/%3E%3C/svg%3E")}
+.i-sync{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%2012a8.5%208.5%200%201%201-2.5-6L20.5%208.5%22/%3E%3Cpath%20d%3D%22M20.5%203.5v5h-5%22/%3E%3C/svg%3E")}
+.i-x{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206%206%2018%22/%3E%3C/svg%3E")}
+.i-bell{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%208a6%206%200%201%201%2012%200c0%207%203%208%203%208H3s3-1%203-8%22/%3E%3Cpath%20d%3D%22M10.3%2020a1.9%201.9%200%200%200%203.4%200%22/%3E%3C/svg%3E")}
+.i-bolt{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13%202%204%2014h7l-1%208%209-12h-7z%22/%3E%3C/svg%3E")}
 .btn:disabled{opacity:.5}
 .note{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 
@@ -274,6 +308,8 @@ input.f:focus{border-color:color-mix(in srgb,var(--ink) 26%,transparent)}
 dialog{border:0;border-radius:28px;padding:22px;width:min(420px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 dialog h3{margin:0 0 6px;font-size:20px;font-weight:800}
+dialog{max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain}
+dialog>h3:first-child{position:sticky;top:-22px;z-index:5;margin:-22px -22px 8px;padding:22px 22px 10px;background:var(--bg);box-shadow:0 10px 16px -16px rgba(0,0,0,.4)}
 dialog p{margin:0 0 12px;color:var(--mute);font-size:14.5px}
 dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 
@@ -500,7 +536,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <label><span><b>Nuovi account</b><small>Quando qualcuno si registra</small></span><input type="checkbox" data-p="acc" checked></label>
   </div>
   <p class="msg" id="ntMsg"></p>
-  <div class="row"><button class="btn" type="button" id="ntClose">Chiudi</button><button class="btn danger" type="button" id="ntOn">Attiva qui</button></div>
+  <div class="row"><button class="btn i-x" type="button" id="ntClose">Chiudi</button><button class="btn i-bell" type="button" id="ntOn">Attiva qui</button></div>
   <p class="nthelp" id="ntHelp"></p>
 </dialog>
 
@@ -509,7 +545,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <p id="delTxt"></p>
   <label>Scrivi il nome per confermare<input class="f" type="text" id="delName" autocomplete="off"></label>
   <p class="msg" id="delMsg"></p>
-  <div class="row"><button class="btn" type="button" id="delNo">Annulla</button><button class="btn danger" type="button" id="delYes" disabled>Elimina</button></div>
+  <div class="row"><button class="btn i-x" type="button" id="delNo">Annulla</button><button class="btn danger i-trash" type="button" id="delYes" disabled>Elimina</button></div>
 </dialog>
 
 <script>
@@ -571,7 +607,7 @@ async function ntRender(){const sub=await ntSub().catch(()=>null),on=!!sub&&Noti
   if(!NT_OK){$("ntState").textContent=isIOS&&!standalone?"Su iPhone e iPad le notifiche funzionano solo con il pannello aggiunto alla schermata Home.":"Questo browser non supporta le notifiche push.";b.hidden=true}
   else if(Notification.permission==="denied"){$("ntState").textContent="Le notifiche sono bloccate per questo sito: riattivale dalle impostazioni del browser o del telefono.";b.hidden=true}
   else{b.hidden=false;$("ntState").textContent=on?"Attive su questo dispositivo. Scegli cosa ricevere:":"Ricevi un avviso su questo dispositivo quando serve. Scegli cosa ricevere e attivale:";
-    b.textContent=on?"Disattiva qui":"Attiva qui";b.className="btn "+(on?"danger":"go")}
+    b.textContent=on?"Disattiva qui":"Attiva qui";b.className="btn i-bell "+(on?"danger":"go")}
   $("ntHelp").innerHTML=isIOS&&!standalone?"<b>iPhone/iPad:</b> apri il pannello in Safari, tocca Condividi → <b>Aggiungi alla schermata Home</b>, poi aprilo dall'icona \"XXV Admin\" e attiva le notifiche da qui (serve iOS 16.4 o successivo).":"Le notifiche arrivano anche a pannello chiuso. Puoi attivarle su più dispositivi."}
 $("ntBtn").addEventListener("click",()=>{msg("ntMsg","");try{const p=JSON.parse(ss.get("xxv-adm-np")||"null");if(p)document.querySelectorAll("#ntDlg [data-p]").forEach(i=>i.checked=p[i.dataset.p]!==false)}catch(e){}ntRender();$("ntDlg").showModal()});
 $("ntClose").addEventListener("click",()=>$("ntDlg").close());
@@ -630,39 +666,60 @@ const uaShort=ua=>{ua=String(ua||"");const os=/iPhone/.test(ua)?"iPhone":/iPad/.
   const br=/EdgA?\//.test(ua)?"Edge":/CriOS|Chrome\//.test(ua)?"Chrome":/FxiOS|Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"";return [os,br].filter(Boolean).join(" · ")||"—"};
 async function loadMsgs(){try{const r=await fetch(B+"/admin/msgs",{headers:tokH(),cache:"no-store"});if(!r.ok)return;MSGS=(await r.json()).msgs||[];msgBadge();if(tab==="msg"&&!document.activeElement?.closest?.("#msgList textarea"))renderMsgs()}catch(e){}}
 function msgBadge(){const n=MSGS.filter(m=>!m.read).length,b=$("msgBadge");b.hidden=!n;b.textContent=n>99?"99+":n}
+let mOpen=null;
+const MSTN={open:"Aperto",progress:"In lavorazione",done:"Risolto"};
+function msgDetail(m){
+  const to=m.reply||m.email,u=m.from&&USERS.find(x=>x.id===m.from),th=m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}],st=m.status||"open";
+  const subj=encodeURIComponent("Re: il tuo ticket a XXV Hub"),body=encodeURIComponent("\n\n---\n"+th[0].t.slice(0,600));
+  const tw=t=>new Date(t).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  return `<div class="mth">${th.map((x,i)=>`<div class="mb ${x.by==="admin"?"admin":"user"}${m._fresh&&i===th.length-1?" fresh":""}">${esc(x.t)}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}</small></div>`).join("")}</div>
+    <p class="mmeta">${to?`Email <b>${esc(to)}</b> · `:"Nessuna email · "}${m.page?"da "+esc(VIEWN[m.page]||m.page)+" · ":""}${m.ver?"v"+esc(m.ver)+" · ":""}${esc(uaShort(m.ua))}${m.country?" · "+esc(m.country):""}</p>
+    <div class="mrep">
+      ${m.from?`<textarea placeholder="Scrivi una risposta: compare nell'app, in Profilo → Guida e ticket" maxlength="4000"></textarea>`:`<p class="mhint">Inviato senza account: puoi rispondere solo via email${to?"":" (non ha lasciato un indirizzo)"}.</p>`}
+      <div class="mrow">${m.from?`<button class="btn go i-send" type="button" data-a="send">Invia risposta</button>`:""}${to?`<a class="btn i-mail" data-a="reply" href="mailto:${esc(to)}?subject=${subj}&body=${body}">Rispondi via email</a>`:""}
+        <span class="msts" role="group" aria-label="Stato">${["open","progress","done"].map(k=>`<button type="button" data-a="st" data-s="${k}" aria-pressed="${st===k}">${MSTN[k]}</button>`).join("")}</span></div>
+      <div class="mrow msm">${m.read?`<button class="btn i-dot" type="button" data-a="unread">Segna da leggere</button>`:`<button class="btn i-check" type="button" data-a="read">Segna come letto</button>`}${u?`<button class="btn i-user" type="button" data-a="user">Apri account</button>`:""}<button class="btn danger i-trash" type="button" data-a="delete">Elimina</button></div>
+    </div>`}
 function renderMsgs(){
   // le risposte a metà non si perdono quando la lista si aggiorna
-  const drafts={},foc=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#msgList .mcard");
-  document.querySelectorAll("#msgList .mcard textarea").forEach(t=>{if(t.value)drafts[t.closest(".mcard").dataset.id]=t.value});
-  requestAnimationFrame(()=>{document.querySelectorAll("#msgList .mcard").forEach(c=>{const t=c.querySelector("textarea");if(t&&drafts[c.dataset.id])t.value=drafts[c.dataset.id];if(t&&foc&&foc.dataset.id===c.dataset.id&&document.activeElement===document.body)t.focus()})});
+  const drafts={};document.querySelectorAll("#msgList .mcard textarea").forEach(t=>{if(t.value)drafts[t.closest(".mcard").dataset.id]=t.value});
   const n=MSGS.filter(m=>!m.read).length,open=MSGS.filter(m=>m.status!=="done").length;
   $("msgSub").textContent=MSGS.length?`${MSGS.length} ticket · ${n} da leggere · ${open} non risolti`:"";
   const list=MSGS.filter(m=>mFilt==="all"||(mFilt==="new"?!m.read:m.status!=="done"));
   if(!list.length){$("msgList").innerHTML=`<p class="empty">${MSGS.length?"Niente da mostrare con questo filtro.":"Ancora nessun ticket. Arrivano qui quando qualcuno usa Profilo → Apri un ticket nell'app."}</p>`;return}
-  const tw=t=>new Date(t).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
   $("msgList").innerHTML=list.map(m=>{
-    const who=m.name||m.email||"Senza account",to=m.reply||m.email,u=m.from&&USERS.find(x=>x.id===m.from),th=m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}];
-    const subj=encodeURIComponent("Re: il tuo ticket a XXV Hub"),body=encodeURIComponent("\n\n---\n"+th[0].t.slice(0,600));
-    const st=m.status||"open";
-    return `<article class="mcard${m.read?"":" new"}" data-id="${esc(m.id)}">
-      <div class="mtop"><span class="mcat ${esc(m.cat)}">${esc(MCAT[m.cat]||"Altro")}</span><span class="mst ${esc(st)}">${{open:"Aperto",progress:"In lavorazione",done:"Risolto"}[st]}</span><span class="who">${esc(who)}</span><span class="when" title="${esc(new Date(m.at).toLocaleString("it-IT"))}">${esc(ago(m.upd||m.at))}</span></div>
-      <div class="mth">${th.map(x=>`<div class="mb ${x.by==="admin"?"admin":"user"}">${esc(x.t)}<small>${x.by==="admin"?"Tu · ":""}${esc(tw(x.at))}</small></div>`).join("")}</div>
-      <p class="mmeta">${to?`Email <b>${esc(to)}</b> · `:"Nessuna email · "}${m.page?"da "+esc(VIEWN[m.page]||m.page)+" · ":""}${m.ver?"v"+esc(m.ver)+" · ":""}${esc(uaShort(m.ua))}${m.country?" · "+esc(m.country):""}</p>
-      <div class="mrep">
-        ${m.from?`<textarea placeholder="Rispondi: la risposta compare nell'app, in Profilo → Guida e ticket" maxlength="4000"></textarea>`:`<p class="mhint">Inviato senza account: puoi rispondere solo via email${to?"":" (non ha lasciato un indirizzo)"}.</p>`}
-        <div class="mrow">${m.from?`<button class="btn go" type="button" data-a="send">Invia risposta</button>`:""}${to?`<a class="btn" data-a="reply" href="mailto:${esc(to)}?subject=${subj}&body=${body}">Rispondi via email</a>`:""}
-          <span class="msts" role="group" aria-label="Stato">${["open","progress","done"].map(k=>`<button type="button" data-a="st" data-s="${k}" aria-pressed="${st===k}">${{open:"Aperto",progress:"In lavorazione",done:"Risolto"}[k]}</button>`).join("")}</span></div>
-        <div class="mrow">${m.read?`<button class="btn" type="button" data-a="unread">Segna da leggere</button>`:`<button class="btn" type="button" data-a="read">Segna come letto</button>`}${u?`<button class="btn" type="button" data-a="user">Apri account</button>`:""}<button class="btn danger" type="button" data-a="delete">Elimina</button></div>
-      </div>
-    </article>`}).join("")}
+    const who=m.name||m.email||"Senza account",th=m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}],st=m.status||"open",last=th[th.length-1];
+    const subj=(th[0].t||"").replace(/\s+/g," ").trim();
+    return `<article class="mcard${m.read?"":" new"}${mOpen===m.id?" open":""}" data-id="${esc(m.id)}">
+      <button class="mhead" type="button" data-a="toggle" aria-expanded="${mOpen===m.id}">
+        <span class="mpills"><span class="mcat ${esc(m.cat)}">${esc(MCAT[m.cat]||"Altro")}</span><span class="mst ${esc(st)}">${MSTN[st]}</span></span>
+        <span class="msum"><b>${esc(who)}</b><span>${esc(subj.slice(0,140))}</span></span>
+        <span class="mside"><span class="when">${esc(ago(m.upd||m.at))}</span><span class="mcount">${last.by==="admin"?"Hai risposto":th.length>1?th.length+" messaggi":""}</span></span>
+        <svg class="mchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="mdet"><div class="mdin">${mOpen===m.id?msgDetail(m):""}</div></div>
+    </article>`}).join("");
+  MSGS.forEach(m=>delete m._fresh);
+  document.querySelectorAll("#msgList .mcard").forEach(c=>{const t=c.querySelector("textarea");if(t&&drafts[c.dataset.id])t.value=drafts[c.dataset.id]})}
+function msgToggle(card){
+  const id=card.dataset.id,m=MSGS.find(x=>x.id===id);if(!m)return;
+  const opening=!card.classList.contains("open");
+  document.querySelectorAll("#msgList .mcard.open").forEach(c=>{if(c!==card){c.classList.remove("open");c.querySelector(".mhead").setAttribute("aria-expanded","false")}});
+  mOpen=opening?id:null;
+  if(opening){card.querySelector(".mdin").innerHTML=msgDetail(m);
+    if(!m.read){m.read=true;card.classList.remove("new");msgBadge();post("/admin/msg",{id,action:"read"},tokH()).catch(()=>{})}}
+  requestAnimationFrame(()=>{card.classList.toggle("open",opening);card.querySelector(".mhead").setAttribute("aria-expanded",String(opening));
+    if(opening)setTimeout(()=>card.scrollIntoView({block:"nearest",behavior:"smooth"}),260)})}
 async function msgAct(id,action,extra){const m=MSGS.find(x=>x.id===id);if(!m)return false;
   try{const r=await post("/admin/msg",Object.assign({id,action},extra||{}),tokH());if(!r.ok)throw 0;
     if(action==="delete")MSGS=MSGS.filter(x=>x.id!==id);
     else if(action==="read"||action==="unread")m.read=action==="read";
     else if(action==="status"){m.status=extra.status;m.read=true;m.upd=Date.now()}
-    else if(action==="reply"){const now=Date.now();m.thread=(m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}]).concat({by:"admin",t:extra.text,at:now});m.read=true;m.upd=now;if(m.status!=="done")m.status="progress"}
+    else if(action==="reply"){const now=Date.now();m.thread=(m.thread&&m.thread.length?m.thread:[{by:"user",t:m.msg,at:m.at}]).concat({by:"admin",t:extra.text,at:now});m.read=true;m.upd=now;m._fresh=true;if(m.status!=="done")m.status="progress"}
+    if(action==="delete"&&mOpen===id)mOpen=null;
     msgBadge();renderMsgs();return true}catch(e){loadMsgs();return false}}
 $("msgList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".mcard").dataset.id,a=b.dataset.a,m=MSGS.find(x=>x.id===id);
+  if(a==="toggle"){msgToggle(b.closest(".mcard"));return}
   if(a==="reply"){if(m&&!m.read)msgAct(id,"read");return}
   if(a==="user"){if(m&&m.from){setTab("users");openUser(m.from)}return}
   if(a==="st"){msgAct(id,"status",{status:b.dataset.s});return}
@@ -844,7 +901,7 @@ function renderAi(){
       <label>Ore della finestra<input class="f" type="number" inputmode="numeric" id="aiWin" min="1" max="168" value="${S.winH}"></label>
       <label>Parole per messaggio<input class="f" type="number" inputmode="numeric" id="aiWords" min="10" max="1500" value="${S.words}"></label>
       <label>Tetto app al giorno<input class="f" type="number" inputmode="numeric" id="aiDay" min="1" max="100000" value="${S.dayAll}"></label></div>
-      <button class="btn aisave" type="button" id="aiSave">Salva limiti</button>
+      <button class="btn aisave i-save" type="button" id="aiSave">Salva limiti</button>
       <p class="note">Il tetto giornaliero vale per tutta l'app (illimitati esclusi) e tiene libera la quota per i commenti automatici sui voti.</p>`)+
     card("s12","Utilizzo per utente","tocca un utente per cambiare i suoi limiti",`<div class="ailist" id="aiList">${L.length?L.map(row).join(""):`<p class="empty">Nessun account.</p>`}</div>`);
   $("aiSave").onclick=async()=>{const b=$("aiSave");b.disabled=true;
@@ -859,7 +916,7 @@ function nameDrawerHTML(u){
   const H=(u.names||[]).slice().reverse();
   const hist=H.length?`<div class="nhist">${H.map((h,i)=>`<div class="nh${i===0?" cur":""}"><i></i><div><b>${esc(h.n)}</b><span>${h.by==="admin"?"Modificato dall'amministratore":h.by==="registrazione"?"Nome alla registrazione":"Modificato"}${h.at?" · "+when(h.at):""}</span></div></div>`).join("")}</div>`:`<p class="note">Nessuna modifica finora: è il nome scelto alla registrazione.</p>`;
   return `<div class="dsec"><p>Nome e cognome</p>
-    <div class="nedit"><input class="f" id="nmIn" value="${esc(u.name||"")}" autocomplete="off" aria-label="Nome e cognome" maxlength="60"><button class="btn" type="button" id="nmSave">Salva</button></div>
+    <div class="nedit"><input class="f" id="nmIn" value="${esc(u.name||"")}" autocomplete="off" aria-label="Nome e cognome" maxlength="60"><button class="btn i-save" type="button" id="nmSave">Salva</button></div>
     <p class="note" id="nmMsg">Scrivi nome e cognome. L'utente vedrà il nome nuovo al prossimo avvio dell'app.</p>
     ${hist}</div>`;
 }
@@ -891,7 +948,7 @@ function aiDrawerHTML(u){
     <div class="aiset" id="aiCus" style="margin-top:10px"${a.mode==="custom"?"":" hidden"}>
       <label>Messaggi per finestra<input class="f" type="number" inputmode="numeric" id="aiUMax" min="1" max="500" value="${u.ai&&u.ai.max||S.max}"></label>
       <label>Parole per messaggio<input class="f" type="number" inputmode="numeric" id="aiUWords" min="10" max="1500" value="${u.ai&&u.ai.words||S.words}"></label></div>
-    <div class="dacts"><button class="btn" type="button" id="aiUSave">Salva limiti AI</button><button class="btn" type="button" id="aiUReset">Ricarica messaggi ora</button></div>
+    <div class="dacts"><button class="btn i-save" type="button" id="aiUSave">Salva limiti AI</button><button class="btn i-bolt" type="button" id="aiUReset">Ricarica messaggi ora</button></div>
     <p class="note">Standard usa i limiti generali. Illimitato toglie ogni limite, Bloccato disattiva la chat per questo utente. «Ricarica messaggi ora» azzera la finestra in corso.</p></div>`;
 }
 function aiDrawerWire(u){
@@ -982,7 +1039,7 @@ function openUser(id,quiet){
     </div></div>
     <div class="dsec"><p>Sezioni aperte</p>${vItems.length?`<div class="card" style="padding:14px">${hbars(vItems)}</div>`:`<p class="empty" style="padding:8px 0;text-align:left">Nessun dato (cookie statistici non accettati o ancora da inviare).</p>`}</div>
     ${aiDrawerHTML(u)}
-    <div class="dsec"><p>Azioni</p><div class="dacts"><button class="btn" type="button" id="dTemp">Password temporanea</button><button class="btn" type="button" id="dResync">Sblocca sincronizzazione</button><button class="btn danger" type="button" id="dDel" style="grid-column:1/-1">Elimina account (si registra da capo)</button></div>
+    <div class="dsec"><p>Azioni</p><div class="dacts"><button class="btn i-key" type="button" id="dTemp">Password temporanea</button><button class="btn i-sync" type="button" id="dResync">Sblocca sincronizzazione</button><button class="btn danger i-trash" type="button" id="dDel" style="grid-column:1/-1">Elimina account (si registra da capo)</button></div>
       <div class="kv" id="dTempOut" hidden style="margin-top:8px;grid-template-columns:1fr"><div><span>Password temporanea · comunicala all'utente</span><b id="dTempPw" style="font-size:20px;letter-spacing:.04em;user-select:all"></b></div></div>
       <p class="note">«Password temporanea» crea una password nuova da dare all'utente: al primo accesso deve sceglierne un'altra; dati e collegamenti restano. «Elimina account» cancella tutto in modo definitivo e l'utente rifà la registrazione da zero. «Sblocca sincronizzazione» fa ripartire subito il sync.</p></div>
   </div>`;
