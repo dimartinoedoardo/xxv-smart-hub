@@ -558,6 +558,11 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
+.fbcount{margin:-6px 2px 10px;font-size:12.5px;color:var(--mute);text-align:right;transition:color .2s}.fbcount.warn{color:#d9623b}
+.fbout:not(:empty){margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:var(--chip);color:var(--ink);font-size:14px}
+.fbout.err{background:color-mix(in srgb,#e5484d 13%,var(--chip));color:#c0393d;animation:fbShake .4s cubic-bezier(.3,.7,.4,1)}
+.fbout.ok{background:color-mix(in srgb,#1f8a4c 13%,var(--chip));color:#1f7a45}
+@keyframes fbShake{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
 .cknew{margin:0 0 10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#d9623b 12%,var(--chip));font-size:14.5px;line-height:1.45}
 .cmail{color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 /* --- Aiuto: guida e ticket --- */
@@ -1639,15 +1644,15 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.33</em></div></div>
-    <p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.34</em></div></div>
+    <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
     </div>
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.33</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.34</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1788,9 +1793,10 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <h3>Apri un ticket</h3>
   <p class="lbl" style="margin:2px 0 12px">Un problema, un'idea o una domanda: arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → Guida e ticket.</p>
   <div class="seg seg4" id="fbCat" role="group" aria-label="Tipo di messaggio"><button type="button" data-c="bug" aria-pressed="true">Problema</button><button type="button" data-c="idea" aria-pressed="false">Idea</button><button type="button" data-c="privacy" aria-pressed="false">Privacy</button><button type="button" data-c="altro" aria-pressed="false">Altro</button></div>
-  <label style="margin-top:12px">Messaggio<textarea id="fbMsg" maxlength="3000" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea></label>
+  <label style="margin-top:12px">Messaggio<textarea id="fbMsg" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea></label>
+  <p class="fbcount" id="fbCount" aria-live="polite"></p>
   <label>Email per la risposta (facoltativa)<input id="fbReply" type="email" maxlength="254" autocomplete="email" placeholder="nome@esempio.it"></label>
-  <p class="note" id="fbOut" aria-live="polite"></p>
+  <p class="note fbout" id="fbOut" aria-live="polite"></p>
   <div class="btns"><button class="ghost" type="button" id="fbClose">Annulla</button><button class="go" type="button" id="fbSend">Invia</button></div>
   <p class="note" style="margin-top:10px">Insieme al messaggio vengono inviati il tuo nome e la tua email (se hai fatto l'accesso), la versione dell'app e il tipo di dispositivo, solo per capire e risolvere il problema. Oppure scrivi a <a class="cmail" href="#"></a></p>
 </dialog>
@@ -2917,29 +2923,41 @@ $("editNameCancel").addEventListener("click",()=>$("editNameDlg").close());
 const CONTACT_MAIL="info.xxvhub@gmail.com";
 document.querySelectorAll(".cmail").forEach(a=>{a.textContent=CONTACT_MAIL;a.href="mailto:"+CONTACT_MAIL});
 const FB_URL=CV_ACCT.replace(/\/account$/,"/feedback");
+// lunghezza minima e massima dei messaggi: la decide il pannello admin
+let FBC=(()=>{try{return JSON.parse(ls("ssh-fbcfg")||"null")||{min:3,max:3000}}catch(e){return{min:3,max:3000}}})();
+function fbLoadCfg(){fetch(FB_URL+"/cfg",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.min&&j.max){FBC={min:j.min,max:j.max};ls("ssh-fbcfg",JSON.stringify(FBC));fbCount()}}).catch(()=>{})}
+function fbCount(){const n=$("fbMsg").value.trim().length,el=$("fbCount");$("fbMsg").maxLength=FBC.max;$("tkReply").maxLength=FBC.max;
+  el.textContent=n<FBC.min?(n?`Ancora ${FBC.min-n} ${FBC.min-n===1?"carattere":"caratteri"} (minimo ${FBC.min})`:`Minimo ${FBC.min} caratteri`):`${n} / ${FBC.max}`;
+  el.classList.toggle("warn",n>0&&n<FBC.min||n>FBC.max*.95)}
+const fbSay=(t,k)=>{const o=$("fbOut");o.classList.remove("err","ok");void o.offsetWidth;o.textContent=t;if(k)o.classList.add(k)};
+$("fbMsg").addEventListener("input",()=>{fbCount();if($("fbOut").classList.contains("err"))fbSay("")});
 $("fbOpen").addEventListener("click",()=>{
-  $("fbOut").textContent="";$("fbSend").disabled=false;
+  fbSay("");$("fbSend").disabled=false;fbCount();fbLoadCfg();
   if(!$("fbReply").value)$("fbReply").value=ls("ssh-acctemail")||"";
   try{$("fbDlg").showModal()}catch(e){$("fbDlg").setAttribute("open","")}});
 $("fbClose").addEventListener("click",()=>$("fbDlg").close());
 $("fbCat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("fbCat").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("fbSend").addEventListener("click",async()=>{
   const msg=$("fbMsg").value.trim(),reply=$("fbReply").value.trim(),out=$("fbOut");
-  if(msg.length<5){out.textContent="Scrivi qualche parola in più.";$("fbMsg").focus();return}
-  if(reply&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(reply)){out.textContent="Controlla l'email per la risposta.";$("fbReply").focus();return}
+  if(msg.length<FBC.min){fbSay(msg.length?`Il messaggio è troppo corto: scrivi almeno ${FBC.min} caratteri.`:"Scrivi il messaggio prima di inviarlo.","err");$("fbMsg").focus();return}
+  if(msg.length>FBC.max){fbSay(`Il messaggio è troppo lungo: al massimo ${FBC.max} caratteri.`,"err");$("fbMsg").focus();return}
+  if(reply&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(reply)){fbSay("Controlla l'email per la risposta.","err");$("fbReply").focus();return}
   const cat=($("fbCat").querySelector('[aria-pressed="true"]')||{}).dataset?.c||"altro";
   const page=(document.querySelector(".view.on")||{}).id||"";
-  $("fbSend").disabled=true;out.textContent="Invio…";
+  $("fbSend").disabled=true;fbSay("Invio…");
   try{
     const r=await fetch(FB_URL,{method:"POST",headers:{"content-type":"application/json",...(CV_USER_ID?{"x-hub-key":CV_USER_ID}:{})},body:JSON.stringify({msg,cat,reply,ver:APP_VER,page:page.replace(/^v-/,"")})});
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){$("fbMsg").value="";
-      if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();out.textContent="Ticket aperto! Trovi la risposta in Guida e ticket.";
+      fbCount();
+      if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();fbSay("Ticket aperto! Trovi la risposta in Guida e ticket.","ok");
         setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close();if(!$("helpDlg").open)openHelp("tk");else helpTab("tk");openThread(j.ticket.id)},1100)}
-      else{out.textContent="Messaggio inviato, grazie! Ti risponderemo all'email indicata.";setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close()},1600)}
+      else{fbSay("Messaggio inviato, grazie! Ti risponderemo all'email indicata.","ok");setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close()},1600)}
       return}
-    out.textContent=j.error==="rate"||j.error==="busy"?"Hai già scritto da poco: riprova tra un po'.":"Non è stato possibile inviarlo. Riprova o scrivi a "+CONTACT_MAIL+".";
-  }catch(e){out.textContent="Sei offline? Riprova o scrivi a "+CONTACT_MAIL+"."}
+    if(j.error==="short"||j.error==="long"){if(j.min||j.max){FBC={min:j.min||FBC.min,max:j.max||FBC.max};ls("ssh-fbcfg",JSON.stringify(FBC));fbCount()}
+      fbSay(j.error==="short"?`Il messaggio è troppo corto: scrivi almeno ${FBC.min} caratteri.`:`Il messaggio è troppo lungo: al massimo ${FBC.max} caratteri.`,"err")}
+    else fbSay(j.error==="rate"||j.error==="busy"?"Hai già scritto da poco: riprova tra un po'.":"Non è stato possibile inviarlo. Riprova o scrivi a "+CONTACT_MAIL+".","err");
+  }catch(e){fbSay("Sei offline? Riprova o scrivi a "+CONTACT_MAIL+".","err")}
   $("fbSend").disabled=false});
 
 // --- Aiuto: guida (domande frequenti) e "I miei ticket" collegati al pannello admin ---
@@ -3006,10 +3024,10 @@ $("helpNew").addEventListener("click",()=>$("fbOpen").click());
 $("tkNew").addEventListener("click",()=>$("fbOpen").click());
 $("tkList").addEventListener("click",e=>{const b=e.target.closest(".tkcard");if(b)openThread(b.dataset.id)});
 $("tkBack").addEventListener("click",()=>helpTab("tk",true));
-$("tkSend").addEventListener("click",async()=>{const t=$("tkReply").value.trim();if(t.length<2||!tkOpen)return;$("tkSend").disabled=true;$("tkOut").textContent="";
+$("tkSend").addEventListener("click",async()=>{const t=$("tkReply").value.trim();if(!tkOpen)return;if(!t){$("tkReply").focus();return}$("tkSend").disabled=true;$("tkOut").textContent="";
   try{const r=await fetch(FB_URL+"/reply",{method:"POST",headers:{"content-type":"application/json","x-hub-key":CV_USER_ID},body:JSON.stringify({id:tkOpen,msg:t})});const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ticket){$("tkReply").value="";const i=TICKETS.findIndex(x=>x.id===tkOpen);if(i>=0)TICKETS[i]=j.ticket;renderThread(j.ticket,true);$("tkMsgs").lastElementChild?.scrollIntoView({block:"nearest",behavior:reduced()?"auto":"smooth"})}
-    else $("tkOut").textContent=j.error==="rate"?"Hai scritto tanti messaggi: riprova tra un po'.":"Non è stato possibile inviarlo. Riprova."}catch(e){$("tkOut").textContent="Sei offline? Riprova."}
+    else $("tkOut").textContent=j.error==="rate"?"Hai scritto tanti messaggi: riprova tra un po'.":j.error==="long"?`Il messaggio è troppo lungo: al massimo ${j.max||FBC.max} caratteri.`:"Non è stato possibile inviarlo. Riprova."}catch(e){$("tkOut").textContent="Sei offline? Riprova."}
   $("tkSend").disabled=false});
 // i ticket si ricontrollano all'avvio e ogni 5 minuti con l'app aperta
 setTimeout(loadTickets,2500);setInterval(()=>{if(!document.hidden)loadTickets()},300000);
@@ -3947,7 +3965,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.33";
+var APP_VER="0.9.34";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();

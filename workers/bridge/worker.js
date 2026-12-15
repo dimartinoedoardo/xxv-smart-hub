@@ -218,6 +218,8 @@ const fbPut = (env, r) => putSealed(env, "fb:" + r.id, JSON.stringify(r));
 function fbThread(r) { return Array.isArray(r.thread) && r.thread.length ? r.thread : [{ by: "user", t: r.msg, at: r.at }]; }
 // vista per l'utente: niente dati tecnici, solo conversazione e stato
 function fbForUser(r) { const th = fbThread(r); return { id: r.id, at: r.at, cat: r.cat, status: r.status || "open", upd: r.upd || r.at, thread: th, unread: th.some((m) => m.by === "admin" && m.at > (r.useen || 0)) }; }
+// lunghezza dei messaggi dei ticket, regolabile dal pannello admin
+async function fbCfg(env) { let c = null; try { c = JSON.parse((await env.CVKV.get("fbcfg")) || "null"); } catch (e) {} return { min: (c && c.min) || 3, max: (c && c.max) || 3000 }; }
 async function fbIndex(env, cid) { try { const a = JSON.parse((await env.CVKV.get("fbu:" + cid)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 
 async function deleteAccount(env, uid, c) {
@@ -537,13 +539,15 @@ export default {
       // ---------- "Scrivici": segnalazioni e messaggi dagli utenti ----------
       // Salvati cifrati (chiave fb:<id>), letti solo dal pannello admin. Si può scrivere anche
       // senza account; limiti per evitare spam: 8 l'ora con account, 3 l'ora senza, 300 al giorno in tutto.
+      if (path === "/feedback/cfg" && req.method === "GET") return J(await fbCfg(env));
       if (path === "/feedback" && req.method === "POST") {
         const logged = !!auth && auth.length <= 64 && !auth.startsWith("adm:") && !!(await env.CVKV.get("creds:" + auth));
         if (await limited(env, "fb:" + (logged ? auth : ip), logged ? 8 : 3, 3600)) return J({ error: "rate" }, 429);
         if (await limited(env, "fball", 300, 86400)) return J({ error: "busy" }, 429);
-        const p = await readJson(10000);
-        const msg = String(p.msg || "").trim().slice(0, 3000);
-        if (msg.length < 5) return J({ error: "empty" }, 400);
+        const p = await readJson(60000), fc = await fbCfg(env);
+        const msg = String(p.msg || "").trim();
+        if (msg.length < fc.min) return J({ error: "short", min: fc.min }, 400);
+        if (msg.length > fc.max) return J({ error: "long", max: fc.max }, 400);
         const cat = ["bug", "idea", "privacy", "altro"].includes(p.cat) ? p.cat : "altro";
         const reply = String(p.reply || "").trim().slice(0, 254);
         if (reply && !EMAIL_RE.test(reply)) return J({ error: "bad_email" }, 400);
@@ -570,15 +574,16 @@ export default {
           return J({ tickets: out });
         }
         if (req.method !== "POST") return J({ error: "not_found" }, 404);
-        const p = await readJson(8000), id = String(p.id || "");
+        const p = await readJson(60000), id = String(p.id || "");
         if (!FB_ID.test(id) || !ix.includes(id)) return J({ error: "not_found" }, 404);
         const r = await fbGet(env, id);
         if (!r || r.cid !== auth) return J({ error: "not_found" }, 404);
         if (path === "/feedback/seen") { r.useen = Date.now(); await fbPut(env, r); return J({ ok: true }); }
         if (path === "/feedback/reply") {
           if (await limited(env, "fbr:" + auth, 30, 3600)) return J({ error: "rate" }, 429);
-          const t = String(p.msg || "").trim().slice(0, 3000);
-          if (t.length < 2) return J({ error: "empty" }, 400);
+          const fc = await fbCfg(env), t = String(p.msg || "").trim();
+          if (t.length < 1) return J({ error: "empty" }, 400);
+          if (t.length > fc.max) return J({ error: "long", max: fc.max }, 400);
           const th = fbThread(r); if (th.length >= 80) return J({ error: "too_long" }, 400);
           const now = Date.now(); th.push({ by: "user", t, at: now });
           Object.assign(r, { thread: th, upd: now, useen: now, read: false, status: r.status === "done" ? "open" : (r.status || "open") });
@@ -834,12 +839,19 @@ export default {
         return J({ users, at: Date.now(), ai: { ...aiSet, today: +(await env.CVKV.get("aiday:" + dayOf(Date.now()))) || 0 } });
       }
 
+      if (path === "/admin/fbcfg" && req.method === "POST") { // lunghezza minima e massima dei ticket
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(500), min = intIn(p.min, 1, 500), max = intIn(p.max, 50, 20000);
+        if (!min || !max || min >= max) return J({ error: "bad_values" }, 400);
+        await env.CVKV.put("fbcfg", JSON.stringify({ min, max }));
+        return J({ ok: true, min, max });
+      }
       if (path === "/admin/msgs" && req.method === "GET") { // messaggi "Scrivici"
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);
         const msgs = [];
         await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r) { const { cid, useen, ...o } = r; msgs.push({ ...o, thread: fbThread(r), status: r.status || "open", upd: r.upd || r.at, seenByUser: useen || 0, from: cid ? await admHandle(cid) : "" }); } } catch (e) {} });
         msgs.sort((a, b) => b.upd - a.upd);
-        return J({ msgs: msgs.slice(0, 500) });
+        return J({ msgs: msgs.slice(0, 500), cfg: await fbCfg(env) });
       }
       if (path === "/admin/msg" && req.method === "POST") {
         if (!(await admSession())) return J({ error: "unauthorized" }, 401);

@@ -114,6 +114,11 @@ select.sort{height:42px;border-radius:21px;border:1px solid var(--line);backgrou
 .tbadge{position:static;margin-left:2px;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;font-style:normal}
 .tbadge[hidden]{display:none}
 @media (max-width:699px){.tbadge{position:absolute;top:2px;right:calc(50% - 22px);margin:0}}
+.fbset{display:grid;grid-template-columns:minmax(0,1fr) 110px 110px auto;gap:10px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.fbset>div{display:flex;flex-direction:column;align-self:center}.fbset>div b{font-size:14.5px}.fbset>div span{color:var(--mute);font-size:12.5px}
+.fbset label{font-size:12px;color:var(--mute);font-weight:600}.fbset input.f{margin-top:4px;padding:9px 11px;font-weight:700}
+.fbset .btn{height:40px}.fbset .msg{grid-column:1/-1;margin:0}.fbset .msg:empty{display:none}
+@media (max-width:699px){.fbset{grid-template-columns:1fr 1fr}.fbset>div{grid-column:1/-1}.fbset .btn{grid-column:1/-1}}
 .mfilt{display:inline-flex;padding:3px;border-radius:999px;background:var(--chip);gap:2px}
 .mfilt button{height:34px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}
 .mfilt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -484,6 +489,10 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <section id="vMsgs" hidden>
     <div class="head"><div><h1>Ticket</h1><p class="sub" id="msgSub"></p></div>
       <div class="mfilt" id="msgFilt" role="group" aria-label="Filtro messaggi"><button type="button" data-f="all" aria-pressed="true">Tutti</button><button type="button" data-f="new" aria-pressed="false">Da leggere</button><button type="button" data-f="openx" aria-pressed="false">Non risolti</button></div></div>
+    <div class="fbset" id="fbSet"><div><b>Lunghezza dei ticket</b><span>Caratteri che un utente deve scrivere per aprire un ticket</span></div>
+      <label>Minimo<input class="f" type="number" id="fbMin" min="1" max="500" inputmode="numeric"></label>
+      <label>Massimo<input class="f" type="number" id="fbMax" min="50" max="20000" inputmode="numeric"></label>
+      <button class="btn i-save" type="button" id="fbSave">Salva</button><p class="msg" id="fbSetMsg"></p></div>
     <div id="msgList"></div>
   </section>
 
@@ -664,7 +673,9 @@ let MSGS=[],mFilt="all";
 const MCAT={bug:"Problema",idea:"Idea",privacy:"Privacy",altro:"Altro"};
 const uaShort=ua=>{ua=String(ua||"");const os=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":/Android/.test(ua)?"Android":/Mac OS X/.test(ua)?"Mac":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"";
   const br=/EdgA?\//.test(ua)?"Edge":/CriOS|Chrome\//.test(ua)?"Chrome":/FxiOS|Firefox\//.test(ua)?"Firefox":/Safari\//.test(ua)?"Safari":"";return [os,br].filter(Boolean).join(" · ")||"—"};
-async function loadMsgs(){try{const r=await fetch(B+"/admin/msgs",{headers:tokH(),cache:"no-store"});if(!r.ok)return;MSGS=(await r.json()).msgs||[];msgBadge();if(tab==="msg"&&!document.activeElement?.closest?.("#msgList textarea"))renderMsgs()}catch(e){}}
+let FBCFG=null;
+async function loadMsgs(){try{const r=await fetch(B+"/admin/msgs",{headers:tokH(),cache:"no-store"});if(!r.ok)return;const jj=await r.json();MSGS=jj.msgs||[];
+    if(jj.cfg){FBCFG=jj.cfg;if(document.activeElement!==$("fbMin")&&document.activeElement!==$("fbMax")){$("fbMin").value=FBCFG.min;$("fbMax").value=FBCFG.max}}msgBadge();if(tab==="msg"&&!document.activeElement?.closest?.("#msgList textarea"))renderMsgs()}catch(e){}}
 function msgBadge(){const n=MSGS.filter(m=>!m.read).length,b=$("msgBadge");b.hidden=!n;b.textContent=n>99?"99+":n}
 let mOpen=null;
 const MSTN={open:"Aperto",progress:"In lavorazione",done:"Risolto"};
@@ -727,6 +738,13 @@ $("msgList").addEventListener("click",e=>{const b=e.target.closest("[data-a]");i
     msgAct(id,"reply",{text:t,status:m.status==="done"?"done":"progress"}).then(ok=>{if(!ok){b.disabled=false;b.textContent="Invia risposta"}});return}
   if(a==="delete"&&!b.dataset.sure){b.dataset.sure="1";b.textContent="Tocca di nuovo per eliminare";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Elimina"}},3000);return}
   msgAct(id,a)});
+$("fbSave").addEventListener("click",async()=>{const min=+$("fbMin").value,max=+$("fbMax").value;
+  if(!(min>=1&&min<=500))return msg("fbSetMsg","Il minimo va da 1 a 500 caratteri.");
+  if(!(max>=50&&max<=20000))return msg("fbSetMsg","Il massimo va da 50 a 20000 caratteri.");
+  if(min>=max)return msg("fbSetMsg","Il minimo deve essere più piccolo del massimo.");
+  const b=$("fbSave");b.disabled=true;
+  try{const r=await post("/admin/fbcfg",{min,max},tokH());if(!r.ok)throw 0;FBCFG={min,max};msg("fbSetMsg",`Salvato: da ${min} a ${max} caratteri. Vale subito nell'app.`,true)}
+  catch(e){msg("fbSetMsg","Non riesco a salvare: riprova.")}finally{b.disabled=false}});
 $("msgFilt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mFilt=b.dataset.f;$("msgFilt").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderMsgs()});
 setInterval(()=>{if(ss.get("xxv-adm")&&!document.hidden)loadMsgs()},60000);
 
