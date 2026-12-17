@@ -46,6 +46,22 @@ const MESI=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","d
 const MESI_FULL=["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
 const DOW=["L","M","M","G","V","S","D"];
 const $=id=>document.getElementById(id);
+// Niente "refresh" visibili: se un contenitore riceve lo stesso HTML che ha già, non viene
+// ricostruito (niente animazioni d'ingresso che ripartono, niente elementi che spariscono un attimo).
+// Se qualcos'altro ne ha cambiato il contenuto, la volta dopo si ricostruisce normalmente; le parti
+// che cambiano col tempo (minuti, barre) stanno in [data-live] e si aggiornano sul posto.
+const HTML_D=Object.getOwnPropertyDescriptor(Element.prototype,"innerHTML");
+function stableHTML(el){
+  if(!el||el._stab)return;el._stab=1;let last=null;
+  const mo=new MutationObserver(rs=>{if(rs.some(r=>!(r.target.closest&&r.target.closest("[data-live]"))))last=null});
+  mo.observe(el,{childList:true,subtree:true,attributes:true,characterData:true});
+  Object.defineProperty(el,"innerHTML",{configurable:true,get(){return HTML_D.get.call(this)},
+    set(v){v=String(v);if(v===last)return;HTML_D.set.call(this,v);mo.takeRecords();last=v}});
+}
+// animazione d'ingresso degli elementi solo nel momento in cui la sezione si apre
+function viewAnim(v){if(!v)return;v.classList.add("anim");clearTimeout(v._at);v._at=setTimeout(()=>v.classList.remove("anim"),900)}
+viewAnim(document.querySelector(".view.on"));
+["list","soon","tabs","all","voti","consigli","pagella","chips","grid","wkLegend","reg-ass","reg-lez","reg-note","note","agTitle","calTitle","calGrid","calDay","holList","termInfo","cvstat"].forEach(id=>stableHTML($(id)));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mins=t=>{const[h,m]=t.split(":");return +h*60+ +m};
 const AB={"Storia/Filosofia":"St/Filo","Italiano":"Ital.","Scienze":"Scienze","Scienze motorie":"Sc.Mot.","Inglese":"Inglese","Fisica":"Fisica","Disegno":"Disegno","Matematica":"Matem.","IRC":"IRC","Informatica":"Inform.","Educazione civica":"Ed.Civica"};
@@ -550,9 +566,9 @@ function render(){
   else $("list").innerHTML=D[sel].map(([a,b,m,p])=>{
     const st=today&&cur>=mins(a)&&cur<mins(b)?"now":today&&cur>=mins(b)?"done":"";
     const tags=evs.filter(e=>e.m===m&&e.k!=="avviso").map(e=>`<span class="tag">${KL[e.k]||""}</span>`).join("");
-    const live=st==="now"?(()=>{const left=mins(b)-cur,pc=((cur-mins(a))/(mins(b)-mins(a))*100).toFixed(1);
-      return `<span class="lpill"><i></i>In corso · ${left<=1?"ultimo minuto":`mancano ${left} min`}</span><span class="lprog"><i style="width:${pc}%"></i></span>`})():"";
+    const live=st==="now"?`<span class="lpill" data-live data-a="${a}" data-b="${b}"><i></i><span class="lpt"></span></span><span class="lprog" data-live data-a="${a}" data-b="${b}"><i></i></span>`:"";
     return `<li class="${st}"><div class="t">${hh(a)}<span>${hh(b)}</span></div><button type="button" class="b" data-m="${esc(m)}" style="background:${C[m]};--c:${C[m]};min-height:${Math.max(64,(mins(b)-mins(a))*1.05)}px">${subjIcon(m,"sicon b-icon")}<strong>${esc(m)}</strong><em>${esc(p)}</em>${tags}${live}</button></li>`}).join("");
+  updLive();
   renderHolNext();
   const up=upcoming();
   $("soon").innerHTML=up.length?up.slice(0,4).map(e=>evRow(e,false)).join(""):`<p class="empty">Niente in agenda. Aggiungi verifiche e compiti dalla sezione Agenda.</p>`;
@@ -1332,7 +1348,7 @@ $("editNameSave").addEventListener("click",()=>{
 $("all").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;E=E.filter(x=>x.id!==b.dataset.del);save();render()});
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;
   document.querySelectorAll("nav button[data-v]").forEach(x=>x.setAttribute("aria-current",x===b));$("settBtn").removeAttribute("aria-current");
-  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));window.scrollTo(0,0);
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));viewAnim($("v-"+b.dataset.v));window.scrollTo(0,0);
   $("subjSheet").hidden=true;
   if(b.dataset.v==="chat"){suggCache=null;if(!CHAT.length)renderChat();sizeChatArea();syncAiq()}
   if(b.dataset.v==="reg")renderReg();});
@@ -1388,7 +1404,7 @@ $("chatlog").addEventListener("click",e=>{
 });
 $("settBtn").addEventListener("click",()=>{
   document.querySelectorAll("nav button[data-v]").forEach(x=>x.setAttribute("aria-current","false"));
-  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-sett"));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-sett"));viewAnim($("v-sett"));
   $("settBtn").setAttribute("aria-current","true");
   window.scrollTo(0,0);renderWeek();$("subjSheet").hidden=true});
 window.addEventListener("resize",()=>{if($("v-sett")?.classList.contains("on"))sizeWeekGrid();if($("v-chat")?.classList.contains("on"))sizeChatArea()});
@@ -2427,12 +2443,12 @@ function renderWeek(){
     const live=i===dow&&nm>=mins(a)&&nm<mins(b);
     return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
       <span class="cn">${live?'<i class="cdot" aria-hidden="true"></i>':""}${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
-      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive"><i style="width:${((nm-mins(a))/(mins(b)-mins(a))*100).toFixed(1)}%"></i></span>`:""}</button>`}).join("")}</div>`}).join("");
+      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive" data-live data-a="${a}" data-b="${b}"><i></i></span>`:""}</button>`}).join("")}</div>`}).join("");
   g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
   const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
   const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+"′":"")};
   $("wkLegend").innerHTML=Object.keys(WEEKMIN).sort((a,b)=>WEEKMIN[b]-WEEKMIN[a]).map(m=>`<button type="button" class="wkchip${wkFocus===m?" on":""}" data-f="${esc(m)}"><i style="background:${C[m]}"></i>${esc(m)}<em>${fh(WEEKMIN[m])}</em></button>`).join("")+`<span class="wktot">Totale ${fh(tot)} a settimana</span>`;
-  sizeWeekGrid();
+  sizeWeekGrid();updLive();
 }
 $("wkLegend").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;wkFocus=wkFocus===b.dataset.f?"":b.dataset.f;renderWeek()});
 // --- Stampa / PDF brandizzato: l'orario viene disegnato su un foglio A4 ---
@@ -2531,6 +2547,12 @@ $("prPrint").addEventListener("click",async()=>{
 });
 window.addEventListener("afterprint",()=>{document.documentElement.classList.remove("pimg");const st=$("prPage");if(st)st.textContent=""});
 setInterval(()=>{if($("v-sett")?.classList.contains("on"))renderWeek()},60000);
+// minuti rimasti e barre della lezione in corso: aggiornati sul posto, senza ricostruire le liste
+function updLive(){const n=new Date(),cur=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;
+  document.querySelectorAll("[data-live][data-a]").forEach(el=>{const a=mins(el.dataset.a),b=mins(el.dataset.b),pc=Math.max(0,Math.min(100,(cur-a)/(b-a)*100)).toFixed(1)+"%";
+    if(el.classList.contains("lpill")){const left=Math.ceil(b-cur),t=left<=1?"In corso · ultimo minuto":`In corso · mancano ${left} min`,x=el.querySelector(".lpt");if(x&&x.textContent!==t)x.textContent=t}
+    else{const i=el.querySelector("i");if(i&&i.style.width!==pc)i.style.width=pc}})}
+setInterval(updLive,15000);
 
 // --- Bollini sull'orario: compiti e verifiche di quella materia in quel giorno ---
 function subjMatch(evM,cellM){return evM===cellM||(COMBINED_SUBJ[cellM]||[]).includes(evM)||(COMBINED_SUBJ[evM]||[]).includes(cellM)}

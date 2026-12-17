@@ -357,11 +357,13 @@ dialog h3{margin:0 0 6px;font-size:22px}dialog p{margin:0 0 14px;color:var(--mut
   .view.on{animation:in .22s ease both}
   @keyframes in{from{opacity:0;transform:translateY(6px)}}
   .ring-fg{transition:stroke-dashoffset .7s cubic-bezier(.3,1.4,.4,1),stroke .4s}
-  .ring-wrap{animation:popin .5s cubic-bezier(.3,1.5,.4,1) both}
+  /* animazioni d'ingresso solo quando si apre una sezione (classe .anim per un attimo) o una finestra:
+     gli aggiornamenti in background non fanno sparire e ricomparire niente */
+  .view.anim .ring-wrap,dialog .ring-wrap{animation:popin .5s cubic-bezier(.3,1.5,.4,1) both}
   @keyframes popin{from{opacity:0;transform:scale(.75)}}
   .bar i{transition:width .6s cubic-bezier(.3,1.4,.4,1)}
-  .subjdot{animation:popin .45s cubic-bezier(.3,1.5,.4,1) both}
-  .subj .sr,#voti .up .gr,.adv,.nt,#list li,.ev,.nt{animation:in .35s ease both}
+  .view.anim .subjdot,dialog .subjdot{animation:popin .45s cubic-bezier(.3,1.5,.4,1) both}
+  .view.anim :is(.subj .sr,#voti .up .gr,.adv,.nt,#list li,.ev),dialog :is(.subj .sr,.adv,.nt,.ev){animation:in .35s ease both}
   .msg{animation:in .25s ease both}
   button,.chip{transition:transform .12s ease}
   .dots i{animation:bounce 1.1s infinite ease-in-out}
