@@ -92,6 +92,7 @@ const FEAT=[
   ["Recupero della password","La reimposti dimostrando di essere tu con le credenziali di ClasseViva; cambiare password o rivedere le credenziali chiede prima di confermare chi sei."],
   ["Sessioni che scadono","L'accesso scade dopo 60 giorni senza usare l'app (al massimo 180), «Esci» lo chiude anche sul server e cambiando password si esce dagli altri dispositivi."],
   ["Protezione delle pagine","Ognuno vede solo i propri dati, salvati cifrati; le pagine eseguono solo il codice dell'app (Content Security Policy rigida)."],
+  ["Accesso su invito","XXV Hub può essere aperta solo agli invitati: dopo la registrazione la richiesta resta in attesa finché non viene approvata, con una schermata che si sblocca da sola appena succede; mostra anche sospensioni (con la data di fine) e blocchi."],
   ["Uscita senza tracce","«Esci» cancella dal dispositivo tutto ciò che è tuo (dati di ClasseViva e Classroom, chat con Arco, commenti, foto, note, classe) e ricarica l'app da zero; prima dell'accesso, dietro la schermata sfocata, c'è solo l'orario pubblico di una classe a caso."],
   ["Elimina account","Cancella dal server account, credenziali, sessioni e dati in modo definitivo."]]],
  ["help","Aiuto e assistenza","#3b82c4",[
@@ -118,6 +119,7 @@ const FEAT=[
   ["Aggiornamenti invisibili","I dati si aggiornano in background senza far lampeggiare o ridisegnare la schermata."]]],
  ["admin","Pannello admin","#444",[
   ["Utenti","Elenco degli account con classe, foto, dispositivi e ultimo accesso, filtro per classe, nomi correggibili con storico e password temporanee da cambiare al primo accesso."],
+  ["Accesso su invito","Interruttore per aprire l'app a tutti o solo agli invitati, richieste in attesa con Approva/Rifiuta, whitelist e blacklist per email o nome e cognome (anche al contrario, senza badare ad accenti), blacklist a tempo, classi intere abilitate in un tocco, sospensioni da 1 giorno a per sempre con motivo, e chi viene sospeso esce subito da tutti i dispositivi."],
   ["Online in tempo reale","Chi sta usando l'app adesso, da quando e (con il consenso) in quale sezione, tramite una connessione sempre aperta."],
   ["Notifiche push","Nuovi ticket e risposte, crediti AI in esaurimento, problemi del server e nuovi account, ognuna attivabile a parte."],
   ["Ticket","Lista compatta che si apre al tocco, risposte in tempo reale, «sta scrivendo», spunte, foto con visore, eliminazione per tutti, messaggi eliminati dall'utente visibili solo all'admin e lunghezza minima e massima regolabile."],

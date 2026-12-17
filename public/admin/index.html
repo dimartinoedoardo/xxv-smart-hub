@@ -182,6 +182,35 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .badge{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:12px;background:var(--chip);font-size:12px;font-weight:700;margin-right:4px}
 .badge svg{width:12px;height:12px}
 .onlcard{margin-bottom:14px}
+/* accesso su invito */
+.accbox{margin:0 0 18px}
+.accreq{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:6px 14px;margin-bottom:12px}
+.acch{margin:10px 0 6px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.acch b{color:var(--red);margin-left:4px}
+.accrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.acch+.accrow{border-top:0}
+.accrow .accn{flex:1;min-width:0;display:flex;flex-direction:column}.accrow .accn b{font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.accrow .accn span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.accrow .btn{min-height:38px;padding:0 12px;font-size:14px}
+.accbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:600px){.accrow{flex-wrap:wrap}.accrow .accn{flex:1 1 calc(100% - 60px)}.accrow .btn{flex:1}.accbtns{grid-template-columns:1fr}.dban{grid-template-columns:1fr 1fr}.dban input{grid-column:1/-1;grid-row:1}}
+.accbox .note{margin:8px 2px 0}
+.accst{font-style:normal;margin-left:6px;display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--line);color:var(--mute)}
+.accst.pending{background:color-mix(in srgb,#d9822b 18%,transparent);color:#b7651c}.accst.ban{background:color-mix(in srgb,#c98a1e 20%,transparent);color:#9a6a12}.accst.deny{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}.accst.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.accdlg{width:min(520px,94vw)}
+.accadd{display:grid;gap:8px;margin:12px 0 14px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.accadd input[type=text],.dban input[type=text]{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;outline:none}
+.accadd input[type=text]:focus,.dban input[type=text]:focus{border-color:var(--ink)}
+.accadd .sort,.dban .sort{min-height:44px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--line)}
+.seg2 button{border:0;border-radius:10px;padding:8px;font:inherit;font-weight:700;background:transparent;color:var(--mute);cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.arrow{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:0}
+.armatch{margin:0;font-size:12.5px;color:var(--mute);min-height:1em}
+.argrp{margin:12px 0 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.arit{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
+.arit div{flex:1;min-width:0;display:flex;flex-direction:column}.arit b{font-size:14.5px;overflow-wrap:anywhere}.arit span{font-size:12px;color:var(--mute)}
+.arit button{border:0;background:transparent;color:var(--mute);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;flex:none}.arit button:hover{background:var(--line);color:var(--red)}
+.clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:12px 0}
+.clsgrid button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 4px;font:inherit;font-weight:700;cursor:pointer}.clsgrid button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dacc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dacc .btn{flex:1 1 auto}
+.dban{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-top:8px}.dban input{min-width:0}
 .chatsw{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 18px;margin-bottom:14px}
 .csic{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}.csic svg{width:22px;height:22px}
 .chatsw.off .csic{background:var(--chip);color:var(--mute)}
@@ -301,6 +330,12 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .i-save{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%204h11l3%203v13H5z%22/%3E%3Cpath%20d%3D%22M8%204v5h7V4M8%2020v-6h8v6%22/%3E%3C/svg%3E")}
 .i-key{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228%22%20cy%3D%2215%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M11%2012l8-8M16%207l2.5%202.5M14%209l2%202%22/%3E%3C/svg%3E")}
 .i-sync{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%2012a8.5%208.5%200%201%201-2.5-6L20.5%208.5%22/%3E%3Cpath%20d%3D%22M20.5%203.5v5h-5%22/%3E%3C/svg%3E")}
+.i-list{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%206h11M9%2012h11M9%2018h11M4%206h.01M4%2012h.01M4%2018h.01%22%2F%3E%3C%2Fsvg%3E")}
+.i-grad{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%209l10-5%2010%205-10%205z%22%2F%3E%3Cpath%20d%3D%22M6%2011v5c3%202%209%202%2012%200v-5%22%2F%3E%3C%2Fsvg%3E")}
+.i-clock{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E")}
+.i-undo{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2014%204%209l5-5%22%2F%3E%3Cpath%20d%3D%22M4%209h10a6%206%200%200%201%200%2012h-3%22%2F%3E%3C%2Fsvg%3E")}
+.i-ban{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22m5.6%205.6%2012.8%2012.8%22%2F%3E%3C%2Fsvg%3E")}
+.i-plus{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M5%2012h14%22%2F%3E%3C%2Fsvg%3E")}
 .i-x{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206%206%2018%22/%3E%3C/svg%3E")}
 .i-bell{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%208a6%206%200%201%201%2012%200c0%207%203%208%203%208H3s3-1%203-8%22/%3E%3Cpath%20d%3D%22M10.3%2020a1.9%201.9%200%200%200%203.4%200%22/%3E%3C/svg%3E")}
 .i-bolt{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13%202%204%2014h7l-1%208%209-12h-7z%22/%3E%3C/svg%3E")}
@@ -456,7 +491,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="tabs" id="tabs" hidden>
     <i class="thumb" id="thumb"></i>
     <button type="button" data-t="dash" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/></svg><span>Panoramica</span></button>
-    <button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/></svg><span>Account</span></button>
+    <button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/></svg><span>Account</span><b class="tbadge" id="accBadge" hidden></b></button>
     <button type="button" data-t="ver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Versioni</span></button>
     <button type="button" data-t="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg><span>AI</span></button>
     <button type="button" data-t="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Ticket</span><b class="tbadge" id="msgBadge" hidden></b></button>
@@ -538,6 +573,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
   <section id="vUsers" hidden>
     <div class="head"><div><h1>Account</h1><p class="sub" id="uCount"></p></div><button class="ib" type="button" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Esporta CSV</span></button></div>
+    <div class="accbox" id="accBox"></div>
     <div class="tools">
       <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="q" placeholder="Cerca nome, email, classe o ClasseViva" autocomplete="off"></div>
       <div class="chips" id="uf">
@@ -565,6 +601,27 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 <div class="tip" id="tip"></div>
 
 <dialog id="imgV" class="imgv"><img id="imgVI" alt="Foto allegata"></dialog>
+<dialog id="accRulesDlg" class="accdlg">
+  <h3>Whitelist e blacklist</h3>
+  <p class="ntsub">Per email o per nome e cognome (anche scritti al contrario, accenti e apostrofi non contano). Chi è in whitelist entra subito appena si registra, anche se la richiesta era già in attesa; chi è in blacklist è bloccato anche con l'app aperta a tutti.</p>
+  <div class="accadd">
+    <div class="seg2" id="arKind" role="group" aria-label="Lista"><button type="button" data-k="allow" aria-pressed="true">Whitelist</button><button type="button" data-k="deny" aria-pressed="false">Blacklist</button></div>
+    <input type="text" id="arTxt" placeholder="email@esempio.it oppure Nome Cognome" autocomplete="off" spellcheck="false">
+    <p class="armatch" id="arMatch"></p>
+    <div class="row arrow"><select class="sort" id="arDur" aria-label="Durata"><option value="0">Per sempre</option><option value="24">1 giorno</option><option value="168">7 giorni</option><option value="720">30 giorni</option></select><input type="text" id="arNote" placeholder="Nota (facoltativa)" maxlength="120"></div>
+    <button class="btn i-plus" type="button" id="arAdd">Aggiungi</button>
+  </div>
+  <div id="arList"></div>
+  <p class="msg" id="arMsg"></p>
+  <div class="row"><button class="btn i-x" type="button" id="arClose">Chiudi</button></div>
+</dialog>
+<dialog id="accClsDlg" class="accdlg">
+  <h3>Classi abilitate</h3>
+  <p class="ntsub">Chi ha scelto una di queste classi entra subito, senza approvazione. Comodo per aprire l'app a una classe intera.</p>
+  <div class="clsgrid" id="acList"></div>
+  <p class="msg" id="acMsg"></p>
+  <div class="row"><button class="btn i-x" type="button" id="acClose">Chiudi</button><button class="btn i-save" type="button" id="acSave">Salva</button></div>
+</dialog>
 <dialog id="ntDlg">
   <h3>Notifiche</h3>
   <p class="ntsub" id="ntState">—</p>
@@ -572,7 +629,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <label><span><b>Ticket</b><small>Nuovi ticket e risposte degli utenti</small></span><input type="checkbox" data-p="tk" checked></label>
     <label><span><b>Crediti AI</b><small>All'80% e quando finiscono i messaggi della giornata</small></span><input type="checkbox" data-p="ai" checked></label>
     <label><span><b>Problemi</b><small>Errori del server o dell'assistente (al massimo uno l'ora)</small></span><input type="checkbox" data-p="err" checked></label>
-    <label><span><b>Nuovi account</b><small>Quando qualcuno si registra</small></span><input type="checkbox" data-p="acc" checked></label>
+    <label><span><b>Nuovi account e richieste</b><small>Quando qualcuno si registra o chiede di entrare</small></span><input type="checkbox" data-p="acc" checked></label>
   </div>
   <p class="msg" id="ntMsg"></p>
   <div class="row"><button class="btn i-x" type="button" id="ntClose">Chiudi</button><button class="btn i-bell" type="button" id="ntOn">Attiva qui</button></div>

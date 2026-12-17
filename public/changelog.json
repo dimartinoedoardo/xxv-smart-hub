@@ -1,7 +1,19 @@
 {
- "current": "0.9.42",
+ "current": "0.9.43",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.43",
+   "d": "2026-12-17",
+   "t": "Accesso su invito",
+   "items": [
+    "XXV Hub può essere aperta solo a chi è invitato: dopo la registrazione la richiesta resta in attesa finché non viene approvata, e l'app si sblocca da sola appena succede",
+    "Schermate chiare per richiesta in attesa, accesso sospeso (con data di fine e motivo) e accesso non consentito",
+    "Pannello admin: interruttore per aprire l'app a tutti, richieste in attesa con Approva e Rifiuta, whitelist e blacklist per email o nome e cognome (anche a tempo), classi intere abilitate, sospensioni da 1 giorno a per sempre; chi viene sospeso esce subito da tutti i dispositivi",
+    "Notifica push all'amministratore per ogni nuova richiesta di accesso",
+    "Risolto: dopo l'accesso nome, email e stato dell'account non venivano salvati sul dispositivo"
+   ]
+  },
   {
    "v": "0.9.42",
    "d": "2026-12-17",

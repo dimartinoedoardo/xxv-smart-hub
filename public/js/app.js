@@ -394,6 +394,7 @@ async function cvSync(){
   try{
     const r=await fetch(url,{headers:{"x-hub-key":HK()},cache:"no-store"});
     if(r.status===401){sessionEnded();return}
+    if(r.status===403){const j=await r.json().catch(()=>null);if(j&&j.access)accShow(j.access);return}
     if(!r.ok)return;
     const data=await r.json();
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
@@ -1327,6 +1328,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTicket
       if(m.t==="ok"){loadTickets();return}
       if(m.t==="tk"){loadTickets();return}
       if(m.t==="chat"){syncChatOn();syncAiq();return}
+      if(m.t==="access"){accCheck(true);return}
       if(m.t==="typing"&&window.tkTyping)tkTyping(m.id)};
     ws.onclose=()=>{clearInterval(ping);ws=null;if(!document.hidden&&CV_USER_ID){timer=setTimeout(open,Math.min(30000,1500*2**retry++))}};
     ws.onerror=()=>{};
@@ -1981,9 +1983,11 @@ async function auDone(d,cvUid){
   const switching=CV_USER_ID&&CV_USER_ID!==d.userId;
   if(switching){E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");ls("ssh-udts",null);CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null)}
   CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);CV_TOK=d.token||"";ls("ssh-tok",CV_TOK||null);
-  if(ls("ssh-tour")!=="done")ls("ssh-tour-pend","1"); // primo accesso: tour guidato appena chiuse le altre finestresetTimeout(()=>window.presenceRestart&&presenceRestart(),0);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
+  if(ls("ssh-tour")!=="done")ls("ssh-tour-pend","1"); // primo accesso: tour guidato appena chiuse le altre finestre
+  setTimeout(()=>window.presenceRestart&&presenceRestart(),0);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
   if(cvUid)ls("ssh-cvuname",cvUid);
   if(d.name&&(!PROFILE.name||PROFILE.name==="Studente")){PROFILE.name=d.name.split(" ")[0];ls("ssh-profile",JSON.stringify(PROFILE))}
+  if(d.access&&!d.access.ok){try{$("cvLoginDlg").close()}catch(e){};document.querySelectorAll("#cvLoginDlg input").forEach(x=>x.value="");renderProfilo();accShow(d.access);return}
   await udPull(true);
   try{const m=await (await fetch(CV_ACCT+"/me",{headers:{"x-hub-key":HK()},cache:"no-store"})).json();if(m&&m.cvUid)ls("ssh-cvuname",m.cvUid);if(m&&m.name){ls("ssh-acctname",m.name);renderProfilo()}if(m){ls("ssh-acctpw",m.hasPw?"1":"0");ls("ssh-acctg",m.google?"1":"0")}}catch(e){}
   document.querySelectorAll("#cvLoginDlg input").forEach(x=>x.value="");
@@ -2303,7 +2307,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.42";
+var APP_VER="0.9.43";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2969,6 +2973,30 @@ function classFromProfile(){const k=PROFILE.classeSet&&PROFILE.classe;if(k&&k!==
 // Primo accesso: chiede la classe (non più di una volta al giorno se si sceglie «Più tardi»).
 function askClass(){if(!CV_USER_ID||ls("ssh-classe")||PROFILE.classeSet)return;if(Date.now()-(+ls("ssh-classlater")||0)<864e5)return;if(document.querySelector("dialog[open]"))return setTimeout(askClass,1500);openClassPicker()}
 setTimeout(()=>{classFromProfile();askClass()},1800);
+// --- Accesso su invito: finché l'account non è approvato (o se è sospeso) l'app mostra solo lo stato ---
+let ACC=null,accTimer=0;
+function accFmt(t){const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"numeric",month:"long"})+" alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}
+function accShow(a){
+  const was=ACC&&!ACC.ok;ACC=a||null;const dlg=$("accDlg");
+  if(!a||a.ok){clearInterval(accTimer);accTimer=0;if(dlg.open){try{dlg.close()}catch(e){}}
+    if(was){udPull(true).finally(()=>{renderProfilo();render();cvWokenAt=0;cvWake();cvSync();askClass()})}return}
+  const st=a.st,ic=$("accIc");ic.className="accic "+st;
+  const nm=ls("ssh-acctname")||"",em=ls("ssh-acctemail")||"";
+  if(st==="pending"){$("accT").textContent="Richiesta inviata";$("accP").textContent="Per entrare in XXV Hub il tuo account deve essere approvato. Appena succede l'app si apre da sola, anche se la tieni chiusa ti basta riaprirla.";}
+  else if(st==="ban"&&a.until){$("accT").textContent="Accesso sospeso";$("accP").textContent=`Il tuo accesso a XXV Hub è sospeso fino al ${accFmt(a.until)}. Dopo potrai rientrare normalmente.`}
+  else{$("accT").textContent="Accesso non consentito";$("accP").textContent="Il tuo account non è abilitato a usare XXV Hub. Se pensi che sia un errore, scrivi all'assistenza."}
+  $("accR").hidden=!a.reason;$("accR").textContent=a.reason?"Motivo: "+a.reason:"";
+  $("accWho").textContent=[nm,em].filter(Boolean).join(" · ");$("accWho").hidden=!nm&&!em;
+  $("accCheck").hidden=st!=="pending";$("accOut").style.gridColumn=st==="pending"?"":"1/-1";
+  if(!dlg.open){document.querySelectorAll("dialog[open]").forEach(d=>{if(d!==dlg)try{d.close()}catch(e){}});try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
+  clearInterval(accTimer);accTimer=setInterval(()=>accCheck(true),st==="pending"?20000:60000);
+}
+async function accCheck(fresh){if(!CV_USER_ID)return;try{const r=await fetch(CV_ACCT+"/me"+(fresh?"?fresh=1":""),{headers:{"x-hub-key":HK()},cache:"no-store"});if(r.status===401){sessionEnded();return}
+  const m=await r.json();if(m&&m.access)accShow(m.access)}catch(e){}}
+$("accCheck").addEventListener("click",async()=>{const b=$("accCheck");b.disabled=true;await accCheck(true);setTimeout(()=>{b.disabled=false},1500)});
+$("accOut").addEventListener("click",()=>signOutLocal(true));
+$("accDlg").addEventListener("cancel",e=>e.preventDefault());
+if(CV_USER_ID)accCheck(false);
 // Nome dell'account aggiornato a ogni avvio (l'amministratore può correggerlo).
 if(CV_USER_ID&&ls("ssh-acct"))fetch(CV_ACCT+"/me",{headers:{"x-hub-key":HK()},cache:"no-store"}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.name&&m.name!==ls("ssh-acctname")){ls("ssh-acctname",m.name);renderProfilo()}}).catch(()=>{});
 cvWake();cvSync();checkReminders();
@@ -3030,7 +3058,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // pulsante di chiusura. Non per quelle obbligatorie (accesso, cookie). Si usa il pulsante di
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
-  const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice"]);
+  const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice", "accDlg"]);
   const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();

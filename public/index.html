@@ -223,6 +223,19 @@ html:has(#v-chat.on) .wrap{box-sizing:border-box;height:100vh;height:100dvh;min-
 .ckcats input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .ckcats input:checked{background:#34c759}.ckcats input:checked::after{transform:translateX(18px)}.ckcats input:disabled{opacity:.55;cursor:default}
 .ckdlg{width:min(440px,94vw)}
+/* accesso su invito: in attesa, sospeso, non consentito */
+.accdlg{width:min(420px,92vw);text-align:center}
+.accdlg h3{margin:4px 0 8px;font-size:24px}
+.accdlg #accP{margin:0 0 10px;color:var(--mute);font-size:15px;line-height:1.5}
+.accic{width:68px;height:68px;margin:6px auto 12px;border-radius:22px;display:grid;place-items:center;color:#fff;background:#d9822b}
+.accic svg{width:34px;height:34px;display:none}.accic.pending .i-pending,.accic.ban .i-ban,.accic.deny .i-deny{display:block}
+.accic.pending svg{animation:accflip 2.6s cubic-bezier(.6,0,.3,1) infinite}
+.accic.ban{background:#c98a1e}.accic.deny{background:var(--red,#e5484d)}
+@keyframes accflip{0%,40%{transform:rotate(0)}55%,95%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}
+@media (prefers-reduced-motion:reduce){.accic.pending svg{animation:none}}
+.accr{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--chip);font-size:14px}
+.accwho{margin:0 0 14px;font-size:13.5px;color:var(--mute);font-weight:600}
+.accdlg .btns{margin-top:4px}
 .ckhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.ckhead h3{margin:0}
 .ckic{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,#d9822b 16%,var(--chip));color:#b7651c}.ckic svg{width:22px;height:22px}
 .ckback{flex:none}
@@ -1771,13 +1784,13 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
     <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.42</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.43</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
     </div>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.42</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.43</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1853,6 +1866,15 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div id="secOut" class="secout" hidden></div>
   <p class="aumsg" id="secMsg" role="alert"></p>
   <div class="btns"><button class="ghost" type="button" id="secClose">Chiudi</button><button class="go" type="button" id="secGo">Conferma</button></div>
+</dialog>
+<dialog id="accDlg" class="accdlg" aria-labelledby="accT">
+  <div class="accic" id="accIc" aria-hidden="true"><svg class="i-pending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 3 6.5 5 9-2 2.5-5 4-5 9M17 3c0 5-3 6.5-5 9 2 2.5 5 4 5 9"/></svg><svg class="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg><svg class="i-deny" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></div>
+  <h3 id="accT">Richiesta inviata</h3>
+  <p id="accP"></p>
+  <p class="accr" id="accR" hidden></p>
+  <p class="accwho" id="accWho" hidden></p>
+  <div class="btns"><button class="ghost" type="button" id="accCheck">Controlla di nuovo</button><button class="ghost" type="button" id="accOut">Esci</button></div>
+  <p class="note">Per domande scrivi a <a class="cmail" href="#"></a></p>
 </dialog>
 <dialog id="cookieDlg" class="ckdlg">
   <div id="ckMain">

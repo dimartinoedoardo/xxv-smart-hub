@@ -21,7 +21,7 @@ const initials=n=>String(n||"?").split(" ").filter(Boolean).slice(0,2).map(x=>x[
 const VIEWN={oggi:"Oggi",agenda:"Agenda",voti:"Voti",reg:"Registro",chat:"Chat",prof:"Profilo",sett:"Settimana","reg-ass":"Assenze","reg-lez":"Lezioni","reg-note":"Note","reg-compiti":"Compiti","reg-circ":"Circolari"};
 
 const views=["vLoad","vLogin","vSet","vDash","vUsers","vVer","vAi","vMsgs"];
-let tab="dash",USERS=[],AT=0,filt="all",sel=null,AIS=null;
+let tab="dash",USERS=[],AT=0,filt="all",sel=null,AIS=null,ACCCFG=null;
 function show(v){views.forEach(x=>$(x).hidden=x!==v);const inApp=v==="vDash"||v==="vUsers"||v==="vVer"||v==="vAi"||v==="vMsgs";$("tabs").hidden=$("acts").hidden=!inApp;if(inApp)requestAnimationFrame(moveThumb)}
 const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||"";m.className="msg"+(t?(ok?" ok":" err"):"")};
 const offline=()=>{show("vLoad");$("loadTxt").textContent="Non riesco a raggiungere il server. Riprova tra poco."};
@@ -101,6 +101,7 @@ function presenceConnect(){
     else if(m.t==="pg"&&ONLINE[m.h])ONLINE[m.h].page=m.page;
     else if(m.t==="off"){delete ONLINE[m.h];const u=USERS.find(x=>x.id===m.h);if(u)u.seen=Math.max(u.seen||0,m.at||Date.now())}
     else if(m.t==="tk"){loadMsgs();return}
+    else if(m.t==="acc"){load();return}
     else if(m.t==="typing"){mTyping(m.id);return}
     paintOnline()};
   pws.onclose=()=>{clearInterval(pPing);pws=null;paintOnline();if(!document.hidden&&ss.get("xxv-adm"))pTimer=setTimeout(presenceConnect,Math.min(30000,1500*2**pRetry++))};
@@ -260,7 +261,7 @@ async function load(){
     const r=await fetch(B+"/admin",{headers:tokH(),cache:"no-store"});
     if(r.status===401){ss.set("xxv-adm",null);return start()}
     if(!r.ok)throw 0;
-    const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;
+    const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;ACCCFG=d.access||null;renderAcc();
     loadMsgs();presenceConnect();fillClassFilter();renderDash();paintOnline();renderTable();
     if(location.hash&&!load._h){load._h=1;const t={"#msg":"msg","#ai":"ai","#users":"users"}[location.hash];if(t)tab=t}if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
     setTab(tab);
@@ -506,7 +507,7 @@ function renderTable(){
   $("uCount").textContent=`${L.length} di ${USERS.length} account`;
   $("table").innerHTML=`<div class="tr h"><div>Utente</div><div>ClasseViva</div><div>Accesso</div><div>Ultimo accesso</div><div>Accessi</div><div>Dispositivo</div><div>Sincronizzazione</div></div>`+
     (L.length?L.map(u=>{const d=lastDev(u),s=syncState(u),nm=u.name||u.cvUid;return `<div class="tr u${sel===u.id?" sel":""}" data-u="${esc(u.id)}" role="button" tabindex="0">
-      <div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
+      <div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}${accPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
       <div class="c hide">${esc(u.cvUid)}</div>
       <div class="c hide">${methodBadges(u)}</div>
       <div class="c">${ONLINE[u.id]?`<span class="onltxt"><i class="ondot"></i>Online ora</span><small class="hide">${ONLINE[u.id].page?"in "+esc(VIEWN[ONLINE[u.id].page]||ONLINE[u.id].page):"da "+ago(ONLINE[u.id].since).replace(" fa","")}</small>`:`${ago(u.seen)}<small class="hide">${u.seen?when(u.seen):""}</small>`}</div>
@@ -554,6 +555,7 @@ function openUser(id,quiet){
       <div><span>Assenze</span><b>${dd.absences||0}</b></div><div><span>Lezioni</span><b>${dd.lessons||0}</b></div>
     </div></div>
     <div class="dsec"><p>Sezioni aperte</p>${vItems.length?`<div class="card" style="padding:14px">${hbars(vItems)}</div>`:`<p class="empty" style="padding:8px 0;text-align:left">Nessun dato (cookie statistici non accettati o ancora da inviare).</p>`}</div>
+    ${accDrawerHTML(u)}
     ${aiDrawerHTML(u)}
     <div class="dsec"><p>Azioni</p><div class="dacts"><button class="btn i-key" type="button" id="dTemp">Password temporanea</button><button class="btn i-sync" type="button" id="dResync">Sblocca sincronizzazione</button><button class="btn danger i-trash" type="button" id="dDel" style="grid-column:1/-1">Elimina account (si registra da capo)</button></div>
       <div class="kv" id="dTempOut" hidden style="margin-top:8px;grid-template-columns:1fr"><div><span>Password temporanea · comunicala all'utente</span><b id="dTempPw" style="font-size:20px;letter-spacing:.04em;user-select:all"></b></div></div>
@@ -562,6 +564,7 @@ function openUser(id,quiet){
   $("drawer").classList.add("on");$("scrim").classList.add("on");$("drawer").setAttribute("aria-hidden","false");
   document.querySelectorAll(".tr.u").forEach(r=>r.classList.toggle("sel",r.dataset.u===id));
   $("dClose").onclick=closeUser;aiDrawerWire(u);nameDrawerWire(u);
+  wireAcc(u);
   $("dTemp").onclick=async()=>{
     if(!confirm(`Creare una password temporanea per ${nm}? Quella attuale smetterà di funzionare.`))return;
     const b=$("dTemp");b.disabled=true;
@@ -749,4 +752,76 @@ document.addEventListener("touchstart",()=>{},{passive:true});
   nav.addEventListener("pointerup",up);nav.addEventListener("pointercancel",up);
   nav.addEventListener("click",ev=>{if(nav._noclick&&ev.isTrusted){ev.stopImmediatePropagation();ev.preventDefault()}},true);
 })();
+
+// ---------- Accesso su invito ----------
+// Interruttore "aperta a tutti", richieste in attesa, whitelist/blacklist per email o nome (anche a tempo),
+// classi abilitate e, nella scheda dell'utente, approva / togli l'accesso / sospendi / blocca.
+const ACCN={ok:"Accesso",pending:"In attesa",ban:"Sospeso",deny:"Bloccato"};
+const accFmt=t=>{const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
+function accPill(u){const a=u.acc;if(!a||a.st==="ok"||a.admin)return "";return `<em class="accst ${esc(a.st)}">${ACCN[a.st]||a.st}${a.st==="ban"&&a.until?" fino al "+accFmt(a.until):""}</em>`}
+function renderAcc(){
+  const box=$("accBox");if(!box||!ACCCFG)return;const open=ACCCFG.mode==="open";
+  const P=USERS.filter(u=>u.acc&&u.acc.st==="pending").sort((a,b)=>(b.acc.at||0)-(a.acc.at||0));
+  const nOk=USERS.filter(u=>u.acc&&u.acc.ok).length,nBl=USERS.filter(u=>u.acc&&(u.acc.st==="ban"||u.acc.st==="deny")).length;
+  const nW=ACCCFG.rules.filter(r=>r.kind==="allow").length,nB=ACCCFG.rules.filter(r=>r.kind==="deny").length;
+  box.innerHTML=`<div class="chatsw${open?"":" off"}"><span class="csic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${open?'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/>':'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'}</svg></span>
+    <span class="cstx"><b>${open?"App aperta a tutti":"Solo su invito"}</b><span>${open?"Chi si registra entra subito, tranne sospesi e bloccati.":"Chi si registra resta in attesa finché non lo approvi (o rientra in whitelist o in una classe abilitata)."}</span></span>
+    <input type="checkbox" class="swi" id="accOpen" aria-label="App aperta a tutti"${open?" checked":""}></div>
+  ${P.length?`<div class="accreq"><p class="acch">Richieste in attesa<b>${P.length}</b></p>${P.map(u=>`<div class="accrow" data-au="${esc(u.id)}">${avHTML(u)}<div class="accn"><b>${esc(u.name||u.cvUid||"—")}${clsPill(u)}</b><span>${esc(u.email||"")}${u.acc.at?" · "+ago(u.acc.at):""}</span></div><button class="btn i-check" type="button" data-aa="ok">Approva</button><button class="btn i-x" type="button" data-aa="deny">Rifiuta</button></div>`).join("")}</div>`:""}
+  <div class="accbtns"><button class="btn i-list" type="button" id="accRulesBtn">Whitelist ${nW} · Blacklist ${nB}</button><button class="btn i-grad" type="button" id="accClsBtn">Classi abilitate · ${ACCCFG.classes.length}</button></div>
+  <p class="note">${nOk} con accesso · ${P.length} in attesa · ${nBl} sospesi o bloccati. Gli admin entrano sempre.</p>`;
+  const b=$("accBadge");if(b){b.hidden=!P.length;b.textContent=P.length}
+  $("accOpen").onchange=async e=>{const on=e.target.checked;
+    if(on&&!confirm("Aprire XXV Hub a tutti? Chiunque si registri entrerà subito, senza approvazione (sospesi e bloccati restano fuori)."))return e.target.checked=false;
+    if(!on&&!confirm("Tornare all'accesso solo su invito? Chi è già approvato resta dentro; i nuovi iscritti aspetteranno la tua approvazione."))return e.target.checked=true;
+    await accSave({mode:on?"open":"invite"})};
+  $("accRulesBtn").onclick=openRules;$("accClsBtn").onclick=openCls;
+  box.querySelectorAll("[data-aa]").forEach(x=>x.onclick=async ev=>{ev.stopPropagation();const id=x.closest("[data-au]").dataset.au;x.disabled=true;await accAct(id,{st:x.dataset.aa})});
+  box.querySelectorAll(".accrow").forEach(r=>r.onclick=e=>{if(!e.target.closest("button"))openUser(r.dataset.au)});
+}
+async function accSave(part){try{const r=await post("/admin/access",part,tokH());if(!r.ok)throw 0;ACCCFG=(await r.json()).access;await load();return true}catch(e){alert("Non riesco a salvare: riprova.");load();return false}}
+async function accAct(id,body){try{const r=await post("/admin/user",Object.assign({id,action:"access"},body),tokH());if(!r.ok)throw 0;await load()}catch(e){alert("Non riesco a salvare: riprova.");load()}}
+function accDrawerHTML(u){const a=u.acc||{};if(a.admin)return `<div class="dsec"><p>Accesso all'app</p><p class="note" style="margin:0">Account admin: entra sempre.</p></div>`;
+  return `<div class="dsec"><p>Accesso all'app</p><div class="kv"><div><span>Stato</span><b><em class="accst ${esc(a.st||"ok")}">${ACCN[a.st]||"Accesso"}</em></b></div>
+    <div><span>${a.st==="ban"?"Fino al":"Dal"}</span><b>${a.st==="ban"?(a.until?accFmt(a.until):"per sempre"):(a.at?when(a.at):"—")}</b></div>${a.by?`<div><span>Come</span><b>${esc(a.by==="admin"?"deciso da te":a.by==="regola"?"whitelist":a.by)}</b></div>`:""}${a.reason?`<div><span>Motivo</span><b>${esc(a.reason)}</b></div>`:""}</div>
+    <div class="dacc">${a.st!=="ok"?`<button class="btn i-check" type="button" data-da="ok">Approva</button>`:""}${a.st==="ok"?`<button class="btn i-undo" type="button" data-da="pending">Togli l'accesso</button>`:""}${a.st!=="deny"?`<button class="btn danger i-ban" type="button" data-da="deny">Blocca</button>`:""}${a.st==="ban"||a.st==="deny"?`<button class="btn i-undo" type="button" data-da="clear">Sblocca</button>`:""}</div>
+    <div class="dban"><select class="sort" id="dBanH" aria-label="Durata della sospensione"><option value="24">1 giorno</option><option value="72">3 giorni</option><option value="168" selected>7 giorni</option><option value="720">30 giorni</option><option value="0">Per sempre</option></select><input type="text" id="dBanR" placeholder="Motivo (lo vede l'utente)" maxlength="200"><button class="btn i-clock" type="button" id="dBan">Sospendi</button></div>
+    <p class="note">Sospendere, bloccare o togliere l'accesso fa uscire subito l'utente da tutti i dispositivi. Alla fine di una sospensione torna com'era prima.</p></div>`}
+function wireAcc(u){const d=$("drawer");d.querySelectorAll("[data-da]").forEach(b=>b.onclick=async()=>{const st=b.dataset.da;
+    if(st==="deny"&&!confirm(`Bloccare ${u.name||"questo utente"}? Non potrà più usare l'app finché non lo sblocchi.`))return;
+    if(st==="pending"&&!confirm(`Togliere l'accesso a ${u.name||"questo utente"}? Tornerà in attesa di approvazione.`))return;
+    b.disabled=true;await accAct(u.id,{st,reason:st==="deny"&&$("dBanR")?$("dBanR").value:""})});
+  const bb=$("dBan");if(bb)bb.onclick=async()=>{const h=+$("dBanH").value;if(!confirm(`Sospendere ${u.name||"questo utente"} ${h?"per "+$("dBanH").selectedOptions[0].textContent:"per sempre"}?`))return;bb.disabled=true;await accAct(u.id,{st:"ban",hours:h,reason:$("dBanR").value||""})}}
+// whitelist e blacklist
+let arKind="allow";
+const nrm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z\s]/g,"").replace(/\s+/g," ").trim();
+function ruleWho(r){return r.email||r.name}
+function ruleMatches(r){return USERS.filter(u=>r.email?(u.email||"").toLowerCase()===r.email.toLowerCase():(nrm(u.name)&&(nrm(u.name)===nrm(r.name)||nrm(r.name).split(" ").reverse().join(" ")===nrm(u.name))))}
+function renderRules(){const R=ACCCFG.rules,now=Date.now(),row=r=>{const m=ruleMatches(r),exp=r.until&&r.until<now;
+    return `<div class="arit"><div><b>${esc(ruleWho(r))}</b><span>${r.email?"email":"nome e cognome"}${r.until?(exp?" · scaduta":" · fino al "+accFmt(r.until)):""}${r.note?" · "+esc(r.note):""}${m.length?" · "+m.map(u=>esc(u.name||u.email)).join(", "):" · nessun account ancora"}</span></div><button type="button" data-rid="${esc(r.id)}" aria-label="Rimuovi">×</button></div>`};
+  const A=R.filter(r=>r.kind==="allow"),B=R.filter(r=>r.kind==="deny");
+  $("arList").innerHTML=`<p class="argrp">Whitelist · ${A.length}</p>${A.map(row).join("")||'<p class="note">Vuota.</p>'}<p class="argrp">Blacklist · ${B.length}</p>${B.map(row).join("")||'<p class="note">Vuota.</p>'}`;
+  $("arList").querySelectorAll("[data-rid]").forEach(b=>b.onclick=async()=>{const r=R.find(x=>x.id===b.dataset.rid);if(!r||!confirm(`Togliere ${ruleWho(r)} dalla ${r.kind==="allow"?"whitelist":"blacklist"}?`))return;
+    if(await accSave({rules:R.filter(x=>x!==r)}))renderRules()})}
+function arPreview(){const t=$("arTxt").value.trim();if(!t){$("arMatch").textContent="";return}const m=ruleMatches(/@/.test(t)?{email:t}:{name:t});
+  $("arMatch").textContent=m.length?"Corrisponde a: "+m.map(u=>(u.name||u.email)+(u.acc&&u.acc.st!=="ok"?" ("+(ACCN[u.acc.st]||u.acc.st).toLowerCase()+")":"")).join(", "):"Nessun account ancora: varrà appena si registra."}
+function openRules(){arKind="allow";$("arKind").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==="allow"));$("arDur").value="0";$("arDur").disabled=true;$("arTxt").value="";$("arNote").value="";$("arMsg").textContent="";arPreview();renderRules();try{$("accRulesDlg").showModal()}catch(e){}}
+$("arKind").onclick=e=>{const b=e.target.closest("button");if(!b)return;arKind=b.dataset.k;$("arKind").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("arDur").disabled=arKind!=="deny";if(arKind!=="deny")$("arDur").value="0"};
+$("arTxt").oninput=arPreview;
+$("arAdd").onclick=async()=>{const t=$("arTxt").value.trim(),isMail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
+  if(!t||(!isMail&&nrm(t).replace(/ /g,"").length<3)){$("arMsg").textContent="Scrivi un'email valida o nome e cognome.";return}
+  const h=arKind==="deny"?+$("arDur").value:0,note=$("arNote").value.trim(),r={kind:arKind,...(isMail?{email:t}:{name:t}),...(h?{until:Date.now()+h*3600e3}:{}),...(note?{note}:{})};
+  $("arAdd").disabled=true;const ok=await accSave({rules:ACCCFG.rules.concat([r])});$("arAdd").disabled=false;
+  if(ok){$("arTxt").value="";$("arNote").value="";arPreview();renderRules();$("arMsg").textContent=arKind==="allow"?"Aggiunto: se aveva una richiesta in attesa, entra subito.":"Aggiunto: è bloccato da subito."}};
+$("arClose").onclick=()=>$("accRulesDlg").close();
+// classi abilitate
+let acSel=new Set();
+async function openCls(){acSel=new Set(ACCCFG.classes);$("acMsg").textContent="";let ks=[];try{ks=Object.keys((await (await fetch("/orari.json",{cache:"no-store"})).json()).classes||{})}catch(e){}
+  ks=[...new Set(ks.concat(ACCCFG.classes))].sort((a,b)=>a.localeCompare(b,"it",{numeric:true}));
+  $("acList").innerHTML=ks.map(k=>`<button type="button" data-c="${esc(k)}" aria-pressed="${acSel.has(k)}">${esc(k)}</button>`).join("")||'<p class="note">Elenco delle classi non disponibile.</p>';
+  try{$("accClsDlg").showModal()}catch(e){}}
+$("acList").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;acSel.has(c)?acSel.delete(c):acSel.add(c);b.setAttribute("aria-pressed",acSel.has(c))};
+$("acSave").onclick=async()=>{$("acSave").disabled=true;const ok=await accSave({classes:[...acSel]});$("acSave").disabled=false;if(ok)$("accClsDlg").close()};
+$("acClose").onclick=()=>$("accClsDlg").close();
+
 })();
