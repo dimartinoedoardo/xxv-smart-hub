@@ -222,6 +222,12 @@ html:has(#v-chat.on) .wrap{box-sizing:border-box;height:100vh;height:100dvh;min-
 .ckcats input,.nprefs input{appearance:none;-webkit-appearance:none;flex-shrink:0;width:46px;height:28px;margin:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;cursor:pointer;transition:background .25s;border:0;padding:0;min-height:0}
 .ckcats input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .ckcats input:checked{background:#34c759}.ckcats input:checked::after{transform:translateX(18px)}.ckcats input:disabled{opacity:.55;cursor:default}
+.ckdlg{width:min(440px,94vw)}
+.ckhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.ckhead h3{margin:0}
+.ckic{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,#d9822b 16%,var(--chip));color:#b7651c}.ckic svg{width:22px;height:22px}
+.ckback{flex:none}
+.cktx{margin:8px 0 14px;color:var(--mute);font-size:14.5px;line-height:1.5}.cktx .linkbtn{font-size:inherit}
+#ckPrefs .ckbtns{margin-top:14px}
 .ckbtns{grid-template-columns:1fr 1fr}.ckbtns .ghost{border:1px solid var(--line);background:var(--bg);min-height:46px}.ckcats label,.ckcats span{color:var(--ink)}
 /* festività a tema */
 .holico{width:30px;height:30px;flex:none;overflow:visible}
@@ -1814,19 +1820,30 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <p class="aumsg" id="secMsg" role="alert"></p>
   <div class="btns"><button class="ghost" type="button" id="secClose">Chiudi</button><button class="go" type="button" id="secGo">Conferma</button></div>
 </dialog>
-<dialog id="cookieDlg">
-  <h3>Cookie e privacy</h3>
-  <p class="cknew" id="ckNew" hidden><b>Abbiamo aggiornato l'informativa</b> (15 dicembre 2026): ora il pannello di amministrazione vede quando sei online sull'app e, solo se consenti "Uso delle sezioni", quale sezione stai usando. Conferma le tue scelte per continuare.</p>
-  <p>Scegli cosa consentire. Puoi cambiare idea quando vuoi da Profilo → Privacy e cookie. <button type="button" class="linkbtn privlink">Leggi l'informativa completa</button></p>
-  <div class="ckcats">
-    <label><span>Necessari<small>Ti tengono connesso, ricordano le impostazioni e segnalano quando sei online, per l'assistenza e la sicurezza. Sempre attivi.</small></span><input type="checkbox" checked disabled aria-label="Necessari (sempre attivi)"></label>
-    <label><span>Statistiche anonime<small>Google Analytics, senza pubblicità né profilazione.</small></span><input type="checkbox" id="ckGa" aria-label="Statistiche anonime (Google Analytics)"></label>
-    <label><span>Uso delle sezioni<small>Conta quali sezioni apri e, mentre sei online, mostra all'amministratore quale stai usando.</small></span><input type="checkbox" id="ckPv" aria-label="Uso delle sezioni"></label>
+<dialog id="cookieDlg" class="ckdlg">
+  <div id="ckMain">
+    <div class="ckhead"><span class="ckic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><path d="M8.5 10.5h.01M9.5 15h.01M14 14h.01"/></svg></span><h3>Cookie</h3></div>
+    <p class="cknew" id="ckNew" hidden><b>Abbiamo aggiornato l'informativa</b> (15 dicembre 2026): conferma le tue scelte per continuare.</p>
+    <p class="cktx">Usiamo cookie necessari al funzionamento dell'app e, solo con il tuo consenso, strumenti di statistica anonima. Puoi accettare, rifiutare o scegliere tu, e cambiare idea quando vuoi da Profilo. <button type="button" class="linkbtn privlink">Informativa privacy e cookie</button></p>
+    <div class="btns ckbtns">
+      <button class="go" type="button" id="ckYes">Accetta tutti</button>
+      <button class="go" type="button" id="ckNo">Rifiuta tutti</button>
+      <button class="ghost" type="button" id="ckCustom" style="grid-column:1/-1">Personalizza</button>
+    </div>
   </div>
-  <div class="btns ckbtns">
-    <button class="go" type="button" id="ckNo">Rifiuta tutti</button>
-    <button class="go" type="button" id="ckYes">Accetta tutti</button>
-    <button class="ghost" type="button" id="ckSave" style="grid-column:1/-1">Salva le mie scelte</button>
+  <div id="ckPrefs" hidden>
+    <div class="ckhead"><button class="hdx ckback" type="button" id="ckBack" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h3>Preferenze cookie</h3></div>
+    <p class="cktx">Scegli quali categorie consentire. I cookie necessari non si possono disattivare perché senza di loro l'app non funziona. <button type="button" class="linkbtn privlink">Leggi l'informativa completa</button></p>
+    <div class="ckcats">
+      <label><span>Necessari<small>Ti tengono connesso, ricordano le impostazioni e segnalano quando sei online, per l'assistenza e la sicurezza. Sempre attivi.</small></span><input type="checkbox" checked disabled aria-label="Necessari (sempre attivi)"></label>
+      <label><span>Statistiche anonime<small>Google Analytics, senza pubblicità né profilazione.</small></span><input type="checkbox" id="ckGa" aria-label="Statistiche anonime (Google Analytics)"></label>
+      <label><span>Uso delle sezioni<small>Conta quali sezioni apri e, mentre sei online, mostra all'amministratore quale stai usando.</small></span><input type="checkbox" id="ckPv" aria-label="Uso delle sezioni"></label>
+    </div>
+    <div class="btns ckbtns">
+      <button class="go" type="button" id="ckSave" style="grid-column:1/-1">Salva le mie scelte</button>
+      <button class="ghost" type="button" id="ckYes2">Accetta tutti</button>
+      <button class="ghost" type="button" id="ckNo2">Rifiuta tutti</button>
+    </div>
   </div>
 </dialog>
 

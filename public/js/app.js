@@ -2275,12 +2275,20 @@ function setConsent(ga,pv){
   if(ga)loadGA();else if(gaLoaded||was){clearGACookies();if(gaLoaded){location.reload();return}}
   renderProfilo();cvShowLoginIfNeeded();if(window.presenceUpdate)presenceUpdate();
 }
-function openCookieDlg(){const c=consentOf(),set=!!ls("ssh-consent");$("ckNew").hidden=!(set&&!consentCurrent());$("ckGa").checked=set&&c.ga;$("ckPv").checked=set&&c.pv;try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}}
+// Finestra cookie in due livelli, come nei siti veri: prima una scelta rapida (Accetta / Rifiuta con
+// lo stesso peso, come chiedono le linee guida del Garante) e «Personalizza»; poi le categorie una per una.
+// Da Profilo → Gestisci cookie si apre direttamente sulle preferenze.
+function ckLayer(prefs){$("ckMain").hidden=!!prefs;$("ckPrefs").hidden=!prefs;$("cookieDlg").scrollTop=0}
+function openCookieDlg(prefs){const c=consentOf(),set=!!ls("ssh-consent");$("ckNew").hidden=!(set&&!consentCurrent());$("ckGa").checked=set&&c.ga;$("ckPv").checked=set&&c.pv;ckLayer(prefs===true);try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}}
 $("ckYes").addEventListener("click",()=>setConsent(true,true));
 $("ckNo").addEventListener("click",()=>setConsent(false,false));
+$("ckYes2").addEventListener("click",()=>setConsent(true,true));
+$("ckNo2").addEventListener("click",()=>setConsent(false,false));
+$("ckCustom").addEventListener("click",()=>ckLayer(true));
+$("ckBack").addEventListener("click",()=>ckLayer(false));
 $("ckSave").addEventListener("click",()=>setConsent($("ckGa").checked,$("ckPv").checked));
 $("cookieDlg").addEventListener("cancel",e=>{e.preventDefault();if(consentCurrent())$("cookieDlg").close()});
-$("ckManage").addEventListener("click",()=>{if(!GA_ID){alert("Al momento XXV Hub non usa cookie di analisi: c'è solo la memoria del browser strettamente necessaria all'accesso.");return}openCookieDlg()});
+$("ckManage").addEventListener("click",()=>{if(!GA_ID){alert("Al momento XXV Hub non usa cookie di analisi: c'è solo la memoria del browser strettamente necessaria all'accesso.");return}openCookieDlg(true)});
 function consentThenLogin(){
   if(!consentCurrent()){openCookieDlg();return} // prima volta o condizioni aggiornate
   if(consentFor("ga"))loadGA();
