@@ -235,7 +235,15 @@ html:has(#v-chat.on) .wrap{box-sizing:border-box;height:100vh;height:100dvh;min-
 @media (prefers-reduced-motion:reduce){.accic.pending svg{animation:none}}
 .accr{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--chip);font-size:14px}
 .accwho{margin:0 0 14px;font-size:13.5px;color:var(--mute);font-weight:600}
-.accdlg .btns{margin-top:4px}
+.accbtns{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 2px}
+.accdlg .accout{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:200px;min-height:52px;padding:0 30px;border-radius:999px;background:light-dark(#111,#050505);color:#fff;font-size:16.5px;font-weight:700;letter-spacing:-.01em;box-shadow:0 8px 22px rgb(0 0 0/.22),inset 0 0 0 1px light-dark(rgb(255 255 255/.06),rgb(255 255 255/.16)),inset 0 1px 0 rgb(255 255 255/.14);transition:transform .15s ease,box-shadow .2s}
+.accdlg .accout svg{width:19px;height:19px}
+.accdlg .accout:active{transform:scale(.96);box-shadow:0 4px 12px rgb(0 0 0/.2)}
+@media (hover:hover){.accdlg .accout:hover{box-shadow:0 12px 28px rgb(0 0 0/.28),inset 0 1px 0 rgb(255 255 255/.14)}}
+.accchk{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:0;background:none;color:var(--mute);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;border-radius:999px}
+.accchk svg{width:16px;height:16px}.accchk:disabled{opacity:1}.accchk:disabled svg{animation:accspin .8s linear infinite}
+.accchk:active{background:var(--chip)}
+@keyframes accspin{to{transform:rotate(360deg)}}
 .ckhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}.ckhead h3{margin:0}
 .ckic{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,#d9822b 16%,var(--chip));color:#b7651c}.ckic svg{width:22px;height:22px}
 .ckback{flex:none}
@@ -583,7 +591,7 @@ nav>button[hidden],#myTk[hidden]{display:none!important}
 .hbadge.sm{min-width:16px;height:16px;line-height:16px;font-size:10px;padding:0 4px;margin-left:6px;display:inline-block;vertical-align:1px}
 .hbadge[hidden]{display:none!important}
 nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--bg)}
-.helpdlg{width:min(560px,94vw);max-width:none;max-height:88dvh;overflow-y:auto}
+.helpdlg{width:min(560px,94vw);max-width:none;max-height:88dvh;overflow-y:auto;overflow-x:hidden}
 .hdhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;row-gap:12px}.hdhead>.seg{flex-basis:100%;margin:0}.hdhead h3{margin:0;font-size:26px;letter-spacing:-.02em}
 .hdx{width:38px;height:38px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer}.hdx svg{width:18px;height:18px}
 .helpdlg .srch{margin:14px 0 10px}
@@ -641,6 +649,49 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 #tour .tbtns button{padding:10px 16px;min-height:0}
 #tour .tcard.mid .tdots{display:none}
 @media (prefers-reduced-motion:reduce){#tour,#tour .thole,#tour .tcard{transition:none}}
+/* messaggi a tutto schermo dall'amministratore */
+dialog.bcdlg{--tn:var(--ink);position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;
+  background:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tn) 16%,transparent),transparent 70%),var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;
+  display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+dialog.bcdlg:not([open]){display:none}
+dialog.bcdlg::backdrop{background:var(--bg)}
+.bcdlg[data-tone=blue]{--tn:#3b82f6}.bcdlg[data-tone=green]{--tn:#22a06b}.bcdlg[data-tone=orange]{--tn:#e8892b}.bcdlg[data-tone=red]{--tn:#e5484d}
+.bcin{flex:1;width:min(600px,100%);margin:0 auto;padding:max(48px,calc(env(safe-area-inset-top) + 32px)) 26px 24px;display:flex;flex-direction:column;justify-content:center}
+.bchead{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.bcic{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--tn);color:var(--bg);box-shadow:0 10px 24px -10px color-mix(in srgb,var(--tn) 80%,transparent)}
+.bcdlg[data-tone]:not([data-tone=ink]) .bcic{color:#fff}
+.bcic svg{width:24px;height:24px}
+.bcfrom{display:flex;flex-direction:column;min-width:0}.bcfrom b{font-size:15px}.bcfrom span{font-size:13.5px;color:var(--mute);font-weight:600}
+.bcn{margin-left:auto;padding:5px 11px;border-radius:99px;background:var(--chip);font-size:12.5px;font-weight:700;color:var(--mute)}
+.bcdlg h2{margin:0 0 14px;font-size:clamp(30px,8vw,42px);line-height:1.08;letter-spacing:-.028em;font-weight:800;text-wrap:balance;overflow-wrap:anywhere}
+.bcdlg #bcBody{margin:0;font-size:17.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:color-mix(in srgb,var(--ink) 86%,var(--mute))}
+.bcfoot{position:sticky;bottom:0;display:flex;justify-content:center;padding:16px 24px max(22px,calc(env(safe-area-inset-bottom) + 14px));background:linear-gradient(transparent,var(--bg) 40%)}
+.bcok{min-width:220px;min-height:54px;padding:0 34px;border-radius:999px!important;background:light-dark(#111,#f3efe6)!important;color:light-dark(#fff,#111)!important;font-size:17px;box-shadow:0 10px 26px rgb(0 0 0/.22),inset 0 0 0 1px light-dark(rgb(255 255 255/.06),rgb(255 255 255/.16))}
+.bcdlg[open] .bchead,.bcdlg[open] h2,.bcdlg[open] #bcBody,.bcdlg[open] .bcok{animation:bcrise .7s cubic-bezier(.2,.8,.2,1) both}
+.bcdlg[open] h2{animation-delay:.08s}.bcdlg[open] #bcBody{animation-delay:.16s}.bcdlg[open] .bcok{animation-delay:.26s}
+.bcdlg[open]{animation:bcin .45s ease both!important}
+@keyframes bcrise{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes bcin{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.bcdlg[open] *,.bcdlg[open]{animation:none!important}}
+@media (min-width:700px){.bcin{padding-left:40px;padding-right:40px}}
+/* apertura del tour */
+dialog.tfx{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overflow:hidden;outline:none;animation:none!important}
+dialog.tfx::backdrop{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tfxbg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 42%,color-mix(in srgb,var(--accent) 34%,#141218) 0%,#0d0c10 62%);clip-path:circle(0 at 50% 50%)}
+.tfxic{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:26px;box-shadow:0 18px 50px -12px rgb(0 0 0/.7);will-change:transform}
+.tfx.lit .tfxic{box-shadow:0 0 0 1px rgb(255 255 255/.2),0 0 60px 6px color-mix(in srgb,var(--accent) 55%,transparent),0 18px 50px -12px rgb(0 0 0/.7);transition:box-shadow .5s}
+.tfxr{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:30px;border:2px solid rgb(255 255 255/.55);opacity:0}
+.tfx.lit .tfxr{animation:tfxring 1s cubic-bezier(.1,.6,.3,1) forwards}
+.tfx.lit .tfxr:nth-child(3){animation-delay:.12s;border-color:color-mix(in srgb,var(--accent) 70%,#fff)}
+.tfx.lit .tfxr:nth-child(4){animation-delay:.24s;border-width:1px}
+@keyframes tfxring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.4);border-radius:50%}}
+.tfxsp{position:absolute;left:50%;top:50%;width:0;height:0}
+.tfxsp i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0}
+.tfxsp i:nth-child(3n){background:color-mix(in srgb,var(--accent) 60%,#fff);width:4px;height:4px;left:-2px;top:-2px}
+.tfx.lit .tfxsp i{animation:tfxsp .9s cubic-bezier(.15,.7,.3,1) var(--d) forwards}
+@keyframes tfxsp{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.tfxtx{position:absolute;left:0;right:0;top:calc(50% + 70px);margin:0;text-align:center;color:#fff;font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:0}
+.tfx.out .tfxr,.tfx.out .tfxsp{display:none}
 .hq summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:700;position:relative;line-height:1.35}
 .hq summary::-webkit-details-marker{display:none}
 .hq summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.2px solid var(--mute);border-bottom:2.2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
@@ -738,7 +789,7 @@ dialog{border-radius:30px;padding:24px;background:color-mix(in srgb,var(--bg) 78
   -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
   box-shadow:inset 0 1px 1px var(--lg-rim),inset 0 0 0 .5px color-mix(in srgb,var(--lg-rim) 40%,transparent),0 30px 80px rgba(0,0,0,.35)}
 html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden;overscroll-behavior:none}
-dialog{overscroll-behavior:contain}
+dialog{overscroll-behavior:contain;overflow-x:hidden}
 /* titolo (e X) dei popup sempre fermi in alto mentre il contenuto scorre sotto, sfocato */
 dialog>h3:first-child,dialog>.hdhead{position:sticky;top:-24px;z-index:6;margin:-24px -24px 12px;padding:22px 24px 12px;
   background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);
@@ -1784,13 +1835,13 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
     <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.43</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.44</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
     </div>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.43</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.44</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1873,8 +1924,16 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <p id="accP"></p>
   <p class="accr" id="accR" hidden></p>
   <p class="accwho" id="accWho" hidden></p>
-  <div class="btns"><button class="ghost" type="button" id="accCheck">Controlla di nuovo</button><button class="ghost" type="button" id="accOut">Esci</button></div>
+  <div class="accbtns"><button class="go accout" type="button" id="accOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>Esci</button><button class="accchk" type="button" id="accCheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg>Controlla di nuovo</button></div>
   <p class="note">Per domande scrivi a <a class="cmail" href="#"></a></p>
+</dialog>
+<dialog id="bcDlg" class="bcdlg" aria-labelledby="bcTitle" data-tone="ink">
+  <div class="bcin">
+    <div class="bchead"><span class="bcic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="bcfrom"><b>Messaggio da XXV Hub</b><span id="bcDate"></span></span><span class="bcn" id="bcN" hidden></span></div>
+    <h2 id="bcTitle"></h2>
+    <p id="bcBody"></p>
+  </div>
+  <div class="bcfoot"><button class="go bcok" type="button" id="bcOk">Ho letto</button></div>
 </dialog>
 <dialog id="cookieDlg" class="ckdlg">
   <div id="ckMain">

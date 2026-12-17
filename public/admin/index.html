@@ -211,6 +211,36 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .clsgrid button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 4px;font:inherit;font-weight:700;cursor:pointer}.clsgrid button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dacc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dacc .btn{flex:1 1 auto}
 .dban{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-top:8px}.dban input{min-width:0}
+/* messaggi a tutto schermo */
+.bcbox{margin:0 0 30px}
+.bchd .cstx{flex:1}
+@media (max-width:600px){.bchd{flex-wrap:wrap}.bchd .cstx{flex:1 1 calc(100% - 60px)}.bchd .btn{flex:1 1 100%}}
+.bclist{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px 14px;margin-top:10px}
+.bcit{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.bcit:first-child{border-top:0}
+.bcit i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--tn,var(--ink))}
+.bcit div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bcit b{font-size:15px;overflow-wrap:anywhere}.bcit p{margin:0;font-size:13px;color:var(--ink);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.bcit span{font-size:12px;color:var(--mute)}
+.bcit.old{opacity:.55}
+.bcit button{border:0;background:transparent;color:var(--mute);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;flex:none}.bcit button:hover{background:var(--line);color:var(--red)}
+.thead h2{margin:0;font-size:26px;letter-spacing:-.02em}
+.bcnew textarea{width:100%;box-sizing:border-box;min-height:120px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.45;resize:vertical;outline:none}
+.bcnew textarea:focus,.bcnew #bcQ:focus{border-color:var(--ink)}
+.bcnew input[type=text]{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;outline:none}
+.bctones{display:flex;gap:10px}
+.bctones button{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(0 0 0/.12);transition:transform .15s}
+.bctones button[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);transform:scale(1.05)}
+.bctones [data-tn=ink]{background:var(--ink)}.bctones [data-tn=blue]{background:#3b82f6}.bctones [data-tn=green]{background:#22a06b}.bctones [data-tn=orange]{background:#e8892b}.bctones [data-tn=red]{background:#e5484d}
+.seg4b{grid-template-columns:repeat(4,1fr)}
+.bcpane{margin:10px 0 0}
+.bclab{margin:12px 0 6px;font-size:13px;font-weight:700}.bclab span{font-weight:500;color:var(--mute)}
+.bcchips{display:flex;flex-wrap:wrap;gap:6px}
+.bcchips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.bcchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bcppl{max-height:260px;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.bcppl button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;font:inherit;cursor:pointer}
+.bcppl button b{font-size:14.5px}.bcppl button span{font-size:12px;color:var(--mute);margin-left:auto;white-space:nowrap}
+.bcppl button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.bcppl button::before{content:"";flex:none;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--mute)}
+.bcppl button[aria-pressed=true]::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat;border-color:var(--ink)}
+.bcwho{margin:14px 0 10px;padding:10px 12px;border-radius:14px;background:var(--chip);font-size:13.5px;font-weight:600}
 .chatsw{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 18px;margin-bottom:14px}
 .csic{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}.csic svg{width:22px;height:22px}
 .chatsw.off .csic{background:var(--chip);color:var(--mute)}
@@ -494,7 +524,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <button type="button" data-t="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2.2.6 3.5 2.4 3.5 5.2"/></svg><span>Account</span><b class="tbadge" id="accBadge" hidden></b></button>
     <button type="button" data-t="ver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Versioni</span></button>
     <button type="button" data-t="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg><span>AI</span></button>
-    <button type="button" data-t="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Ticket</span><b class="tbadge" id="msgBadge" hidden></b></button>
+    <button type="button" data-t="msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>Messaggi</span><b class="tbadge" id="msgBadge" hidden></b></button>
   </div>
   <div class="acts" id="acts" hidden>
     <button class="ib" type="button" id="ntBtn" aria-label="Notifiche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><i class="ntdot" id="ntDot" hidden></i></button>
@@ -548,7 +578,9 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   </section>
 
   <section id="vMsgs" hidden>
-    <div class="head"><div><h1>Ticket</h1><p class="sub" id="msgSub"></p></div>
+    <div class="head"><div><h1>Messaggi</h1><p class="sub">Avvisi a tutto schermo nell'app e ticket degli utenti.</p></div></div>
+    <div class="bcbox" id="bcBox"></div>
+    <div class="head thead"><div><h2>Ticket</h2><p class="sub" id="msgSub"></p></div>
       <div class="mfilt" id="msgFilt" role="group" aria-label="Filtro messaggi"><button type="button" data-f="all" aria-pressed="true">Tutti</button><button type="button" data-f="new" aria-pressed="false">Da leggere</button><button type="button" data-f="openx" aria-pressed="false">Non risolti</button></div></div>
     <div class="fbset" id="fbSet"><div><b>Lunghezza dei ticket</b><span>Caratteri che un utente deve scrivere per aprire un ticket</span></div>
       <label>Minimo<input class="f" type="number" id="fbMin" min="1" max="500" inputmode="numeric"></label>
@@ -621,6 +653,33 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="clsgrid" id="acList"></div>
   <p class="msg" id="acMsg"></p>
   <div class="row"><button class="btn i-x" type="button" id="acClose">Chiudi</button><button class="btn i-save" type="button" id="acSave">Salva</button></div>
+</dialog>
+<dialog id="bcNewDlg" class="accdlg bcnew">
+  <h3>Nuovo messaggio a tutto schermo</h3>
+  <p class="ntsub">Chi lo riceve lo vede una sola volta, a tutto schermo, appena apre l'app (subito, se ce l'ha già aperta). Chi entra più tardi lo vede finché il messaggio è attivo.</p>
+  <div class="accadd">
+    <input type="text" id="bcT" placeholder="Titolo" maxlength="80" autocomplete="off">
+    <textarea id="bcB" placeholder="Testo del messaggio" maxlength="1500" rows="5"></textarea>
+    <p class="armatch" id="bcLen"></p>
+    <div class="bctones" id="bcTone" role="group" aria-label="Colore"><button type="button" data-tn="ink" aria-pressed="true" aria-label="Neutro"></button><button type="button" data-tn="blue" aria-pressed="false" aria-label="Blu"></button><button type="button" data-tn="green" aria-pressed="false" aria-label="Verde"></button><button type="button" data-tn="orange" aria-pressed="false" aria-label="Arancione"></button><button type="button" data-tn="red" aria-pressed="false" aria-label="Rosso"></button></div>
+  </div>
+  <p class="argrp">A chi</p>
+  <div class="seg2 seg4b" id="bcMode" role="group" aria-label="Destinatari"><button type="button" data-m="all" aria-pressed="true">Tutti</button><button type="button" data-m="grp" aria-pressed="false">Gruppi</button><button type="button" data-m="cls" aria-pressed="false">Classi</button><button type="button" data-m="ppl" aria-pressed="false">Persone</button></div>
+  <div class="bcpane" data-p="all"><p class="note">Tutta la scuola: ogni account con accesso all'app.</p></div>
+  <div class="bcpane" data-p="grp" hidden>
+    <p class="bclab">Anno <span>(nessuno = tutti gli anni)</span></p><div class="bcchips" id="bcYears"></div>
+    <p class="bclab">Indirizzo <span>(nessuno = tutti)</span></p><div class="bcchips" id="bcInd"></div>
+    <p class="bclab">Sezione <span>(nessuna = tutte)</span></p><div class="bcchips" id="bcSez"></div>
+  </div>
+  <div class="bcpane" data-p="cls" hidden><div class="clsgrid" id="bcCls"></div></div>
+  <div class="bcpane" data-p="ppl" hidden>
+    <input type="text" id="bcQ" placeholder="Cerca per nome, email o classe" autocomplete="off" spellcheck="false">
+    <div class="bcppl" id="bcPpl"></div>
+  </div>
+  <p class="bcwho" id="bcWho"></p>
+  <div class="row arrow"><label class="bclab" for="bcDays" style="margin:0;align-self:center">Attivo per</label><select class="sort" id="bcDays"><option value="1">1 giorno</option><option value="3">3 giorni</option><option value="7">7 giorni</option><option value="14" selected>14 giorni</option><option value="30">30 giorni</option><option value="90">90 giorni</option></select></div>
+  <p class="msg" id="bcMsg"></p>
+  <div class="row"><button class="btn i-x" type="button" id="bcCancel">Annulla</button><button class="btn i-send" type="button" id="bcSend">Invia</button></div>
 </dialog>
 <dialog id="ntDlg">
   <h3>Notifiche</h3>

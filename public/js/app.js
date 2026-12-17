@@ -1329,6 +1329,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadTicket
       if(m.t==="tk"){loadTickets();return}
       if(m.t==="chat"){syncChatOn();syncAiq();return}
       if(m.t==="access"){accCheck(true);return}
+      if(m.t==="bcast"){bcCheck(true);return}
       if(m.t==="typing"&&window.tkTyping)tkTyping(m.id)};
     ws.onclose=()=>{clearInterval(ping);ws=null;if(!document.hidden&&CV_USER_ID){timer=setTimeout(open,Math.min(30000,1500*2**retry++))}};
     ws.onerror=()=>{};
@@ -1992,7 +1993,7 @@ async function auDone(d,cvUid){
   try{const m=await (await fetch(CV_ACCT+"/me",{headers:{"x-hub-key":HK()},cache:"no-store"})).json();if(m&&m.cvUid)ls("ssh-cvuname",m.cvUid);if(m&&m.name){ls("ssh-acctname",m.name);renderProfilo()}if(m){ls("ssh-acctpw",m.hasPw?"1":"0");ls("ssh-acctg",m.google?"1":"0")}}catch(e){}
   document.querySelectorAll("#cvLoginDlg input").forEach(x=>x.value="");
   try{$("cvLoginDlg").close()}catch(e){$("cvLoginDlg").removeAttribute("open")}
-  renderProfilo();render();cvWokenAt=0;cvWake();
+  renderProfilo();render();cvWokenAt=0;cvWake();setTimeout(()=>bcCheck(true),1200);
 }
 $("auLGo").addEventListener("click",async()=>{
   const email=$("auLEmail").value.trim(),password=$("auLPass").value;
@@ -2307,7 +2308,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.43";
+var APP_VER="0.9.44";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2979,7 +2980,7 @@ function accFmt(t){const d=new Date(t);return d.toLocaleDateString("it-IT",{day:
 function accShow(a){
   const was=ACC&&!ACC.ok;ACC=a||null;const dlg=$("accDlg");
   if(!a||a.ok){clearInterval(accTimer);accTimer=0;if(dlg.open){try{dlg.close()}catch(e){}}
-    if(was){udPull(true).finally(()=>{renderProfilo();render();cvWokenAt=0;cvWake();cvSync();askClass()})}return}
+    if(was){udPull(true).finally(()=>{renderProfilo();render();cvWokenAt=0;cvWake();cvSync();askClass();setTimeout(()=>bcCheck(true),1500)})}return}
   const st=a.st,ic=$("accIc");ic.className="accic "+st;
   const nm=ls("ssh-acctname")||"",em=ls("ssh-acctemail")||"";
   if(st==="pending"){$("accT").textContent="Richiesta inviata";$("accP").textContent="Per entrare in XXV Hub il tuo account deve essere approvato. Appena succede l'app si apre da sola, anche se la tieni chiusa ti basta riaprirla.";}
@@ -2987,7 +2988,7 @@ function accShow(a){
   else{$("accT").textContent="Accesso non consentito";$("accP").textContent="Il tuo account non è abilitato a usare XXV Hub. Se pensi che sia un errore, scrivi all'assistenza."}
   $("accR").hidden=!a.reason;$("accR").textContent=a.reason?"Motivo: "+a.reason:"";
   $("accWho").textContent=[nm,em].filter(Boolean).join(" · ");$("accWho").hidden=!nm&&!em;
-  $("accCheck").hidden=st!=="pending";$("accOut").style.gridColumn=st==="pending"?"":"1/-1";
+  $("accCheck").hidden=st!=="pending";
   if(!dlg.open){document.querySelectorAll("dialog[open]").forEach(d=>{if(d!==dlg)try{d.close()}catch(e){}});try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
   clearInterval(accTimer);accTimer=setInterval(()=>accCheck(true),st==="pending"?20000:60000);
 }
@@ -2997,6 +2998,28 @@ $("accCheck").addEventListener("click",async()=>{const b=$("accCheck");b.disable
 $("accOut").addEventListener("click",()=>signOutLocal(true));
 $("accDlg").addEventListener("cancel",e=>e.preventDefault());
 if(CV_USER_ID)accCheck(false);
+// --- Messaggi a tutto schermo dall'amministratore: ognuno si vede una volta, appena entri ---
+let BCQ=[],bcAt=0,bcBusy=false;
+async function bcCheck(force){
+  if(!CV_USER_ID||(ACC&&!ACC.ok)||bcBusy)return;if(!force&&Date.now()-bcAt<60000)return;bcAt=Date.now();
+  try{const r=await fetch(CV_ACCT+"/bcast",{headers:{"x-hub-key":HK()},cache:"no-store"});if(!r.ok)return;
+    const j=await r.json(),have=new Set(BCQ.map(m=>m.id));(j.list||[]).forEach(m=>{if(!have.has(m.id))BCQ.push(m)});bcShow()}catch(e){}}
+function bcShow(){
+  const d=$("bcDlg");if(d.open||!BCQ.length)return;
+  // aspetta che non ci siano altre finestre, il tour o la lente aperti
+  if(document.querySelector("dialog[open]")||document.getElementById("tour")){clearTimeout(bcShow.t);bcShow.t=setTimeout(bcShow,1500);return}
+  const m=BCQ[0];d.dataset.tone=m.tone||"ink";
+  $("bcTitle").textContent=m.title;$("bcBody").textContent=m.body;
+  $("bcDate").textContent=new Date(m.at).toLocaleDateString("it-IT",{day:"numeric",month:"long"});
+  $("bcN").textContent=BCQ.length>1?`1 di ${BCQ.length}`:"";$("bcN").hidden=BCQ.length<2;
+  $("bcOk").textContent=BCQ.length>1?"Avanti":"Ho letto";
+  try{d.showModal()}catch(e){d.setAttribute("open","")}d.scrollTop=0;
+}
+$("bcOk").addEventListener("click",()=>{const m=BCQ.shift(),d=$("bcDlg");if(m)fetch(CV_ACCT+"/bcast",{method:"POST",headers:{"x-hub-key":HK(),"content-type":"application/json"},body:JSON.stringify({seen:m.id})}).catch(()=>{});
+  if(BCQ.length){d.classList.remove("swap");void d.offsetWidth;d.classList.add("swap");const sv=d.open;try{d.close()}catch(e){}if(sv)bcShow()}else{try{d.close()}catch(e){}}});
+$("bcDlg").addEventListener("cancel",e=>e.preventDefault());
+if(CV_USER_ID)setTimeout(()=>bcCheck(true),2500);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)bcCheck(false)});
 // Nome dell'account aggiornato a ogni avvio (l'amministratore può correggerlo).
 if(CV_USER_ID&&ls("ssh-acct"))fetch(CV_ACCT+"/me",{headers:{"x-hub-key":HK()},cache:"no-store"}).then(r=>r.ok?r.json():null).then(m=>{if(m&&m.name&&m.name!==ls("ssh-acctname")){ls("ssh-acctname",m.name);renderProfilo()}}).catch(()=>{});
 cvWake();cvSync();checkReminders();
@@ -3058,7 +3081,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // pulsante di chiusura. Non per quelle obbligatorie (accesso, cookie). Si usa il pulsante di
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
-  const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice", "accDlg"]);
+  const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice", "accDlg", "bcDlg"]);
   const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();

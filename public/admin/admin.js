@@ -41,7 +41,7 @@ mqM.addEventListener?mqM.addEventListener("change",placeTabs):mqM.addListener(pl
 function moveThumb(){const b=document.querySelector("#tabs button[aria-current]");if(!b)return;$("thumb").style.width=b.offsetWidth+"px";$("thumb").style.transform=`translateX(${b.offsetLeft}px)`}
 let rzT=0;window.addEventListener("resize",()=>{moveThumb();clearTimeout(rzT);rzT=setTimeout(()=>{if(USERS.length&&!$("vDash").hidden)renderDash()},200)});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab(b.dataset.t)});
-function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.t===t));moveThumb();show(t==="dash"?"vDash":t==="ver"?"vVer":t==="ai"?"vAi":t==="msg"?"vMsgs":"vUsers");if(t==="users")renderTable();if(t==="msg")renderMsgs();if(t==="ver")renderVer();if(t==="ai")renderAi();window.scrollTo({top:0})}
+function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.t===t));moveThumb();show(t==="dash"?"vDash":t==="ver"?"vVer":t==="ai"?"vAi":t==="msg"?"vMsgs":"vUsers");if(t==="users")renderTable();if(t==="msg"){renderMsgs();loadBc()}if(t==="ver")renderVer();if(t==="ai")renderAi();window.scrollTo({top:0})}
 // --- Notifiche push su questo dispositivo (service worker /admin/sw.js) ---
 const NT_OK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
 const ntPrefs=()=>{const o={};document.querySelectorAll("#ntDlg [data-p]").forEach(i=>o[i.dataset.p]=i.checked);return o};
@@ -824,4 +824,68 @@ $("acList").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const 
 $("acSave").onclick=async()=>{$("acSave").disabled=true;const ok=await accSave({classes:[...acSel]});$("acSave").disabled=false;if(ok)$("accClsDlg").close()};
 $("acClose").onclick=()=>$("accClsDlg").close();
 
+
+// ---------- messaggi a tutto schermo ----------
+const BC_IND={c:"Classico",s:"Scientifico",sa:"Scienze applicate",m:"Musicale",x:"Altro"};
+const BC_TN={ink:"var(--ink)",blue:"#3b82f6",green:"#22a06b",orange:"#e8892b",red:"#e5484d"};
+const clsParts=c=>{const m=String(c||"").match(/^([1-5])([A-Za-z])(.*)$/);if(!m)return null;const r=m[3].toLowerCase();return{y:m[1],sez:m[2].toUpperCase(),ind:BC_IND[r]&&r!=="x"?r:"x"}};
+function bcHits(t,u){if(t.all)return true;if(t.users.includes(u.id))return true;if(u.cls&&t.classes.includes(u.cls))return true;
+  if(t.years.length||t.ind.length||t.sez.length){const c=clsParts(u.cls);if(c&&(!t.years.length||t.years.includes(c.y))&&(!t.ind.length||t.ind.includes(c.ind))&&(!t.sez.length||t.sez.includes(c.sez)))return true}return false}
+const T0=()=>({all:false,years:[],ind:[],sez:[],classes:[],users:[]});
+function bcDesc(t){if(t.all)return "Tutta la scuola";const p=[];
+  if(t.years.length||t.ind.length||t.sez.length)p.push([t.years.length?t.years.sort().map(y=>y+"ª").join(", "):"tutti gli anni",t.ind.length?t.ind.map(k=>BC_IND[k]).join(", "):"",t.sez.length?"sez. "+t.sez.join(", "):""].filter(Boolean).join(" · "));
+  if(t.classes.length)p.push(t.classes.length<=6?t.classes.join(", "):t.classes.length+" classi");
+  if(t.users.length){const n=t.users.map(h=>{const u=USERS.find(x=>x.id===h);return u?(u.name||u.email):null}).filter(Boolean);p.push(t.users.length<=3&&n.length===t.users.length?n.join(", "):t.users.length+" persone")}
+  return p.join(" + ")||"—"}
+let BCL=null,bcT=T0(),bcMode="all",bcTone="ink",bcClsKeys=[];
+async function loadBc(){try{const r=await fetch(B+"/admin/bcast",{headers:tokH(),cache:"no-store"});if(!r.ok)throw 0;BCL=(await r.json()).list||[]}catch(e){BCL=BCL||[]}renderBc()}
+function renderBc(){const box=$("bcBox");if(!box)return;const now=Date.now(),L=(BCL||[]).slice().sort((a,b)=>b.at-a.at);
+  box.innerHTML=`<div class="chatsw bchd"><span class="csic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span>
+    <span class="cstx"><b>Messaggi a tutto schermo</b><span>Un avviso che compare una volta, a tutto schermo, a chi scegli tu: tutti, anni, indirizzi, sezioni, classi o singole persone.</span></span>
+    <button class="btn i-plus" type="button" id="bcNew">Nuovo messaggio</button></div>
+  ${BCL===null?'<p class="note">Caricamento…</p>':L.length?`<div class="bclist">${L.map(m=>{const old=m.until&&m.until<now;return `<div class="bcit${old?" old":""}" style="--tn:${BC_TN[m.tone]||BC_TN.ink}"><i></i><div><b>${esc(m.title)}</b><p>${esc(m.body)}</p><span>${esc(bcDesc(m.tgt))} · ${ago(m.at)} · visto da ${m.seen||0} · ${old?"scaduto":"attivo fino al "+accFmt(m.until)}</span></div><button type="button" data-bd="${esc(m.id)}" aria-label="Ritira">×</button></div>`}).join("")}</div>`:'<p class="note">Nessun messaggio inviato.</p>'}`;
+  $("bcNew").onclick=openBc;
+  box.querySelectorAll("[data-bd]").forEach(b=>b.onclick=async()=>{const m=BCL.find(x=>x.id===b.dataset.bd);if(!m||!confirm(`Ritirare «${m.title}»? Chi non l'ha ancora visto non lo vedrà più.`))return;
+    b.disabled=true;try{const r=await post("/admin/bcast",{del:m.id},tokH());if(!r.ok)throw 0}catch(e){alert("Non riesco a ritirarlo: riprova.")}loadBc()})}
+const chipsHTML=(arr,sel,lab)=>arr.map(k=>`<button type="button" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}">${esc(lab?lab(k):k)}</button>`).join("");
+function bcPanes(){
+  $("bcYears").innerHTML=chipsHTML(["1","2","3","4","5"],bcT.years,k=>k+"ª");
+  const inds=[...new Set(bcClsKeys.map(c=>(clsParts(c)||{}).ind).filter(Boolean))].sort((a,b)=>Object.keys(BC_IND).indexOf(a)-Object.keys(BC_IND).indexOf(b));
+  $("bcInd").innerHTML=chipsHTML(inds.length?inds:["c","s","sa","m"],bcT.ind,k=>BC_IND[k]);
+  const sez=[...new Set(bcClsKeys.map(c=>(clsParts(c)||{}).sez).filter(Boolean))].sort();
+  $("bcSez").innerHTML=chipsHTML(sez.length?sez:["A","B","C","D"],bcT.sez);
+  $("bcCls").innerHTML=bcClsKeys.map(k=>`<button type="button" data-c="${esc(k)}" aria-pressed="${bcT.classes.includes(k)}">${esc(k)}</button>`).join("")||'<p class="note">Elenco delle classi non disponibile.</p>';
+  bcPpl();bcWho()}
+function bcPpl(){const q=$("bcQ").value.trim().toLowerCase();
+  const L=USERS.filter(u=>u.id!=="owner"&&(u.name||u.email)).filter(u=>!q||[u.name,u.email,u.cls].join(" ").toLowerCase().includes(q)).sort((a,b)=>(bcT.users.includes(b.id)-bcT.users.includes(a.id))||String(a.name).localeCompare(String(b.name),"it")).slice(0,80);
+  $("bcPpl").innerHTML=L.map(u=>`<button type="button" data-h="${esc(u.id)}" aria-pressed="${bcT.users.includes(u.id)}"><b>${esc(u.name||u.email)}</b><span>${esc([u.cls,u.acc&&!u.acc.ok?"senza accesso":""].filter(Boolean).join(" · "))}</span></button>`).join("")||'<p class="note">Nessuno trovato.</p>'}
+function bcTarget(){const t=T0();if(bcMode==="all")t.all=true;else if(bcMode==="grp"){t.years=bcT.years.slice();t.ind=bcT.ind.slice();t.sez=bcT.sez.slice()}else if(bcMode==="cls")t.classes=bcT.classes.slice();else t.users=bcT.users.slice();return t}
+function bcEmpty(t){return !t.all&&!t.years.length&&!t.ind.length&&!t.sez.length&&!t.classes.length&&!t.users.length}
+function bcWho(){const t=bcTarget();if(bcEmpty(t)){$("bcWho").textContent=bcMode==="ppl"?"Scegli almeno una persona.":bcMode==="cls"?"Scegli almeno una classe.":"Scegli almeno un anno, un indirizzo o una sezione.";return 0}
+  const n=USERS.filter(u=>u.id!=="owner"&&u.acc&&u.acc.ok&&bcHits(t,u)).length;
+  $("bcWho").textContent=`${bcDesc(t)} · oggi lo vedrebbero ${n} ${n===1?"account":"account"}${t.all?"":" (conta la classe scelta nel profilo)"}.`;return n}
+async function openBc(){bcT=T0();bcMode="all";bcTone="ink";$("bcT").value="";$("bcB").value="";$("bcQ").value="";$("bcDays").value="14";msg("bcMsg","");bcLen();
+  try{bcClsKeys=Object.keys((await (await fetch("/orari.json",{cache:"no-store"})).json()).classes||{}).sort((a,b)=>a.localeCompare(b,"it",{numeric:true}))}catch(e){bcClsKeys=[]}
+  setPressed($("bcMode"),"m","all");setPressed($("bcTone"),"tn","ink");bcShowPane();bcPanes();try{$("bcNewDlg").showModal()}catch(e){}}
+function setPressed(g,k,v){g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset[k]===v))}
+function bcShowPane(){document.querySelectorAll("#bcNewDlg .bcpane").forEach(p=>p.hidden=p.dataset.p!==bcMode);bcWho()}
+function bcLen(){const n=$("bcB").value.length;$("bcLen").textContent=n?`${n} / 1500`:""}
+$("bcB").oninput=bcLen;
+$("bcMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;bcMode=b.dataset.m;setPressed($("bcMode"),"m",bcMode);bcShowPane()};
+$("bcTone").onclick=e=>{const b=e.target.closest("button");if(!b)return;bcTone=b.dataset.tn;setPressed($("bcTone"),"tn",bcTone)};
+const tog=(a,v)=>{const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)};
+[["bcYears","years"],["bcInd","ind"],["bcSez","sez"]].forEach(([id,k])=>$(id).onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;tog(bcT[k],b.dataset.k);b.setAttribute("aria-pressed",bcT[k].includes(b.dataset.k));bcWho()});
+$("bcCls").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;tog(bcT.classes,b.dataset.c);b.setAttribute("aria-pressed",bcT.classes.includes(b.dataset.c));bcWho()};
+$("bcPpl").onclick=e=>{const b=e.target.closest("[data-h]");if(!b)return;tog(bcT.users,b.dataset.h);b.setAttribute("aria-pressed",bcT.users.includes(b.dataset.h));bcWho()};
+$("bcQ").oninput=bcPpl;
+$("bcCancel").onclick=()=>$("bcNewDlg").close();
+$("bcSend").onclick=async()=>{const title=$("bcT").value.trim(),body=$("bcB").value.trim(),tgt=bcTarget();
+  if(!title||!body){msg("bcMsg","Scrivi titolo e testo.");return}
+  if(bcEmpty(tgt)){msg("bcMsg",$("bcWho").textContent);return}
+  const n=bcWho();if(!confirm(`Inviare «${title}» a: ${bcDesc(tgt)}?${tgt.all?"":" Oggi lo vedrebbero "+n+" account."}`))return;
+  $("bcSend").disabled=true;
+  try{const r=await post("/admin/bcast",{title,body,tone:bcTone,tgt,days:+$("bcDays").value},tokH());if(!r.ok)throw 0;$("bcNewDlg").close();loadBc()}
+  catch(e){msg("bcMsg","Non riesco a inviarlo: riprova.")}
+  $("bcSend").disabled=false};
+window.loadBc=loadBc;
 })();

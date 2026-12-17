@@ -92,11 +92,12 @@ const FEAT=[
   ["Recupero della password","La reimposti dimostrando di essere tu con le credenziali di ClasseViva; cambiare password o rivedere le credenziali chiede prima di confermare chi sei."],
   ["Sessioni che scadono","L'accesso scade dopo 60 giorni senza usare l'app (al massimo 180), «Esci» lo chiude anche sul server e cambiando password si esce dagli altri dispositivi."],
   ["Protezione delle pagine","Ognuno vede solo i propri dati, salvati cifrati; le pagine eseguono solo il codice dell'app (Content Security Policy rigida)."],
-  ["Accesso su invito","XXV Hub può essere aperta solo agli invitati: dopo la registrazione la richiesta resta in attesa finché non viene approvata, con una schermata che si sblocca da sola appena succede; mostra anche sospensioni (con la data di fine) e blocchi."],
+  ["Accesso su invito","XXV Hub può essere aperta solo agli invitati: dopo la registrazione la richiesta resta in attesa finché non viene approvata, con una schermata che si sblocca da sola appena succede (controlla ogni 20 secondi, oppure con «Controlla di nuovo» sotto al pulsante «Esci»); mostra anche sospensioni (con la data di fine) e blocchi."],
   ["Uscita senza tracce","«Esci» cancella dal dispositivo tutto ciò che è tuo (dati di ClasseViva e Classroom, chat con Arco, commenti, foto, note, classe) e ricarica l'app da zero; prima dell'accesso, dietro la schermata sfocata, c'è solo l'orario pubblico di una classe a caso."],
   ["Elimina account","Cancella dal server account, credenziali, sessioni e dati in modo definitivo."]]],
  ["help","Aiuto e assistenza","#3b82c4",[
-  ["Tour guidato","Scurisce lo schermo e illumina una parte dell'app alla volta, spostandosi da solo tra le sezioni e saltando quelle che non ti riguardano; parte al primo accesso e si rifà da qui."],
+  ["Tour guidato",{m:"«Inizia il tour» si allarga a coprire lo schermo, l'icona dell'app vola al centro e si accende con anelli e scintille (con una vibrazione leggera), poi si apre come un diaframma e atterra nella scheda di benvenuto. Il tour scurisce lo schermo e illumina una parte dell'app alla volta, spostandosi da solo tra le sezioni e saltando quelle che non ti riguardano; parte al primo accesso e si rifà da qui.",t:"«Inizia il tour» si allarga a coprire lo schermo, l'icona dell'app vola al centro e si accende con anelli e scintille, poi si apre come un diaframma e atterra nella scheda di benvenuto. Il tour scurisce lo schermo e illumina una parte dell'app alla volta, spostandosi da solo tra le sezioni; parte al primo accesso e si rifà da qui.",d:"«Inizia il tour» si allarga a coprire lo schermo, l'icona dell'app vola al centro e si accende con anelli e scintille, poi si apre come un diaframma e atterra nella scheda di benvenuto. Il tour scurisce la pagina e illumina una parte alla volta (frecce e Invio per andare avanti, Esc per uscire); parte al primo accesso e si rifà da qui."}],
+  ["Messaggi a tutto schermo","Gli avvisi importanti della scuola o dell'app compaiono una sola volta a tutto schermo appena entri, anche con l'app già aperta, con titolo, testo e colore; se sono più di uno li scorri con «Avanti» e chiudi con «Ho letto»."],
   ["Guida con ricerca","Istruzioni di ogni sezione e soluzioni ai problemi più comuni, con una ricerca che apre le risposte trovate."],
   ["Ticket come una chat","Apri un ticket (problema, idea, privacy o altro) con il conteggio dei caratteri; le risposte arrivano in tempo reale, vedi quando l'assistenza sta scrivendo e segui lo stato: Aperto, In lavorazione, Risolto."],
   ["Foto nei ticket","Fino a 3 foto, rimpicciolite prima dell'invio, cifrate e cancellate da sole dopo 30 giorni (7 dopo che il ticket è risolto)."],
@@ -120,6 +121,7 @@ const FEAT=[
  ["admin","Pannello admin","#444",[
   ["Utenti","Elenco degli account con classe, foto, dispositivi e ultimo accesso, filtro per classe, nomi correggibili con storico e password temporanee da cambiare al primo accesso."],
   ["Accesso su invito","Interruttore per aprire l'app a tutti o solo agli invitati, richieste in attesa con Approva/Rifiuta, whitelist e blacklist per email o nome e cognome (anche al contrario, senza badare ad accenti), blacklist a tempo, classi intere abilitate in un tocco, sospensioni da 1 giorno a per sempre con motivo, e chi viene sospeso esce subito da tutti i dispositivi."],
+  ["Messaggi a tutto schermo","Scrivi titolo e testo, scegli un colore e a chi mandarlo: tutta la scuola, gruppi incrociando anno, indirizzo (classico, scientifico, scienze applicate, musicale) e sezione, classi precise o singole persone cercandole per nome, email o classe. Prima di inviare vedi quanti account lo riceverebbero; scegli per quanti giorni resta attivo, vedi da quante persone è stato visto e puoi ritirarlo."],
   ["Online in tempo reale","Chi sta usando l'app adesso, da quando e (con il consenso) in quale sezione, tramite una connessione sempre aperta."],
   ["Notifiche push","Nuovi ticket e risposte, crediti AI in esaurimento, problemi del server e nuovi account, ognuna attivabile a parte."],
   ["Ticket","Lista compatta che si apre al tocco, risposte in tempo reale, «sta scrivendo», spunte, foto con visore, eliminazione per tutti, messaggi eliminati dall'utente visibili solo all'admin e lunghezza minima e massima regolabile."],
@@ -154,7 +156,51 @@ $("discOpen").addEventListener("click",openDisc);
 $("discClose").addEventListener("click",()=>$("discDlg").close());
 $("discQ").addEventListener("input",renderDisc);
 $("discDev").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;devSel=b.dataset.d;renderDisc()});
-$("discTour").addEventListener("click",()=>{$("discDlg").close();setTimeout(()=>startTour(),250)});
+$("discTour").addEventListener("click",()=>tourIntro($("discTour"),$("discDlg").querySelector(".dhart img")));
+
+// Apertura del tour: dal pulsante si allarga un cerchio che copre lo schermo; l'icona dell'app
+// vola al centro e "si accende" con anelli e scintille; poi il cerchio si apre come un
+// diaframma sul tour e l'icona atterra nella prima scheda. Con "riduci movimento": dissolvenza.
+let introBusy=false;
+function tourIntro(btn,icon){
+  if(introBusy||T)return;
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce||!document.body.animate){$("discDlg").close();setTimeout(()=>startTour(),200);return}
+  introBusy=true;
+  const W=innerWidth,H=innerHeight,br=btn.getBoundingClientRect(),ir=icon?icon.getBoundingClientRect():{left:W/2-26,top:H/2-26,width:52,height:52};
+  const cx=br.left+br.width/2,cy=br.top+br.height/2,R=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))+20;
+  // è una finestra modale così sta sopra a "Scopri XXV Hub" (le finestre aperte stanno sempre in cima)
+  const fx=document.createElement("dialog");fx.className="tfx";fx.setAttribute("aria-label","Apertura del tour");
+  const S=96; // icona al centro
+  let sparks="";for(let i=0;i<14;i++){const a=i/14*Math.PI*2+(i%2?.12:0),d=(i%2?118:150);sparks+=`<i style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--d:${(i%3)*40}ms"></i>`}
+  fx.innerHTML=`<div class="tfxbg"></div><div class="tfxr"></div><div class="tfxr"></div><div class="tfxr"></div><div class="tfxsp">${sparks}</div><img class="tfxic" src="/icon-192.png" alt=""><p class="tfxtx">Il tour di XXV Hub</p>`;
+  document.body.appendChild(fx);fx.addEventListener("cancel",e=>e.preventDefault());
+  try{fx.showModal()}catch(e){fx.setAttribute("open","")}
+  const bg=fx.querySelector(".tfxbg"),ic=fx.querySelector(".tfxic"),tx=fx.querySelector(".tfxtx");
+  // 1. il pulsante si "versa" sullo schermo
+  btn.animate([{transform:"scale(1)"},{transform:"scale(.94)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"});
+  bg.animate([{clipPath:`circle(${br.height/2}px at ${cx}px ${cy}px)`},{clipPath:`circle(${R}px at ${cx}px ${cy}px)`}],{duration:620,easing:"cubic-bezier(.65,0,.25,1)",fill:"forwards"});
+  // 2. l'icona del riquadro vola al centro con una molla
+  const x0=ir.left+ir.width/2-W/2,y0=ir.top+ir.height/2-H/2,s0=ir.width/S;
+  ic.animate([{transform:`translate(${x0}px,${y0}px) scale(${s0})`,borderRadius:"30%"},{transform:`translate(0,-14px) scale(1.12)`,offset:.62},{transform:"translate(0,4px) scale(.97)",offset:.82},{transform:"translate(0,0) scale(1)"}],{duration:820,delay:120,easing:"cubic-bezier(.3,.7,.3,1)",fill:"both"});
+  if(icon)icon.style.visibility="hidden";
+  setTimeout(()=>{fx.classList.add("lit");try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}},700);
+  tx.animate([{opacity:0,transform:"translateY(10px)",filter:"blur(6px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:420,delay:780,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"});
+  // 3. sotto, mentre lo schermo è coperto, parte il tour
+  setTimeout(()=>{$("discDlg").close();if(icon)icon.style.visibility="";startTour()},680);
+  // 4. il cerchio si apre come un diaframma e l'icona atterra nella scheda di benvenuto
+  setTimeout(()=>{
+    const hero=T&&T.root.querySelector(".thero img");
+    tx.animate([{opacity:1},{opacity:0,transform:"translateY(-6px)"}],{duration:200,fill:"forwards"});
+    fx.classList.remove("lit");fx.classList.add("out");
+    bg.animate([{clipPath:`circle(${R}px at 50% 50%)`,opacity:1},{clipPath:`circle(0px at 50% 50%)`,opacity:1}],{duration:560,easing:"cubic-bezier(.7,0,.3,1)",fill:"forwards"});
+    if(hero){
+      const hr=hero.getBoundingClientRect();hero.style.visibility="hidden";
+      const a=ic.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${hr.left+hr.width/2-W/2}px,${hr.top+hr.height/2-H/2}px) scale(${hr.width/S})`}],{duration:560,easing:"cubic-bezier(.5,0,.15,1)",fill:"forwards"});
+      a.onfinish=()=>{hero.style.visibility="";hero.animate([{transform:"scale(1.08)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"});fx.close();fx.remove();introBusy=false};
+    }else{ic.animate([{opacity:1},{opacity:0,transform:"scale(.6)"}],{duration:300,fill:"forwards"});setTimeout(()=>{fx.close();fx.remove();introBusy=false},560)}
+  },1650);
+}
 
 // ---------- tour guidato ----------
 // Ogni tappa: sezione da aprire, elemento da evidenziare (se manca o è nascosto la tappa si salta),
@@ -185,7 +231,7 @@ function goView(v){if(!v)return;const cur=document.querySelector(".view.on");if(
 function stepOk(s){if(!s.el)return true;if(s.v&&s.v!=="sett"){const b=document.querySelector(`nav button[data-v="${s.v}"]`);if(!b||b.hidden)return false}
   goView(s.v);return visible(document.querySelector(s.el))}
 function startTour(){
-  if(T)return;devSel=null;document.querySelectorAll("dialog[open]").forEach(d=>{try{d.close()}catch(e){}});
+  if(T)return;devSel=null;document.querySelectorAll("dialog[open]:not(.tfx)").forEach(d=>{try{d.close()}catch(e){}});
   const root=document.createElement("div");root.id="tour";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","Tour guidato");
   root.innerHTML=`<div class="thole"></div><div class="tcard" tabindex="-1"><button type="button" class="tskip">Salta</button><div class="thero"></div><p class="tnum"></p><h3></h3><p class="ttx"></p><div class="tfoot"><div class="tdots"></div><div class="tbtns"><button type="button" class="ghost tprev">Indietro</button><button type="button" class="go tnext">Avanti</button></div></div></div>`;
   document.body.appendChild(root);

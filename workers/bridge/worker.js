@@ -278,7 +278,7 @@ async function deleteAccount(env, uid, c) {
   if (c && c.cvUid) { await env.CVKV.delete(await uidIndex(env, c.cvUid)); await env.CVKV.delete("uid:" + String(c.cvUid).toLowerCase()); }
   const ak = await env.CVKV.get("acctof:" + uid);
   if (ak) { try { const raw = JSON.parse(await env.CVKV.get(ak) || "null"); if (raw && raw.g) await env.CVKV.delete("gsub:" + raw.g); } catch (e) {} await env.CVKV.delete(ak); }
-  for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:", "aiq:", "acc:"]) await env.CVKV.delete(k + uid);
+  for (const k of ["creds:", "cv-data:", "ud:", "seen:", "rl:sync:", "acctof:", "st:", "aiq:", "acc:", "bcseen:"]) await env.CVKV.delete(k + uid);
   // messaggi inviati con "Scrivici": spariscono insieme all'account
   await eachKey(env, "fb:", async (k) => { try { const r = JSON.parse((await getSealed(env, k)) || "null"); if (r && r.cid === uid) { await fbImgsDel(env, r.id); await env.CVKV.delete(k); } } catch (e) {} });
   await env.CVKV.delete("fbu:" + uid);
@@ -471,6 +471,32 @@ async function notifyAdmins(env, type, msg, once, onceTtl) {
 // sezione o esce, gli admin lo vedono subito. Niente su KV: nessuna scrittura per ogni battito.
 // L'autenticazione arriva nel primo messaggio (mai nell'indirizzo, che finirebbe nei log).
 // Agli admin arriva solo l'"handle" anonimo dell'account (lo stesso del pannello), mai l'id.
+// ---------- messaggi a tutto schermo dall'amministratore ----------
+// "bcast": elenco dei messaggi (max 40). Ogni messaggio ha un pubblico: tutti, oppure gruppi
+// (anni × indirizzi, es. "tutte le quinte di scienze applicate"), classi precise, persone precise
+// (per handle anonimo del pannello). "bcseen:<cid>": quali messaggi l'utente ha già chiuso.
+const BC_IND = { c: "Classico", s: "Scientifico", sa: "Scienze applicate", m: "Musicale" };
+function clsParts(cls) { const m = String(cls || "").match(/^([1-5])([A-Za-z])(.*)$/); if (!m) return null; const r = m[3].toLowerCase(); return { y: m[1], sez: m[2].toUpperCase(), ind: BC_IND[r] ? r : "x" }; }
+async function bcList(env) { try { const l = JSON.parse((await env.CVKV.get("bcast")) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function bcClean(t) {
+  t = t && typeof t === "object" ? t : {};
+  const arr = (x, re, n) => [...new Set((Array.isArray(x) ? x : []).map((v) => String(v)).filter((v) => re.test(v)))].slice(0, n);
+  return { all: !!t.all, years: arr(t.years, /^[1-5]$/, 5), ind: arr(t.ind, /^(c|s|sa|m|x)$/, 5), sez: arr(t.sez, /^[A-Z]$/, 26), classes: arr(t.classes, /^[0-9][A-Za-z]{1,6}$/, 60), users: arr(t.users, /^[A-Za-z0-9_-]{4,40}$/, 200) };
+}
+function bcHits(t, cls, h) {
+  if (t.all) return true;
+  if (t.users.includes(h)) return true;
+  if (cls && t.classes.includes(cls)) return true;
+  if (t.years.length || t.ind.length || t.sez.length) { const c = clsParts(cls); if (c && (!t.years.length || t.years.includes(c.y)) && (!t.ind.length || t.ind.includes(c.ind)) && (!t.sez.length || t.sez.includes(c.sez))) return true; }
+  return false;
+}
+async function bcFor(env, cid) {
+  const now = Date.now(), L = (await bcList(env)).filter((m) => !m.until || m.until > now);
+  if (!L.length) return [];
+  const seen = new Set(JSON.parse((await env.CVKV.get("bcseen:" + cid)) || "[]")), cls = await userClass(env, cid), h = await admHandle(cid);
+  return L.filter((m) => !seen.has(m.id) && bcHits(m.tgt, cls, h)).map(({ id, title, body, at, tone }) => ({ id, title, body, at, tone }));
+}
+
 export class Presence {
   constructor(state, env) {
     this.state = state; this.env = env;
@@ -483,6 +509,7 @@ export class Presence {
       let p = {}; try { p = await req.json(); } catch (e) {}
       if (p.to === "admin") this.tell(p.msg || {});
       else if (p.to === "user" && p.h) this.toUser(p.h, p.msg || {});
+      else if (p.to === "users") this.toAllUsers(p.msg || {});
       return new Response("ok");
     }
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
@@ -502,6 +529,7 @@ export class Presence {
     return Object.values(by).map(({ last, ...o }) => o);
   }
   toUser(h, obj) { const m = JSON.stringify(obj); for (const ws of this.state.getWebSockets()) { const a = ws.deserializeAttachment() || {}; if (a.role === "user" && a.h === h) { try { ws.send(m); } catch (e) {} } } }
+  toAllUsers(obj) { const m = JSON.stringify(obj); for (const ws of this.state.getWebSockets()) { if ((ws.deserializeAttachment() || {}).role === "user") { try { ws.send(m); } catch (e) {} } } }
   tell(obj) { const m = JSON.stringify(obj); for (const ws of this.state.getWebSockets()) { if ((ws.deserializeAttachment() || {}).role === "admin") { try { ws.send(m); } catch (e) {} } } }
   async webSocketMessage(ws, raw) {
     let m = null; try { m = JSON.parse(typeof raw === "string" ? raw : new TextDecoder().decode(raw)); } catch (e) {}
@@ -683,6 +711,24 @@ export default {
         const a = ak ? await readAcct(env, ak) : null;
         const c = await readCreds(env, uid);
         return J({ hasAccount: !!a, name: a ? a.name : "", email: a ? a.email : "", cvUid: c ? c.cvUid : "", hasPw: !!(a && a.hash), google: !!(a && a.g), mustChange: !!(a && a.mustChange), access: await accessOf(env, uid, { live, fresh: url.searchParams.get("fresh") === "1" }) });
+      }
+
+      // messaggi a tutto schermo non ancora visti (solo per chi ha l'accesso: il controllo è sopra)
+      if (path === "/account/bcast" && req.method === "GET") {
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        return J({ list: await bcFor(env, uid) });
+      }
+      if (path === "/account/bcast" && req.method === "POST") {
+        if (!uid) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(500), id = clip(String(p.seen || ""), 30);
+        if (!/^b[a-z0-9]{4,28}$/.test(id)) return J({ error: "bad_id" }, 400);
+        const k = "bcseen:" + uid, l = JSON.parse((await env.CVKV.get(k)) || "[]");
+        if (!l.includes(id)) {
+          const ids = new Set((await bcList(env)).map((m) => m.id));
+          await env.CVKV.put(k, JSON.stringify(l.filter((x) => ids.has(x)).concat([id]).slice(-60)));
+          if (ids.has(id)) await env.CVKV.put("bcn:" + id, String((+(await env.CVKV.get("bcn:" + id)) || 0) + 1), { expirationTtl: 400 * 86400 });
+        }
+        return J({ ok: true });
       }
 
       // ---------- accesso con Google ----------
@@ -1113,6 +1159,28 @@ export default {
         await accBump(env);
         live({ to: "admin", msg: { t: "acc" } });
         return J({ ok: true, access: c });
+      }
+
+      // messaggi a tutto schermo: elenco (con quante persone l'hanno visto), invio, ritiro
+      if (path === "/admin/bcast" && req.method === "GET") {
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const L = await bcList(env);
+        return J({ list: await Promise.all(L.map(async (m) => ({ ...m, seen: +(await env.CVKV.get("bcn:" + m.id)) || 0 }))), ind: BC_IND });
+      }
+      if (path === "/admin/bcast" && req.method === "POST") {
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(12000), now = Date.now();
+        let L = await bcList(env);
+        if (p.del) { const id = String(p.del); L = L.filter((m) => m.id !== id); await env.CVKV.put("bcast", JSON.stringify(L)); await env.CVKV.delete("bcn:" + id); return J({ ok: true }); }
+        const title = clip(String(p.title || "").trim(), 80), body = clip(String(p.body || "").trim(), 1500), tgt = bcClean(p.tgt);
+        if (!title || !body) return J({ error: "empty" }, 400);
+        if (!tgt.all && !tgt.years.length && !tgt.ind.length && !tgt.sez.length && !tgt.classes.length && !tgt.users.length) return J({ error: "no_target" }, 400);
+        const days = Math.min(90, Math.max(1, +p.days || 14));
+        const m = { id: "b" + now.toString(36) + Math.random().toString(36).slice(2, 6), title, body, tone: ["ink", "blue", "green", "orange", "red"].includes(p.tone) ? p.tone : "ink", tgt, at: now, until: now + days * 86400e3 };
+        L = L.filter((x) => !x.until || x.until > now).concat([m]).slice(-40);
+        await env.CVKV.put("bcast", JSON.stringify(L));
+        live({ to: "users", msg: { t: "bcast" } });
+        return J({ ok: true, msg: m });
       }
 
       if (path === "/feedback/img" && req.method === "GET") {

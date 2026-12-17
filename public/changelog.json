@@ -1,7 +1,19 @@
 {
- "current": "0.9.43",
+ "current": "0.9.44",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.44",
+   "d": "2026-12-17",
+   "t": "Messaggi a tutto schermo",
+   "items": [
+    "Messaggi a tutto schermo: gli avvisi importanti compaiono una sola volta appena entri nell'app (subito, se è già aperta), con titolo, testo e colore; se sono più di uno si scorrono con «Avanti»",
+    "Pannello admin, scheda Messaggi: nuovo messaggio a tutta la scuola, a gruppi incrociando anno, indirizzo e sezione, a classi precise o a singole persone; conteggio di chi lo riceverebbe, durata da 1 a 90 giorni, quante persone l'hanno visto e ritiro in un tocco",
+    "Nuova apertura del tour guidato: il pulsante si allarga a coprire lo schermo, l'icona vola al centro e si accende con anelli e scintille, poi si apre come un diaframma sulla scheda di benvenuto",
+    "Schermate di accesso in attesa, sospeso e non consentito: pulsante «Esci» nero e centrato, «Controlla di nuovo» più discreto sotto, con l'icona che gira mentre controlla",
+    "Selettore Telefono, Tablet e Computer in «Scopri XXV Hub»: trascinando la lente non fa più scorrere di lato la finestra, come gli altri selettori (vale per tutte le finestre)"
+   ]
+  },
   {
    "v": "0.9.43",
    "d": "2026-12-17",
