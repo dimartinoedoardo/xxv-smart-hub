@@ -1359,6 +1359,14 @@ dialog:focus,dialog:focus-visible{outline:none}
   /* Profilo: due colonne, pulsanti dimensionati sul testo */
   .pcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3vw,48px);align-items:start}
   .pcols{margin-top:28px}
+  /* blocchi in due colonne che si bilanciano da sole in altezza: niente vuoti né asimmetrie */
+  .pcols{display:block!important;columns:2;column-gap:clamp(28px,3vw,48px)}
+  .pcols>.pcol{display:contents}
+  .pblk{break-inside:avoid;padding-bottom:26px}
+  .pblk>.sect{display:none!important}
+  .pblk>.sect+.lbl,.pblk>.lbl:first-child,.pblk>div:first-child>.lbl:first-child{margin-top:0!important}
+  .pblk>.helpcard{margin-top:0}
+  .pblk .btns>.ghost{white-space:normal!important;line-height:1.2;padding-inline:12px;gap:7px;text-align:center}
   .pcol>.sect{margin:0 0 14px!important}
   .pcol>.sect h2{margin:0!important}
   .pcol>.sect+.lbl{margin-top:0!important}
@@ -1369,9 +1377,10 @@ dialog:focus,dialog:focus-visible{outline:none}
   .es:not(.sm) p{font-size:16px}
   .pinfo{margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
   .pinfo>.lbl{margin:0 0 12px}
-  .pinfogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3vw,48px);align-items:start}
-  .pinfogrid .note{margin-top:10px}
-  .pinfogrid>div:last-child .note{margin-top:0}
+  .pinfogrid{display:block}
+  .pinfogrid>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(28px,3vw,48px);align-items:center}
+  .pinfogrid>div:first-child .note{margin:0;font-size:14px}
+  .pinfogrid>div:last-child .note{margin-top:18px;columns:2;column-gap:clamp(28px,3vw,48px)}
   /* pagine a colonne: intestazione ferma, ogni colonna scorre per conto suo */
   html.fixv,html.fixv body{overflow:hidden}
   html.fixv .dcol{-webkit-mask-image:linear-gradient(transparent 0,#000 14px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(transparent 0,#000 14px,#000 calc(100% - 24px),transparent);overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 28px;margin:-2px -8px 0;box-sizing:border-box;scrollbar-gutter:stable;position:relative;top:auto}
@@ -1619,7 +1628,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" id="accinfo"></p>
 
     <div class="pcols"><div class="pcol">
-    <div class="sect"><h2>Impostazioni</h2></div>
+    <div class="pblk"><div class="sect"><h2>Impostazioni</h2></div>
     <p class="lbl" style="margin-top:-8px">Tema</p>
     <div class="seg" id="themeSeg" role="group" aria-label="Tema">
       <button type="button" data-t="auto" aria-pressed="true">Auto</button>
@@ -1638,7 +1647,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
       <button type="button" data-hw="30" aria-pressed="false">1 mese</button>
     </div>
 
-    <p class="lbl" style="margin-top:18px">Connessioni</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Connessioni</p>
     <div class="btns">
       <button class="ghost" type="button" id="gcoff">Disconnetti Classroom</button>
       <button class="ghost" type="button" id="cvoff">Dimentica dati ClasseViva</button>
@@ -1646,7 +1655,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <button class="ghost" type="button" id="syncAll" style="width:100%;margin-top:8px">Aggiorna tutto ora</button>
 
 
-    <p class="lbl" style="margin-top:18px">Il tuo account</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Il tuo account</p>
     <div class="acctcard"><div><b id="acctName">—</b><span id="acctMail"></span></div></div>
     <p class="lbl" style="margin-top:18px">ClasseViva collegato</p>
     <p class="note" id="acctCv" style="margin-top:0"></p>
@@ -1670,37 +1679,34 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
     <p class="note">Agenda, compiti, profilo e immagine sono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server account, credenziali e dati in modo definitivo.</p>
 
-    <p class="lbl" style="margin-top:18px">Scopri XXV Hub</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Scopri XXV Hub</p>
     <button class="helpcard disccard" type="button" id="discOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg></span><span class="hctx"><b>Scopri XXV Hub</b><span>Tour guidato e tutte le funzioni dell'app</span></span><svg class="hchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-    <p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
     <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida</b><span>Come funziona ogni sezione e i problemi più comuni</span></span><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="btns" id="tkBtns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen" style="grid-column:1/-1;width:100%">Apri un ticket</button><button class="ghost" type="button" id="myTk" hidden>I miei ticket<b class="hbadge sm" id="myTkBadge" hidden></b></button></div>
     <p class="note">Oppure scrivi a <a class="cmail" href="#"></a></p>
-    <p class="lbl" style="margin-top:18px">Privacy e cookie</p>
-    <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
-    <p class="note" id="ckStatus"></p>
-
+    </div>
     </div><div class="pcol">
-    <div class="sect donly"><h2>Strumenti</h2></div>
+    <div class="pblk"><div class="sect donly"><h2>Strumenti</h2></div>
     <div id="a2hsSect" hidden>
     <p class="lbl" style="margin-top:18px">App sulla Home</p>
     <div class="a2hsstate" id="a2hsState"></div>
     <button class="ghost" type="button" id="a2hsHow" style="width:100%;margin-top:8px">Come aggiungerla alla Home</button>
     </div>
-    <p class="lbl" style="margin-top:18px">Notifiche</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Notifiche</p>
     <button class="ghost" type="button" id="notifOn" style="width:100%">Attiva notifiche</button>
     <p class="note" id="notifStatus">Arrivano mentre l'app è aperta o in uso (non sono notifiche push dal server).</p>
     <div class="nprefs" id="nPrefs"></div>
     <p class="note nps">PS: se hai rifiutato le notifiche, il telefono non te le richiede più. Su iPhone vanno riattivate dalle Impostazioni. <button type="button" class="linkbtn" id="notifHelp">Come riattivarle</button></p>
 
-    <p class="lbl" style="margin-top:18px">Periodo scolastico</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Periodo scolastico</p>
     <div class="termbox" id="termInfo"></div>
 
-    <p class="lbl" style="margin-top:18px">Calendario</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Calendario</p>
     <button class="ghost" type="button" id="icsBtn" style="width:100%">Esporta agenda (.ics)</button>
     <p class="note">Scarica un file .ics con verifiche, interrogazioni e compiti: aprilo per importarlo nel Calendario di iPhone, oppure caricalo su Google Calendar da Impostazioni → Importa.</p>
 
-    <p class="lbl" style="margin-top:18px">Dati e backup</p>
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Dati e backup</p>
     <div class="btns">
       <button class="ghost" type="button" id="expBtn">Esporta backup</button>
       <button class="ghost" type="button" id="impBtn">Importa backup</button>
@@ -1708,16 +1714,21 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <div id="expBox" hidden style="margin-top:10px"><textarea id="ex" readonly></textarea><div class="btns"><button class="ghost" type="button" id="exCopy">Copia</button><button class="ghost" type="button" id="exClose">Chiudi</button></div></div>
     <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
 
-    <div class="monly">
+    
+    </div><div class="pblk"><p class="lbl" style="margin-top:18px">Privacy e cookie</p>
+    <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
+    <p class="note" id="ckStatus"></p>
+    </div>
+    <div class="pblk"><p class="lbl" style="margin-top:18px">Zona pericolosa</p>
+    <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
+    </div>
+    <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
     <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.42</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
-    </div>
-    <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
-    <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
-    </div></div>
+    </div></div></div>
     <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.42</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
