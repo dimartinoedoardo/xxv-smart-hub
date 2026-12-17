@@ -1,7 +1,16 @@
 {
- "current": "0.9.40",
+ "current": "0.9.41",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.41",
+   "d": "2026-12-17",
+   "t": "Assenze più precise",
+   "items": [
+    "Riquadro della frequenza in Oggi e consigli nel Registro: ora dicono se hai assenze, ritardi o uscite anticipate da giustificare, invece di chiamare tutto «assenza»",
+    "L'assenza di oggi non compare più finché le lezioni non sono finite: ClasseViva ti segna assente finché non passi il badge, quindi prima era spesso un falso allarme"
+   ]
+  },
   {
    "v": "0.9.40",
    "d": "2026-12-15",

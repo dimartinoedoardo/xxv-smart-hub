@@ -961,7 +961,7 @@ function chatContext(){
   }else parts.push("Voti: nessun voto registrato.");
   const up=upcoming().slice(0,10);
   parts.push("Prossimi impegni: "+(up.length?up.map(e=>`${fd(e.d)} ${KL[e.k]||e.k||"impegno"} ${e.m||""}${e.n?" – "+String(e.n).slice(0,50):""}`).join("; "):"nessuno")+".");
-  const A=CV.absences||[];if(A.length){const nj=A.filter(a=>!a.just).length;parts.push(`Assenze/ritardi registrati: ${A.length}, da giustificare ${nj}.`)}
+  const A=ABS();if(A.length){const nj=A.filter(a=>!a.just).length;parts.push(`Assenze/ritardi registrati: ${A.length}, da giustificare ${nj}.`)}
   // stato dell'app, per aiutare con i problemi
   const std=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ua=navigator.userAgent;
   const dev=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"iPad":/Android/.test(ua)?"Android":/Mac/.test(ua)?"Mac":/Windows/.test(ua)?"Windows":"computer";
@@ -1585,6 +1585,21 @@ function absType(a){
   return"ass";
 }
 function absLabel(t){return t==="rit"?"Ritardo":t==="usc"?"Uscita anticipata":"Assenza"}
+// ClasseViva segna assente chiunque finché non passa il badge all'ingresso: un'assenza di oggi
+// non giustificata si mostra solo a lezioni finite, prima potrebbe essere solo il badge non ancora passato.
+function absPending(a){
+  if(!a||a.just||absType(a)!=="ass"||a.d!==iso(new Date()))return false;
+  const n=new Date(),rows=D[n.getDay()-1],end=rows&&rows.length?mins(rows.at(-1)[1]):14*60;
+  return n.getHours()*60+n.getMinutes()<end;
+}
+function ABS(){return (CV.absences||[]).filter(a=>!absPending(a))}
+// "1 ritardo da giustificare", "2 assenze e 1 ritardo da giustificare"...
+function warnText(list){
+  const c={ass:0,rit:0,usc:0};list.forEach(a=>c[absType(a)]++);
+  const W={ass:["assenza","assenze"],rit:["ritardo","ritardi"],usc:["uscita anticipata","uscite anticipate"]};
+  const p=["ass","rit","usc"].filter(k=>c[k]).map(k=>`${c[k]} ${W[k][c[k]>1?1:0]}`);
+  return p.length>1?p.slice(0,-1).join(", ")+" e "+p.at(-1):p[0]||"";
+}
 function fmtPeriodRange(p){return `${fmt(p.start)} – ${fmt(p.end)}`}
 // Le assenze sono sempre nel passato: rel() (fatta per l'agenda, solo futuro/oggi)
 // darebbe frasi assurde tipo "tra -9 giorni", quindi usiamo questa variante.
@@ -1607,7 +1622,7 @@ function schoolYearMonths(){
   while(cur<=cap){months.push(new Date(cur));cur=new Date(cur.getFullYear(),cur.getMonth()+1,1)}
   return months;
 }
-function absByDate(){const m={};(CV.absences||[]).forEach(a=>{if(!m[a.d])m[a.d]=a});return m}
+function absByDate(){const m={};ABS().forEach(a=>{if(!m[a.d])m[a.d]=a});return m}
 function calMonthHTML(monthDate,absMap,todayIsoStr){
   const y=monthDate.getFullYear(),mo=monthDate.getMonth();
   const daysInMonth=new Date(y,mo+1,0).getDate();
@@ -1638,7 +1653,7 @@ function attendanceStats(){
       schoolDays++;
     }
   });
-  const assDays=(CV.absences||[]).filter(a=>absType(a)==="ass").length;
+  const assDays=ABS().filter(a=>absType(a)==="ass").length;
   const present=Math.max(0,schoolDays-assDays);
   return{schoolDays,present,pct:schoolDays?present/schoolDays:1};
 }
@@ -1649,7 +1664,7 @@ function renderRegAss(){
   // Il limite di legge è un terzo di assenze (pct minima ≈0,667): verde finché
   // si è lontani da quel limite, arancione solo quando ci si avvicina davvero.
   const ringOff=RINGC*(1-pct),ringColor=pct>=0.75?gcol(10):pct>=0.667?gcol(5.5):gcol(4); // verde scuro dei voti alti (≥8)
-  const all=(CV.absences||[]).slice().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
+  const all=ABS().sort((x,y)=>String(y.d).localeCompare(String(x.d)));
   const inTerm=votiTerm==="ALL"?all:all.filter(a=>termOf(a.d)===votiTerm);
   const nAss=inTerm.filter(a=>absType(a)==="ass").length;
   const nRit=inTerm.filter(a=>absType(a)!=="ass").length;
@@ -1661,7 +1676,7 @@ function renderRegAss(){
   if(!all.length)advice="Non ci sono ancora assenze registrate: appena arrivano da ClasseViva, qui trovi un riepilogo.";
   else if(pct<0.667)advice="La frequenza si avvicina al limite di un terzo di assenze: vale la pena parlarne con i tuoi insegnanti prima che diventi un problema.";
   else if(pct<0.75)advice="La frequenza è un po' bassa: tienila d'occhio, ma sei ancora lontano dal limite di un terzo di assenze.";
-  else if(nWarn>0)advice=`Hai ${nWarn} assenz${nWarn>1?"e":"a"} ancora da giustificare: ricordati di farlo su ClasseViva prima che scada il tempo utile.`;
+  else if(nWarn>0)advice=`Hai ancora ${warnText(inTerm.filter(a=>!a.just))} da giustificare: ricordati di farlo su ClasseViva prima che scada il tempo utile.`;
   else advice="Frequenza regolare e tutto giustificato: continua così.";
   const curNow=termOf(iso(new Date())),w=termWindows();
   box.innerHTML=`<div class="amain">
@@ -1705,12 +1720,12 @@ function renderReg(){
 }
 function renderOggiAbs(){
   const btn=$("oggiAbsBtn");if(!btn)return;
-  if(!CV.updated||!(CV.absences||[]).length){btn.hidden=true;return}
+  if(!CV.updated||!ABS().length){btn.hidden=true;return}
   const stats=attendanceStats();
-  const nWarn=(CV.absences||[]).filter(a=>!a.just).length;
+  const warn=ABS().filter(a=>!a.just),nWarn=warn.length;
   btn.hidden=false;
   $("oggiAbsB").textContent=`${Math.round(stats.pct*100)}% di frequenza`;
-  $("oggiAbsSpan").textContent=nWarn?`${nWarn} assenz${nWarn>1?"e":"a"} da giustificare`:"Tutto giustificato";
+  $("oggiAbsSpan").textContent=nWarn?`${warnText(warn)} da giustificare`:"Tutto giustificato";
 }
 $("regSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   regTab=b.dataset.t;document.querySelectorAll("#regSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -2242,7 +2257,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.40";
+var APP_VER="0.9.41";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2770,7 +2785,7 @@ function fsSpec(k){
     {id:"sort",label:"Ordina per",def:"recent",opts:[["recent","Più recenti"],["old","Meno recenti"]]},
     {id:"stato",label:"Giustificazione",def:"any",opts:[["any","Tutte"],["warn","Da giustificare"],["ok","Giustificate"]]},
     {id:"tipo",label:"Tipo",many:1,opts:[["ass","Assenze"],["rit","Ritardi"],["usc","Uscite anticipate"]]},
-    {id:"mot",label:"Motivo",many:1,opts:[...new Set((CV.absences||[]).map(a=>(a.n||"").trim()||"Senza motivo"))].sort((a,b)=>a.localeCompare(b,"it")).map(t=>[t,t])}]};
+    {id:"mot",label:"Motivo",many:1,opts:[...new Set(ABS().map(a=>(a.n||"").trim()||"Senza motivo"))].sort((a,b)=>a.localeCompare(b,"it")).map(t=>[t,t])}]};
   if(k==="comp")return{title:"Compiti",groups:[
     {id:"sort",label:"Ordina per",def:"new",opts:[["new","Aggiunti di recente"],["due","Scadenza"]]},
     {id:"stato",label:"Stato",def:"any",opts:[["any","Tutti"],["todo","Da fare"],["done","Fatti"]]},
