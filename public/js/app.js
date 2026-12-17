@@ -266,13 +266,14 @@ function holCls(n){return " th-"+holKey(n)}
 // --- Giorno senza scuola in Oggi: una "cartolina" a tutta larghezza, diversa dal riquadro in alto.
 // Anello con il giorno della pausa, paesaggio a strati, dati utili; al tocco esplode in fiocchi,
 // coriandoli o foglie a seconda della festa; col mouse (solo computer) la luce segue il puntatore e gli strati si muovono.
-function holSpan(d){for(const[a,b]of SCHOOL_CAL.off)if(d>=a&&d<=b)return[a,b];return[d,d]}
+function holSpan(d){for(const[a,b]of SCHOOL_CAL.off)if(d>=a&&d<=b)return[a,b];
+  if(d>SCHOOL_CAL.end){const x=new Date(SCHOOL_CAL.end+"T12:00");x.setDate(x.getDate()+1);return[iso(x),null]}return[d,d]}
 function holDayHTML(off,d){
-  const k=holKey(off),[a,b]=holSpan(d),N=holDays(a,b),i=holDays(a,d),nx=nextSchoolDay(d),C=2*Math.PI*54,pr=Math.min(1,i/N);
+  const k=holKey(off),[a,b0]=holSpan(d),summer=!b0,b=b0||d,N=summer?1:holDays(a,b),i=holDays(a,d),nx=nextSchoolDay(d),C=2*Math.PI*54,pr=Math.min(1,i/N);
   const night=["natale","inverno","epifania","patrono"].includes(k),snow=["natale","inverno","epifania"].includes(k);
   const DN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],dm=x=>{const y=new Date(x+"T12:00");return y.getDate()+" "+MESI[y.getMonth()]},wdn=x=>DN[new Date(x+"T12:00").getDay()];
   const inDays=x=>{const n=Math.round((new Date(x+"T12:00")-new Date(todayIso+"T12:00"))/864e5);return n===0?"oggi":n===1?"domani":`tra ${n} giorni`};
-  const st=a<=todayIso&&b>=todayIso?["In corso",`dal ${dm(a)}`]:a>todayIso?[dm(a),inDays(a)]:[dm(a),wdn(a)];
+  const st=a<=todayIso&&(summer||b>=todayIso)?["In corso",`dal ${dm(a)}`]:a>todayIso?[dm(a),inDays(a)]:[dm(a),wdn(a)];
   let stars="";if(night)for(let j=0;j<18;j++)stars+=`<circle cx="${(j*61+17)%400}" cy="${(j*37+9)%120}" r="${(j%3?.9:1.6)}" style="--d:${(j*0.37%3).toFixed(2)}s"/>`;
   const cap=snow?"#fff":"rgba(255,255,255,.26)";
   return `<li class="holday"><div class="hday${holCls(off)}${night?" night":""}" data-live data-fx="${(HOL_TH[k]||{}).fx||"spark"}" role="img" aria-label="${esc(off)}: giorno ${i} di ${N}${nx?`, si torna a scuola ${relDay(nx)}`:""}">
@@ -285,12 +286,12 @@ function holDayHTML(off,d){
     </svg>
     <div class="hdtop">
       <div class="hdring"><svg viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="54" class="hdtrk"/><circle cx="62" cy="62" r="54" class="hdprg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pr)).toFixed(1)}"/></svg><span class="hdico">${holIcon(off)}</span></div>
-      <div class="hdtx"><small>${N>1?`Giorno ${i} di ${N}`:"Un giorno libero"}</small><b>${esc(off)}</b><span>${esc(holRange(a,b))}</span></div>
+      <div class="hdtx"><small>${summer?"Buona estate":N>1?`Giorno ${i} di ${N}`:"Un giorno libero"}</small><b>${esc(off)}</b><span>${summer?`dal ${dm(a)}`:esc(holRange(a,b))}</span></div>
     </div>
     <div class="hdstats">
-      <div><small>Durata</small><b>${N} ${N===1?"giorno":"giorni"}</b><em>${N>1?`al ${dm(b)}`:wdn(a)}</em></div>
+      <div><small>Durata</small>${summer?`<b>Estate</b><em>3 mesi</em>`:`<b>${N} ${N===1?"giorno":"giorni"}</b><em>${N>1?`al ${dm(b)}`:wdn(a)}</em>`}</div>
       <div><small>Inizio</small><b>${esc(st[0])}</b><em>${esc(st[1])}</em></div>
-      <div><small>Rientro</small><b>${nx?esc(dm(nx)):"—"}</b><em>${nx?esc(wdn(nx)):"buone vacanze"}</em></div>
+      <div><small>Rientro</small><b>${nx?esc(dm(nx)):"—"}</b><em>${nx?esc(wdn(nx)):"a settembre"}</em></div>
     </div>
     <span class="hdburst" aria-hidden="true"></span>
   </div></li>`}
