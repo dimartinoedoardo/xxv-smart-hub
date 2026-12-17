@@ -3131,8 +3131,10 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     Object.assign(c.style,{left:-(B+g.clientLeft)+"px",top:-(B+g.clientTop)+"px",width:g.offsetWidth+2*B+"px",height:g.offsetHeight+2*B+"px",display:"block",padding:"0"});
     [...g.children].forEach(ch=>{if(ch.tagName!=="BUTTON"||!ch.offsetWidth)return;
       const k=ch.cloneNode(true);[k,...k.querySelectorAll("*")].forEach(n=>{n.removeAttribute("id");n.removeAttribute("name");n.removeAttribute("for");
-        [...n.attributes].forEach(a=>{if(a.name.startsWith("data-"))n.removeAttribute(a.name)})});
+        [...n.attributes].forEach(a=>{if(a.name.startsWith("data-")&&a.name!=="data-ico")n.removeAttribute(a.name)})});
       k.tabIndex=-1;styleLike(ch,k);
+      // icona disegnata con ::before (es. Auto/Chiaro/Scuro): stessa misura dell'originale
+      if(ch.dataset.ico){const bw=getComputedStyle(ch,"::before").width;if(bw&&bw!=="auto")k.style.setProperty("--icw",bw)}
       Object.assign(k.style,{position:"absolute",left:ch.offsetLeft+g.clientLeft+B+"px",top:ch.offsetTop+g.clientTop+B+"px",width:ch.offsetWidth+"px",height:ch.offsetHeight+"px",minWidth:"0",maxWidth:"none",minHeight:ch.offsetHeight+"px",maxHeight:ch.offsetHeight+"px",boxSizing:"border-box"});
       c.appendChild(k)});
     return c}

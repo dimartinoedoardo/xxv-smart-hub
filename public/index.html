@@ -573,6 +573,29 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
+/* finestra «Apri un ticket» */
+.fbdlg{width:min(460px,94vw)}
+.fbhead{display:flex;gap:14px;align-items:flex-start;margin:0 0 18px}
+.fbic{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--ink);color:var(--bg)}.fbic svg{width:24px;height:24px}
+.fbhead h3{margin:2px 0 4px;font-size:22px;letter-spacing:-.015em;position:static;background:none;padding:0;box-shadow:none}
+.fbhead p{margin:0;font-size:14px;line-height:1.45;color:var(--mute)}
+.fblab{display:block;margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--mute)}
+.fbdlg #fbCat{margin:0 0 18px}
+.fbfh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.fbfh .fblab{margin-bottom:8px}
+.fbdlg .fbcount{margin:0;font-size:12.5px;text-align:right}
+.fbopt{font-size:12.5px;color:var(--mute)}
+.fbdlg #fbMsg{min-height:120px;line-height:1.45;margin:0 0 10px}
+.fbatt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 18px}
+.fbattb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px dashed color-mix(in srgb,var(--ink) 28%,transparent);background:none;color:var(--ink);font-size:14.5px;font-weight:700;cursor:pointer}
+.fbattb[data-ico]::before{width:17px;height:17px}
+.fbattb small{font-size:12.5px;font-weight:600;color:var(--mute)}
+.fbatt .attprev{margin:0!important;flex-basis:100%}
+.fbdlg #fbReply{margin:0 0 6px}
+.fbbtns{margin-top:12px}
+.fbfine{display:flex;gap:8px;margin:14px 0 0;font-size:12px;line-height:1.45;color:var(--mute)}
+.fbfine svg{flex:none;width:15px;height:15px;margin-top:1px}
+.fbfine a{color:inherit;font-weight:600}
 .fbcount{margin:-6px 2px 10px;font-size:12.5px;color:var(--mute);text-align:right;transition:color .2s}.fbcount.warn{color:#d9623b}
 .fbout:not(:empty){margin:4px 0 10px;padding:10px 12px;border-radius:14px;background:var(--chip);color:var(--ink);font-size:14px}
 .fbout.err{background:color-mix(in srgb,#e5484d 13%,var(--chip));color:#c0393d;animation:fbShake .4s cubic-bezier(.3,.7,.4,1)}
@@ -1232,6 +1255,7 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 [data-ico]{display:inline-flex;align-items:center;justify-content:center;gap:9px}
 [data-ico]::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 #themeSeg [data-ico]::before{width:16px;height:16px}
+.lgcopy [data-ico]::before{width:var(--icw,18px);height:var(--icw,18px)}
 @media (max-width:699px){.btns>.ghost[data-ico]{flex-direction:column;gap:6px;padding:12px 10px;line-height:1.2}.btns>.ghost[data-ico]::before{width:20px;height:20px}}
 @media (min-width:1024px){#pagella>.seg{width:fit-content;margin-left:auto;min-width:390px}}
 #votiSeg{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -2016,18 +2040,19 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
 <dialog id="imgView" class="imgview" aria-label="Foto allegata"><img id="imgViewI" alt="Foto allegata"><button class="hdx" type="button" id="imgViewX" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 
-<dialog id="fbDlg">
-  <h3>Apri un ticket</h3>
-  <p class="lbl" style="margin:2px 0 12px">Un problema, un'idea o una domanda: arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → I miei ticket.</p>
+<dialog id="fbDlg" class="fbdlg" aria-labelledby="fbTitle">
+  <div class="fbhead"><span class="fbic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></svg></span>
+    <div><h3 id="fbTitle">Apri un ticket</h3><p>Arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → I miei ticket.</p></div></div>
+  <p class="fblab">Di cosa si tratta?</p>
   <div class="seg seg4" id="fbCat" role="group" aria-label="Tipo di messaggio"><button type="button" data-c="bug" aria-pressed="true">Problema</button><button type="button" data-c="idea" aria-pressed="false">Idea</button><button type="button" data-c="privacy" aria-pressed="false">Privacy</button><button type="button" data-c="altro" aria-pressed="false">Altro</button></div>
-  <label style="margin-top:12px">Messaggio<textarea id="fbMsg" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea></label>
-  <p class="fbcount" id="fbCount" aria-live="polite"></p>
-  <div class="attrow"><button class="ghost" type="button" id="fbAtt">Allega foto</button><input type="file" id="fbFile" accept="image/*" multiple hidden><span>Fino a 3 foto. Si cancellano da sole dopo 30 giorni (7 giorni dopo che il ticket è risolto).</span></div>
-  <div class="attprev" id="fbPrev"></div>
-  <label>Email per la risposta (facoltativa)<input id="fbReply" type="email" maxlength="254" autocomplete="email" placeholder="nome@esempio.it"></label>
+  <div class="fbfh"><label class="fblab" for="fbMsg">Messaggio</label><span class="fbcount" id="fbCount" aria-live="polite"></span></div>
+  <textarea id="fbMsg" placeholder="Cosa è successo? Su quale pagina? Più dettagli dai, prima si risolve."></textarea>
+  <div class="fbatt"><button class="fbattb" type="button" id="fbAtt">Allega foto<small>fino a 3</small></button><input type="file" id="fbFile" accept="image/*" multiple hidden><div class="attprev" id="fbPrev"></div></div>
+  <div class="fbfh"><label class="fblab" for="fbReply">Email per la risposta</label><span class="fbopt">facoltativa</span></div>
+  <input id="fbReply" type="email" maxlength="254" autocomplete="email" placeholder="nome@esempio.it">
   <p class="note fbout" id="fbOut" aria-live="polite"></p>
-  <div class="btns"><button class="ghost" type="button" id="fbClose">Annulla</button><button class="go" type="button" id="fbSend">Invia</button></div>
-  <p class="note" style="margin-top:10px">Insieme al messaggio vengono inviati il tuo nome e la tua email (se hai fatto l'accesso), la versione dell'app e il tipo di dispositivo, solo per capire e risolvere il problema. Oppure scrivi a <a class="cmail" href="#"></a></p>
+  <div class="btns fbbtns"><button class="ghost" type="button" id="fbClose">Annulla</button><button class="go" type="button" id="fbSend">Invia</button></div>
+  <p class="fbfine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>Con il ticket inviamo nome ed email dell'account, versione dell'app e tipo di dispositivo, solo per risolvere il problema. Le foto si cancellano da sole dopo 30 giorni (7 dopo che il ticket è risolto). Oppure scrivi a <a class="cmail" href="#"></a></span></p>
 </dialog>
 
 <dialog id="editNameDlg">
