@@ -1357,6 +1357,7 @@ $("tkReply").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!/i
 // Consigli, commenti automatici sui voti e il resto continuano a funzionare.
 window.applyChatOn=applyChatOn;
 function applyChatOn(on){
+  if(isParent())on=false; // genitori e tutori: niente chat con Arco
   ls("ssh-chaton",on?"1":"0");const nav=document.querySelector("nav"),b=nav.querySelector(':scope>button[data-v="chat"]');if(!b)return;
   if(b.hidden===!on)return;b.hidden=!on;
   nav.style.setProperty("--nb",[...nav.querySelectorAll(":scope>button")].filter(x=>!x.hidden).length);
@@ -3007,9 +3008,10 @@ if(!CV_USER_ID&&!ls("ssh-orario"))loadOrari().then(o=>{
   d.flat().forEach(r=>{if(!C[r[2]]){const f=r[2].split(/ \/ |\//)[0];C[r[2]]=C[f]||"#c8c8d0"}});
   D.splice(0,D.length,...d);render();
 }).catch(()=>{});
-function classLabel(){const c=ls("ssh-classe");$("classBtn").textContent=c?`Classe ${c} · Cambia`:"Scegli la tua classe";const ps=$("wkPrintSub");if(ps)ps.textContent=`Orario ${c||"4Csa"} · Liceo XXV Aprile`}
+function classLabel(){const c=ls("ssh-classe"),par=isParent(),b=$("classBtn");b.disabled=par;b.classList.toggle("locked",par);
+  b.textContent=par?(c?`Classe ${c} · quella di ${(ls("ssh-kidname")||"tuo figlio").split(" ")[0]}`:"Sarà la classe scelta da tuo figlio o tua figlia"):c?`Classe ${c} · Cambia`:"Scegli la tua classe";const ps=$("wkPrintSub");if(ps)ps.textContent=`Orario ${c||"4Csa"} · Liceo XXV Aprile`}
 async function openClassPicker(){
-  const dlg=$("classDlg");if(dlg.open)return;
+  const dlg=$("classDlg");if(dlg.open||isParent())return;
   try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}
   classPick=null;$("classOk").disabled=true;$("classOk").textContent="Conferma";
   try{const o=await loadOrari(),cur=ls("ssh-classe"),by={};
@@ -3034,9 +3036,9 @@ classLabel();
 setTimeout(()=>{const k=ls("ssh-classe");if(!k)return;loadOrari().then(o=>{const d=o.classes[k];if(!d)return;let cur=null;try{cur=JSON.parse(ls("ssh-orario")||"null")}catch(e){}
   if(cur&&JSON.stringify(cur.d)!==JSON.stringify(d)){ls("ssh-orario",JSON.stringify({k,v:o.updated,d,c:o.colors||{}}));if(!document.querySelector("dialog[open]"))location.reload()}}).catch(()=>{})},2500);
 // Classe scelta su un altro dispositivo (arriva col profilo sincronizzato): applica il suo orario.
-function classFromProfile(){const k=PROFILE.classeSet&&PROFILE.classe;if(k&&k!==ls("ssh-classe"))loadOrari().then(o=>{if(o.classes[k])setClass(k)}).catch(()=>{})}
+function classFromProfile(){if(isParent())return;const k=PROFILE.classeSet&&PROFILE.classe;if(k&&k!==ls("ssh-classe"))loadOrari().then(o=>{if(o.classes[k])setClass(k)}).catch(()=>{})}
 // Primo accesso: chiede la classe (non più di una volta al giorno se si sceglie «Più tardi»).
-function askClass(){if(!CV_USER_ID||ls("ssh-classe")||PROFILE.classeSet)return;if(Date.now()-(+ls("ssh-classlater")||0)<864e5)return;if(document.querySelector("dialog[open]"))return setTimeout(askClass,1500);openClassPicker()}
+function askClass(){if(!CV_USER_ID||isParent()||ls("ssh-classe")||PROFILE.classeSet)return;if(Date.now()-(+ls("ssh-classlater")||0)<864e5)return;if(document.querySelector("dialog[open]"))return setTimeout(askClass,1500);openClassPicker()}
 setTimeout(()=>{classFromProfile();askClass()},1800);
 // --- Accesso su invito: finché l'account non è approvato (o se è sospeso) l'app mostra solo lo stato ---
 let ACC=null,accTimer=0;
@@ -3067,7 +3069,7 @@ if(CV_USER_ID)accCheck(false);
 // figlio in sola lettura: niente eventi, preferiti o compiti aggiunti, solo annotazioni sue.
 function isParent(){return ls("ssh-role")==="parent"}
 function setRole(r){if(r!=="parent"&&r!=="student")return;const was=ls("ssh-role");ls("ssh-role",r==="parent"?"parent":null);applyRole();if((was==="parent")!==(r==="parent")){try{render();renderAgendaList&&renderAgendaList()}catch(e){}}}
-function applyRole(){const p=isParent();document.body.classList.toggle("parent",p);const b=$("pnBox");if(b)b.hidden=!p;if(p)pnRender();}
+function applyRole(){const p=isParent();document.body.classList.toggle("parent",p);try{classLabel()}catch(e){}if(p)applyChatOn(false);const b=$("pnBox");if(b)b.hidden=!p;if(p)pnRender();}
 let PN=[];try{PN=JSON.parse(ls("ssh-pnotes")||"[]")||[]}catch(e){PN=[]}
 function pnSave(){ls("ssh-pnotes",JSON.stringify(PN));udPush()}
 function pnRender(){const L=$("pnList");if(!L)return;
@@ -3092,7 +3094,8 @@ let FAMSP=[];try{FAMSP=JSON.parse(ls("ssh-famsp")||"[]")||[]}catch(e){}
 async function famLoad(force){if(!CV_USER_ID||(ACC&&!ACC.ok))return;if(!force&&Date.now()-famAt<120000)return;famAt=Date.now();
   try{const r=await fetch(CV_ACCT+"/family",{headers:{"x-hub-key":HK()},cache:"no-store"});if(!r.ok)return;const j=await r.json();
     if(j.role)setRole(j.role);if(j.role==="student"&&FAM&&FAM.cfg&&j.cfg&&FAM.dirty)j.cfg=FAM.cfg;FAM=j;ls("ssh-fam",JSON.stringify(j));
-    if(j.role==="parent"&&j.sov&&JSON.stringify(j.sov)!==JSON.stringify(KID_SOV)){KID_SOV=j.sov;reconcileSubj(CV);reconcileSubj(GC);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));try{render();renderVoti&&renderVoti()}catch(e){}}
+    if(j.role==="parent"&&j.child){ls("ssh-kidname",j.child.name||"");const kc=j.child.cls;if(kc&&kc!==ls("ssh-classe"))setClass(kc);else classLabel()}
+        if(j.role==="parent"&&j.sov&&JSON.stringify(j.sov)!==JSON.stringify(KID_SOV)){KID_SOV=j.sov;reconcileSubj(CV);reconcileSubj(GC);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));try{render();renderVoti&&renderVoti()}catch(e){}}
         if(j.role==="parent"){const nk=kidItems(j.shared);if(JSON.stringify(nk)!==JSON.stringify(KIDX)){KIDX=nk;try{render();renderAgendaList();renderNotes()}catch(e){}}}
     famRender();if(j.role==="student"&&j.linked)famPushSoon()}catch(e){}}
 const FAM_PC=["#7c5cff","#ec4899","#0ea5e9","#22a06b","#e8892b","#e5484d"];
