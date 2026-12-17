@@ -1430,20 +1430,33 @@ function getGradesBySubject(){
   const by={};G.forEach(g=>(by[g.m]=by[g.m]||[]).push(g));
   return{G,by};
 }
+// Il pentamestre non ancora iniziato: pulsante attenuato con lucchetto e data d'inizio,
+// al tocco un avviso invece di aprire un periodo vuoto
+function pentStart(){try{return termWindows().P.start}catch(e){return null}}
+function pentLocked(){const st=pentStart();return !!st&&iso(new Date())<st}
 function termSegHTML(){
+  if(votiTerm==="P"&&pentLocked())votiTerm="T";
+  const lk=pentLocked(),f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI_FULL[x.getMonth()].toLowerCase()};
   return `<div class="seg seg3" id="termSeg" role="group" aria-label="Periodo">
     <button type="button" data-term="T" aria-pressed="${votiTerm==="T"}">Trimestre</button>
-    <button type="button" data-term="P" aria-pressed="${votiTerm==="P"}">Pentamestre</button>
+    ${lk?`<button type="button" data-term="P" class="tlock" aria-pressed="false" aria-disabled="true" title="Inizia il ${f(pentStart())}" aria-label="Pentamestre, inizia il ${f(pentStart())}">${'<svg class="tlk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>'}Pentamestre</button>`:`<button type="button" data-term="P" aria-pressed="${votiTerm==="P"}">Pentamestre</button>`}
     <button type="button" data-term="ALL" aria-pressed="${votiTerm==="ALL"}">Tutto l'anno</button>
   </div>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-term]");if(!b)return;
+  if(b.getAttribute("aria-disabled")==="true"){const x=new Date(pentStart()+"T12:00");hubToast(`Il pentamestre non è ancora iniziato: parte il ${x.getDate()} ${MESI_FULL[x.getMonth()].toLowerCase()}.`,b);return}
   votiTerm=b.dataset.term;
   const wasOpenM=!$("subjSheet").hidden&&$("subjBody").dataset.m;
   renderVoti();renderConsigli();renderReg();renderPagella();
   if(wasOpenM)openSubjectPage(wasOpenM);
 });
+// avviso breve che compare vicino al pulsante toccato (o in basso) e sparisce da solo
+function hubToast(msg,near){let t=$("hubToast");if(!t){t=document.createElement("div");t.id="hubToast";t.className="htoast";t.setAttribute("role","status");t.setAttribute("aria-live","polite");document.body.appendChild(t)}
+  t.textContent=msg;const r=near&&near.getBoundingClientRect();
+  if(r){const w=Math.min(340,innerWidth-24);t.style.width=w+"px";t.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";t.style.top=(r.bottom+10)+"px";t.style.bottom="auto"}
+  else{t.style.cssText=""}
+  t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2800)}
 // --- Grafico andamento voti -------------------------------------------------
 // Disegnato in pixel reali (niente deformazioni su schermi larghi), asse del
 // tempo vero (voti distanziati per data), curva morbida, fascia dell'insufficienza,
@@ -3119,14 +3132,16 @@ document.addEventListener("touchstart",()=>{},{passive:true});
     const{g,list}=S;S.ending=true;delete g.dataset.lens;
     const cancel=e.type==="pointercancel";
     // tocco semplice: l'opzione toccata; trascinamento: quella dove hai lasciato la lente
-    const i=cancel?S.start:S.moved?nearest(list,S.tx??S.xs.value):S.tap;
+    let i=cancel?S.start:S.moved?nearest(list,S.tx??S.xs.value):S.tap;
+    // opzione bloccata (es. pentamestre non iniziato): la lente torna dov'era e parte l'avviso
+    const lk=list[i]&&list[i].getAttribute("aria-disabled")==="true"?list[i]:null;if(lk)i=S.start;
     S.xs.set(list[i].offsetLeft);S.ps.set(0);
     if(!cancel){
       // Il click lo facciamo partire noi anche per il tocco semplice: Safari su iPhone non manda
       // il click nativo se al tocco qualcosa cambia sullo schermo (la lente che compare).
       // Se il click nativo arriva comunque, viene ignorato per non selezionare due volte.
       g._noclick=1;clearTimeout(g._nct);g._nct=setTimeout(()=>{g._noclick=0},600);
-      list[i].click()}
+      (lk||list[i]).click()}
     render()}
   function bind(g){
     if(g.dataset.lensb)return;g.dataset.lensb="1"; // gruppo già collegato alla lente
