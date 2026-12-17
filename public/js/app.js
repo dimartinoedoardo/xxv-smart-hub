@@ -1889,18 +1889,23 @@ $("cvRegOff").addEventListener("click",()=>{
   signOutLocal(true);
 });
 // Esce da questo dispositivo: la sessione viene chiusa anche sul server (se c'è rete).
-function signOutLocal(serverToo){
+// Uscendo, sul dispositivo non resta niente dell'utente: si cancella tutto ciò che è suo (dati di
+// ClasseViva e Classroom, chat con Arco, commenti AI, foto, note, classe e orario, preferenze personali)
+// e restano solo le scelte del dispositivo (tema, cookie, tour già visto). Poi si ricarica da zero,
+// così anche la memoria della pagina è pulita e dietro l'accesso non si vede niente di nessuno.
+const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-tour","ssh-fbcfg"]);
+function wipeUserData(){try{Object.keys(localStorage).filter(k=>k.startsWith("ssh-")&&!DEVICE_KEYS.has(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
+function signOutLocal(serverToo,msg){
   if(serverToo&&CV_TOK)fetch(CV_ACCT+"/logout",{method:"POST",keepalive:true,headers:{"x-hub-key":CV_TOK}}).catch(()=>{});
-  CV_TOK="";ls("ssh-tok",null);
-  CV_USER_ID="";setTimeout(()=>window.presenceRestart&&presenceRestart(),0);["ssh-cvuserid","ssh-cvuname","ssh-udts","ssh-acct","ssh-acctname","ssh-acctemail"].forEach(k=>ls(k,null));
-  E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");
-  CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);
-  renderProfilo();render();cvShowLoginIfNeeded();
+  CV_TOK="";CV_USER_ID="";wipeUserData();
+  try{if(msg)sessionStorage.setItem("xh-msg",msg)}catch(e){}
+  setTimeout(()=>location.reload(),serverToo?150:0);
 }
+try{const m=sessionStorage.getItem("xh-msg");if(m){sessionStorage.removeItem("xh-msg");setTimeout(()=>alert(m),600)}}catch(e){}
 // Sessione scaduta o chiusa da un altro dispositivo (cambio password, account eliminato):
 // si esce da qui e si chiede di accedere di nuovo.
 let sessEndedShown=false;
-function sessionEnded(){if(sessEndedShown||!CV_USER_ID)return;sessEndedShown=true;signOutLocal(false);setTimeout(()=>alert("La sessione è scaduta o è stata chiusa: accedi di nuovo per continuare."),300)}
+function sessionEnded(){if(sessEndedShown||!CV_USER_ID)return;sessEndedShown=true;signOutLocal(false,"La sessione è scaduta o è stata chiusa: accedi di nuovo per continuare.")}
 // Vecchie installazioni: la chiave permanente viene scambiata una volta con una sessione.
 if(CV_USER_ID&&!CV_TOK)fetch(CV_ACCT+"/session",{method:"POST",headers:{"x-hub-key":CV_USER_ID}}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.token&&!CV_TOK&&CV_USER_ID){CV_TOK=j.token;ls("ssh-tok",CV_TOK);window.presenceRestart&&presenceRestart()}}).catch(()=>{});
 // Schermata di accesso a tutto schermo: un dispositivo nuovo (non quello di
@@ -2235,8 +2240,7 @@ $("acctDel").addEventListener("click",async()=>{
     const r=await fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID)+"&del=1",{method:"POST",headers:{"x-hub-key":HK()}});
     if(!r.ok)throw new Error();
   }catch(e){alert("Non sono riuscito a eliminare l'account. Riprova tra poco.");return}
-  ["ssh-cvuserid","ssh-tok","ssh-cvuname","ssh-udts","ssh-cv","ssh-avatar","ssh-acct","ssh-acctname","ssh-acctemail"].forEach(k=>ls(k,null));
-  try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");
+  wipeUserData();
   location.reload();
 });
 
@@ -2925,6 +2929,15 @@ consentThenLogin();udPull(false);gReturn();
 // Scelta la classe, il suo orario resta salvato sul dispositivo e l'app si ricarica.
 let ORARI=null;
 async function loadOrari(){if(ORARI)return ORARI;const r=await fetch("/orari.json",{cache:"no-store"});if(!r.ok)throw 0;return ORARI=await r.json()}
+// Prima dell'accesso, dietro la finestra sfocata: l'orario pubblico di una classe a caso, ogni volta
+// diverso. Mai dati di un utente: senza account l'app non ha né scarica niente di personale.
+if(!CV_USER_ID&&!ls("ssh-orario"))loadOrari().then(o=>{
+  if(CV_USER_ID||ls("ssh-orario"))return;const ks=Object.keys(o.classes||{}).filter(k=>Array.isArray(o.classes[k])&&o.classes[k].length===6);if(!ks.length)return;
+  const d=o.classes[ks[Math.floor(Math.random()*ks.length)]];
+  Object.entries(o.colors||{}).forEach(([k,v])=>{if(!C[k])C[k]=v});
+  d.flat().forEach(r=>{if(!C[r[2]]){const f=r[2].split(/ \/ |\//)[0];C[r[2]]=C[f]||"#c8c8d0"}});
+  D.splice(0,D.length,...d);render();
+}).catch(()=>{});
 function classLabel(){const c=ls("ssh-classe");$("classBtn").textContent=c?`Classe ${c} · Cambia`:"Scegli la tua classe";const ps=$("wkPrintSub");if(ps)ps.textContent=`Orario ${c||"4Csa"} · Liceo XXV Aprile`}
 async function openClassPicker(){
   const dlg=$("classDlg");if(dlg.open)return;

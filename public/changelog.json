@@ -14,7 +14,8 @@
     "Voti e Registro: finché il pentamestre non è iniziato il pulsante è attenuato con un lucchetto e toccandolo un avviso dice quando parte",
     "Finestra dei cookie rifatta come nei siti veri: un messaggio breve con «Accetta tutti», «Rifiuta tutti» e «Personalizza»; le categorie una per una sono nella pagina delle preferenze",
     "Profilo su computer e tablet in orizzontale: griglia a tre righe in cui i blocchi delle due colonne iniziano e finiscono alla stessa altezza (titoli e ultimi pulsanti allineati), Informazioni simmetrica e pulsanti che non tagliano il testo",
-    "Barre di scorrimento personalizzate e uguali ovunque, anche nelle pagine con più colonne (cursore a pillola che si ingrossa al passaggio del mouse), anche nel pannello admin"
+    "Barre di scorrimento personalizzate e uguali ovunque, anche nelle pagine con più colonne (cursore a pillola che si ingrossa al passaggio del mouse), anche nel pannello admin",
+    "Privacy: uscendo dall'account il dispositivo viene ripulito da tutti i tuoi dati (chat con Arco, Classroom, commenti, foto, note, classe) e l'app riparte da zero; prima dell'accesso, sotto la schermata sfocata, compare l'orario pubblico di una classe a caso"
    ]
   },
   {

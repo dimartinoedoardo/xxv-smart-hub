@@ -92,6 +92,7 @@ const FEAT=[
   ["Recupero della password","La reimposti dimostrando di essere tu con le credenziali di ClasseViva; cambiare password o rivedere le credenziali chiede prima di confermare chi sei."],
   ["Sessioni che scadono","L'accesso scade dopo 60 giorni senza usare l'app (al massimo 180), «Esci» lo chiude anche sul server e cambiando password si esce dagli altri dispositivi."],
   ["Protezione delle pagine","Ognuno vede solo i propri dati, salvati cifrati; le pagine eseguono solo il codice dell'app (Content Security Policy rigida)."],
+  ["Uscita senza tracce","«Esci» cancella dal dispositivo tutto ciò che è tuo (dati di ClasseViva e Classroom, chat con Arco, commenti, foto, note, classe) e ricarica l'app da zero; prima dell'accesso, dietro la schermata sfocata, c'è solo l'orario pubblico di una classe a caso."],
   ["Elimina account","Cancella dal server account, credenziali, sessioni e dati in modo definitivo."]]],
  ["help","Aiuto e assistenza","#3b82c4",[
   ["Tour guidato","Scurisce lo schermo e illumina una parte dell'app alla volta, spostandosi da solo tra le sezioni e saltando quelle che non ti riguardano; parte al primo accesso e si rifà da qui."],
