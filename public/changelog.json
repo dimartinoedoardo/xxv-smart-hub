@@ -11,9 +11,10 @@
     "Tour guidato interattivo: evidenzia le parti dell'app una alla volta e ti accompagna in ogni sezione, con i testi adatti al tuo dispositivo; parte da solo al primo accesso e si può rifare quando vuoi",
     "Assenza di oggi: compare dalle 9:30 se ClasseViva non ha ancora registrato la tua entrata, e mai se quel giorno hai già un ritardo o un'uscita anticipata (prima si aspettava la fine delle lezioni). Guida, Arco e tour lo spiegano",
     "Niente più elementi che spariscono e ricompaiono: liste e lezioni non vengono ridisegnate se non cambiano, i minuti e la barra della lezione in corso si aggiornano sul posto e le animazioni d'ingresso partono solo quando apri una sezione",
-    "Profilo su computer e tablet in orizzontale riordinato: blocchi in due colonne che finiscono alla stessa altezza (impostazioni, account e aiuto a sinistra, strumenti a destra), Informazioni con scheda e crediti affiancati e testo sulla privacy su due colonne; pulsanti che non tagliano più il testo",
     "Voti e Registro: finché il pentamestre non è iniziato il pulsante è attenuato con un lucchetto e toccandolo un avviso dice quando parte",
-    "Finestra dei cookie rifatta come nei siti veri: un messaggio breve con «Accetta tutti», «Rifiuta tutti» e «Personalizza»; le categorie una per una sono nella pagina delle preferenze"
+    "Finestra dei cookie rifatta come nei siti veri: un messaggio breve con «Accetta tutti», «Rifiuta tutti» e «Personalizza»; le categorie una per una sono nella pagina delle preferenze",
+    "Profilo su computer e tablet in orizzontale: griglia a tre righe in cui i blocchi delle due colonne iniziano e finiscono alla stessa altezza (titoli e ultimi pulsanti allineati), Informazioni simmetrica e pulsanti che non tagliano il testo",
+    "Barre di scorrimento personalizzate e uguali ovunque, anche nelle pagine con più colonne (cursore a pillola che si ingrossa al passaggio del mouse), anche nel pannello admin"
    ]
   },
   {

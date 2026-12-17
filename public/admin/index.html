@@ -338,8 +338,14 @@ dialog>h3:first-child{position:sticky;top:-22px;z-index:5;margin:-22px -22px 8px
 dialog p{margin:0 0 12px;color:var(--mute);font-size:14.5px}
 dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
 
-::-webkit-scrollbar{width:12px;height:12px;background:transparent}
-::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--ink) 24%,transparent);border-radius:999px;border:4px solid transparent;background-clip:padding-box;min-height:40px}
+/* barre di scorrimento personalizzate, uguali ovunque: binario trasparente da 14px, cursore a pillola
+   da 6px che diventa 8px e più scuro al passaggio del mouse; stessa misura in tutte le colonne */
+::-webkit-scrollbar{width:14px;height:14px;background:transparent}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;border:4px solid transparent;background-clip:padding-box;min-height:48px;min-width:48px}
+::-webkit-scrollbar-thumb:hover{background-color:color-mix(in srgb,var(--ink) 38%,transparent);border-width:3px}
+::-webkit-scrollbar-thumb:active{background-color:color-mix(in srgb,var(--ink) 50%,transparent);border-width:3px}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 28%,transparent) transparent}}
 
 .fade{animation:fade .5s var(--ease) both}
