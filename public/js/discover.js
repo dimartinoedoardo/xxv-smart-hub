@@ -129,7 +129,9 @@ let devSel=null;const dev=()=>devSel||DEV();
 const VERB={m:["tocca","Tocca","tieni premuto","Tieni premuto"],t:["tocca","Tocca","tieni premuto","Tieni premuto"],d:["clicca","Clicca","tieni premuto il clic","Tieni premuto il clic"]};
 const tx=(v,d)=>{d=d||dev();const s=typeof v==="string"?v:(v[d]||v.m);const w=VERB[d];return s.replace(/\{t\}/g,w[0]).replace(/\{T\}/g,w[1]).replace(/\{p\}/g,w[2]).replace(/\{P\}/g,w[3])};
 const isAdm=()=>{try{return !!JSON.parse(localStorage.getItem("ssh-aiq")||"{}").adm}catch(e){return false}};
-const cats=()=>FEAT.filter(c=>c[0]!=="admin"||isAdm());
+// chat con Arco spenta (per tutti o per questo account): la sua sezione non compare
+const chatOff=()=>{try{return localStorage.getItem("ssh-chaton")==="0"}catch(e){return false}};
+const cats=()=>FEAT.filter(c=>(c[0]!=="admin"||isAdm())&&(c[0]!=="chat"||!chatOff()));
 const svg=(k,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||"currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 
 function renderDisc(){
