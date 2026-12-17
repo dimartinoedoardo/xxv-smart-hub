@@ -730,6 +730,74 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 #tour .tbtns button{padding:10px 16px;min-height:0}
 #tour .tcard.mid .tdots{display:none}
 @media (prefers-reduced-motion:reduce){#tour,#tour .thole,#tour .tcard{transition:none}}
+
+/* ---------- genitori e tutori ---------- */
+.aurolelbl{margin:4px 0 8px!important;font-size:13px!important;font-weight:700;color:var(--mute)}
+.rolepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.rolepick button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 14px 13px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .25s,box-shadow .3s,transform .15s}
+.rolepick button:active{transform:scale(.97)}
+.rolepick .rpic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--chip);margin-bottom:6px;transition:background .3s,color .3s}.rolepick .rpic svg{width:22px;height:22px}
+.rolepick b{font-size:15px;line-height:1.15}.rolepick small{font-size:12px;color:var(--mute);line-height:1.3}
+.rolepick button[aria-checked=true]{border-color:var(--ink);box-shadow:0 8px 22px -12px color-mix(in srgb,var(--ink) 60%,transparent)}
+.rolepick button[aria-checked=true] .rpic{background:var(--ink);color:var(--bg)}
+.rolepick button[aria-checked=true]::after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+:root[data-theme=dark] .rolepick button[aria-checked=true]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E")}
+.famsec{margin:18px 0 6px;border-radius:28px;padding:22px 20px 20px;background:var(--chip);position:relative;overflow:hidden;isolation:isolate}
+.famsec::before{content:"";position:absolute;inset:-40% -20% auto auto;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#7c5cff 22%,transparent),transparent 70%);z-index:-1;animation:famglow 9s ease-in-out infinite alternate}
+@keyframes famglow{to{transform:translate(-40px,30px) scale(1.15)}}
+.famhd{display:flex;align-items:center;gap:14px}
+.famic{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(140deg,#7c5cff,#c084fc);color:#fff;box-shadow:0 10px 24px -10px #7c5cff}.famic svg{width:26px;height:26px}
+.famhd h2{margin:0;font-size:20px;letter-spacing:-.015em}.famhd p{margin:2px 0 0;font-size:13.5px;color:var(--mute);line-height:1.35}
+.fampeople{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.fampp{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:700;animation:fampop .5s cubic-bezier(.2,.8,.2,1) both}
+.fampp i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--pc,#7c5cff)}
+.fampp small{font-weight:600;color:var(--mute);font-size:12.5px}
+@keyframes fampop{from{opacity:0;transform:scale(.85)}}
+.famempty{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;line-height:1.45}
+.famempty b{display:block;margin-bottom:2px}
+.famdelay{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.famdelay .nprefs{margin-top:0;background:var(--bg)}
+.famdelay .seg{margin:0 0 4px;grid-template-columns:repeat(5,1fr);background:var(--bg)}
+.famdelay .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;min-height:52px}
+.famdelay .seg button b{font-size:18px}.famdelay .seg button small{font-size:11px;font-weight:600;opacity:.75}
+.famsec .nprefs label{color:var(--ink)}
+.famdis{transition:opacity .3s}.famdis.off{opacity:.45;pointer-events:none}
+.famlab{display:block;margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.famstrip{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin:8px 0 6px}
+.famstrip span{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 7px;border-radius:12px;background:var(--bg);font-size:10.5px;font-weight:700;color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);transition:background .3s,color .3s,transform .3s}
+.famstrip span b{font-size:14px;color:var(--ink)}
+.famstrip span.blk{background:repeating-linear-gradient(-45deg,var(--chip) 0 4px,var(--bg) 4px 8px);opacity:.75}
+.famstrip span.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.famstrip span.hit{background:linear-gradient(150deg,#7c5cff,#c084fc);color:#fff;box-shadow:0 8px 18px -8px #7c5cff;transform:translateY(-3px)}
+.famstrip span.hit b{color:#fff}
+.famstrip span.hit::after{content:"";position:absolute;bottom:-9px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#7c5cff;animation:livepulse 1.6s ease-in-out infinite}
+.famsum{margin:10px 0 0;font-size:14.5px;line-height:1.4}.famsum b{color:#7c5cff}
+:root[data-theme=dark] .famsum b{color:#b9a4ff}
+.famsp{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.famsp div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
+.famsp div b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.famsp div span{color:var(--mute);font-size:13px;font-weight:600}
+.famsp div button{border:0;background:none;color:var(--mute);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:17px}
+.famadd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:8px}
+@media (max-width:600px){.famadd{grid-template-columns:1fr 1fr}.famadd input[type=text]{grid-column:1/-1}}
+.famadd input{min-height:42px}.famadd .customField{min-height:42px;white-space:nowrap}.famadd .go{min-height:42px;padding:0 16px}
+.famnote{margin:12px 0 0;font-size:12.5px;color:var(--mute);line-height:1.45}
+.famchild{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.famchild i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(140deg,#7c5cff,#c084fc)}
+.famchild b{display:block;font-size:16px}.famchild span{font-size:13px;color:var(--mute)}
+/* versione genitori: niente da aggiungere o modificare, solo annotazioni personali */
+body.parent .addbox,body.parent #reg-compiti>.lbl,body.parent #nf,body.parent .star,body.parent .evstar,body.parent .evsubj{display:none!important}
+.pnbox h2{margin-top:0}
+.pnsub{display:flex;align-items:center;gap:7px;margin:-4px 0 12px;font-size:13.5px;color:var(--mute)}.pnsub svg{width:16px;height:16px;flex:none}
+#pnf{display:grid;gap:10px}
+#pnf textarea{min-height:90px}
+.pnlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pnit{position:relative;padding:12px 40px 12px 14px;border-radius:18px;background:var(--chip);border-left:4px solid var(--pc,#7c5cff);animation:fampop .4s cubic-bezier(.2,.8,.2,1) both}
+.pnit p{margin:0;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.pnit span{display:block;margin-top:5px;font-size:12.5px;color:var(--mute);font-weight:600}
+.pnit button{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;font-size:17px}
+.pnempty{font-size:14px;color:var(--mute);margin:12px 0 0}
+@media (min-width:900px){.famsec{padding:26px 28px}.famgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}.famgrid .famdelay{margin-top:0;padding-top:0;border-top:0}}
+@media (prefers-reduced-motion:reduce){.famsec::before,.fampp,.pnit,.famstrip span.hit::after{animation:none}}
 /* messaggi a tutto schermo dall'amministratore */
 dialog.bcdlg{--tn:var(--ink);position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;
   background:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tn) 16%,transparent),transparent 70%),var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;
@@ -1647,6 +1715,17 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <div class="up" id="all"></div>
     </div>
     <div class="dside">
+    <div class="pnbox" id="pnBox" hidden>
+      <h2>Le tue annotazioni</h2>
+      <p class="pnsub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Le vedi solo tu: non compaiono a tuo figlio o tua figlia.</p>
+      <form id="pnf" autocomplete="off">
+        <textarea id="pnT" maxlength="600" placeholder="Es. parlare con la prof di matematica, firmare il libretto…" required></textarea>
+        <div class="row"><label>Giorno (opz.)<button type="button" class="customField placeholder" id="pnDBtn">—</button><input type="hidden" id="pnD"></label><label>Materia (opz.)<button type="button" class="customField placeholder" id="pnMBtn">—</button><input type="hidden" id="pnM"></label></div>
+        <button class="go" type="submit">Aggiungi annotazione</button>
+      </form>
+      <div class="pnlist" id="pnList"></div>
+    </div>
+    <div class="addbox">
     <h2>Aggiungi</h2>
     <form id="f" autocomplete="off">
       <div class="seg" role="group" aria-label="Tipo">
@@ -1663,6 +1742,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
       <button class="go" type="submit">Salva</button>
     </form>
     <p class="note">Compiti e scadenze di Classroom arrivano da soli. Quelli che aggiungi tu qui sono salvati con il tuo account.</p>
+    </div>
     </div>
   </section>
 
@@ -1796,6 +1876,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <h1>Profilo</h1>
     <div class="pcard"><button class="avatar" type="button" id="pav" aria-label="Cambia foto o colore del profilo"><span id="pavTxt">S</span><i class="pavcam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">Liceo XXV Aprile</div></div></div>
     <p class="lbl" id="accinfo"></p>
+    <section class="famsec" id="famSec" hidden aria-labelledby="famTitle"></section>
 
     <div class="pcols"><div class="pcol">
     <div class="pgrp g1">
@@ -1917,13 +1998,13 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
     <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.45</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.46</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
     </div>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.45</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.46</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1953,13 +2034,19 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   </div>
   <div id="auSignup" hidden>
     <h3>Crea il tuo account</h3>
-    <p>Inserisci nome, cognome, email e password per XXV Hub, poi collega il tuo ClasseViva: voti, verifiche e lezioni arriveranno da soli.</p>
+    <p class="aurolelbl">Chi sei?</p>
+    <div class="rolepick" role="radiogroup" aria-label="Chi sei" id="auSRole">
+      <button type="button" role="radio" data-role="student" aria-checked="true"><span class="rpic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5L12 14Z"/><path d="M6 11.5v4.2c0 1.6 2.7 3.3 6 3.3s6-1.7 6-3.3v-4.2M22 9.5v5"/></svg></span><b>Studente</b><small>Uso il mio ClasseViva</small></button>
+      <button type="button" role="radio" data-role="parent" aria-checked="false"><span class="rpic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/></svg></span><b>Genitore o tutore</b><small>Seguo un figlio o una figlia</small></button>
+    </div>
+    <p class="aurolehint" data-for="student">Inserisci nome, cognome, email e password per XXV Hub, poi collega il tuo ClasseViva: voti, verifiche e lezioni arriveranno da soli.</p>
+    <p class="aurolehint" data-for="parent" hidden>Usa i tuoi dati e le tue credenziali ClasseViva da genitore o tutore: vedrai orario, agenda, voti e assenze di tuo figlio o tua figlia, in sola lettura.</p>
     <button class="gbtn" type="button" id="auGSignup"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.4 3-4.1 5.6-4.1z"/></svg>Registrati con Google</button>
     <div class="ausep"><span>oppure con email</span></div>
     <div class="row"><label>Nome<input type="text" id="auSName" autocomplete="given-name" maxlength="30"></label><label>Cognome<input type="text" id="auSSurname" autocomplete="family-name" maxlength="30"></label></div>
     <label>Email<input type="email" id="auSEmail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Password (almeno 8 caratteri)<input type="password" id="auSPass" autocomplete="new-password"></label>
-    <p class="lbl ausub">Credenziali ClasseViva</p>
+    <p class="lbl ausub"><span data-for="student">Credenziali ClasseViva</span><span data-for="parent" hidden>Credenziali ClasseViva da genitore o tutore</span></p>
     <label>Nome utente ClasseViva<input type="text" id="auSCvUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auSCvPass"></label>
     <div class="btns"><button class="go" type="button" id="auSGo" style="grid-column:1/-1">Crea account</button></div>
@@ -1968,9 +2055,14 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   </div>
   <div id="auGoogle" hidden>
     <h3>Completa la registrazione</h3>
-    <p>Account Google verificato: <b id="auGEmail"></b>. Ora scrivi nome e cognome e collega il tuo ClasseViva.</p>
+    <p>Account Google verificato: <b id="auGEmail"></b>. Ora scrivi nome e cognome e collega ClasseViva.</p>
+    <p class="aurolelbl">Chi sei?</p>
+    <div class="rolepick" role="radiogroup" aria-label="Chi sei" id="auGRole">
+      <button type="button" role="radio" data-role="student" aria-checked="true"><span class="rpic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5L12 14Z"/><path d="M6 11.5v4.2c0 1.6 2.7 3.3 6 3.3s6-1.7 6-3.3v-4.2M22 9.5v5"/></svg></span><b>Studente</b><small>Uso il mio ClasseViva</small></button>
+      <button type="button" role="radio" data-role="parent" aria-checked="false"><span class="rpic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/></svg></span><b>Genitore o tutore</b><small>Seguo un figlio o una figlia</small></button>
+    </div>
     <div class="row"><label>Nome<input type="text" id="auGName" autocomplete="given-name" maxlength="30"></label><label>Cognome<input type="text" id="auGSurname" autocomplete="family-name" maxlength="30"></label></div>
-    <p class="lbl ausub">Credenziali ClasseViva</p>
+    <p class="lbl ausub"><span data-for="student">Credenziali ClasseViva</span><span data-for="parent" hidden>Credenziali ClasseViva da genitore o tutore</span></p>
     <label>Nome utente ClasseViva<input type="text" id="auGCvUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label>Password ClasseViva<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="auGCvPass"></label>
     <div class="btns"><button class="go" type="button" id="auGGo" style="grid-column:1/-1">Crea account</button></div>

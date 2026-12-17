@@ -190,7 +190,7 @@ let STAR={};try{STAR=JSON.parse(ls("ssh-star")||"{}")||{}}catch(e){}
 function saveStar(){ls("ssh-star",JSON.stringify(STAR));if(typeof udPush==="function")udPush()}
 const isStar=id=>!!STAR[id];
 const STARSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
-function starBtn(id){return `<button type="button" class="star${isStar(id)?" on":""}" data-star="${esc(id)}" aria-pressed="${isStar(id)}" aria-label="${isStar(id)?"Togli dall'evidenza":"Metti in evidenza"}">${STARSVG}</button>`}
+function starBtn(id){if(isParent())return "";return `<button type="button" class="star${isStar(id)?" on":""}" data-star="${esc(id)}" aria-pressed="${isStar(id)}" aria-label="${isStar(id)?"Togli dall'evidenza":"Metti in evidenza"}">${STARSVG}</button>`}
 // Filtri e ordinamenti (salvati solo su questo dispositivo)
 let FS={};try{FS=JSON.parse(ls("ssh-fs")||"{}")||{}}catch(e){}
 function saveEvNote(){ls("ssh-evnote",JSON.stringify(EV_NOTE));if(typeof udPush==="function")udPush()}
@@ -553,12 +553,12 @@ function openEventSheet(id){
     <div class="subjhead"><div class="subjdot" style="background:${C[e.m]||"#999"}">${subjIcon(e.m)}</div><div><h1 style="font-size:22px">${KN[e.k]||""}${esc(e.m)}</h1><span>${fmt(e.d)}${ext?` · da ${tag}`:" · aggiunto a mano"}</span></div></div>
     ${ext?`<div class="evorig" style="--c:${C[e.m]||"#999"}"><span>Scritto su ${tag}</span><p>${esc(e.n||"Nessun testo.")}</p></div>`:""}
     <button type="button" class="ghost evstar${isStar(id)?" on":""}" data-star="${esc(id)}" aria-pressed="${isStar(id)}" style="margin-top:16px;width:100%">${STARSVG}<span>${isStar(id)?"In evidenza · tocca per togliere":"Metti in evidenza"}</span></button>
-    <p class="lbl" style="margin-top:18px">Materia</p>
-    <button type="button" class="customField" id="evMBtn">${esc(e.m||"—")}</button><input type="hidden" id="evM" value="${esc(e.m||"")}">
+    <div class="evsubj"><p class="lbl" style="margin-top:18px">Materia</p>
+    <button type="button" class="customField" id="evMBtn">${esc(e.m||"—")}</button></div><input type="hidden" id="evM" value="${esc(e.m||"")}">
     <p class="lbl" style="margin-top:16px">Giorno</p>
     ${local?`<button type="button" class="customField" id="evDBtn">${fmt(e.d)}</button><input type="hidden" id="evD" value="${esc(e.d)}">`:`<p class="note" style="margin:0">${fmt(e.d)} (data da ${tag}, non modificabile qui)</p>`}
     ${local?`<p class="lbl" style="margin-top:16px">Testo</p><textarea id="evN" style="width:100%;min-height:80px">${esc(e.n||"")}</textarea>`:""}
-    <p class="lbl" style="margin-top:16px">La tua nota personale</p>
+    <p class="lbl" style="margin-top:16px">${isParent()?"La tua annotazione · la vedi solo tu":"La tua nota personale"}</p>
     <textarea id="evPNote" placeholder="Es. promemoria, cosa studiare, a che punto sei..." style="width:100%;min-height:80px">${esc(EV_NOTE[id]||"")}</textarea>
     <button class="go" type="button" id="evSave" style="margin-top:18px">Salva</button>`;
   $("evSheet").hidden=false;$("evSheet").scrollTop=0;
@@ -789,6 +789,7 @@ function renderProfilo(){
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
   $("accinfo").textContent=accinfo.join(" · ");
+  if(window.FAM_READY){famRender();famLoad(false)}
   const ns=$("notifStatus");
   renderNPrefs();
   if(ns&&typeof Notification==="undefined"){ns.textContent="Questo browser non supporta le notifiche. Su iPhone aggiungi XXV Hub alla Home per usarle.";$("notifOn").disabled=true}
@@ -1017,6 +1018,7 @@ function chatContext(){
   const now=new Date(),fd=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};
   const parts=[];
   parts.push(`Oggi è ${["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"][now.getDay()]} ${fd(todayIso)} ${now.getFullYear()}, ore ${now.getHours()}:${String(now.getMinutes()).padStart(2,"0")}. Studente: ${dispName()||"—"}, classe ${ls("ssh-classe")||PROFILE.classe||"non indicata"}, ${PROFILE.scuola||"Liceo XXV Aprile"} di Portogruaro.`);
+  if(isParent()){const k=FAM&&FAM.child&&FAM.child.name;parts.push(`Chi scrive è un genitore o tutore${k?` di ${k}`:""}, non lo studente: i dati qui sotto sono di suo figlio o sua figlia. Rivolgiti al genitore (dai del tu), parla dello studente in terza persona, non dare consigli di studio come se fosse lui a studiare. Il genitore in XXV Hub vede tutto in sola lettura e può scrivere solo annotazioni private in Agenda → Le tue annotazioni.`);if(PN.length)parts.push("Annotazioni del genitore: "+PN.slice(-15).map(n=>(n.d?n.d+" ":"")+(n.m?"["+n.m+"] ":"")+n.t.slice(0,140)).join(" | ")+".")}
   const off=noSchool(todayIso);if(off)parts.push(`Oggi niente scuola (${off}).`);
   parts.push("Orario settimanale: "+D.map((day,i)=>`${S[i]} `+day.map(([a,b,m,t])=>`${a}-${b} ${m}${t?" ("+String(t).split(" · ")[0]+")":""}`).join(", ")).join("; ")+".");
   const W=termWindows(),inT=todayIso<=W.T.end;
@@ -2019,10 +2021,10 @@ $("auGGo").addEventListener("click",async()=>{
   if(!nm||!sn){$("auMsg").textContent="Scrivi nome e cognome.";return}
   if(!cvUid||!cvPass){$("auMsg").textContent=AU_ERR.cv_missing;return}
   if(!gTicket){$("auMsg").textContent="Verifica scaduta: tocca di nuovo «Continua con Google».";return}
-  const d=await auCall($("auGGo"),"/google/signup",{ticket:gTicket,name:nm+" "+sn,cvUid,cvPass});
+  const d=await auCall($("auGGo"),"/google/signup",{ticket:gTicket,name:nm+" "+sn,cvUid,cvPass,role:SU_ROLE});
   if(d){gTicket=null;auDone(d,cvUid)}
 });
-const AU_ERR={google_only:"Questo account usa l'accesso con Google: tocca «Continua con Google».",google_failed:"Verifica con Google non riuscita o scaduta. Riprova.",ticket:"Verifica scaduta: tocca di nuovo «Continua con Google».",name:"Scrivi nome e cognome.",bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi nome e cognome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
+const AU_ERR={role_is_student:"Queste sono credenziali ClasseViva da studente: per un account da genitore o tutore usa le tue credenziali da genitore (di solito il nome utente inizia con G), oppure scegli «Studente».",role_is_parent:"Queste sono credenziali ClasseViva da genitore: scegli «Genitore o tutore» qui sopra, oppure usa le credenziali da studente.",google_only:"Questo account usa l'accesso con Google: tocca «Continua con Google».",google_failed:"Verifica con Google non riuscita o scaduta. Riprova.",ticket:"Verifica scaduta: tocca di nuovo «Continua con Google».",name:"Scrivi nome e cognome.",bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi nome e cognome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
 async function auCall(btn,path,body){
   const old=btn.textContent;btn.disabled=true;btn.textContent="Attendi…";$("auMsg").textContent="";
   try{
@@ -2037,6 +2039,7 @@ async function auDone(d,cvUid){
   const switching=CV_USER_ID&&CV_USER_ID!==d.userId;
   if(switching){E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");ls("ssh-udts",null);CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null)}
   CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);CV_TOK=d.token||"";ls("ssh-tok",CV_TOK||null);
+  if(d.role)setRole(d.role);
   if(ls("ssh-tour")!=="done")ls("ssh-tour-pend","1"); // primo accesso: tour guidato appena chiuse le altre finestre
   setTimeout(()=>window.presenceRestart&&presenceRestart(),0);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
   if(cvUid)ls("ssh-cvuname",cvUid);
@@ -2057,7 +2060,7 @@ $("auLGo").addEventListener("click",async()=>{
 $("auLPass").addEventListener("keydown",e=>{if(e.key==="Enter")$("auLGo").click()});
 $("auSGo").addEventListener("click",async()=>{
   const nm=$("auSName").value.trim(),sn=$("auSSurname").value.trim();
-  const b={name:(nm+" "+sn).trim(),email:$("auSEmail").value.trim(),password:$("auSPass").value,cvUid:$("auSCvUid").value.trim(),cvPass:$("auSCvPass").value};
+  const b={name:(nm+" "+sn).trim(),email:$("auSEmail").value.trim(),password:$("auSPass").value,cvUid:$("auSCvUid").value.trim(),cvPass:$("auSCvPass").value,role:SU_ROLE};
   if(!nm||!sn){$("auMsg").textContent="Scrivi nome e cognome.";return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(b.email)){$("auMsg").textContent=AU_ERR.email;return}
   if(b.password.length<8){$("auMsg").textContent=AU_ERR.weak;return}
@@ -2265,7 +2268,7 @@ function udPush(now){
   clearTimeout(udTimer);
   udTimer=setTimeout(()=>{
     const ts=Date.now();
-    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null,subjov:SUBJ_OVERRIDE,evnote:EV_NOTE,star:STAR});
+    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null,subjov:SUBJ_OVERRIDE,evnote:EV_NOTE,star:STAR,pnotes:window.FAM_READY?PN:undefined,famsp:window.FAM_READY?FAMSP:undefined});
     fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{method:"PUT",keepalive:true,headers:{"x-hub-key":HK(),"content-type":"application/json"},body})
       .then(r=>{if(r.ok)ls("ssh-udts",String(ts))}).catch(()=>{});
   },now?0:1500);
@@ -2287,6 +2290,8 @@ async function udPull(isLogin){
     if(d.subjov&&typeof d.subjov==="object"){SUBJ_OVERRIDE={...SUBJ_OVERRIDE,...d.subjov};ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE));reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV))}
     if(d.evnote&&typeof d.evnote==="object"){EV_NOTE={...EV_NOTE,...d.evnote};ls("ssh-evnote",JSON.stringify(EV_NOTE))}
     if(d.star&&typeof d.star==="object"){STAR=d.star;ls("ssh-star",JSON.stringify(STAR))}
+    if(Array.isArray(d.pnotes)){ls("ssh-pnotes",JSON.stringify(d.pnotes));if(window.FAM_READY){PN=d.pnotes;pnRender()}}
+    if(Array.isArray(d.famsp)){ls("ssh-famsp",JSON.stringify(d.famsp));if(window.FAM_READY)FAMSP=d.famsp}
     ls("ssh-udts",String(d.ts));
     renderProfilo();render();
   }catch(e){}
@@ -2361,7 +2366,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.45";
+var APP_VER="0.9.46";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -3046,11 +3051,106 @@ function accShow(a){
   clearInterval(accTimer);accTimer=setInterval(()=>accCheck(true),st==="pending"?20000:60000);
 }
 async function accCheck(fresh){if(!CV_USER_ID)return;try{const r=await fetch(CV_ACCT+"/me"+(fresh?"?fresh=1":""),{headers:{"x-hub-key":HK()},cache:"no-store"});if(r.status===401){sessionEnded();return}
-  const m=await r.json();if(m&&m.access)accShow(m.access)}catch(e){}}
+  const m=await r.json();if(m&&m.role)setRole(m.role);if(m&&m.access)accShow(m.access)}catch(e){}}
 $("accCheck").addEventListener("click",async()=>{const b=$("accCheck");b.disabled=true;await accCheck(true);setTimeout(()=>{b.disabled=false},1500)});
 $("accOut").addEventListener("click",()=>signOutLocal(true));
 $("accDlg").addEventListener("cancel",e=>e.preventDefault());
 if(CV_USER_ID)accCheck(false);
+// --- Genitori e tutori -------------------------------------------------------
+// Il ruolo arriva dal server (login, registrazione, /me). Il genitore vede i dati ClasseViva del
+// figlio in sola lettura: niente eventi, preferiti o compiti aggiunti, solo annotazioni sue.
+function isParent(){return ls("ssh-role")==="parent"}
+function setRole(r){if(r!=="parent"&&r!=="student")return;const was=ls("ssh-role");ls("ssh-role",r==="parent"?"parent":null);applyRole();if((was==="parent")!==(r==="parent")){try{render();renderAgendaList&&renderAgendaList()}catch(e){}}}
+function applyRole(){const p=isParent();document.body.classList.toggle("parent",p);const b=$("pnBox");if(b)b.hidden=!p;if(p)pnRender();}
+let PN=[];try{PN=JSON.parse(ls("ssh-pnotes")||"[]")||[]}catch(e){PN=[]}
+function pnSave(){ls("ssh-pnotes",JSON.stringify(PN));udPush()}
+function pnRender(){const L=$("pnList");if(!L)return;
+  const fd=d=>{const x=new Date(d+"T12:00");return ["dom","lun","mar","mer","gio","ven","sab"][x.getDay()]+" "+x.getDate()+" "+MESI[x.getMonth()]};
+  const items=PN.slice().sort((a,b)=>(a.d||"9999")<(b.d||"9999")?-1:(a.d||"9999")>(b.d||"9999")?1:b.at-a.at);
+  L.innerHTML=items.length?items.map(n=>`<div class="pnit" style="--pc:${n.m&&C[n.m]?C[n.m]:"#7c5cff"}"><p>${esc(n.t)}</p><span>${[n.d?fd(n.d):"",n.m?esc(n.m):"","scritta "+fd(new Date(n.at).toISOString().slice(0,10))].filter(Boolean).join(" · ")}</span><button type="button" data-pn="${esc(n.id)}" aria-label="Elimina annotazione">×</button></div>`).join(""):`<p class="pnempty">Nessuna annotazione per ora.</p>`}
+$("pnDBtn").addEventListener("click",()=>openDatePicker("pnDBtn","pnD",true));
+$("pnMBtn").addEventListener("click",()=>openSubjPicker("pnMBtn","pnM",true));
+$("pnf").addEventListener("submit",e=>{e.preventDefault();const t=$("pnT").value.trim();if(!t)return;
+  PN.push({id:"pn"+Date.now().toString(36),t:t.slice(0,600),d:$("pnD").value||"",m:$("pnM").value||"",at:Date.now()});PN=PN.slice(-200);pnSave();
+  $("pnT").value="";$("pnD").value="";$("pnDBtn").textContent="—";$("pnDBtn").classList.add("placeholder");$("pnM").value="";$("pnMBtn").textContent="—";$("pnMBtn").classList.add("placeholder");pnRender()});
+$("pnList").addEventListener("click",e=>{const b=e.target.closest("[data-pn]");if(!b)return;if(!confirm("Eliminare questa annotazione?"))return;PN=PN.filter(n=>n.id!==b.dataset.pn);pnSave();pnRender()});
+// scelta del ruolo nella registrazione
+let SU_ROLE="student";
+function suRole(r){SU_ROLE=r;document.querySelectorAll(".rolepick button").forEach(b=>b.setAttribute("aria-checked",b.dataset.role===r));
+  document.querySelectorAll("#cvLoginDlg [data-for]").forEach(x=>x.hidden=x.dataset.for!==r);
+  ["auSCvUid","auGCvUid"].forEach(id=>{const i=$(id);if(i)i.placeholder=r==="parent"?"Di solito inizia con G":""})}
+document.querySelectorAll(".rolepick").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("[data-role]");if(b)suRole(b.dataset.role)}));
+// sezione "Genitori e tutori" nel profilo
+let FAM=null,famAt=0;try{FAM=JSON.parse(ls("ssh-fam")||"null")}catch(e){}
+let FAMSP=[];try{FAMSP=JSON.parse(ls("ssh-famsp")||"[]")||[]}catch(e){}
+async function famLoad(force){if(!CV_USER_ID||(ACC&&!ACC.ok))return;if(!force&&Date.now()-famAt<120000)return;famAt=Date.now();
+  try{const r=await fetch(CV_ACCT+"/family",{headers:{"x-hub-key":HK()},cache:"no-store"});if(!r.ok)return;const j=await r.json();
+    if(j.role)setRole(j.role);if(j.role==="student"&&FAM&&FAM.cfg&&j.cfg&&FAM.dirty)j.cfg=FAM.cfg;FAM=j;ls("ssh-fam",JSON.stringify(j));famRender();if(j.role==="student"&&j.linked&&j.cfg&&j.cfg.on)famPushSoon()}catch(e){}}
+const FAM_PC=["#7c5cff","#ec4899","#0ea5e9","#22a06b","#e8892b","#e5484d"];
+const ini=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const FAM_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/></svg>';
+function famBlock(cfg){const out=new Set(),add=(d,eve)=>{out.add(d);if(eve){const x=new Date(d+"T12:00");x.setDate(x.getDate()-1);out.add(iso(x))}};
+  const t=new Date(todayIso+"T12:00"),max=new Date(t);max.setDate(max.getDate()+190);const mx=iso(max);
+  if(cfg.hol){SCHOOL_CAL.off.forEach(([a,b])=>{const x=new Date(a+"T12:00");let first=true;while(iso(x)<=b){if(iso(x)>=todayIso&&iso(x)<=mx)add(iso(x),first);first=false;x.setDate(x.getDate()+1)}})}
+  if(cfg.ev){ALL().forEach(e=>{if(isStar(e.id)&&e.d>=todayIso&&e.d<=mx)add(e.d,true)});
+    FAMSP.forEach(sp=>{[t.getFullYear(),t.getFullYear()+1].forEach(y=>{const d=y+"-"+sp.md;if(d>=todayIso&&d<=mx)add(d,true)})})}
+  return [...out].sort()}
+function famRelease(first,cfg){const blk=new Set(famBlock(cfg)),f=new Date(first+"T12:00"),cap=new Date(f);cap.setDate(cap.getDate()+10);
+  const r=new Date(f);r.setDate(r.getDate()+(+cfg.days||1));
+  const bad=x=>{const w=x.getDay();return (cfg.we&&(w===5||w===6||w===0))||blk.has(iso(x))};
+  while(bad(r)&&r<cap)r.setDate(r.getDate()+1);
+  if(bad(r)){const x=new Date(cap);while(x>f){if(!bad(x))return iso(x);x.setDate(x.getDate()-1)}}
+  return iso(r)}
+let famT=0;function famPushSoon(){clearTimeout(famT);famT=setTimeout(famPush,700)}
+async function famPush(){if(!FAM||!FAM.cfg)return;const c=FAM.cfg;
+  try{const r=await fetch(CV_ACCT+"/family",{method:"POST",headers:{"x-hub-key":HK(),"content-type":"application/json"},body:JSON.stringify({on:c.on,days:c.days,we:c.we,hol:c.hol,ev:c.ev,block:famBlock(c)})});if(r.ok){FAM.dirty=false;ls("ssh-fam",JSON.stringify(FAM))}}catch(e){}}
+function famRender(){const el=$("famSec");if(!el)return;
+  if(!CV_USER_ID||!FAM){el.hidden=true;return}el.hidden=false;
+  const DN=["dom","lun","mar","mer","gio","ven","sab"],DNL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
+  if(FAM.role==="parent"){const k=FAM.child;
+    el.innerHTML=`<div class="famhd"><span class="famic">${FAM_IC}</span><div><h2 id="famTitle">Account da genitore o tutore</h2><p>Vedi orario, agenda, voti e assenze in sola lettura. Le annotazioni che scrivi le vedi solo tu.</p></div></div>
+      ${k?`<div class="famchild"><i>${esc(ini(k.name))}</i><div><b>${esc(k.name)}</b><span>Collegato al suo profilo ClasseViva</span></div></div>`:`<div class="famempty"><b>Nessuno studente collegato su XXV Hub</b>I dati arrivano comunque dal tuo ClasseViva da genitore. Quando tuo figlio o tua figlia entra in XXV Hub, comparirà qui.</div>`}`;return}
+  const c=FAM.cfg||{on:false,days:3,we:true,hol:true,ev:true},P=FAM.parents||[];
+  const first=todayIso,rel=famRelease(first,c),t0=new Date(first+"T12:00"),blk=new Set(famBlock(c));
+  let strip="";for(let k=0;k<11;k++){const x=new Date(t0);x.setDate(x.getDate()+k);const d=iso(x),w=x.getDay();const b=(c.we&&(w===5||w===6||w===0))||blk.has(d);
+    strip+=`<span class="${k===0?"today ":""}${d===rel&&c.on?"hit":b&&c.on?"blk":""}" title="${DNL[w]} ${x.getDate()}">${DN[w]}<b>${x.getDate()}</b></span>`}
+  const rd=new Date(rel+"T12:00");
+  el.innerHTML=`<div class="famgrid"><div>
+    <div class="famhd"><span class="famic">${FAM_IC}</span><div><h2 id="famTitle">Genitori e tutori</h2><p>Chi segue i tuoi dati scolastici con il proprio account.</p></div></div>
+    ${P.length?`<div class="fampeople">${P.map((p,i)=>`<span class="fampp" style="--pc:${FAM_PC[i%FAM_PC.length]};animation-delay:${i*60}ms"><i>${esc(ini(p.name))}</i>${esc(p.name)}</span>`).join("")}</div>`
+      :`<div class="famempty"><b>Nessun genitore o tutore collegato</b>Per collegarsi, un genitore o tutore crea il suo account XXV Hub scegliendo «Genitore o tutore» ed entra con le proprie credenziali ClasseViva da genitore: il collegamento avviene da solo.</div>`}
+    ${FAM.linked===false?`<p class="famnote">Non riesco ancora a riconoscere il tuo profilo ClasseViva: riprova più tardi.</p>`:""}
+  </div>
+  <div class="famdelay">
+    <div class="nprefs"><label><span>Voti con calma<small>I nuovi voti arrivano a genitori e tutori qualche giorno dopo, mai nei momenti sbagliati</small></span><input type="checkbox" id="fmOn"${c.on?" checked":""}></label></div>
+    <div class="famdis${c.on?"":" off"}">
+      <span class="famlab">Ritardo</span>
+      <div class="seg" id="fmDays" role="group" aria-label="Giorni di ritardo">${[1,2,3,5,7].map(n=>`<button type="button" data-d="${n}" aria-pressed="${+c.days===n}" aria-label="${n} ${n===1?"giorno":"giorni"}"><b>${n}</b><small>${n===1?"giorno":"giorni"}</small></button>`).join("")}</div>
+      <span class="famlab">Non farli arrivare</span>
+      <div class="nprefs"><label><span>Nel weekend<small>Né il venerdì, il sabato o la domenica</small></span><input type="checkbox" id="fmWe"${c.we?" checked":""}></label>
+        <label><span>In vacanza e alla vigilia<small>Festività e vacanze del calendario del liceo</small></span><input type="checkbox" id="fmHol"${c.hol?" checked":""}></label>
+        <label><span>Nei giorni speciali e alla vigilia<small>Eventi in evidenza ★ e le date qui sotto (compleanni…)</small></span><input type="checkbox" id="fmEv"${c.ev?" checked":""}></label></div>
+      <span class="famlab">Giorni speciali</span>
+      <div class="famsp">${FAMSP.map((sp,i)=>{const[m,d]=sp.md.split("-");return `<div><b>${esc(sp.n)}</b><span>${+d} ${MESI[+m-1]} · ogni anno</span><button type="button" data-spdel="${i}" aria-label="Togli">×</button></div>`}).join("")}</div>
+      <div class="famadd"><input type="text" id="fmSpN" maxlength="40" placeholder="Es. il mio compleanno"><button type="button" class="customField placeholder" id="fmSpDBtn">Data</button><input type="hidden" id="fmSpD"><button type="button" class="go" id="fmSpAdd">Aggiungi</button></div>
+      <span class="famlab">Anteprima</span>
+      <div class="famstrip" aria-hidden="true">${strip}</div>
+      <p class="famsum">Un voto preso oggi arriverebbe <b>${DNL[rd.getDay()]} ${rd.getDate()} ${MESI[rd.getMonth()]}</b>. Al massimo il ritardo è di 10 giorni.</p>
+    </div>
+    <p class="famnote">I voti arrivano comunque tutti, solo un po' dopo. Il registro ufficiale resta ClasseViva.</p>
+  </div></div>`;
+}
+function famSet(k,v){if(!FAM||!FAM.cfg)FAM={...(FAM||{}),cfg:{on:false,days:3,we:true,hol:true,ev:true}};FAM.cfg[k]=v;FAM.dirty=true;ls("ssh-fam",JSON.stringify(FAM));famRender();famPushSoon()}
+$("famSec").addEventListener("change",e=>{const id=e.target.id;const m={fmOn:"on",fmWe:"we",fmHol:"hol",fmEv:"ev"}[id];if(m)famSet(m,e.target.checked)});
+$("famSec").addEventListener("click",e=>{
+  const d=e.target.closest("#fmDays [data-d]");if(d){famSet("days",+d.dataset.d);return}
+  if(e.target.closest("#fmSpDBtn")){openDatePicker("fmSpDBtn","fmSpD",false,v=>{if(v){const x=new Date(v+"T12:00");$("fmSpDBtn").textContent=x.getDate()+" "+MESI[x.getMonth()];$("fmSpDBtn").classList.remove("placeholder")}});return}
+  if(e.target.closest("#fmSpAdd")){const n=$("fmSpN").value.trim(),v=$("fmSpD").value;if(!n||!v){$("fmSpN").focus();return}
+    FAMSP.push({n:n.slice(0,40),md:v.slice(5)});FAMSP=FAMSP.slice(-30);ls("ssh-famsp",JSON.stringify(FAMSP));udPush();famRender();famPushSoon();return}
+  const x=e.target.closest("[data-spdel]");if(x){FAMSP.splice(+x.dataset.spdel,1);ls("ssh-famsp",JSON.stringify(FAMSP));udPush();famRender();famPushSoon()}});
+window.FAM_READY=true;applyRole();famRender();
+if(CV_USER_ID)setTimeout(()=>famLoad(true),1800);
+
 // --- Messaggi a tutto schermo dall'amministratore: ognuno si vede una volta, appena entri ---
 let BCQ=[],bcAt=0,bcBusy=false;
 async function bcCheck(force){

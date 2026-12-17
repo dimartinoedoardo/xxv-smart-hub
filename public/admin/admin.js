@@ -507,7 +507,7 @@ function renderTable(){
   $("uCount").textContent=`${L.length} di ${USERS.length} account`;
   $("table").innerHTML=`<div class="tr h"><div>Utente</div><div>ClasseViva</div><div>Accesso</div><div>Ultimo accesso</div><div>Accessi</div><div>Dispositivo</div><div>Sincronizzazione</div></div>`+
     (L.length?L.map(u=>{const d=lastDev(u),s=syncState(u),nm=u.name||u.cvUid;return `<div class="tr u${sel===u.id?" sel":""}" data-u="${esc(u.id)}" role="button" tabindex="0">
-      <div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}${accPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
+      <div class="who">${avHTML(u)}<div><b>${esc(nm||"—")}${clsPill(u)}${u.role==="parent"?'<em class="accst par">Genitore</em>':""}${accPill(u)}</b><span>${esc(u.email||"senza account XXV")}</span></div></div>
       <div class="c hide">${esc(u.cvUid)}</div>
       <div class="c hide">${methodBadges(u)}</div>
       <div class="c">${ONLINE[u.id]?`<span class="onltxt"><i class="ondot"></i>Online ora</span><small class="hide">${ONLINE[u.id].page?"in "+esc(VIEWN[ONLINE[u.id].page]||ONLINE[u.id].page):"da "+ago(ONLINE[u.id].since).replace(" fa","")}</small>`:`${ago(u.seen)}<small class="hide">${u.seen?when(u.seen):""}</small>`}</div>

@@ -17,6 +17,7 @@ const IC={ // icone delle categorie (tratti stile Lucide)
   chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/>',
   prof:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
   sec:'<path d="M12 3 5 6v5c0 4.5 3 8.2 7 9.5 4-1.3 7-5 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/>',
+  fam:'<circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/>',
   help:'<path d="M3 18v-5a9 9 0 0 1 18 0v5"/><rect x="2.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="17" y="14" width="4.5" height="6.5" rx="2"/>',
   priv:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   ux:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/>',
@@ -86,6 +87,12 @@ const FEAT=[
   ["Google Classroom","Lo colleghi con l'account della scuola dal pulsante in alto: compiti e scadenze entrano in Agenda, letti solo dal tuo dispositivo."],
   ["Backup","Esporta e importa un backup dei tuoi dati, o cancella agenda e compiti salvati sul dispositivo."],
   ["App sulla Home",{m:"Riconosce se usi l'app installata o il sito e ti mostra un avviso in Oggi con la guida per iPhone, Android e Samsung; su Android anche «Installa adesso».",t:"Riconosce se usi l'app installata o il sito e ti mostra la guida per iPad e tablet Android.",d:"Su computer funziona direttamente nel browser; la versione installabile è pensata per telefono e tablet."}]]],
+ ["fam","Genitori e tutori","#7c5cff",[
+  ["Studente o genitore","Alla registrazione scegli se sei lo studente o un genitore o tutore; le credenziali ClasseViva vengono controllate (quelle da genitore di solito iniziano con G) e, se non corrispondono alla scelta, l'app te lo dice."],
+  ["Collegamento automatico","Un genitore o tutore che entra con le proprie credenziali ClasseViva da genitore viene collegato da solo allo studente: non servono codici. Lo studente vede chi è collegato in Profilo → Genitori e tutori, fino a più genitori o tutori insieme."],
+  ["Versione per genitori e tutori","Orario, Oggi, agenda, voti e medie, registro e assenze in sola lettura: niente eventi, compiti o elementi in evidenza da aggiungere. In Agenda c'è «Le tue annotazioni»: note con giorno e materia facoltativi che vede solo il genitore, e ogni verifica o compito ha la sua annotazione privata."],
+  ["Voti con calma",{m:"Lo studente può far arrivare i nuovi voti a genitori e tutori da 1 a 7 giorni dopo; un interruttore lo accende o lo spegne. I voti non arrivano mai nel weekend (venerdì compreso), in vacanza e alla vigilia, nei giorni speciali e alla vigilia; il ritardo massimo è di 10 giorni. L'anteprima mostra i prossimi 11 giorni a strisce e il giorno di arrivo che pulsa.",t:"Lo studente può far arrivare i nuovi voti a genitori e tutori da 1 a 7 giorni dopo, mai nel weekend, in vacanza o nei giorni speciali (con la vigilia); ritardo massimo 10 giorni. L'anteprima mostra i prossimi 11 giorni e il giorno di arrivo.",d:"Lo studente può far arrivare i nuovi voti a genitori e tutori da 1 a 7 giorni dopo, mai nel weekend, in vacanza o nei giorni speciali (con la vigilia); ritardo massimo 10 giorni. Accanto all'elenco dei genitori, l'anteprima mostra i prossimi 11 giorni e il giorno di arrivo che pulsa."}],
+  ["Giorni speciali","Compleanni e altre date che si ripetono ogni anno si aggiungono con nome e giorno; insieme agli eventi in evidenza ★ sono giorni in cui (e alla cui vigilia) i voti non arrivano."]]],
  ["sec","Account e sicurezza","#2f7d6d",[
   ["Accesso con email o Google","Account con email e password oppure con Google, collegato a ClasseViva; chi passa da un account a un altro sullo stesso dispositivo non si porta dietro i dati del precedente."],
   ["Credenziali ClasseViva cifrate","Servono solo per scaricare i tuoi dati, sono cifrate sul server e il gestore delle password del telefono non le salva per errore."],
