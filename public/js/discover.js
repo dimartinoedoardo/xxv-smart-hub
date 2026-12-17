@@ -22,154 +22,132 @@ const IC={ // icone delle categorie (tratti stile Lucide)
   ux:'<path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/>',
   admin:'<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>'
 };
-// [chiave, titolo, colore, [[funzione, spiegazione], ...]]
+// [chiave, titolo, colore, [[funzione, spiegazione, dispositivi?], ...]]
+// spiegazione: testo unico oppure {m:telefono, t:tablet, d:computer}; dispositivi: "mtd" (default tutti).
+// Nei testi {t}/{T} diventano tocca/clicca e {p}/{P} tieni premuto / tieni premuto il clic.
+// Da aggiornare ogni volta che si aggiunge o cambia una funzione.
 const FEAT=[
  ["oggi","Oggi","#d9822b",[
-  ["Lezioni del giorno","L'orario di oggi (o del prossimo giorno di scuola) con orari, materia, prof e un'icona per ogni materia."],
-  ["Lezione in corso","La lezione in corso ha un anello del colore della materia che pulsa, un riflesso che scorre, la pillola «In corso · mancano N min» e una barra che si riempie con il passare del tempo. Si aggiorna da sola."],
-  ["Lezioni già finite","Le ore passate si attenuano, così vedi a colpo d'occhio a che punto sei della giornata."],
-  ["Giorni della settimana","In alto scegli il giorno da lunedì a sabato; sotto il nome c'è «Oggi» o «Domani», e un pallino rosso segna i giorni con una verifica."],
-  ["Riepilogo del giorno","Sotto i giorni: quante materie, a che ora esci e quante verifiche ci sono."],
-  ["Giorni senza scuola","Nei giorni di vacanza o festa non compare l'orario ma «Niente scuola» con il motivo."],
-  ["In arrivo","I prossimi impegni dell'agenda (verifiche, interrogazioni, compiti): toccane uno per aprirlo in Agenda."],
-  ["Frequenza in un colpo d'occhio","Un riquadro con la percentuale di frequenza e cosa c'è da giustificare, distinguendo assenze, ritardi e uscite anticipate. Toccalo per andare al Registro."],
-  ["Niente falsi allarmi per il badge","ClasseViva segna assente finché non passi il badge all'ingresso: l'assenza di oggi compare solo dalle 9:30, e mai se quel giorno hai già un ritardo o un'uscita anticipata."],
-  ["Avviso delle vacanze","Prima di una vacanza compare un avviso con il conto alla rovescia, vestito a tema: neve e lucine a Natale, coriandoli a Carnevale, foglie in autunno. Scegli tu quanto prima vederlo."],
-  ["Scheda della materia","Tocca una lezione: si apre la pagina della materia con voti, media, prossima lezione e prof."],
-  ["Ore condivise","Nelle ore condivise (Storia/Filosofia, Italiano/Latino, Latino/Greco, Italiano/Geostoria, Matematica/Fisica) scegli quale delle due materie aprire."],
-  ["Avvisi di ClasseViva","Se la sincronizzazione con ClasseViva ha un problema (per esempio la password cambiata) compare un avviso con cosa fare."],
-  ["Logo che riporta a Oggi","Da qualsiasi sezione, tocca il logo o il nome XXV Hub in alto per tornare a Oggi."]]],
+  ["Lezione in corso viva","Anello del colore della materia che pulsa, un riflesso di luce che scorre sulla scheda, la pillola «In corso · mancano N min» e una barra che si riempie: tutto si aggiorna da solo ogni 30 secondi, e le ore già finite si attenuano."],
+  ["Giorni con verifiche segnati","Nella fila dei giorni (da lunedì a sabato, con «Oggi» e «Domani») un pallino rosso segna quelli con una verifica; sotto, quante materie, a che ora esci e quante verifiche ci sono."],
+  ["Vacanze riconosciute","Nei giorni senza scuola l'orario sparisce e compare «Niente scuola» con il motivo, preso dal calendario del liceo."],
+  ["Avviso vacanze a tema","Prima di una vacanza compare il conto alla rovescia vestito a tema: neve e lucine a Natale, coriandoli a Carnevale, foglie in autunno, scintille nelle altre feste. Scegli in Profilo quanto prima vederlo."],
+  ["Frequenza intelligente","Il riquadro della frequenza distingue assenze, ritardi e uscite anticipate da giustificare («1 assenza e 2 ritardi da giustificare»)."],
+  ["Niente falsi allarmi per il badge","ClasseViva segna assente finché non passi il badge: l'assenza di oggi compare solo dalle 9:30, e mai se quel giorno hai già un ritardo o un'uscita anticipata."],
+  ["Ore condivise","Nelle ore doppie (Storia/Filosofia, Italiano/Latino, Latino/Greco, Italiano/Geostoria, Matematica/Fisica) {t} la lezione e scegli quale materia aprire; ognuna ha la sua pagina con voti, media, prossima lezione e prof."],
+  ["In arrivo",{m:"Sotto le lezioni i prossimi impegni: {t}ne uno e ti porta in Agenda.",t:"I prossimi impegni sotto le lezioni (in orizzontale in una colonna a destra): {t}ne uno e ti porta in Agenda.",d:"Colonna «In arrivo» a destra con i prossimi impegni: {t}ne uno e ti porta in Agenda."}],
+  ["Avvisi di ClasseViva","Se la sincronizzazione ha un problema (per esempio la password di ClasseViva cambiata) compare in cima un avviso con cosa fare."]]],
  ["sett","Settimana","#4a7dd8",[
-  ["Orario settimanale","Il pulsante accanto al logo apre la settimana intera, con l'asse delle ore, le date di ogni giorno e una legenda con gli orari."],
-  ["Orario di tutte le classi","Gli orari di tutte le 43 classi del Liceo XXV Aprile, presi dall'orario ufficiale della scuola."],
-  ["Orari sempre aggiornati","Ogni mattina gli orari vengono ricontrollati sul sito della scuola: se cambiano, l'app scarica da sola quello nuovo della tua classe."],
-  ["Lezione in corso","La lezione in corso ha un anello pulsante; su computer anche una barra del tempo con un puntino, su telefono un puntino accanto al nome."],
-  ["Bollini su verifiche e compiti","Le lezioni con una verifica o un compito in programma hanno un bollino, così li vedi già nell'orario."],
-  ["Simbolo della materia","Ogni lezione ha l'icona della sua materia, anche quelle corte."],
-  ["Info complete","Tocca una lezione per vederne orario, prof e impegni collegati."],
-  ["Stampa e PDF","Stampa l'orario o salvalo in PDF con la grafica di XXV Hub, orizzontale o verticale, con anteprima."]]],
+  ["Orario di tutte le 43 classi","Preso dall'orario ufficiale del Liceo XXV Aprile e ricontrollato ogni mattina sul sito della scuola: se cambia, l'app scarica da sola quello nuovo della tua classe."],
+  ["Griglia della settimana",{m:"Il pulsante accanto al logo apre la settimana con l'asse delle ore, le date e una legenda con gli orari; le celle strette mostrano l'abbreviazione e l'icona della materia.",t:"Il pulsante accanto al logo (in orizzontale «Settimana» nella barra in alto) apre la settimana con l'asse delle ore, le date e la legenda degli orari.",d:"«Settimana» nella barra in alto apre la griglia con l'asse delle ore, le date e la legenda degli orari, con il nome intero delle materie."}],
+  ["Lezione in corso",{m:"Anello pulsante e un puntino rosso che pulsa accanto al nome della materia, pensato per le celle strette del telefono.",t:"Anello pulsante e una barra sottile sul bordo basso che si riempie, con un puntino rosso dove sei arrivato.",d:"Anello pulsante e una barra sottile sul bordo basso che si riempie, con un puntino rosso dove sei arrivato."}],
+  ["Bollini su verifiche e compiti","Le lezioni con una verifica o un compito in programma hanno un bollino, così li vedi già nell'orario; {t} una lezione per orario, prof e impegni collegati."],
+  ["Stampa e PDF","Orario stampabile o in PDF con la grafica di XXV Hub, orizzontale o verticale, con anteprima prima di stampare."]]],
  ["agenda","Agenda","#3aa676",[
-  ["Elenco e Calendario","In alto scegli tra l'elenco dei prossimi impegni e il calendario del mese."],
-  ["Tutto in un posto","Verifiche, interrogazioni e compiti arrivano da soli da ClasseViva e, se lo colleghi, da Google Classroom."],
-  ["Aggiungi i tuoi impegni","Aggiungi una verifica, un'interrogazione o un compito scegliendo tipo, materia, giorno e una nota."],
-  ["Scelta della data","Un calendario con giorni rotondi, oggi in rosso, scorciatoie (Oggi, Domani, Lunedì, +7 giorni) e pallini sui giorni già pieni."],
-  ["Stellina","Metti la stellina a verifiche e compiti importanti per tenerli in evidenza."],
-  ["Filtra e ordina","Filtra per materia e tipo e scegli l'ordine."],
-  ["Scheda dell'evento","Tocca un impegno: il testo scritto dal prof su ClasseViva o Classroom è in un riquadro grande, colorato come la materia."],
-  ["Calendario del mese","Un calendario in stile Apple: tocca un giorno per vederne impegni e lezioni."],
-  ["Vacanze e festività","In fondo al calendario le vacanze del liceo con il conto alla rovescia; ogni festa ha la sua icona animata (cappello di Babbo Natale, calza della Befana, maschera di Carnevale, uovo di Pasqua, tricolore...)."],
-  ["Periodi uguali per tutti","Trimestre e pentamestre arrivano da ClasseViva o dal calendario del liceo: niente da impostare."],
-  ["Esporta nel calendario del telefono","Esporta l'agenda (anche con vacanze e festività) in un file .ics per il calendario di iPhone, Android o Google, con la guida passo passo per importarlo."]]],
+  ["Tutto in un posto","Verifiche, interrogazioni e compiti arrivano da soli da ClasseViva e, se lo colleghi, da Google Classroom; riconosce le verifiche anche dal testo del prof (verifica, compito in classe, interrogazione, prova...)."],
+  ["Elenco o calendario","Selettore in alto: l'elenco dei prossimi impegni oppure il calendario del mese in stile Apple, dove {t} un giorno per vederne impegni e lezioni."],
+  ["Aggiungi i tuoi impegni",{m:"Sotto l'elenco: tipo (verifica, interrogazione, compito), materia, giorno e nota, con suggerimenti rapidi per la nota.",t:"Sotto l'elenco (in orizzontale nella colonna a destra): tipo, materia, giorno e nota, con suggerimenti rapidi.",d:"Nella colonna a destra: tipo, materia, giorno e nota, con suggerimenti rapidi per la nota."}],
+  ["Scelta della data","Calendario con giorni rotondi, oggi in rosso, scorciatoie (Oggi, Domani, Lunedì, +7 giorni) e pallini sui giorni che hanno già impegni."],
+  ["Stellina e filtri","Stellina per tenere in evidenza gli impegni importanti; «Filtra» per materia e tipo, con l'ordine che preferisci e il numero di filtri attivi sul pulsante."],
+  ["Testo del prof in evidenza","{T} un impegno: il testo scritto dal prof su ClasseViva o Classroom è in un riquadro grande colorato come la materia, ed è copiabile."],
+  ["Vacanze e festività animate","In fondo al calendario le vacanze del liceo con il conto alla rovescia; ogni festa ha la sua icona animata (cappello di Babbo Natale, calza della Befana, maschera di Carnevale, uovo di Pasqua, tricolore, campana del Patrono)."],
+  ["Esporta nel calendario",{m:"Esporta l'agenda (anche con vacanze e festività) in un file .ics e importalo nel Calendario di iPhone o Android, con la guida passo passo per ognuno.",t:"Esporta l'agenda (anche con vacanze e festività) in un file .ics per il calendario di iPad o Android, con la guida passo passo.",d:"Esporta l'agenda (anche con vacanze e festività) in un file .ics da importare nel calendario del computer, con la guida passo passo."}],
+  ["Periodi automatici","Trimestre e pentamestre arrivano da ClasseViva o dal calendario del liceo: niente date da impostare."]]],
  ["voti","Voti","#7a5cd6",[
-  ["Andamento","Medie di ogni materia e voti uno per uno, per trimestre, pentamestre o tutto l'anno."],
-  ["Cerca e filtra","Cerca una materia e filtra i voti."],
-  ["Cerchio della media","Toccando il cerchio della media (generale o di una materia) rimbalza, fa un'onda e il voto riconta da zero."],
-  ["Grafico dell'andamento","Il grafico dei voti nel tempo, con la media progressiva e i dettagli di ogni voto al tocco."],
-  ["Commento automatico","Sotto la media un breve commento scritto dall'intelligenza artificiale su come stai andando."],
-  ["Colori dei voti","Dal rosso al verde, con il verde scuro per i voti da 8 in su."],
-  ["Pagina della materia","Ogni materia ha la sua pagina con voti, media, prossima lezione e prof."],
-  ["Consigli","Analisi dei tuoi voti e dell'agenda: materie da recuperare, medie in calo o in crescita, il tuo punto di forza e le verifiche della settimana."],
-  ["Pagella","Una pagella simulata con le medie arrotondate di ogni materia e la media in pagella."],
-  ["Voti da assegnare","Se un voto di un'ora condivisa (per esempio Storia/Filosofia) non dice la materia, l'app te lo chiede e lo assegni tu."],
-  ["Materie riconosciute","Riconosce le materie di tutti gli indirizzi (classico, scientifico, scienze applicate, musicale), Educazione civica compresa."]]],
+  ["Cerchio della media animato","{T} il cerchio della media (generale o di una materia): rimbalza, fa un'onda, si ridisegna e il voto riconta da zero."],
+  ["Andamento",{m:"Prima il selettore Andamento/Consigli/Pagella, poi il periodo (trimestre, pentamestre, tutto l'anno) e la ricerca: medie per materia e voti uno per uno, colorati dal rosso al verde scuro (da 8 in su).",t:"Selettori del periodo e della sezione, ricerca e filtri: medie per materia e voti uno per uno, colorati dal rosso al verde scuro (da 8 in su).",d:"Selettori del periodo e della sezione affiancati, ricerca e filtri: medie per materia e voti uno per uno, colorati dal rosso al verde scuro (da 8 in su)."}],
+  ["Grafico dell'andamento",{m:"Voti nel tempo con la media progressiva; {t} un punto per i dettagli del voto.",t:"Voti nel tempo con la media progressiva; {t} un punto per i dettagli del voto.",d:"Voti nel tempo con la media progressiva; passa con il mouse sui punti per i dettagli del voto."}],
+  ["Commento dell'intelligenza artificiale","Sotto la media un commento breve su come stai andando, scritto in automatico e aggiornato quando arrivano voti nuovi."],
+  ["Consigli","Analisi fatta sul dispositivo: materie da recuperare (sotto il 6), medie in calo o in crescita confrontando gli ultimi voti, il tuo punto di forza e le verifiche dei prossimi 7 giorni."],
+  ["Pagella simulata","Medie arrotondate materia per materia come in pagella e la media in pagella accanto a quella reale."],
+  ["Voti da assegnare","Se un voto di un'ora condivisa non dice la materia, l'app ti chiede di assegnarlo; puoi anche rimandare."],
+  ["Tutti gli indirizzi","Materie riconosciute per classico, scientifico, scienze applicate e musicale (Latino, Greco, Geostoria, Arte, Tecnologie musicali...), Educazione civica compresa, ognuna con colore e icona."]]],
  ["reg","Registro","#c0563f",[
-  ["Assenze, ritardi e uscite","Tutto quello che c'è su ClasseViva, con il tipo, il motivo e lo stato della giustificazione."],
-  ["Frequenza","Il cerchio con la percentuale di frequenza, colorato in base alla distanza dal limite di un terzo di assenze, e un consiglio su come stai messo."],
+  ["Assenze, ritardi e uscite anticipate","Ognuno con il suo colore, il motivo, lo stato della giustificazione e quanto tempo fa; filtri per tipo, stato e motivo."],
+  ["Frequenza rispetto al limite","Il cerchio della frequenza è verde finché sei lontano dal limite di un terzo di assenze e cambia colore avvicinandoti; sotto, un consiglio su cosa fare (giustificare, parlarne con i prof)."],
   ["Calendario delle assenze","I mesi dell'anno scolastico con i giorni di assenza, ritardo e uscita segnati."],
-  ["Filtri","Filtra per tipo, per «da giustificare» o «giustificate» e per motivo."],
-  ["Lezioni","Lo storico degli argomenti spiegati in classe, materia per materia."],
-  ["Note","Le note del registro."],
-  ["Compiti","I compiti di ClasseViva e Classroom, più quelli dati a voce che aggiungi tu."]]],
+  ["Lezioni e note","Lo storico degli argomenti spiegati in classe materia per materia e le note del registro, con il testo copiabile."],
+  ["Compiti a voce","Accanto ai compiti di ClasseViva e Classroom aggiungi quelli dati a voce, con materia e scadenza facoltative."]]],
  ["chat","Chat con Arco","#c96442",[
-  ["Arco","L'assistente di XXV Hub: un arco color mattone come i portici di Portogruaro, che sbatte le palpebre, si guarda intorno e saltella mentre pensa."],
-  ["Conosce i tuoi dati","Sa orario, agenda, voti e medie, assenze, calendario e vacanze, e li usa per aiutarti a organizzarti e a ripassare."],
-  ["Conosce l'app","Sa come funziona ogni sezione, ti guida passo passo se qualcosa non va e ti dice come aprire un ticket (conosce anche lo stato dei tuoi)."],
-  ["Risposte formattate","Grassetto, corsivo, elenchi e titoletti, invece degli asterischi."],
-  ["Domande suggerite","La schermata iniziale ha un saluto e quattro domande che cambiano ogni volta, prese anche dai tuoi dati."],
-  ["Cronologia","Le chat precedenti restano salvate, con un titolo scritto in automatico; ne inizi una nuova quando vuoi."],
-  ["Memoria della conversazione","Arco ricorda i messaggi precedenti della stessa chat."],
-  ["Barra sempre ferma","La barra di scrittura resta ferma, scorre solo la conversazione; la schermata iniziale entra tutta nello schermo."],
-  ["Messaggi disponibili","Sotto la chat vedi quanti messaggi ti restano e quando si ricaricano."]]],
+  ["Arco, la mascotte","Un arco color mattone come i portici di Portogruaro: sbatte le palpebre, si guarda intorno e saltella mentre pensa alla risposta."],
+  ["Sa tutto di te e dell'app","Conosce orario, agenda, voti e medie, assenze, calendario e vacanze, la versione dell'app e lo stato dei tuoi ticket; ti guida passo passo se qualcosa non va."],
+  ["Risposte formattate","Grassetto, corsivo, elenchi e titoletti veri al posto degli asterischi, con il testo copiabile."],
+  ["Schermata iniziale che sta tutta nello schermo",{m:"Saluto e quattro domande che cambiano ogni volta (anche dai tuoi dati); se lo schermo è piccolo o il testo ingrandito si compatta da sola in più passaggi, fino a mostrare due domande, senza mai dover scorrere.",t:"Saluto e quattro domande che cambiano ogni volta (anche dai tuoi dati), sempre interamente visibili senza scorrere.",d:"Saluto e quattro domande che cambiano ogni volta (anche dai tuoi dati), sempre interamente visibili senza scorrere."}],
+  ["Barra di scrittura sempre ferma",{m:"La pagina non scorre mai: scorre solo la conversazione dentro il suo riquadro, con i bordi sfumati. Con la tastiera aperta il riquadro si accorcia fino al bordo della tastiera.",t:"La pagina non scorre mai: scorre solo la conversazione, con i bordi sfumati; la barra si allarga con il testo senza saltare.",d:"La pagina non scorre mai: scorre solo la conversazione, con i bordi sfumati. Invio per mandare il messaggio."}],
+  ["Cronologia",{m:"Le chat restano salvate con un titolo scritto in automatico: le ritrovi dall'icona dell'orologio, accanto a «Nuova chat».",t:"Le chat restano salvate con un titolo scritto in automatico: le ritrovi dall'icona dell'orologio (in orizzontale in una colonna a destra).",d:"Colonna «Cronologia» a destra con tutte le chat e il titolo scritto in automatico; «Nuova chat» in alto."}],
+  ["Messaggi disponibili","Sotto la barra quanti messaggi ti restano e quando si ricaricano; Arco ricorda i messaggi precedenti della stessa chat."]]],
  ["prof","Profilo e impostazioni","#5f6b7a",[
-  ["Immagine del profilo","Scegli un colore o una foto, con ritaglio, spostamento e zoom (cursore, due dita o rotella)."],
-  ["Nome","Modifica il nome che compare nell'app."],
-  ["Classe e orario","Scegli la tua classe: l'orario si carica da solo e la scelta si sincronizza su tutti i tuoi dispositivi."],
-  ["Tema","Chiaro, scuro o automatico come il telefono."],
-  ["Avviso vacanze","Scegli quando vedere l'avviso della prossima vacanza in Oggi: mai, 1 settimana, 2 settimane o 1 mese prima."],
-  ["Notifiche a scelta","Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze: attivi solo quello che vuoi. C'è anche la guida per riattivarle se le avevi rifiutate."],
-  ["Connessioni","Lo stato di ClasseViva e Classroom, «Aggiorna tutto ora» e i pulsanti per scollegarli."],
-  ["Google Classroom","Collegalo con l'account della scuola: compiti e scadenze compaiono in Agenda."],
+  ["Immagine del profilo",{m:"Un colore o una foto: la ritagli spostandola e ingrandendola con due dita o con il cursore.",t:"Un colore o una foto: la ritagli spostandola e ingrandendola con due dita o con il cursore.",d:"Un colore o una foto: la ritagli trascinandola e ingrandendola con la rotella del mouse o il cursore."}],
+  ["Classe e orario sincronizzati","Scegli la classe con «Conferma»: l'orario si carica da solo e la scelta passa su tutti i tuoi dispositivi, come agenda, compiti, nome e immagine."],
+  ["Tema","Chiaro, scuro o automatico come il sistema."],
+  ["Notifiche a scelta",{m:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte. Su iPhone funzionano con l'app aggiunta alla Home; se le avevi rifiutate c'è la guida per riattivarle.",t:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte. Su iPad funzionano con l'app aggiunta alla Home; c'è la guida per riattivarle.",d:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte, con la guida per riattivarle nel browser."}],
+  ["Connessioni","Stato di ClasseViva e Classroom con l'ora dell'ultimo aggiornamento, «Aggiorna tutto ora» e i pulsanti per scollegarli."],
+  ["Google Classroom","Lo colleghi con l'account della scuola dal pulsante in alto: compiti e scadenze entrano in Agenda, letti solo dal tuo dispositivo."],
   ["Backup","Esporta e importa un backup dei tuoi dati, o cancella agenda e compiti salvati sul dispositivo."],
-  ["Sincronizzato ovunque","Agenda, compiti, profilo, immagine e classe sono salvati sul tuo account e li ritrovi su ogni dispositivo."],
-  ["Versione e novità","La versione dell'app è in fondo al Profilo; gli aggiornamenti arrivano da soli."]]],
+  ["App sulla Home",{m:"Riconosce se usi l'app installata o il sito e ti mostra un avviso in Oggi con la guida per iPhone, Android e Samsung; su Android anche «Installa adesso».",t:"Riconosce se usi l'app installata o il sito e ti mostra la guida per iPad e tablet Android.",d:"Su computer funziona direttamente nel browser; la versione installabile è pensata per telefono e tablet."}]]],
  ["sec","Account e sicurezza","#2f7d6d",[
-  ["Accesso con email o Google","Crea l'account con email e password oppure con Google; nome e cognome sono obbligatori."],
-  ["ClasseViva collegato in modo sicuro","Le credenziali di ClasseViva servono solo per scaricare i tuoi dati e sono salvate cifrate sul server."],
-  ["Password dimenticata","La reimposti dimostrando di essere tu con le credenziali di ClasseViva."],
-  ["Cambia password e credenziali","Cambi la password o rivedi le credenziali di ClasseViva solo dopo aver confermato chi sei."],
-  ["Sessioni che scadono","L'accesso scade dopo 60 giorni senza usare l'app, «Esci» lo chiude davvero e cambiando password si esce dagli altri dispositivi."],
-  ["Elimina account","Cancella dal server account, credenziali e dati in modo definitivo."],
-  ["Dati protetti","Ognuno vede solo i propri dati, salvati cifrati; le pagine eseguono solo il codice dell'app."]]],
+  ["Accesso con email o Google","Account con email e password oppure con Google, collegato a ClasseViva; chi passa da un account a un altro sullo stesso dispositivo non si porta dietro i dati del precedente."],
+  ["Credenziali ClasseViva cifrate","Servono solo per scaricare i tuoi dati, sono cifrate sul server e il gestore delle password del telefono non le salva per errore."],
+  ["Recupero della password","La reimposti dimostrando di essere tu con le credenziali di ClasseViva; cambiare password o rivedere le credenziali chiede prima di confermare chi sei."],
+  ["Sessioni che scadono","L'accesso scade dopo 60 giorni senza usare l'app (al massimo 180), «Esci» lo chiude anche sul server e cambiando password si esce dagli altri dispositivi."],
+  ["Protezione delle pagine","Ognuno vede solo i propri dati, salvati cifrati; le pagine eseguono solo il codice dell'app (Content Security Policy rigida)."],
+  ["Elimina account","Cancella dal server account, credenziali, sessioni e dati in modo definitivo."]]],
  ["help","Aiuto e assistenza","#3b82c4",[
-  ["Scopri XXV Hub","Questo elenco e il tour guidato, che puoi rifare quando vuoi."],
-  ["Guida","Le istruzioni di ogni sezione e i problemi più comuni, con una ricerca."],
-  ["Ticket","Apri una richiesta (problema, idea, privacy o altro) e segui lo stato: Aperto, In lavorazione, Risolto."],
-  ["Foto nei ticket","Allega fino a 3 foto: vengono rimpicciolite e si cancellano da sole dopo 30 giorni."],
-  ["Risposte in tempo reale","Le risposte compaiono subito, come in una chat, e vedi quando l'assistenza sta scrivendo."],
-  ["Spunte","Una spunta grigia inviato, due grigie arrivato, due blu letto."],
-  ["Elimina i tuoi messaggi","Tieni premuto un tuo messaggio per eliminarlo."],
-  ["Avviso delle risposte","Un pallino sul Profilo ti avvisa quando arriva una risposta; «I miei ticket» compare quando ne hai."],
-  ["Contatto","Puoi anche scrivere a info.xxvhub@gmail.com."]]],
+  ["Tour guidato","Scurisce lo schermo e illumina una parte dell'app alla volta, spostandosi da solo tra le sezioni e saltando quelle che non ti riguardano; parte al primo accesso e si rifà da qui."],
+  ["Guida con ricerca","Istruzioni di ogni sezione e soluzioni ai problemi più comuni, con una ricerca che apre le risposte trovate."],
+  ["Ticket come una chat","Apri un ticket (problema, idea, privacy o altro) con il conteggio dei caratteri; le risposte arrivano in tempo reale, vedi quando l'assistenza sta scrivendo e segui lo stato: Aperto, In lavorazione, Risolto."],
+  ["Foto nei ticket","Fino a 3 foto, rimpicciolite prima dell'invio, cifrate e cancellate da sole dopo 30 giorni (7 dopo che il ticket è risolto)."],
+  ["Spunte come su WhatsApp","Una spunta grigia inviato, due grigie arrivato, due blu letto."],
+  ["Elimina i tuoi messaggi",{m:"Tieni premuto un tuo messaggio e scegli «Elimina»: sparisce per te e al suo posto resta «Messaggio eliminato».",t:"Tieni premuto un tuo messaggio e scegli «Elimina»: sparisce per te e al suo posto resta «Messaggio eliminato».",d:"Clic destro (o tieni premuto) su un tuo messaggio e scegli «Elimina»: sparisce per te e al suo posto resta «Messaggio eliminato»."}],
+  ["Avviso delle risposte",{m:"Un pallino sulla scheda Profilo quando arriva una risposta; «I miei ticket» compare accanto ad «Apri un ticket» solo quando ne hai.",t:"Un pallino sulla scheda Profilo quando arriva una risposta; «I miei ticket» compare solo quando ne hai.",d:"Un pallino su Profilo nella barra in alto quando arriva una risposta; «I miei ticket» compare solo quando ne hai."}]]],
  ["priv","Privacy e cookie","#8a6d3b",[
-  ["Cookie a scelta","Consenti solo quello che vuoi: statistiche anonime e uso delle sezioni, separatamente."],
-  ["Niente statistiche senza consenso","Google Analytics parte solo se lo accetti."],
-  ["Informativa nell'app","L'informativa completa si legge direttamente dal Profilo, insieme a «Gestisci cookie»."],
-  ["Sempre aggiornata","Quando l'informativa cambia, ti viene chiesto di confermare di nuovo le tue scelte."],
-  ["Almeno 14 anni","Alla registrazione dichiari di avere almeno 14 anni o il consenso di un genitore."]]],
- ["ux","Esperienza e design","#b0488f",[
-  ["Lente di vetro","Tieni premuto su una scheda o un selettore e trascina: l'indicatore diventa una lente di vetro che ingrandisce e piega icone e scritte, segue il dito e si allunga con la velocità."],
-  ["Interruttori come su iPhone","Tenendo premuto, la manopola si allarga e diventa vetro."],
-  ["Barra delle schede viva","Su telefono la barra in basso si rimpicciolisce mentre scorri, con un'animazione a molla anche scorrendo velocissimo."],
-  ["Tocchi istantanei","Pulsanti e selettori reagiscono subito, anche toccando velocemente più volte di fila."],
-  ["Chiudi toccando fuori","Tocca lo sfondo sfocato attorno a una finestra per chiuderla (tranne quelle obbligatorie, come accesso e cookie)."],
-  ["Finestre comode","Il titolo e la X restano fermi in alto mentre scorri, e lo sfondo dietro non si muove."],
-  ["Come un'app vera","Niente selezione del testo tenendo premuto sui pulsanti, ma i testi utili (messaggi, note, testo degli eventi, argomenti) restano copiabili. Niente zoom involontario."],
-  ["Pagine vuote illustrate","Quando una sezione è vuota trovi un'illustrazione animata con un colore per sezione e una spiegazione."],
-  ["Animazioni morbide","Messaggi che compaiono con delicatezza, selettori che scorrono, cerchi che si ridisegnano; con «Riduci movimento» attivo diventano più calme."],
-  ["Telefono, tablet e computer","Layout pensato per ogni schermo: su computer due colonne e la barra in alto, su iPad e telefono la barra in basso."],
-  ["Sulla schermata Home","Riconosce se usi l'app o il sito e ti spiega come aggiungerla alla Home su iPhone, Android e Samsung (su Android anche con «Installa adesso»)."],
-  ["Aggiornamenti invisibili","I dati si aggiornano in background senza far lampeggiare la schermata."]]],
+  ["Cookie a scelta","Statistiche anonime (Google Analytics) e uso delle sezioni si consentono separatamente; Analytics parte solo dopo il consenso."],
+  ["Informativa sempre confermata","Quando l'informativa cambia, a tutti viene chiesto di confermare di nuovo le scelte; la versione completa si legge dentro l'app."]]],
+ ["ux","Interfaccia e animazioni","#b0488f",[
+  ["Lente di vetro",{m:"Tieni premuto su una scheda o un selettore: l'indicatore diventa una lente di vetro che ingrandisce e piega icone e scritte. Trascinando segue il dito, si allunga con la velocità e al rilascio scivola con una molla sull'opzione più vicina. Il tocco veloce resta un tocco normale.",t:"Tieni premuto su una scheda o un selettore: l'indicatore diventa una lente di vetro che ingrandisce e piega icone e scritte, anche sulla barra in alto in orizzontale. Trascinando segue il dito e si allunga con la velocità; al rilascio scivola sull'opzione più vicina.",d:"La lente di vetro è un effetto pensato per il tocco: con il mouse schede e selettori si usano con un clic, con l'indicatore che scorre fluido."},"mt"],
+  ["Interruttori di vetro","Tenendo premuto un interruttore la manopola si allarga e diventa vetro, come su iPhone.","mt"],
+  [{m:"Barra che segue lo scorrimento",t:"Barra che segue lo scorrimento",d:"Barra delle schede in alto"},{m:"La barra delle schede in basso si rimpicciolisce gradualmente mentre scorri, con un'animazione a molla come Safari anche scorrendo velocissimo, e si assesta sulla forma più vicina quando ti fermi; l'indicatore la segue senza ritardo.",t:"In verticale la barra in basso si rimpicciolisce mentre scorri con un'animazione a molla; in orizzontale diventa una barra in alto come su computer.",d:"Barra in alto con forme concentriche, ferma mentre le colonne scorrono per conto loro."}],
+  ["Indicatore dei selettori","L'indicatore nero scorre insieme alla scritta senza restare indietro, anche cambiando opzione velocemente; con «Riduci movimento» attivo le animazioni diventano più calme."],
+  [{m:"Tocchi istantanei",t:"Tocchi istantanei",d:"Clic immediati"},{m:"Pulsanti e schede reagiscono al tocco senza la pausa del browser e senza diventare grigi; anche più tocchi rapidi di fila vengono presi tutti.",t:"Pulsanti e schede reagiscono al tocco senza la pausa del browser e senza diventare grigi; anche più tocchi rapidi di fila vengono presi tutti.",d:"Pulsanti con il loro stato al passaggio del mouse e reazione immediata al clic."}],
+  ["Come un'app vera",{m:"Niente selezione del testo tenendo premuto sui pulsanti, ma messaggi, note, appunti, argomenti e testo degli eventi restano copiabili; niente zoom involontario con due dita; lo sfondo dietro una finestra aperta resta fermo.",t:"Niente selezione del testo tenendo premuto sui pulsanti (i testi utili restano copiabili), niente zoom involontario con due dita o con il trackpad, sfondo fermo dietro le finestre.",d:"Colonne che scorrono per conto loro sotto un'intestazione ferma, barre di scorrimento sottili, la rotella non fa scorrere lo sfondo quando c'è una finestra aperta."}],
+  ["Layout per ogni schermo",{m:"Una colonna, barra delle schede in basso alla giusta altezza su ogni iPhone, comandi a portata di pollice.",t:"In verticale come il telefono ma più largo; in orizzontale due colonne e la barra in alto, con la barra di stato di iPad sfocata sotto.",d:"Due colonne, comandi sulla riga del titolo, Profilo bilanciato su due colonne e finestre centrate."}],
+  ["Pagine vuote illustrate","Ogni sezione vuota ha un'illustrazione animata con il suo colore, alone, ombra e scintille, e una spiegazione di cosa comparirà."],
+  ["Messaggi che compaiono morbidi","Messaggi della chat e dei ticket entrano con un'animazione delicata; le conversazioni scorrono da sole fino all'ultimo messaggio quando le apri."],
+  ["Aggiornamenti invisibili","I dati si aggiornano in background senza far lampeggiare o ridisegnare la schermata."]]],
  ["admin","Pannello admin","#444",[
-  ["Utenti","Elenco degli account con classe, foto, dispositivi e ultimo accesso; filtro per classe."],
-  ["Nomi e storico","Correggi nome e cognome degli utenti, con lo storico dei nomi."],
-  ["Password temporanee","Dai una password temporanea da cambiare al primo accesso (gli altri dispositivi dell'utente escono)."],
-  ["Statistiche","Grafici di utilizzo e, con il consenso, delle sezioni più usate."],
-  ["Online in tempo reale","Chi sta usando l'app adesso, da quando e in quale sezione."],
+  ["Utenti","Elenco degli account con classe, foto, dispositivi e ultimo accesso, filtro per classe, nomi correggibili con storico e password temporanee da cambiare al primo accesso."],
+  ["Online in tempo reale","Chi sta usando l'app adesso, da quando e (con il consenso) in quale sezione, tramite una connessione sempre aperta."],
   ["Notifiche push","Nuovi ticket e risposte, crediti AI in esaurimento, problemi del server e nuovi account, ognuna attivabile a parte."],
-  ["Ticket","Lista compatta, risposte in tempo reale, spunte, foto allegate, «sta scrivendo», eliminazione per tutti e lunghezza minima e massima regolabile."],
-  ["Limiti di Arco","Utilizzo per utente, grafico dei messaggi, limiti standard e per singolo account (standard, illimitato, personalizzato) e ricarica immediata."],
-  ["Interruttori della chat","Spegni la chat con Arco per tutti o per un singolo account."],
-  ["Orari delle classi","Stato degli orari e classi da controllare."],
-  ["Versioni","Lo storico delle versioni dell'app."]]]
+  ["Ticket","Lista compatta che si apre al tocco, risposte in tempo reale, «sta scrivendo», spunte, foto con visore, eliminazione per tutti, messaggi eliminati dall'utente visibili solo all'admin e lunghezza minima e massima regolabile."],
+  ["Limiti di Arco","Utilizzo per utente e grafico dei messaggi, limiti standard tarati sui crediti gratuiti, limiti per singolo account (standard, illimitato, personalizzato), ricarica immediata e interruttori della chat per tutti o per un account."],
+  ["Statistiche, orari e versioni","Grafici di utilizzo, stato degli orari delle classi e storico delle versioni."],
+  ["Pannello come l'app",{m:"Barra delle schede in basso con lente di vetro e animazione a molla, scheda dell'utente che sale dal basso.",t:"Barra delle schede in basso fino a 1023 pixel di larghezza, con lente di vetro.",d:"Schede in alto e pannelli affiancati."}]]]
 ];
+const DEV=()=>{const c=matchMedia("(pointer:coarse)").matches;return !c?"d":Math.min(innerWidth,innerHeight)<600?"m":"t"};
+let devSel=null;const dev=()=>devSel||DEV();
+const VERB={m:["tocca","Tocca","tieni premuto","Tieni premuto"],t:["tocca","Tocca","tieni premuto","Tieni premuto"],d:["clicca","Clicca","tieni premuto il clic","Tieni premuto il clic"]};
+const tx=(v,d)=>{d=d||dev();const s=typeof v==="string"?v:(v[d]||v.m);const w=VERB[d];return s.replace(/\{t\}/g,w[0]).replace(/\{T\}/g,w[1]).replace(/\{p\}/g,w[2]).replace(/\{P\}/g,w[3])};
 const isAdm=()=>{try{return !!JSON.parse(localStorage.getItem("ssh-aiq")||"{}").adm}catch(e){return false}};
 const cats=()=>FEAT.filter(c=>c[0]!=="admin"||isAdm());
 const svg=(k,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||"currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 
 function renderDisc(){
-  const q=$("discQ").value.trim().toLowerCase();
-  const C=cats(),tot=C.reduce((a,c)=>a+c[3].length,0);
-  $("discCount").textContent=`${tot} funzioni in ${C.length} sezioni`;
+  const q=$("discQ").value.trim().toLowerCase(),d=dev();
+  $("discDev").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===d));
+  const C=cats().map(([k,t,col,items])=>[k,t,col,items.filter(x=>!x[2]||x[2].includes(d))]);
+  const tot=C.reduce((a,c)=>a+c[3].length,0);
+  $("discCount").textContent=`${tot} funzioni in ${C.length} sezioni · versione per ${{m:"telefono",t:"tablet",d:"computer"}[d]}`;
   let html="";
   C.forEach(([k,t,col,items])=>{
-    const it=items.filter(([a,b])=>!q||(t+" "+a+" "+b).toLowerCase().includes(q));if(!it.length)return;
+    const it=items.map(([a,b])=>[tx(a,d),tx(b,d)]).filter(([a,b])=>!q||(t+" "+a+" "+b).toLowerCase().includes(q));if(!it.length)return;
     html+=`<details class="dcat"${q?" open":""} style="--dc:${col}"><summary><span class="dcic">${svg(k)}</span><span class="dct"><b>${esc(t)}</b><span>${it.length} ${it.length>1?"funzioni":"funzione"}</span></span></summary><ul>${it.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join("")}</ul></details>`});
   $("discList").innerHTML=html||`<p class="note">Nessuna funzione trovata per "${esc(q)}".</p>`;
 }
-function openDisc(){$("discQ").value="";renderDisc();try{$("discDlg").showModal()}catch(e){$("discDlg").setAttribute("open","")};$("discDlg").scrollTop=0}
+function openDisc(){devSel=null;$("discQ").value="";renderDisc();try{$("discDlg").showModal()}catch(e){$("discDlg").setAttribute("open","")};$("discDlg").scrollTop=0}
 $("discOpen").addEventListener("click",openDisc);
 $("discClose").addEventListener("click",()=>$("discDlg").close());
 $("discQ").addEventListener("input",renderDisc);
+$("discDev").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;devSel=b.dataset.d;renderDisc()});
 $("discTour").addEventListener("click",()=>{$("discDlg").close();setTimeout(()=>startTour(),250)});
 
 // ---------- tour guidato ----------
@@ -177,22 +155,23 @@ $("discTour").addEventListener("click",()=>{$("discDlg").close();setTimeout(()=>
 // titolo e testo. Le tappe senza elemento compaiono al centro.
 const STEPS=[
  {t:"Benvenuto in XXV Hub",d:"In un paio di minuti ti mostro come è fatta l'app. Puoi saltare quando vuoi e rifare il tour da Profilo → Scopri XXV Hub.",hero:1},
- {v:"oggi",el:"nav",t:"Le sezioni",d:"Da qui passi da una sezione all'altra. Tieni premuto e trascina: l'indicatore diventa una lente di vetro che segue il dito."},
+ {v:"oggi",el:"nav",t:"Le sezioni",d:{m:"Da qui passi da una sezione all'altra. Tieni premuto e trascina: l'indicatore diventa una lente di vetro che segue il dito. Scorrendo, la barra si rimpicciolisce.",t:"Da qui passi da una sezione all'altra. Tieni premuto e trascina: l'indicatore diventa una lente di vetro che segue il dito.",d:"Da qui passi da una sezione all'altra; a destra trovi la Settimana e il collegamento con Classroom."}},
  {v:"oggi",el:"#tabs",t:"La tua giornata",d:"Scegli il giorno: sotto trovi le lezioni con orari e prof. Un pallino rosso segna i giorni con una verifica."},
- {v:"oggi",el:"#list",t:"Lezioni",d:"La lezione in corso pulsa e ti dice quanto manca. Tocca una lezione per aprire la pagina della materia con voti e prossima lezione."},
+ {v:"oggi",el:"#list",t:"Lezioni",d:"La lezione in corso pulsa e ti dice quanto manca. {T} una lezione per aprire la pagina della materia con voti e prossima lezione."},
  {v:"oggi",el:"#oggiAbsBtn",t:"Frequenza",d:"Percentuale di presenze e cosa c'è da giustificare. L'assenza di oggi compare solo dalle 9:30, così il badge non ancora passato non ti fa preoccupare."},
- {v:"oggi",el:".dside",t:"In arrivo",d:"Le prossime verifiche, interrogazioni e compiti. Toccane uno per aprirlo."},
+ {v:"oggi",el:".dside",t:"In arrivo",d:"Le prossime verifiche, interrogazioni e compiti. {T}ne uno per aprirlo."},
  {v:"oggi",el:"#settBtn",t:"Settimana",d:"Qui c'è l'orario della settimana intera, con bollini su verifiche e compiti. Puoi anche stamparlo o salvarlo in PDF."},
- {v:"agenda",el:"#agSeg",t:"Agenda",d:"Elenco dei prossimi impegni o calendario del mese, con vacanze e festività. Dal calendario esporti tutto nel calendario del telefono."},
+ {v:"agenda",el:"#agSeg",t:"Agenda",d:"Elenco dei prossimi impegni o calendario del mese, con vacanze e festività. Dal calendario esporti tutto nel calendario del {dev}."},
  {v:"agenda",el:"#f",t:"Aggiungi un impegno",d:"Verifiche e compiti arrivano da soli da ClasseViva e Classroom; qui aggiungi i tuoi. Metti la stellina a quelli importanti."},
- {v:"voti",el:"#votiSeg",t:"Voti",d:"Andamento con medie e grafico, Consigli su cosa ripassare e una Pagella simulata. Tocca il cerchio della media per vederlo animarsi."},
- {v:"reg",el:"#regSeg",t:"Registro",d:"Assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti, anche quelli dati a voce."},
- {v:"chat",el:"#cf",t:"Arco",d:"L'assistente che conosce orario, voti, agenda e l'app stessa. Chiedigli di organizzarti lo studio, di spiegarti un argomento o di aiutarti se qualcosa non va."},
+ {v:"voti",el:"#votiSeg",t:"Voti",d:"Andamento con medie e grafico, Consigli su cosa ripassare e una Pagella simulata. {T} il cerchio della media per vederlo animarsi."},
+ {v:"reg",el:"#regSeg",t:"Registro",d:"Assenze, ritardi e uscite anticipate con la frequenza, gli argomenti delle lezioni, le note e i compiti, anche quelli dati a voce."},
+ {v:"chat",el:"#cf",t:"Arco",d:{m:"L'assistente che conosce orario, voti, agenda e l'app stessa. La barra resta ferma, scorre solo la conversazione; le chat passate sono sotto l'icona dell'orologio.",t:"L'assistente che conosce orario, voti, agenda e l'app stessa. Chiedigli di organizzarti lo studio o di aiutarti se qualcosa non va.",d:"L'assistente che conosce orario, voti, agenda e l'app stessa. Le chat passate sono nella colonna Cronologia a destra; Invio per mandare."}},
  {v:"prof",el:"#classBtn",t:"Profilo",d:"Classe e orario, tema, notifiche a scelta, collegamenti con ClasseViva e Classroom, backup e sicurezza dell'account."},
  {v:"prof",el:"#helpOpen",t:"Guida e ticket",d:"Risposte alle domande più comuni e, se serve, un ticket all'assistenza: la risposta arriva qui in tempo reale."},
- {v:"prof",el:"#discOpen",t:"Scopri XXV Hub",d:"Qui ritrovi questo tour e l'elenco completo di tutte le funzioni, anche le più nascoste."},
+ {v:"prof",el:"#discOpen",t:"Scopri XXV Hub",d:"Qui ritrovi questo tour e l'elenco completo di tutte le funzioni, nella versione per telefono, tablet o computer."},
  {t:"Tutto pronto",d:"Ora l'app è tua. Buono studio!",hero:2}
 ];
+const stx=v=>tx(v).replace("{dev}",{m:"telefono",t:"tablet",d:"computer"}[dev()]);
 let T=null;
 function visible(el){if(!el||el.hidden||el.closest("[hidden]"))return false;const r=el.getBoundingClientRect();return r.width>2&&r.height>2}
 function goView(v){if(!v)return;const cur=document.querySelector(".view.on");if(cur&&cur.id==="v-"+v)return;
@@ -200,7 +179,7 @@ function goView(v){if(!v)return;const cur=document.querySelector(".view.on");if(
 function stepOk(s){if(!s.el)return true;if(s.v&&s.v!=="sett"){const b=document.querySelector(`nav button[data-v="${s.v}"]`);if(!b||b.hidden)return false}
   goView(s.v);return visible(document.querySelector(s.el))}
 function startTour(){
-  if(T)return;document.querySelectorAll("dialog[open]").forEach(d=>{try{d.close()}catch(e){}});
+  if(T)return;devSel=null;document.querySelectorAll("dialog[open]").forEach(d=>{try{d.close()}catch(e){}});
   const root=document.createElement("div");root.id="tour";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","Tour guidato");
   root.innerHTML=`<div class="thole"></div><div class="tcard" tabindex="-1"><button type="button" class="tskip">Salta</button><div class="thero"></div><p class="tnum"></p><h3></h3><p class="ttx"></p><div class="tfoot"><div class="tdots"></div><div class="tbtns"><button type="button" class="ghost tprev">Indietro</button><button type="button" class="go tnext">Avanti</button></div></div></div>`;
   document.body.appendChild(root);
@@ -227,7 +206,7 @@ function show(i,dir){
     R.querySelector(".thero").innerHTML=s.hero===1?`<img src="/icon-192.png" alt="">`:s.hero===2?`<span class="tdone">${svg("sec")}</span>`:"";
     R.querySelector(".thero").hidden=!s.hero;
     R.querySelector(".tnum").textContent=s.hero?"":`${real.indexOf(s)} di ${real.length-2}`;
-    R.querySelector("h3").textContent=s.t;R.querySelector(".ttx").textContent=s.d;
+    R.querySelector("h3").textContent=s.t;R.querySelector(".ttx").textContent=stx(s.d);
     R.querySelector(".tdots").innerHTML=real.map(x=>`<i${x===s?' class="on"':""}></i>`).join("");
     R.querySelector(".tprev").hidden=i===0;
     R.querySelector(".tnext").textContent=i===0?"Iniziamo":i===T.list.length-1?"Inizia a usare l'app":"Avanti";

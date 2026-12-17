@@ -574,6 +574,7 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .dhart img{width:52px;height:52px;border-radius:15px;display:block;box-shadow:0 8px 20px -8px rgb(0 0 0/.35)}
 .dhtx{display:flex;flex-direction:column;gap:2px}.dhtx b{font-size:17px}.dhtx span{color:var(--mute);font-size:14px;line-height:1.35}
 .dhero .go{grid-column:1/-1;width:100%}
+.discdev{margin:14px 0 0}
 .dcount{margin:14px 0 0;color:var(--mute);font-size:13.5px}
 .dcat{border-radius:18px;background:var(--chip);margin-bottom:8px;overflow:hidden}
 .dcat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 44px 12px 12px;position:relative}
@@ -1833,6 +1834,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 <dialog id="discDlg" class="helpdlg discdlg">
   <div class="hdhead"><h3>Scopri XXV Hub</h3><button class="hdx" type="button" id="discClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dhero"><div class="dhart"><img src="/icon-192.png" alt=""></div><div class="dhtx"><b>Il tour guidato</b><span>Due minuti per vedere tutte le sezioni, passo passo.</span></div><button class="go" type="button" id="discTour">Inizia il tour</button></div>
+  <div class="seg seg3 discdev" id="discDev" role="group" aria-label="Dispositivo"><button type="button" data-d="m" aria-pressed="true">Telefono</button><button type="button" data-d="t" aria-pressed="false">Tablet</button><button type="button" data-d="d" aria-pressed="false">Computer</button></div>
   <p class="dcount" id="discCount"></p>
   <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="discQ" placeholder="Cerca una funzione…" autocomplete="off"></div>
   <div id="discList"></div>
