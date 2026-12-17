@@ -1166,7 +1166,7 @@ const HELP=[
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
   ["Le notifiche non arrivano","<p>Controlla che siano attive in <b>Profilo → Notifiche</b> e nelle impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
   ["L'orario è sbagliato o manca","<p>Controlla di aver scelto la classe giusta in <b>Profilo → Classe e orario</b>. Se la scuola ha appena cambiato l'orario, l'app lo aggiorna entro un giorno. Se è ancora sbagliato, apri un ticket.</p>"],
-  ["Mi segna assente ma sono a scuola","<p>ClasseViva segna assente chiunque finché non passa il badge all'ingresso (entro le 8:10). Per questo l'app <b>non mostra l'assenza di oggi finché le lezioni non sono finite</b>: se passi il badge diventa un ritardo o sparisce, se manchi davvero compare a fine giornata.</p><p>Se a lezioni finite risulti ancora assente ma eri a scuola, parlane con la segreteria: l'app mostra quello che c'è su ClasseViva.</p>"],
+  ["Mi segna assente ma sono a scuola","<p>ClasseViva segna assente chiunque finché non passa il badge all'ingresso (entro le 8:10). Per questo l'app <b>mostra l'assenza di oggi solo dalle 9:30</b>, e mai se oggi risulta già un ritardo o un'uscita anticipata: se passi il badge diventa un ritardo o sparisce, se manchi davvero compare alle 9:30.</p><p>Se dopo le 9:30 risulti ancora assente ma eri a scuola, parlane con la segreteria: l'app mostra quello che c'è su ClasseViva.</p>"],
   ["Ho dimenticato la password","<p>Nella schermata di accesso tocca <b>Password dimenticata?</b>. Se non riesci, apri un ticket indicando l'email dell'account.</p>"]]]];
 function renderHelp(){
   const q=$("helpQ").value.trim().toLowerCase(),strip=h=>h.replace(/<[^>]+>/g," ");
@@ -1588,11 +1588,13 @@ function absType(a){
 }
 function absLabel(t){return t==="rit"?"Ritardo":t==="usc"?"Uscita anticipata":"Assenza"}
 // ClasseViva segna assente chiunque finché non passa il badge all'ingresso: un'assenza di oggi
-// non giustificata si mostra solo a lezioni finite, prima potrebbe essere solo il badge non ancora passato.
+// non giustificata si mostra solo dalle 9:30 (prima potrebbe essere solo il badge non ancora passato),
+// e mai se oggi c'è già un ritardo o un'uscita anticipata (vuol dire che eri a scuola).
 function absPending(a){
-  if(!a||a.just||absType(a)!=="ass"||a.d!==iso(new Date()))return false;
-  const n=new Date(),rows=D[n.getDay()-1],end=rows&&rows.length?mins(rows.at(-1)[1]):14*60;
-  return n.getHours()*60+n.getMinutes()<end;
+  const t=iso(new Date());
+  if(!a||a.just||absType(a)!=="ass"||a.d!==t)return false;
+  if((CV.absences||[]).some(x=>x!==a&&x.d===t&&absType(x)!=="ass"))return true;
+  const n=new Date();return n.getHours()*60+n.getMinutes()<9*60+30; // prima delle 9:30
 }
 function ABS(){return (CV.absences||[]).filter(a=>!absPending(a))}
 // "1 ritardo da giustificare", "2 assenze e 1 ritardo da giustificare"...
