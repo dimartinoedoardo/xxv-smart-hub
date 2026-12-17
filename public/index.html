@@ -566,6 +566,49 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .helpdlg .srch{margin:14px 0 10px}
 .hgrp{margin:18px 0 6px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
 .hq{border-radius:16px;background:var(--chip);margin-bottom:8px;overflow:hidden}
+/* Scopri XXV Hub: scheda nel profilo, catalogo delle funzioni e tour guidato */
+.disccard .hcic{background:linear-gradient(135deg,#c96442,#7a5cd6)}
+.helpcard .hchev{flex:none;width:18px;height:18px;color:var(--mute)}
+.dhero{display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:center;margin-top:14px;padding:16px;border-radius:22px;
+  background:linear-gradient(135deg,color-mix(in srgb,#c96442 16%,var(--chip)),color-mix(in srgb,#7a5cd6 16%,var(--chip)))}
+.dhart img{width:52px;height:52px;border-radius:15px;display:block;box-shadow:0 8px 20px -8px rgb(0 0 0/.35)}
+.dhtx{display:flex;flex-direction:column;gap:2px}.dhtx b{font-size:17px}.dhtx span{color:var(--mute);font-size:14px;line-height:1.35}
+.dhero .go{grid-column:1/-1;width:100%}
+.dcount{margin:14px 0 0;color:var(--mute);font-size:13.5px}
+.dcat{border-radius:18px;background:var(--chip);margin-bottom:8px;overflow:hidden}
+.dcat summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 44px 12px 12px;position:relative}
+.dcat summary::-webkit-details-marker{display:none}
+.dcat summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.2px solid var(--mute);border-bottom:2.2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+.dcat[open] summary::after{transform:translateY(-25%) rotate(-135deg)}
+.dcic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--dc);color:#fff}.dcic svg{width:20px;height:20px}
+.dct{display:flex;flex-direction:column;min-width:0}.dct b{font-size:16px}.dct span{color:var(--mute);font-size:13px}
+.dcat ul{list-style:none;margin:0;padding:2px 14px 12px}
+.dcat li{display:flex;flex-direction:column;gap:2px;padding:10px 0 10px 14px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);position:relative;line-height:1.4}
+.dcat li::before{content:"";position:absolute;left:0;top:17px;width:6px;height:6px;border-radius:50%;background:var(--dc)}
+.dcat li b{font-size:15px}.dcat li span{font-size:14px;color:var(--mute)}
+#tour{position:fixed;inset:0;z-index:9000;opacity:0;transition:opacity .3s}
+#tour.on{opacity:1}
+#tour .thole{position:fixed;border-radius:18px;box-shadow:0 0 0 200vmax rgb(12 12 16/.58),0 0 0 3px rgb(255 255 255/.9);pointer-events:none;
+  transition:left .5s cubic-bezier(.2,.9,.25,1),top .5s cubic-bezier(.2,.9,.25,1),width .5s cubic-bezier(.2,.9,.25,1),height .5s cubic-bezier(.2,.9,.25,1),border-radius .5s}
+#tour .thole.none{box-shadow:0 0 0 200vmax rgb(12 12 16/.62)}
+#tour .tcard{position:fixed;background:var(--card,var(--bg));color:var(--ink);border-radius:24px;padding:20px 20px 16px;box-shadow:0 24px 60px -18px rgb(0 0 0/.5);outline:none;
+  opacity:0;translate:0 10px;transition:opacity .28s,translate .38s cubic-bezier(.2,.9,.25,1),left .5s cubic-bezier(.2,.9,.25,1),top .5s cubic-bezier(.2,.9,.25,1)}
+#tour .tcard.in{opacity:1;translate:0 0}
+#tour .tcard.mid{width:min(400px,calc(100vw - 24px));text-align:center}
+#tour .tskip{position:absolute;top:12px;right:12px;border:0;background:var(--chip);color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;cursor:pointer}
+#tour .thero img{width:72px;height:72px;border-radius:20px;display:block;margin:6px auto 12px;box-shadow:0 10px 26px -10px rgb(0 0 0/.4)}
+#tour .tdone{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:6px auto 12px;background:var(--green,#2f9e64);color:#fff}#tour .tdone svg{width:34px;height:34px}
+#tour .tnum{margin:0 0 4px;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+#tour h3{margin:0 70px 6px 0;font-size:21px;letter-spacing:-.01em}#tour .tcard.mid h3{margin:0 0 6px}
+#tour .ttx{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+#tour .tfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+#tour .tcard.mid .tfoot{justify-content:center}
+#tour .tdots{display:flex;gap:5px;flex-wrap:wrap}#tour .tdots i{width:6px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .3s,background .3s}
+#tour .tdots i.on{width:18px;background:var(--ink)}
+#tour .tbtns{display:flex;gap:8px;margin-left:auto}#tour .tcard.mid .tbtns{margin:0;width:100%}#tour .tcard.mid .tbtns .go{flex:1}
+#tour .tbtns button{padding:10px 16px;min-height:0}
+#tour .tcard.mid .tdots{display:none}
+@media (prefers-reduced-motion:reduce){#tour,#tour .thole,#tour .tcard{transition:none}}
 .hq summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:700;position:relative;line-height:1.35}
 .hq summary::-webkit-details-marker{display:none}
 .hq summary::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2.2px solid var(--mute);border-bottom:2.2px solid var(--mute);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
@@ -1624,6 +1667,8 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
     <p class="note">Agenda, compiti, profilo e immagine sono salvati sul tuo account e li ritrovi su ogni dispositivo. "Elimina account" cancella dal server account, credenziali e dati in modo definitivo.</p>
 
+    <p class="lbl" style="margin-top:18px">Scopri XXV Hub</p>
+    <button class="helpcard disccard" type="button" id="discOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg></span><span class="hctx"><b>Scopri XXV Hub</b><span>Tour guidato e tutte le funzioni dell'app</span></span><svg class="hchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <p class="lbl" style="margin-top:18px">Aiuto e assistenza</p>
     <button class="helpcard" type="button" id="helpOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg></span><span class="hctx"><b>Guida</b><span>Come funziona ogni sezione e i problemi più comuni</span></span><svg class="hcgo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
     <div class="btns" id="tkBtns" style="margin-top:8px"><button class="ghost" type="button" id="fbOpen" style="grid-column:1/-1;width:100%">Apri un ticket</button><button class="ghost" type="button" id="myTk" hidden>I miei ticket<b class="hbadge sm" id="myTkBadge" hidden></b></button></div>
@@ -1662,7 +1707,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 
     <div class="monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.41</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.42</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
 
@@ -1670,7 +1715,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="lbl" style="margin-top:18px">Zona pericolosa</p>
     <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.41</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.42</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
   </section>
 </div>
 
@@ -1785,6 +1830,13 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="dpfoot"><button class="ghost" type="button" id="dpClear">Nessuna data</button><button class="go" type="button" id="dpClose">Chiudi</button></div>
 </dialog>
 
+<dialog id="discDlg" class="helpdlg discdlg">
+  <div class="hdhead"><h3>Scopri XXV Hub</h3><button class="hdx" type="button" id="discClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dhero"><div class="dhart"><img src="/icon-192.png" alt=""></div><div class="dhtx"><b>Il tour guidato</b><span>Due minuti per vedere tutte le sezioni, passo passo.</span></div><button class="go" type="button" id="discTour">Inizia il tour</button></div>
+  <p class="dcount" id="discCount"></p>
+  <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="discQ" placeholder="Cerca una funzione…" autocomplete="off"></div>
+  <div id="discList"></div>
+</dialog>
 <dialog id="helpDlg" class="helpdlg">
   <div class="hdhead"><h3 id="helpTitle">Guida</h3><button class="hdx" type="button" id="helpClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
@@ -1883,7 +1935,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="sheetbody" id="evBody"></div>
 </div>
 
-<script src="/js/app.js"></script>
+<script src="/js/app.js"></script><script src="/js/discover.js"></script>
 <div id="printSheet" aria-hidden="true"><img id="printImg" alt=""></div>
 </body>
 </html>

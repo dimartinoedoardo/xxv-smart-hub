@@ -823,7 +823,7 @@ const AI_URL="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/ai",A
 const aiTime=t=>new Date(t).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 const aiWords=t=>(t.trim().match(/\S+/g)||[]).length;
 function aiQuota(){const d={left:AI_MAX,reset:0,max:AI_MAX,words:AI_WORDS,hours:AI_WIN_H,unl:false,off:false};try{const q=JSON.parse(ls("ssh-aiq")||"null");if(!q)return d;const o={...d,...q};if(!o.unl&&!(o.reset>Date.now()))o.left=o.max;return o}catch(e){return d}}
-function aiSave(j){if(j&&("left" in j||"unl" in j))ls("ssh-aiq",JSON.stringify({left:j.left,reset:j.reset,max:j.max,words:j.words,hours:j.hours,unl:!!j.unl,off:!!j.off}))}
+function aiSave(j){if(j&&("left" in j||"unl" in j))ls("ssh-aiq",JSON.stringify({left:j.left,reset:j.reset,max:j.max,words:j.words,hours:j.hours,unl:!!j.unl,off:!!j.off,adm:!!j.adm}))}
 function renderAiq(){
   const el=$("aiq"),inp=$("c_in");if(!el||!inp)return;
   const w=aiWords(inp.value),q=aiQuota(),btn=document.querySelector("#cf .sendbtn");
@@ -1144,6 +1144,7 @@ $("fbSend").addEventListener("click",async()=>{
 // --- Aiuto: guida (domande frequenti) e "I miei ticket" collegati al pannello admin ---
 const HELP=[
  ["Per iniziare",[
+  ["Voglio vedere tutto quello che fa l'app","<p>Vai in <b>Profilo → Scopri XXV Hub</b>: trovi il <b>tour guidato</b> delle sezioni e l'elenco completo di tutte le funzioni, con una ricerca.</p>"],
   ["Cos'è XXV Hub?","<p>È l'organizer scolastico del Liceo XXV Aprile: mette insieme <b>orario</b>, <b>agenda</b> (verifiche, interrogazioni, compiti), <b>voti</b>, <b>registro</b> (assenze, lezioni, note) e una <b>chat</b> con l'assistente Arco. I dati arrivano da ClasseViva e, se vuoi, da Google Classroom.</p>"],
   ["Come creo l'account e collego ClasseViva?","<ol><li>Accedi con Google oppure crea un account con email e password.</li><li>Inserisci nome utente e password di ClasseViva: servono solo per scaricare i tuoi dati dal registro e sono salvati cifrati.</li><li>Dopo qualche secondo trovi voti, agenda e registro già compilati.</li></ol><p>Puoi cambiarle quando vuoi da <b>Profilo → ClasseViva collegato</b>.</p>"],
   ["Come scelgo la mia classe e l'orario?","<p>Vai in <b>Profilo → Classe e orario → Scegli la tua classe</b>. L'orario di tutte le classi viene preso dal sito della scuola e si aggiorna da solo quando la scuola lo cambia. Lo vedi in <b>Settimana</b> (il pulsante accanto al logo in alto).</p>"],
@@ -1165,6 +1166,7 @@ const HELP=[
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
   ["Le notifiche non arrivano","<p>Controlla che siano attive in <b>Profilo → Notifiche</b> e nelle impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
   ["L'orario è sbagliato o manca","<p>Controlla di aver scelto la classe giusta in <b>Profilo → Classe e orario</b>. Se la scuola ha appena cambiato l'orario, l'app lo aggiorna entro un giorno. Se è ancora sbagliato, apri un ticket.</p>"],
+  ["Mi segna assente ma sono a scuola","<p>ClasseViva segna assente chiunque finché non passa il badge all'ingresso (entro le 8:10). Per questo l'app <b>non mostra l'assenza di oggi finché le lezioni non sono finite</b>: se passi il badge diventa un ritardo o sparisce, se manchi davvero compare a fine giornata.</p><p>Se a lezioni finite risulti ancora assente ma eri a scuola, parlane con la segreteria: l'app mostra quello che c'è su ClasseViva.</p>"],
   ["Ho dimenticato la password","<p>Nella schermata di accesso tocca <b>Password dimenticata?</b>. Se non riesci, apri un ticket indicando l'email dell'account.</p>"]]]];
 function renderHelp(){
   const q=$("helpQ").value.trim().toLowerCase(),strip=h=>h.replace(/<[^>]+>/g," ");
@@ -1942,7 +1944,8 @@ async function auCall(btn,path,body){
 async function auDone(d,cvUid){
   const switching=CV_USER_ID&&CV_USER_ID!==d.userId;
   if(switching){E=[];HW=[];try{localStorage.setItem("ssh-agenda","[]")}catch(e){};ls("ssh-hw","[]");ls("ssh-udts",null);CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null)}
-  CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);CV_TOK=d.token||"";ls("ssh-tok",CV_TOK||null);setTimeout(()=>window.presenceRestart&&presenceRestart(),0);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
+  CV_USER_ID=d.userId;ls("ssh-cvuserid",CV_USER_ID);CV_TOK=d.token||"";ls("ssh-tok",CV_TOK||null);
+  if(ls("ssh-tour")!=="done")ls("ssh-tour-pend","1"); // primo accesso: tour guidato appena chiuse le altre finestresetTimeout(()=>window.presenceRestart&&presenceRestart(),0);ls("ssh-acct","1");ls("ssh-acctname",d.name||"");ls("ssh-acctemail",d.email||"");
   if(cvUid)ls("ssh-cvuname",cvUid);
   if(d.name&&(!PROFILE.name||PROFILE.name==="Studente")){PROFILE.name=d.name.split(" ")[0];ls("ssh-profile",JSON.stringify(PROFILE))}
   await udPull(true);
@@ -2257,7 +2260,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.41";
+var APP_VER="0.9.42";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2970,7 +2973,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice"]);
-  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
+  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
