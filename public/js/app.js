@@ -265,7 +265,7 @@ function holFx(n){const fx=(HOL_TH[holKey(n)]||{}).fx;if(!fx||fx==="none")return
 function holCls(n){return " th-"+holKey(n)}
 // --- Giorno senza scuola in Oggi: una "cartolina" a tutta larghezza, diversa dal riquadro in alto.
 // Anello con il giorno della pausa, paesaggio a strati, dati utili; al tocco esplode in fiocchi,
-// coriandoli o foglie a seconda della festa; col mouse (solo computer) si inclina e i strati si muovono.
+// coriandoli o foglie a seconda della festa; col mouse (solo computer) la luce segue il puntatore e gli strati si muovono.
 function holSpan(d){for(const[a,b]of SCHOOL_CAL.off)if(d>=a&&d<=b)return[a,b];return[d,d]}
 function holDayHTML(off,d){
   const k=holKey(off),[a,b]=holSpan(d),N=holDays(a,b),i=holDays(a,d),nx=nextSchoolDay(d),C=2*Math.PI*54,pr=Math.min(1,i/N);
@@ -310,9 +310,9 @@ function holDayHTML(off,d){
       p.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(0)",opacity:1},{transform:`translate(calc(-50% + ${dx*.7}px),calc(-50% + ${dy*.7}px)) scale(1) rotate(${rot/2}deg)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+90}px)) scale(.8) rotate(${rot}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:"cubic-bezier(.15,.6,.35,1)"}).onfinish=()=>p.remove()}});
   if(fine.matches&&!still.matches){
     L.addEventListener("pointermove",e=>{const c=e.target.closest(".hday");if(!c)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
-      c.style.setProperty("--rx",(-py*7).toFixed(2)+"deg");c.style.setProperty("--ry",(px*9).toFixed(2)+"deg");c.style.setProperty("--px",px.toFixed(3));c.style.setProperty("--py",py.toFixed(3));
+      c.style.setProperty("--px",px.toFixed(3));c.style.setProperty("--py",py.toFixed(3));
       c.style.setProperty("--mx",((px+.5)*100).toFixed(1)+"%");c.style.setProperty("--my",((py+.5)*100).toFixed(1)+"%")});
-    L.addEventListener("pointerout",e=>{const c=e.target.closest(".hday");if(!c||c.contains(e.relatedTarget))return;["--rx","--ry","--px","--py"].forEach(k=>c.style.setProperty(k,0))});
+    L.addEventListener("pointerout",e=>{const c=e.target.closest(".hday");if(!c||c.contains(e.relatedTarget))return;["--px","--py"].forEach(k=>c.style.setProperty(k,0))});
   }})();
 // Prossimo periodo senza scuola (escluse le domeniche), per il riquadro in Oggi e per l'assistente.
 function nextHolidays(n){const t=todayIso;return SCHOOL_CAL.off.filter(([a,b])=>b>=t).slice(0,n||99)}
