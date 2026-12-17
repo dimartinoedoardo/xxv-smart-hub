@@ -228,6 +228,8 @@ html:has(#v-chat.on) .wrap{box-sizing:border-box;height:100vh;height:100dvh;min-
 .ckback{flex:none}
 .cktx{margin:8px 0 14px;color:var(--mute);font-size:14.5px;line-height:1.5}.cktx .linkbtn{font-size:inherit}
 #ckPrefs .ckbtns{margin-top:14px}
+/* Accetta pieno, Rifiuta solo contornato: stessa grandezza, stessa riga, testo e bordo a pieno contrasto (pari evidenza) */
+.go.ckout{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .ckbtns{grid-template-columns:1fr 1fr}.ckbtns .ghost{border:1px solid var(--line);background:var(--bg);min-height:46px}.ckcats label,.ckcats span{color:var(--ink)}
 /* festività a tema */
 .holico{width:30px;height:30px;flex:none;overflow:visible}
@@ -1859,7 +1861,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="cktx">Usiamo cookie necessari al funzionamento dell'app e, solo con il tuo consenso, strumenti di statistica anonima. Puoi accettare, rifiutare o scegliere tu, e cambiare idea quando vuoi da Profilo. <button type="button" class="linkbtn privlink">Informativa privacy e cookie</button></p>
     <div class="btns ckbtns">
       <button class="go" type="button" id="ckYes">Accetta tutti</button>
-      <button class="go" type="button" id="ckNo">Rifiuta tutti</button>
+      <button class="go ckout" type="button" id="ckNo">Rifiuta tutti</button>
       <button class="ghost" type="button" id="ckCustom" style="grid-column:1/-1">Personalizza</button>
     </div>
   </div>
