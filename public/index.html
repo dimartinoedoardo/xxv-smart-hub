@@ -186,6 +186,55 @@ html:has(#v-chat.on) .wrap{box-sizing:border-box;height:100vh;height:100dvh;min-
 .tabs button.hol{background:repeating-linear-gradient(135deg,var(--chip) 0 6px,color-mix(in srgb,var(--chip) 55%,var(--bg)) 6px 12px);color:var(--mute)}
 .tabs button.hol[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .holday{list-style:none}
+.ls li.holday{display:block}
+/* cartolina del giorno senza scuola */
+.hday{--rx:0deg;--ry:0deg;--px:0;--py:0;--mx:50%;--my:30%;position:relative;overflow:hidden;isolation:isolate;border-radius:30px;color:#fff;background:var(--hg,linear-gradient(160deg,#e07a1e,#c2410c));
+  min-height:clamp(380px,56dvh,520px);display:flex;flex-direction:column;padding:26px 22px 22px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  box-shadow:0 22px 48px -22px color-mix(in srgb,#000 60%,transparent),inset 0 1px 0 rgba(255,255,255,.22);transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+.hday.night{background:radial-gradient(130% 80% at 50% 0%,rgba(255,255,255,.10),transparent 60%),linear-gradient(180deg,#0f1a3a 0%,#1b2b5c 55%,var(--hb,#24407a) 100%)}
+.hday.th-natale.night{--hb:#7a1a22}.hday.th-epifania.night{--hb:#6b2a7a}.hday.th-patrono.night{--hb:#4a3a8a}
+.hday.th-natale.night::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;z-index:2;background:linear-gradient(90deg,#e5333b,#1f9d55,#ffd35c,#e5333b);background-size:200% 100%;animation:hdlights 6s linear infinite;opacity:.9}
+@keyframes hdlights{to{background-position:200% 0}}
+.hday .holfx{z-index:0}
+.hdsheen{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.18),transparent 60%);opacity:.55;transition:opacity .4s}
+.hdscene{position:absolute;left:-4%;right:-4%;bottom:0;width:108%;height:62%;z-index:0;pointer-events:none}
+.hdscene path,.hdstars{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.hdl1{transform:translate(calc(var(--px)*-6px),calc(var(--py)*-3px));animation:hddrift 14s ease-in-out infinite alternate}
+.hdl2{transform:translate(calc(var(--px)*-12px),calc(var(--py)*-5px));animation:hddrift 11s ease-in-out -3s infinite alternate-reverse}
+.hdl3{transform:translate(calc(var(--px)*-20px),calc(var(--py)*-7px))}
+.hdstars{fill:#fff;transform:translate(calc(var(--px)*-4px),calc(var(--py)*-4px))}
+.hdstars circle{animation:hdtw 3s ease-in-out var(--d) infinite}
+@keyframes hdtw{50%{opacity:.25}}
+@keyframes hddrift{to{translate:-10px 0}}
+.hdtop{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;transform:translate(calc(var(--px)*8px),calc(var(--py)*6px));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.hdring{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.10);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.hdring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hdtrk{fill:none;stroke:rgba(255,255,255,.16);stroke-width:7}
+.hdprg{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,255,255,.6));animation:hdfill 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hdfill{from{stroke-dashoffset:339.3}}
+.hdico{display:grid;place-items:center}.hdico .holico{width:62px;height:62px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));animation:hdfloat 4s ease-in-out infinite}
+@keyframes hdfloat{50%{transform:translateY(-5px)}}
+.hdtx small{display:block;font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.78}
+.hdtx b{display:block;font-size:clamp(26px,7.4vw,34px);line-height:1.08;letter-spacing:-.025em;font-weight:800;margin:4px 0 4px;text-wrap:balance}
+.hdtx span{font-size:15px;opacity:.82;font-weight:600}
+.hdstats{position:relative;z-index:2;margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:22px}
+.hdstats div{padding:11px 10px;border-radius:18px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.1);text-align:center;min-width:0}
+.hday.night .hdstats div{background:rgba(10,16,40,.32)}
+.hdstats small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.72}
+.hdstats b{display:block;margin-top:3px;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdstats em{display:block;margin-top:1px;font-style:normal;font-size:12px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdhint{position:relative;z-index:2;margin:12px 0 0;text-align:center;font-size:12px;font-weight:600;opacity:.6;transition:opacity .4s}
+.hday.tapped .hdhint{opacity:0}
+.hdburst{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:inherit}
+.hp{position:absolute;width:8px;height:8px;border-radius:50%}
+.hp-confetti{width:7px;height:11px;border-radius:2px}
+.hp-leaves{width:12px;height:7px;border-radius:0 100% 0 100%}
+.hp-spark,.hp-none{width:10px;height:10px;border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.hp-snow{box-shadow:0 0 6px rgba(255,255,255,.8)}
+.hday:active{transform:perspective(1000px) scale(.985)}
+@media (hover:hover) and (pointer:fine){.hday:hover{box-shadow:0 30px 60px -24px color-mix(in srgb,#000 70%,transparent),inset 0 1px 0 rgba(255,255,255,.26)}.hday:hover .hdsheen{opacity:1}.hday:hover .hdl1,.hday:hover .hdl2{animation-duration:6s}}
+@media (min-width:700px){.hday{padding:34px 34px 28px}.hdtop{flex-direction:row;text-align:left;gap:26px}.hdring{width:150px;height:150px}.hdstats{gap:12px}.hdstats div{padding:14px}.hdstats b{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.hday,.hday *{animation:none!important;transition:none!important}.hday{transform:none}}
 .holcard{display:flex;align-items:center;gap:14px;padding:20px 18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,#f5b942 22%,var(--bg)),color-mix(in srgb,#f08a5d 16%,var(--bg)));border:1px solid var(--line)}
 .holcard>svg{flex-shrink:0}
 .holcard b{display:block;font-size:18px;font-weight:800;letter-spacing:-.01em}.holcard span{display:block;font-size:14px;color:var(--mute);margin-top:2px}

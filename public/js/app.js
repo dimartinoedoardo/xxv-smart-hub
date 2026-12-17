@@ -263,6 +263,57 @@ function holFx(n){const fx=(HOL_TH[holKey(n)]||{}).fx;if(!fx||fx==="none")return
   for(let k=0;k<14;k++){const x=(k*37+11)%100,d=(k*53%40)/10,s=0.6+(k*29%10)/14,dur=5+(k*17%50)/10;h+=`<i style="--x:${x}%;--d:-${d}s;--s:${s.toFixed(2)};--t:${dur}s;--h:${(k*47)%360}"></i>`}
   return `<span class="holfx fx-${fx}" aria-hidden="true">${h}</span>`}
 function holCls(n){return " th-"+holKey(n)}
+// --- Giorno senza scuola in Oggi: una "cartolina" a tutta larghezza, diversa dal riquadro in alto.
+// Anello con il giorno della pausa, paesaggio a strati, dati utili; al tocco esplode in fiocchi,
+// coriandoli o foglie a seconda della festa; col mouse (solo computer) si inclina e i strati si muovono.
+function holSpan(d){for(const[a,b]of SCHOOL_CAL.off)if(d>=a&&d<=b)return[a,b];return[d,d]}
+function holDayHTML(off,d){
+  const k=holKey(off),[a,b]=holSpan(d),N=holDays(a,b),i=holDays(a,d),nx=nextSchoolDay(d),C=2*Math.PI*54,pr=Math.min(1,i/N);
+  const night=["natale","inverno","epifania","patrono"].includes(k),snow=["natale","inverno","epifania"].includes(k);
+  const DN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],dm=x=>{const y=new Date(x+"T12:00");return y.getDate()+" "+MESI[y.getMonth()]},wdn=x=>DN[new Date(x+"T12:00").getDay()];
+  const inDays=x=>{const n=Math.round((new Date(x+"T12:00")-new Date(todayIso+"T12:00"))/864e5);return n===0?"oggi":n===1?"domani":`tra ${n} giorni`};
+  const st=a<=todayIso&&b>=todayIso?["In corso",`dal ${dm(a)}`]:a>todayIso?[dm(a),inDays(a)]:[dm(a),wdn(a)];
+  let stars="";if(night)for(let j=0;j<18;j++)stars+=`<circle cx="${(j*61+17)%400}" cy="${(j*37+9)%120}" r="${(j%3?.9:1.6)}" style="--d:${(j*0.37%3).toFixed(2)}s"/>`;
+  const cap=snow?"#fff":"rgba(255,255,255,.26)";
+  return `<li class="holday"><div class="hday${holCls(off)}${night?" night":""}" data-live data-fx="${(HOL_TH[k]||{}).fx||"spark"}" role="img" aria-label="${esc(off)}: giorno ${i} di ${N}${nx?`, si torna a scuola ${relDay(nx)}`:""}">
+    ${holFx(off)}<span class="hdsheen" aria-hidden="true"></span>
+    <svg class="hdscene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="hdstars">${stars}</g>
+      <path class="hdl1" d="M0 150 C60 110 110 120 160 138 S260 100 320 120 S380 118 400 108 V220 H0Z" fill="rgba(255,255,255,.10)"/>
+      <path class="hdl2" d="M0 176 C50 150 110 158 170 172 S280 140 340 160 S390 160 400 154 V220 H0Z" fill="${snow?"rgba(255,255,255,.55)":"rgba(255,255,255,.16)"}"/>
+      <path class="hdl3" d="M0 198 C70 182 130 190 200 198 S320 180 400 192 V220 H0Z" fill="${cap}"/>
+    </svg>
+    <div class="hdtop">
+      <div class="hdring"><svg viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="54" class="hdtrk"/><circle cx="62" cy="62" r="54" class="hdprg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pr)).toFixed(1)}"/></svg><span class="hdico">${holIcon(off)}</span></div>
+      <div class="hdtx"><small>${N>1?`Giorno ${i} di ${N}`:"Un giorno libero"}</small><b>${esc(off)}</b><span>${esc(holRange(a,b))}</span></div>
+    </div>
+    <div class="hdstats">
+      <div><small>Durata</small><b>${N} ${N===1?"giorno":"giorni"}</b><em>${N>1?`al ${dm(b)}`:wdn(a)}</em></div>
+      <div><small>Inizio</small><b>${esc(st[0])}</b><em>${esc(st[1])}</em></div>
+      <div><small>Rientro</small><b>${nx?esc(dm(nx)):"—"}</b><em>${nx?esc(wdn(nx)):"buone vacanze"}</em></div>
+    </div>
+    <span class="hdburst" aria-hidden="true"></span>
+  </div></li>`}
+(function(){const L=$("list"),fine=matchMedia("(hover:hover) and (pointer:fine)"),still=matchMedia("(prefers-reduced-motion: reduce)");
+  const COL={snow:["#fff","#e8f1ff","#cfe3ff"],confetti:["#f59e0b","#ec4899","#8b5cf6","#22c55e","#3b82f6"],leaves:["#f59e3a","#d9622b","#facc15"],spark:["#ffd35c","#fff3b0","#fff"],none:["#ffd35c","#fff"]};
+  L.addEventListener("pointerdown",e=>{const c=e.target.closest(".hday");if(!c)return;
+    const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,fx=c.dataset.fx||"spark",cols=COL[fx]||COL.spark,box=c.querySelector(".hdburst");
+    try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+    const ic=c.querySelector(".hdico");if(ic&&ic.animate)ic.animate([{transform:"scale(1)"},{transform:"scale(1.28) rotate(-8deg)"},{transform:"scale(.94) rotate(4deg)"},{transform:"scale(1)"}],{duration:620,easing:"cubic-bezier(.3,.7,.3,1)"});
+    const rg=c.querySelector(".hdring");if(rg&&rg.animate)rg.animate([{boxShadow:"0 0 0 0 rgba(255,255,255,.55)"},{boxShadow:"0 0 0 22px rgba(255,255,255,0)"}],{duration:700,easing:"ease-out"});
+    c.classList.add("tapped");clearTimeout(c._tp);c._tp=setTimeout(()=>c.classList.remove("tapped"),900);
+    if(still.matches||!box||!box.animate)return;
+    const n=fx==="confetti"?22:16;
+    for(let j=0;j<n;j++){const p=document.createElement("i"),ang=Math.random()*Math.PI*2,sp=60+Math.random()*110,col=cols[j%cols.length];
+      p.className="hp hp-"+fx;p.style.left=x+"px";p.style.top=y+"px";p.style.background=col;if(fx==="spark"||fx==="none")p.style.color=col;box.appendChild(p);
+      const dx=Math.cos(ang)*sp,dy=Math.sin(ang)*sp-40,rot=(Math.random()*720-360)|0;
+      p.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(0)",opacity:1},{transform:`translate(calc(-50% + ${dx*.7}px),calc(-50% + ${dy*.7}px)) scale(1) rotate(${rot/2}deg)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+90}px)) scale(.8) rotate(${rot}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:"cubic-bezier(.15,.6,.35,1)"}).onfinish=()=>p.remove()}});
+  if(fine.matches&&!still.matches){
+    L.addEventListener("pointermove",e=>{const c=e.target.closest(".hday");if(!c)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+      c.style.setProperty("--rx",(-py*7).toFixed(2)+"deg");c.style.setProperty("--ry",(px*9).toFixed(2)+"deg");c.style.setProperty("--px",px.toFixed(3));c.style.setProperty("--py",py.toFixed(3));
+      c.style.setProperty("--mx",((px+.5)*100).toFixed(1)+"%");c.style.setProperty("--my",((py+.5)*100).toFixed(1)+"%")});
+    L.addEventListener("pointerout",e=>{const c=e.target.closest(".hday");if(!c||c.contains(e.relatedTarget))return;["--rx","--ry","--px","--py"].forEach(k=>c.style.setProperty(k,0))});
+  }})();
 // Prossimo periodo senza scuola (escluse le domeniche), per il riquadro in Oggi e per l'assistente.
 function nextHolidays(n){const t=todayIso;return SCHOOL_CAL.off.filter(([a,b])=>b>=t).slice(0,n||99)}
 function holRange(a,b){const f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};return a===b?f(a):`${f(a)} – ${f(b)}`}
@@ -553,7 +604,7 @@ function render(){
   const l=label(sel);
   $("title").textContent=l?`${l}, ${N[sel].toLowerCase()}`:N[sel];
   const nvf=evs.filter(e=>isTest(e.k)).length;
-  $("lbl").textContent=off?`Niente scuola · ${off}`:`${new Set(D[sel].map(r=>r[2])).size} materie · uscita alle ${hh(D[sel].at(-1)[1])}${nvf?` · ${nvf} verific${nvf>1?"he":"a"}`:""}`;
+  $("lbl").textContent=off?`Niente scuola · ${dIso===todayIso?"oggi":fmt(dIso)}`:`${new Set(D[sel].map(r=>r[2])).size} materie · uscita alle ${hh(D[sel].at(-1)[1])}${nvf?` · ${nvf} verific${nvf>1?"he":"a"}`:""}`;
   const today=sel===wd;
   const T=noSchool(todayIso)?[]:(D[wd]||[]),on=T.find(r=>cur>=mins(r[0])&&cur<mins(r[1])),nx=T.find(r=>cur<mins(r[0])),nb=$("nowbar");
   if(on){const a=T[T.indexOf(on)+1];nb.hidden=false;nb.innerHTML=`Adesso<strong>${esc(on[2])}</strong>fino alle ${hh(on[1])}${a?` · poi ${esc(a[2])}`:" · poi esci"}`}
@@ -563,7 +614,7 @@ function render(){
   const dv=ALL().filter(e=>isTest(e.k)&&(e.d===iso(tm)||(e.d===todayIso&&cur<14*60)));
   const al=$("alert");al.hidden=!dv.length;
   al.textContent=dv.map(e=>`${e.d===todayIso?"Oggi":"Domani"}: ${KN[e.k].replace(" di ","").toLowerCase()} di ${e.m}`).join(" · ");
-  if(off){const nx=nextSchoolDay(dIso);$("list").innerHTML=`<li class="holday"><div class="holcard${holCls(off)}">${holFx(off)}${holIcon(off)}<div><b>${esc(off)}</b><span>${nx?`Si torna a scuola ${relDay(nx)}`:"Buone vacanze!"}</span></div></div></li>`}
+  if(off)$("list").innerHTML=holDayHTML(off,dIso);
   else $("list").innerHTML=D[sel].map(([a,b,m,p])=>{
     const st=today&&cur>=mins(a)&&cur<mins(b)?"now":today&&cur>=mins(b)?"done":"";
     const tags=evs.filter(e=>e.m===m&&e.k!=="avviso").map(e=>`<span class="tag">${KL[e.k]||""}</span>`).join("");
