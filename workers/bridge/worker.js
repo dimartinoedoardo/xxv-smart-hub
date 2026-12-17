@@ -116,7 +116,7 @@ async function famLink(env, cid, ident, kind) {
   await env.CVKV.put("sid:" + cid, h);
   if (kind === "parent") {
     await env.CVKV.put("role:" + cid, "parent");
-    const l = JSON.parse((await env.CVKV.get("pars:" + h)) || "[]"); if (!l.includes(cid)) { l.push(cid); await env.CVKV.put("pars:" + h, JSON.stringify(l.slice(-6))); }
+    const l = JSON.parse((await env.CVKV.get("pars:" + h)) || "[]"); if (!l.includes(cid)) { l.push(cid); await env.CVKV.put("pars:" + h, JSON.stringify(l.slice(-((await famCfg(env)).maxPar || 4)))); }
   } else { await env.CVKV.delete("role:" + cid); await env.CVKV.put("kid:" + h, cid); }
   return h;
 }
@@ -127,11 +127,19 @@ async function famUnlink(env, cid) {
   if ((await env.CVKV.get("kid:" + h)) === cid) { for (const k of ["kid:", "pmon:", "pmseen:", "pshare:", "psov:"]) await env.CVKV.delete(k + h); }
   for (const k of ["sid:", "role:"]) await env.CVKV.delete(k + cid);
 }
+// impostazioni generali della modalità genitori, decise dal pannello admin
+const FAM_DEF = { parents: true, delay: true, maxDays: 7, cap: 10, autoAcc: true, maxPar: 4, arco: false, share: true };
+let FAM_CACHE = null, FAM_AT = 0;
+async function famCfg(env) {
+  if (FAM_CACHE && Date.now() - FAM_AT < 30000) return FAM_CACHE;
+  let c = {}; try { c = JSON.parse((await env.CVKV.get("famcfg")) || "{}") || {}; } catch (e) {}
+  FAM_CACHE = Object.assign({}, FAM_DEF, c); FAM_AT = Date.now(); return FAM_CACHE;
+}
 const romeDay = (t) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(t ? new Date(t) : new Date());
 const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const gradeKey = (g) => String(g.id || [g.m, g.d, g.show || g.v].join("|")).slice(0, 120);
-function pmRelease(first, cfg) {
-  const block = new Set(cfg.block || []), cap = addDays(first, 10);
+function pmRelease(first, cfg, capDays) {
+  const block = new Set(cfg.block || []), cap = addDays(first, Math.max(1, +capDays || 10));
   let r = addDays(first, Math.min(7, Math.max(1, +cfg.days || 1)));
   const bad = (d) => { const w = new Date(d + "T12:00:00Z").getUTCDay(); return (cfg.we && (w === 5 || w === 6 || w === 0)) || block.has(d); };
   while (bad(r) && r < cap) r = addDays(r, 1);
@@ -153,14 +161,16 @@ async function pmNote(env, cid, data) {
 async function pmFilter(env, cid, raw) {
   if ((await env.CVKV.get("role:" + cid)) !== "parent") return raw;
   const h = await env.CVKV.get("sid:" + cid); const cfg = h ? await pmCfg(env, h) : null;
-  if (!cfg || !raw || (!cfg.on && cfg.hw !== false)) return raw;
+  const fc = await famCfg(env), delayOn = !!(cfg && cfg.on && fc.delay);
+  if (!cfg || !raw || (!delayOn && cfg.hw !== false)) return raw;
   let d; try { d = JSON.parse(raw); } catch (e) { return raw; }
   if (!d) return raw;
   // lo studente ha scelto di non mostrare i compiti ai genitori
   if (cfg.hw === false && Array.isArray(d.events)) d.events = d.events.filter((e) => e.k !== "compito");
-  if (cfg.on && Array.isArray(d.grades)) {
+  if (delayOn && Array.isArray(d.grades)) {
     const seen = JSON.parse((await env.CVKV.get("pmseen:" + h)) || "{}"), today = romeDay();
-    d.grades = d.grades.filter((g) => g.v == null || pmRelease(seen[gradeKey(g)] || today, cfg) <= today);
+    const c2 = Object.assign({}, cfg, { days: Math.min(+cfg.days || 1, fc.maxDays) });
+    d.grades = d.grades.filter((g) => g.v == null || pmRelease(seen[gradeKey(g)] || today, c2, fc.cap) <= today);
   }
   return JSON.stringify(d);
 }
@@ -287,7 +297,7 @@ async function aiLimitsFor(env, cfg, cid) {
   const o = cfg.users[cid] || {}, owner = await aiIsOwner(env, cid);
   // chat spenta per il singolo account (interruttore nel pannello; "off" è il vecchio «Bloccato»)
   // genitori e tutori: niente chat con Arco
-  const par = !owner && (await env.CVKV.get("role:" + cid)) === "parent";
+  const par = !owner && (await env.CVKV.get("role:" + cid)) === "parent" && !(await famCfg(env)).arco;
   const unl = owner || o.mode === "unl", off = par || (!owner && (o.chat === false || o.mode === "off")), cus = o.mode === "custom";
   return { owner, mode: owner ? "unl" : o.mode && o.mode !== "off" ? o.mode : "std", unl, off, max: cus && o.max ? o.max : cfg.max, words: unl ? AI_UNL_WORDS : cus && o.words ? o.words : cfg.words };
 }
@@ -442,7 +452,7 @@ async function accessCompute(env, cid, opts) {
   if (s && s.st === "deny") return { ok: false, st: "deny", reason: s.reason || "" };
   if (cfg.mode === "open" || (s && s.st === "ok")) return { ok: true, st: "ok" };
   // genitore o tutore: entra se il figlio collegato ha già l'accesso
-  if ((await env.CVKV.get("role:" + cid)) === "parent") { const h = await env.CVKV.get("sid:" + cid), k = h ? await env.CVKV.get("kid:" + h) : null; if (k && k !== cid) { const ka = await accessCompute(env, k, { notify: false }); if (ka && ka.ok) return { ok: true, st: "ok", via: "figlio" }; } }
+  if ((await env.CVKV.get("role:" + cid)) === "parent" && (await famCfg(env)).autoAcc) { const h = await env.CVKV.get("sid:" + cid), k = h ? await env.CVKV.get("kid:" + h) : null; if (k && k !== cid) { const ka = await accessCompute(env, k, { notify: false }); if (ka && ka.ok) return { ok: true, st: "ok", via: "figlio" }; } }
   const allow = cfg.rules.find((r) => r.kind === "allow" && ruleHits(r, name, email));
   const cls = cfg.classes.length ? await userClass(env, cid) : "";
   if (allow || (cls && cfg.classes.includes(cls))) {
@@ -696,6 +706,7 @@ export default {
         if (password.length < 8 || password.length > 200) return J({ error: "weak" }, 400);
         if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "cv_missing" }, 400);
         const role = p.role === "parent" ? "parent" : "student";
+        if (role === "parent" && !(await famCfg(env)).parents) return J({ error: "parents_off" }, 403);
         const ak = await acctKey(env, email);
         if (await env.CVKV.get(ak)) return J({ error: "email_taken" }, 409);
         const cvi = await cvIdent(cvUid, cvPass);
@@ -798,13 +809,14 @@ export default {
         }
         if (parent) {
           const k = h ? await env.CVKV.get("kid:" + h) : null, cfg = h ? await pmCfg(env, h) : null;
-          let shared = []; if (h && cfg && (cfg.own || cfg.hw !== false)) { try { const sh = JSON.parse((await getSealed(env, "pshare:" + h)) || "null"); if (sh && Array.isArray(sh.items)) shared = sh.items.filter((it) => (it.s === "me" ? !!cfg.own : cfg.hw !== false)); } catch (e) {} }
+          let shared = []; if (h && cfg && (await famCfg(env)).share && (cfg.own || cfg.hw !== false)) { try { const sh = JSON.parse((await getSealed(env, "pshare:" + h)) || "null"); if (sh && Array.isArray(sh.items)) shared = sh.items.filter((it) => (it.s === "me" ? !!cfg.own : cfg.hw !== false)); } catch (e) {} }
           let sov = {}; if (h) { try { sov = JSON.parse((await getSealed(env, "psov:" + h)) || "{}") || {}; } catch (e) {} }
           return J({ role: "parent", child: k ? { name: await nameOf(k), cls: await userClass(env, k) } : null, shared, sov });
         }
         const pars = h ? JSON.parse((await env.CVKV.get("pars:" + h)) || "[]") : [];
         const list = []; for (const c of pars) { const n = await nameOf(c); if (n) list.push({ name: n }); }
-        return J({ role: "student", linked: !!h, parents: list, cfg: Object.assign({ on: false, days: 3, we: true, hol: true, ev: true, own: false, hw: true, block: [] }, (h && (await pmCfg(env, h))) || {}) });
+        const fc = await famCfg(env);
+        return J({ role: "student", linked: !!h, parents: list, limits: { delay: fc.delay, maxDays: fc.maxDays, cap: fc.cap, share: fc.share }, cfg: Object.assign({ on: false, days: 3, we: true, hol: true, ev: true, own: false, hw: true, block: [] }, (h && (await pmCfg(env, h))) || {}) });
       }
       if (path === "/account/family" && req.method === "POST") {
         if (!uid) return J({ error: "unauthorized" }, 401);
@@ -812,7 +824,8 @@ export default {
         const h = await env.CVKV.get("sid:" + uid); if (!h) return J({ error: "not_linked" }, 409);
         const p = await readJson(200000), today = romeDay(), max = addDays(today, 200);
         const block = [...new Set((Array.isArray(p.block) ? p.block : []).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= addDays(today, -15) && d <= max))].sort().slice(0, 400);
-        const cfg = { on: !!p.on, days: Math.min(7, Math.max(1, Math.round(+p.days || 3))), we: !!p.we, hol: !!p.hol, ev: !!p.ev, own: !!p.own, hw: p.hw !== false, block, at: Date.now() };
+        const fc = await famCfg(env);
+        const cfg = { on: !!p.on && fc.delay, days: Math.min(fc.maxDays, Math.max(1, Math.round(+p.days || 3))), we: !!p.we, hol: !!p.hol, ev: !!p.ev, own: !!p.own, hw: p.hw !== false, block, at: Date.now() };
         await env.CVKV.put("pmon:" + h, JSON.stringify(cfg));
         // materie scelte dallo studente per i voti di materie accorpate (es. Fisica/Scienze): il genitore non deve ripeterle
         if (p.sov && typeof p.sov === "object") {
@@ -826,7 +839,7 @@ export default {
           const items = p.items.slice(0, 300).map((it) => ({ s: it.s === "gc" ? "gc" : "me", k: ["verifica", "interrogazione", "compito", "avviso"].includes(it.k) ? it.k : "compito", d: /^\d{4}-\d{2}-\d{2}$/.test(it.d) ? it.d : "", m: cl(it.m, 60), n: cl(it.n, 400), done: !!it.done })).filter((it) => it.d && (it.s === "me" ? cfg.own : cfg.hw));
           if (items.length) await putSealed(env, "pshare:" + h, JSON.stringify({ at: Date.now(), items })); else await env.CVKV.delete("pshare:" + h);
         }
-        return J({ ok: true, cfg, sample: pmRelease(today, cfg) });
+        return J({ ok: true, cfg, sample: pmRelease(today, cfg, fc.cap) });
       }
 
       // messaggi a tutto schermo non ancora visti (solo per chi ha l'accesso: il controllo è sopra)
@@ -889,6 +902,7 @@ export default {
         if (!NAME_OK(name)) return J({ error: "name" }, 400);
         if (!cvUid || !cvPass || cvUid.length > 80 || cvPass.length > 200) return J({ error: "cv_missing" }, 400);
         const role = p.role === "parent" ? "parent" : "student";
+        if (role === "parent" && !(await famCfg(env)).parents) return J({ error: "parents_off" }, 403);
         const ak = await acctKey(env, g.email), gk = await gsubKey(env, g.sub);
         if ((await env.CVKV.get(ak)) || (await env.CVKV.get(gk))) return J({ error: "email_taken" }, 409);
         const cvi = await cvIdent(cvUid, cvPass);
@@ -1258,7 +1272,9 @@ export default {
             names: a ? (await nameHist(env, a)).slice(-30) : [],
             cls: ud && ud.cls ? ud.cls : "",
             role: (await env.CVKV.get("role:" + cid)) === "parent" ? "parent" : "student",
-            fam: await (async () => { const h = await env.CVKV.get("sid:" + cid); if (!h) return null; const k = await env.CVKV.get("kid:" + h), pa = JSON.parse((await env.CVKV.get("pars:" + h)) || "[]"); return { kid: k && k !== cid ? await admHandle(k) : null, pars: await Promise.all(pa.filter((x) => x !== cid).map(admHandle)) }; })(),
+            fam: await (async () => { const h = await env.CVKV.get("sid:" + cid); if (!h) return null; const k = await env.CVKV.get("kid:" + h), pa = JSON.parse((await env.CVKV.get("pars:" + h)) || "[]"), pc = await pmCfg(env, h);
+              let nseen = 0; try { nseen = Object.keys(JSON.parse((await env.CVKV.get("pmseen:" + h)) || "{}")).length; } catch (e) {}
+              return { kid: k && k !== cid ? await admHandle(k) : null, pars: await Promise.all(pa.filter((x) => x !== cid).map(admHandle)), pm: pc ? { on: !!pc.on, days: pc.days, we: !!pc.we, hol: !!pc.hol, ev: !!pc.ev, own: !!pc.own, hw: pc.hw !== false, nblock: (pc.block || []).length, at: pc.at || null } : null, nseen, shared: !!(await env.CVKV.get("pshare:" + h)) }; })(),
             acc: await (async () => { const r = await accessOf(env, cid, { notify: false, fresh: true }), s0 = await readAccState(env, cid) || {};
               return { st: r.st, ok: r.ok, admin: !!r.admin, until: r.until || s0.until || null, reason: r.reason || s0.reason || "", at: s0.at || null, by: s0.by || "" }; })(),
             ai: await (async () => { const L = await aiLimitsFor(env, aicfg, cid), q = await aiUsage(env, cid), live = q.reset > Date.now(); const o = aicfg.users[cid] || {};
@@ -1268,7 +1284,7 @@ export default {
         });
         await eachKey(env, "uid:", (k) => env.CVKV.delete(k)); // vecchi indici in chiaro
         const { users: _u, ...aiSet } = aicfg;
-        return J({ users, at: Date.now(), access: await accCfg(env), ai: { ...aiSet, today: +(await env.CVKV.get("aiday:" + dayOf(Date.now()))) || 0 } });
+        return J({ users, at: Date.now(), access: await accCfg(env), fam: await famCfg(env), ai: { ...aiSet, today: +(await env.CVKV.get("aiday:" + dayOf(Date.now()))) || 0 } });
       }
 
       if (path === "/admin/access" && req.method === "POST") {
@@ -1285,6 +1301,19 @@ export default {
         await accBump(env);
         live({ to: "admin", msg: { t: "acc" } });
         return J({ ok: true, access: c });
+      }
+
+      // impostazioni della modalità genitori e tutori
+      if (path === "/admin/fam" && req.method === "POST") {
+        if (!(await admSession())) return J({ error: "unauthorized" }, 401);
+        const p = await readJson(2000), c = Object.assign({}, await famCfg(env));
+        for (const k of ["parents", "delay", "autoAcc", "arco", "share"]) if (k in p) c[k] = !!p[k];
+        if ("maxDays" in p) c.maxDays = Math.min(14, Math.max(1, Math.round(+p.maxDays) || 7));
+        if ("cap" in p) c.cap = Math.min(21, Math.max(c.maxDays, Math.round(+p.cap) || 10));
+        if (c.cap < c.maxDays) c.cap = c.maxDays;
+        if ("maxPar" in p) c.maxPar = Math.min(8, Math.max(1, Math.round(+p.maxPar) || 4));
+        await env.CVKV.put("famcfg", JSON.stringify(c)); FAM_CACHE = null; await accBump(env);
+        return J({ ok: true, fam: c });
       }
 
       // messaggi a tutto schermo: elenco (con quante persone l'hanno visto), invio, ritiro
@@ -1412,6 +1441,23 @@ export default {
         await eachKey(env, "creds:", async (k) => { const cid = k.slice(6); if ((await admHandle(cid)) === h) { found = cid; return false; } });
         if (!found) return J({ error: "not_found" }, 404);
         if (act === "delete") { await deleteAccount(env, found); return J({ ok: true }); }
+        // genitori e tutori: strumenti per sistemare i collegamenti
+        if (act === "fam") {
+          const op = String(p.op || ""), h = await env.CVKV.get("sid:" + found);
+          if (op === "relink" || op === "role") { // ricalcola dal profilo ClasseViva (anche cambiando ruolo)
+            const c = await readCreds(env, found); if (!c || !c.cvUid) return J({ error: "no_creds" }, 409);
+            const ci = await cvIdent(c.cvUid, c.cvPass); if (!ci.ok) return J({ error: "cv_login" }, 502);
+            const role = op === "role" ? (p.to === "parent" ? "parent" : "student") : ((await env.CVKV.get("role:" + found)) === "parent" ? "parent" : "student");
+            if (op === "role" && ci.kind && ci.kind !== role) return J({ error: "role_mismatch", kind: ci.kind }, 400);
+            await famUnlink(env, found); await famLink(env, found, ci.ident, role); await accBump(env);
+            return J({ ok: true, kind: ci.kind || "", role });
+          }
+          if (op === "unlink") { await famUnlink(env, found); await accBump(env); return J({ ok: true }); }
+          if (op === "delayoff") { if (!h) return J({ error: "not_linked" }, 409); const pc = await pmCfg(env, h); if (pc) { pc.on = false; pc.by = "admin"; await env.CVKV.put("pmon:" + h, JSON.stringify(pc)); } return J({ ok: true }); }
+          if (op === "unshare") { if (!h) return J({ error: "not_linked" }, 409); const pc = await pmCfg(env, h); if (pc) { pc.own = false; await env.CVKV.put("pmon:" + h, JSON.stringify(pc)); } await env.CVKV.delete("pshare:" + h); return J({ ok: true }); }
+          if (op === "release") { if (!h) return J({ error: "not_linked" }, 409); const k = "pmseen:" + h, m = JSON.parse((await env.CVKV.get(k)) || "{}"); for (const x in m) m[x] = "2000-01-01"; await env.CVKV.put(k, JSON.stringify(m)); return J({ ok: true, n: Object.keys(m).length }); }
+          return J({ error: "op" }, 400);
+        }
         if (act === "rename") { // l'amministratore corregge nome e cognome; resta traccia nello storico
           const name = String(p.name || "").trim().replace(/\s+/g, " ");
           if (!NAME_OK(name)) return J({ error: "name" }, 400);

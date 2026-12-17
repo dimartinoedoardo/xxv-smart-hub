@@ -2030,7 +2030,7 @@ $("auGGo").addEventListener("click",async()=>{
   const d=await auCall($("auGGo"),"/google/signup",{ticket:gTicket,name:nm+" "+sn,cvUid,cvPass,role:SU_ROLE});
   if(d){gTicket=null;auDone(d,cvUid)}
 });
-const AU_ERR={role_is_student:"Queste sono credenziali ClasseViva da studente: per un account da genitore o tutore usa le tue credenziali da genitore (di solito il nome utente inizia con G), oppure scegli «Studente».",role_is_parent:"Queste sono credenziali ClasseViva da genitore: scegli «Genitore o tutore» qui sopra, oppure usa le credenziali da studente.",google_only:"Questo account usa l'accesso con Google: tocca «Continua con Google».",google_failed:"Verifica con Google non riuscita o scaduta. Riprova.",ticket:"Verifica scaduta: tocca di nuovo «Continua con Google».",name:"Scrivi nome e cognome.",bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password. Se sei un genitore o tutore, scegli «Genitore o tutore» e usa le tue credenziali ClasseViva da genitore.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi nome e cognome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
+const AU_ERR={parents_off:"Al momento non si possono creare nuovi account da genitore o tutore.",role_is_student:"Queste sono credenziali ClasseViva da studente: per un account da genitore o tutore usa le tue credenziali da genitore (di solito il nome utente inizia con G), oppure scegli «Studente».",role_is_parent:"Queste sono credenziali ClasseViva da genitore: scegli «Genitore o tutore» qui sopra, oppure usa le credenziali da studente.",google_only:"Questo account usa l'accesso con Google: tocca «Continua con Google».",google_failed:"Verifica con Google non riuscita o scaduta. Riprova.",ticket:"Verifica scaduta: tocca di nuovo «Continua con Google».",name:"Scrivi nome e cognome.",bad_login:"Email o password non corrette.",bad_credentials:"Nome utente o password di ClasseViva non corretti.",email_taken:"Esiste già un account con questa email: accedi.",cv_taken:"Questo ClasseViva è già collegato a un altro account XXV Hub. Accedi con quello o reimposta la password. Se sei un genitore o tutore, scegli «Genitore o tutore» e usa le tue credenziali ClasseViva da genitore.",weak:"La password deve avere almeno 8 caratteri.",email:"Controlla l'indirizzo email.",name:"Scrivi nome e cognome.",cv_missing:"Inserisci le credenziali ClasseViva.",reset_failed:"Dati non corretti: controlla email e credenziali ClasseViva.",rate_limited:"Troppi tentativi. Riprova tra qualche minuto."};
 async function auCall(btn,path,body){
   const old=btn.textContent;btn.disabled=true;btn.textContent="Attendi…";$("auMsg").textContent="";
   try{
@@ -3107,8 +3107,9 @@ function famBlock(cfg){const out=new Set(),add=(d,eve)=>{out.add(d);if(eve){cons
   if(cfg.ev){ALL().forEach(e=>{if(isStar(e.id)&&e.d>=todayIso&&e.d<=mx)add(e.d,true)});
     FAMSP.forEach(sp=>{[t.getFullYear(),t.getFullYear()+1].forEach(y=>{const d=y+"-"+sp.md;if(d>=todayIso&&d<=mx)add(d,true)})})}
   return [...out].sort()}
-function famRelease(first,cfg){const blk=new Set(famBlock(cfg)),f=new Date(first+"T12:00"),cap=new Date(f);cap.setDate(cap.getDate()+10);
-  const r=new Date(f);r.setDate(r.getDate()+(+cfg.days||1));
+function famLim(){return Object.assign({delay:true,maxDays:7,cap:10,share:true},FAM&&FAM.limits||{})}
+function famRelease(first,cfg){const blk=new Set(famBlock(cfg)),f=new Date(first+"T12:00"),cap=new Date(f);cap.setDate(cap.getDate()+famLim().cap);
+  const r=new Date(f);r.setDate(r.getDate()+Math.min(+cfg.days||1,famLim().maxDays));
   const bad=x=>{const w=x.getDay();return (cfg.we&&(w===5||w===6||w===0))||blk.has(iso(x))};
   while(bad(r)&&r<cap)r.setDate(r.getDate()+1);
   if(bad(r)){const x=new Date(cap);while(x>f){if(!bad(x))return iso(x);x.setDate(x.getDate()-1)}}
@@ -3127,12 +3128,12 @@ function famRender(){const el=$("famSec");if(!el)return;
   const fb=$("famBlk");if(fb)fb.hidden=!(CV_USER_ID&&FAM);
   if(!CV_USER_ID||!FAM)return;
   if(FAM.role==="parent"){$("famOpenT").textContent="Account da genitore o tutore";$("famOpenS").textContent=FAM.child?`Collegato a ${FAM.child.name}`:"Nessuno studente collegato"}
-  else{const n=(FAM.parents||[]).length,on=FAM.cfg&&FAM.cfg.on;$("famOpenT").textContent="Genitori e tutori";$("famOpenS").textContent=(n?`${n} ${n===1?"collegato":"collegati"}`:"Nessuno collegato")+" · voti con calma "+(on?"attivo":"spento")}
+  else{const n=(FAM.parents||[]).length,on=FAM.cfg&&FAM.cfg.on;$("famOpenT").textContent="Genitori e tutori";$("famOpenS").textContent=(n?`${n} ${n===1?"collegato":"collegati"}`:"Nessuno collegato")+((FAM.limits&&FAM.limits.delay===false)?"":" · voti con calma "+(on?"attivo":"spento"))}
   const DN=["dom","lun","mar","mer","gio","ven","sab"],DNL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
   if(FAM.role==="parent"){const k=FAM.child;
     el.innerHTML=`<div class="famhd"><span class="famic">${FAM_IC}</span><div><h2>Account da genitore o tutore</h2><p>Vedi orario, agenda, voti e assenze in sola lettura. Le annotazioni che scrivi le vedi solo tu.</p></div></div>
       ${k?`<div class="famchild"><i>${esc(ini(k.name))}</i><div><b>${esc(k.name)}</b><span>Collegato al suo profilo ClasseViva</span></div></div>`:`<div class="famempty"><b>Nessuno studente collegato su XXV Hub</b>I dati arrivano comunque dal tuo ClasseViva da genitore. Quando tuo figlio o tua figlia entra in XXV Hub, comparirà qui.</div>`}`;return}
-  const c=FAM.cfg||{on:false,days:3,we:true,hol:true,ev:true,own:false,hw:true},P=FAM.parents||[];
+  const c=FAM.cfg||{on:false,days:3,we:true,hol:true,ev:true,own:false,hw:true},P=FAM.parents||[],L=famLim();
   const first=todayIso,rel=famRelease(first,c),t0=new Date(first+"T12:00"),blk=new Set(famBlock(c));
   let strip="";for(let k=0;k<11;k++){const x=new Date(t0);x.setDate(x.getDate()+k);const d=iso(x),w=x.getDay();const b=(c.we&&(w===5||w===6||w===0))||blk.has(d);
     strip+=`<span class="${k===0?"today ":""}${d===rel&&c.on?"hit":b&&c.on?"blk":""}" title="${DNL[w]} ${x.getDate()}">${DN[w]}<b>${x.getDate()}</b></span>`}
@@ -3145,13 +3146,13 @@ function famRender(){const el=$("famSec");if(!el)return;
   </div>
   <div class="famdelay">
     <span class="famlab" style="margin-top:0">Cosa vedono</span>
-    <div class="nprefs"><label><span>Compiti<small>Quelli di ClasseViva e, se l'hai collegato, di Classroom</small></span><input type="checkbox" id="fmHw"${c.hw!==false?" checked":""}></label>
-      <label><span>Quello che aggiungi tu<small>Verifiche, compiti e impegni aggiunti a mano in Agenda e Registro</small></span><input type="checkbox" id="fmOwn"${c.own?" checked":""}></label></div>
-    <span class="famlab">Voti</span>
+    <div class="nprefs"><label><span>Compiti<small>Quelli di ClasseViva${L.share?" e, se l'hai collegato, di Classroom":""}</small></span><input type="checkbox" id="fmHw"${c.hw!==false?" checked":""}></label>
+      <label${L.share?"":" hidden"}><span>Quello che aggiungi tu<small>Verifiche, compiti e impegni aggiunti a mano in Agenda e Registro</small></span><input type="checkbox" id="fmOwn"${c.own?" checked":""}></label></div>
+    ${L.delay?"":'<div hidden>'}<span class="famlab">Voti</span>
     <div class="nprefs"><label><span>Voti con calma<small>I nuovi voti arrivano a genitori e tutori qualche giorno dopo, mai nei momenti sbagliati</small></span><input type="checkbox" id="fmOn"${c.on?" checked":""}></label></div>
     <div class="famdis${c.on?"":" off"}">
       <span class="famlab">Ritardo</span>
-      <div class="seg" id="fmDays" role="group" aria-label="Giorni di ritardo">${[1,2,3,5,7].map(n=>`<button type="button" data-d="${n}" aria-pressed="${+c.days===n}" aria-label="${n} ${n===1?"giorno":"giorni"}"><b>${n}</b><small>${n===1?"giorno":"giorni"}</small></button>`).join("")}</div>
+      <div class="seg" id="fmDays" role="group" aria-label="Giorni di ritardo" style="grid-template-columns:repeat(${[1,2,3,5,7,10,14].filter(n=>n<=L.maxDays).length},1fr)">${[1,2,3,5,7,10,14].filter(n=>n<=L.maxDays).map(n=>`<button type="button" data-d="${n}" aria-pressed="${+c.days===n}" aria-label="${n} ${n===1?"giorno":"giorni"}"><b>${n}</b><small>${n===1?"giorno":"giorni"}</small></button>`).join("")}</div>
       <span class="famlab">Non farli arrivare</span>
       <div class="nprefs"><label><span>Nel weekend<small>Né il venerdì, il sabato o la domenica</small></span><input type="checkbox" id="fmWe"${c.we?" checked":""}></label>
         <label><span>In vacanza e alla vigilia<small>Festività e vacanze del calendario del liceo</small></span><input type="checkbox" id="fmHol"${c.hol?" checked":""}></label>
@@ -3161,9 +3162,9 @@ function famRender(){const el=$("famSec");if(!el)return;
       <div class="famadd"><input type="text" id="fmSpN" maxlength="40" placeholder="Es. il mio compleanno"><button type="button" class="customField placeholder" id="fmSpDBtn">Data</button><input type="hidden" id="fmSpD"><button type="button" class="go" id="fmSpAdd">Aggiungi</button></div>
       <span class="famlab">Anteprima</span>
       <div class="famstrip" aria-hidden="true">${strip}</div>
-      <p class="famsum">Un voto preso oggi arriverebbe <b>${DNL[rd.getDay()]} ${rd.getDate()} ${MESI[rd.getMonth()]}</b>. Al massimo il ritardo è di 10 giorni.</p>
+      <p class="famsum">Un voto preso oggi arriverebbe <b>${DNL[rd.getDay()]} ${rd.getDate()} ${MESI[rd.getMonth()]}</b>. Al massimo il ritardo è di ${L.cap} giorni.</p>
     </div>
-    <p class="famnote">I voti arrivano comunque tutti, solo un po' dopo. Il registro ufficiale resta ClasseViva.</p>
+    <p class="famnote">I voti arrivano comunque tutti, solo un po' dopo. Il registro ufficiale resta ClasseViva.</p>${L.delay?"":"</div>"}
   </div></div>`;
 }
 function famSet(k,v){if(!FAM||!FAM.cfg)FAM={...(FAM||{}),cfg:{on:false,days:3,we:true,hol:true,ev:true,own:false,hw:true}};FAM.cfg[k]=v;FAM.dirty=true;ls("ssh-fam",JSON.stringify(FAM));famRender();famPushSoon()}

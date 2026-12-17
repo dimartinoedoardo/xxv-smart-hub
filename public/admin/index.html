@@ -212,6 +212,20 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .clsgrid button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 4px;font:inherit;font-weight:700;cursor:pointer}.clsgrid button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dacc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dacc .btn{flex:1 1 auto}
 .dban{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-top:8px}.dban input{min-width:0}
+/* genitori e tutori */
+.linkb{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.famadm{width:min(620px,94vw)}
+.famstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.famstats div{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.famstats b{display:block;font-size:22px;letter-spacing:-.02em}.famstats span{font-size:12px;color:var(--mute);font-weight:600}
+.famset{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2px 14px}
+.famset label{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}.famset label:first-child{border-top:0}
+.famset label>span{flex:1;min-width:0}.famset b{display:block;font-size:14.5px}.famset small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.35}
+.famlim{display:grid;gap:10px}.famlim label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}.famlim select{width:100%}
+.faiss{margin-top:16px}.faiss .accrow{cursor:pointer}
+.dfam .kv{grid-template-columns:1fr}.dfam .kv b{white-space:normal;overflow:visible;text-overflow:clip}.dfam .kv b em{font-style:normal}
+.famset label{color:var(--ink)}
+@media (max-width:600px){.famstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* messaggi a tutto schermo */
 .bcbox{margin:0 0 30px}
 .bchd .cstx{flex:1}
@@ -363,6 +377,7 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .i-sync{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%2012a8.5%208.5%200%201%201-2.5-6L20.5%208.5%22/%3E%3Cpath%20d%3D%22M20.5%203.5v5h-5%22/%3E%3C/svg%3E")}
 .i-list{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%206h11M9%2012h11M9%2018h11M4%206h.01M4%2012h.01M4%2018h.01%22%2F%3E%3C%2Fsvg%3E")}
 .i-grad{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%209l10-5%2010%205-10%205z%22%2F%3E%3Cpath%20d%3D%22M6%2011v5c3%202%209%202%2012%200v-5%22%2F%3E%3C%2Fsvg%3E")}
+.i-fam{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%227%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%229.5%22%20r%3D%222.3%22%2F%3E%3Cpath%20d%3D%22M2.5%2019.5c0-3.4%202.7-5.6%206-5.6s6%202.2%206%205.6M14.6%2019.5c.2-2.6%201.4-4.1%203.3-4.1%201.9%200%203.4%201.5%203.6%204.1%22%2F%3E%3C%2Fsvg%3E")}
 .i-clock{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%207v5l3%202%22%2F%3E%3C%2Fsvg%3E")}
 .i-undo{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2014%204%209l5-5%22%2F%3E%3Cpath%20d%3D%22M4%209h10a6%206%200%200%201%200%2012h-3%22%2F%3E%3C%2Fsvg%3E")}
 .i-ban{--ico:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22m5.6%205.6%2012.8%2012.8%22%2F%3E%3C%2Fsvg%3E")}
@@ -615,6 +630,8 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
         <button class="chip" type="button" data-f="idle" aria-pressed="false">Inattivi</button>
         <button class="chip" type="button" data-f="google" aria-pressed="false">Google</button>
         <button class="chip" type="button" data-f="nosync" aria-pressed="false">Senza sync</button>
+        <button class="chip" type="button" data-f="stu" aria-pressed="false">Studenti</button>
+        <button class="chip" type="button" data-f="par" aria-pressed="false">Genitori</button>
       </div>
       <div class="sorts"><select class="sort" id="ucls" aria-label="Classe"><option value="">Tutte le classi</option></select>
       <select class="sort" id="usort" aria-label="Ordina">
@@ -647,6 +664,28 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div id="arList"></div>
   <p class="msg" id="arMsg"></p>
   <div class="row"><button class="btn i-x" type="button" id="arClose">Chiudi</button></div>
+</dialog>
+<dialog id="famAdmDlg" class="accdlg famadm">
+  <h3>Genitori e tutori</h3>
+  <p class="ntsub">Come funziona la modalità genitori per tutti. Le scelte del singolo studente restano sue, entro questi limiti.</p>
+  <div class="famstats" id="faStats"></div>
+  <p class="argrp">Funzioni</p>
+  <div class="famset">
+    <label><span><b>Registrazione dei genitori</b><small>Si può scegliere «Genitore o tutore» creando l'account</small></span><input type="checkbox" class="swi" data-fk="parents"></label>
+    <label><span><b>Entrano con il figlio</b><small>Un genitore entra senza approvazione se lo studente collegato ha già l'accesso</small></span><input type="checkbox" class="swi" data-fk="autoAcc"></label>
+    <label><span><b>Voti con calma</b><small>Gli studenti possono ritardare l'arrivo dei voti ai genitori. Spento: i genitori vedono subito tutti i voti</small></span><input type="checkbox" class="swi" data-fk="delay"></label>
+    <label><span><b>Compiti e aggiunte condivise</b><small>Gli studenti possono mostrare ai genitori i compiti di Classroom e quello che aggiungono a mano</small></span><input type="checkbox" class="swi" data-fk="share"></label>
+    <label><span><b>Arco per i genitori</b><small>La chat con l'assistente anche negli account dei genitori</small></span><input type="checkbox" class="swi" data-fk="arco"></label>
+  </div>
+  <p class="argrp">Limiti</p>
+  <div class="famlim">
+    <label>Ritardo massimo che lo studente può scegliere<select class="sort" data-fn="maxDays"></select></label>
+    <label>Tetto del ritardo (vacanze e giorni speciali compresi)<select class="sort" data-fn="cap"></select></label>
+    <label>Genitori o tutori per studente<select class="sort" data-fn="maxPar"></select></label>
+  </div>
+  <div id="faIssues"></div>
+  <p class="msg" id="faMsg"></p>
+  <div class="row"><button class="btn i-x" type="button" id="faClose">Chiudi</button></div>
 </dialog>
 <dialog id="accClsDlg" class="accdlg">
   <h3>Classi abilitate</h3>

@@ -21,7 +21,7 @@ const initials=n=>String(n||"?").split(" ").filter(Boolean).slice(0,2).map(x=>x[
 const VIEWN={oggi:"Oggi",agenda:"Agenda",voti:"Voti",reg:"Registro",chat:"Chat",prof:"Profilo",sett:"Settimana","reg-ass":"Assenze","reg-lez":"Lezioni","reg-note":"Note","reg-compiti":"Compiti","reg-circ":"Circolari"};
 
 const views=["vLoad","vLogin","vSet","vDash","vUsers","vVer","vAi","vMsgs"];
-let tab="dash",USERS=[],AT=0,filt="all",sel=null,AIS=null,ACCCFG=null;
+let tab="dash",USERS=[],AT=0,filt="all",sel=null,AIS=null,ACCCFG=null,FAMCFG=null;
 function show(v){views.forEach(x=>$(x).hidden=x!==v);const inApp=v==="vDash"||v==="vUsers"||v==="vVer"||v==="vAi"||v==="vMsgs";$("tabs").hidden=$("acts").hidden=!inApp;if(inApp)requestAnimationFrame(moveThumb)}
 const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||"";m.className="msg"+(t?(ok?" ok":" err"):"")};
 const offline=()=>{show("vLoad");$("loadTxt").textContent="Non riesco a raggiungere il server. Riprova tra poco."};
@@ -261,7 +261,7 @@ async function load(){
     const r=await fetch(B+"/admin",{headers:tokH(),cache:"no-store"});
     if(r.status===401){ss.set("xxv-adm",null);return start()}
     if(!r.ok)throw 0;
-    const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;ACCCFG=d.access||null;renderAcc();
+    const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;ACCCFG=d.access||null;FAMCFG=d.fam||null;renderAcc();if($("famAdmDlg").open)renderFamAdm();
     loadMsgs();presenceConnect();fillClassFilter();renderDash();paintOnline();renderTable();
     if(location.hash&&!load._h){load._h=1;const t={"#msg":"msg","#ai":"ai","#users":"users"}[location.hash];if(t)tab=t}if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
     setTab(tab);
@@ -495,6 +495,8 @@ function visibleUsers(){
   if(filt==="idle")L=L.filter(u=>!activeIn(u,7));
   if(filt==="google")L=L.filter(u=>u.google);
   if(filt==="nosync")L=L.filter(u=>!u.updated);
+  if(filt==="stu")L=L.filter(u=>u.role!=="parent");
+  if(filt==="par")L=L.filter(u=>u.role==="parent");
   const S={seen:(a,b)=>(b.seen||0)-(a.seen||0),new:(a,b)=>(b.acctCreated||b.created||0)-(a.acctCreated||a.created||0),logins:(a,b)=>(b.logins||0)-(a.logins||0),name:(a,b)=>String(a.name||a.cvUid).localeCompare(String(b.name||b.cvUid),"it"),sync:(a,b)=>(Date.parse(b.updated)||0)-(Date.parse(a.updated)||0)};
   return L.sort(S[$("usort").value]);
 }
@@ -556,6 +558,7 @@ function openUser(id,quiet){
     </div></div>
     <div class="dsec"><p>Sezioni aperte</p>${vItems.length?`<div class="card" style="padding:14px">${hbars(vItems)}</div>`:`<p class="empty" style="padding:8px 0;text-align:left">Nessun dato (cookie statistici non accettati o ancora da inviare).</p>`}</div>
     ${accDrawerHTML(u)}
+    ${famDrawerHTML(u)}
     ${aiDrawerHTML(u)}
     <div class="dsec"><p>Azioni</p><div class="dacts"><button class="btn i-key" type="button" id="dTemp">Password temporanea</button><button class="btn i-sync" type="button" id="dResync">Sblocca sincronizzazione</button><button class="btn danger i-trash" type="button" id="dDel" style="grid-column:1/-1">Elimina account (si registra da capo)</button></div>
       <div class="kv" id="dTempOut" hidden style="margin-top:8px;grid-template-columns:1fr"><div><span>Password temporanea · comunicala all'utente</span><b id="dTempPw" style="font-size:20px;letter-spacing:.04em;user-select:all"></b></div></div>
@@ -564,7 +567,7 @@ function openUser(id,quiet){
   $("drawer").classList.add("on");$("scrim").classList.add("on");$("drawer").setAttribute("aria-hidden","false");
   document.querySelectorAll(".tr.u").forEach(r=>r.classList.toggle("sel",r.dataset.u===id));
   $("dClose").onclick=closeUser;aiDrawerWire(u);nameDrawerWire(u);
-  wireAcc(u);
+  wireAcc(u);famDrawerWire(u);
   $("dTemp").onclick=async()=>{
     if(!confirm(`Creare una password temporanea per ${nm}? Quella attuale smetterà di funzionare.`))return;
     const b=$("dTemp");b.disabled=true;
@@ -768,14 +771,14 @@ function renderAcc(){
     <span class="cstx"><b>${open?"App aperta a tutti":"Solo su invito"}</b><span>${open?"Chi si registra entra subito, tranne sospesi e bloccati.":"Chi si registra resta in attesa finché non lo approvi (o rientra in whitelist o in una classe abilitata)."}</span></span>
     <input type="checkbox" class="swi" id="accOpen" aria-label="App aperta a tutti"${open?" checked":""}></div>
   ${P.length?`<div class="accreq"><p class="acch">Richieste in attesa<b>${P.length}</b></p>${P.map(u=>`<div class="accrow" data-au="${esc(u.id)}">${avHTML(u)}<div class="accn"><b>${esc(u.name||u.cvUid||"—")}${clsPill(u)}</b><span>${esc(u.email||"")}${u.acc.at?" · "+ago(u.acc.at):""}</span></div><button class="btn i-check" type="button" data-aa="ok">Approva</button><button class="btn i-x" type="button" data-aa="deny">Rifiuta</button></div>`).join("")}</div>`:""}
-  <div class="accbtns"><button class="btn i-list" type="button" id="accRulesBtn">Whitelist ${nW} · Blacklist ${nB}</button><button class="btn i-grad" type="button" id="accClsBtn">Classi abilitate · ${ACCCFG.classes.length}</button></div>
+  <div class="accbtns"><button class="btn i-list" type="button" id="accRulesBtn">Whitelist ${nW} · Blacklist ${nB}</button><button class="btn i-grad" type="button" id="accClsBtn">Classi abilitate · ${ACCCFG.classes.length}</button><button class="btn i-fam" type="button" id="accFamBtn" style="grid-column:1/-1">Genitori e tutori · ${USERS.filter(u=>u.role==="parent").length}${famIssues().length?` · <b style="color:var(--red)">${famIssues().length} da controllare</b>`:""}</button></div>
   <p class="note">${nOk} con accesso · ${P.length} in attesa · ${nBl} sospesi o bloccati. Gli admin entrano sempre.</p>`;
   const b=$("accBadge");if(b){b.hidden=!P.length;b.textContent=P.length}
   $("accOpen").onchange=async e=>{const on=e.target.checked;
     if(on&&!confirm("Aprire XXV Hub a tutti? Chiunque si registri entrerà subito, senza approvazione (sospesi e bloccati restano fuori)."))return e.target.checked=false;
     if(!on&&!confirm("Tornare all'accesso solo su invito? Chi è già approvato resta dentro; i nuovi iscritti aspetteranno la tua approvazione."))return e.target.checked=true;
     await accSave({mode:on?"open":"invite"})};
-  $("accRulesBtn").onclick=openRules;$("accClsBtn").onclick=openCls;
+  $("accRulesBtn").onclick=openRules;$("accClsBtn").onclick=openCls;$("accFamBtn").onclick=openFamAdm;
   box.querySelectorAll("[data-aa]").forEach(x=>x.onclick=async ev=>{ev.stopPropagation();const id=x.closest("[data-au]").dataset.au;x.disabled=true;await accAct(id,{st:x.dataset.aa})});
   box.querySelectorAll(".accrow").forEach(r=>r.onclick=e=>{if(!e.target.closest("button"))openUser(r.dataset.au)});
 }
@@ -888,4 +891,59 @@ $("bcSend").onclick=async()=>{const title=$("bcT").value.trim(),body=$("bcB").va
   catch(e){msg("bcMsg","Non riesco a inviarlo: riprova.")}
   $("bcSend").disabled=false};
 window.loadBc=loadBc;
+
+// ---------- genitori e tutori ----------
+const uByH=h=>USERS.find(u=>u.id===h);
+const famName=u=>u?(u.name||u.email||u.cvUid||"—"):"—";
+// situazioni da controllare: genitore senza studente collegato, studente con più genitori del limite, account senza collegamento
+function famIssues(){const out=[];USERS.forEach(u=>{if(u.role==="parent"&&!(u.fam&&u.fam.kid))out.push({u,t:"Genitore senza studente collegato"});else if(u.role==="parent"&&u.fam&&u.fam.kid&&!uByH(u.fam.kid))out.push({u,t:"Lo studente collegato non c'è più"})});return out}
+function famDrawerHTML(u){const f=u.fam,par=u.role==="parent";
+  const link=h=>{const x=uByH(h);return x?`<button type="button" class="linkb" data-fopen="${esc(h)}">${esc(famName(x))}</button>`:"account eliminato"};
+  let kv="";
+  if(par)kv=`<div><span>Ruolo</span><b><em class="accst par">Genitore o tutore</em></b></div><div><span>Studente</span><b>${f&&f.kid?link(f.kid):"nessuno"}</b></div>${f&&f.pars&&f.pars.length?`<div><span>Altri genitori</span><b>${f.pars.map(link).join(", ")}</b></div>`:""}`;
+  else{const pm=f&&f.pm;kv=`<div><span>Ruolo</span><b>Studente</b></div><div><span>Genitori e tutori</span><b>${f&&f.pars&&f.pars.length?f.pars.map(link).join(", "):"nessuno"}</b></div>
+    <div><span>Voti con calma</span><b>${pm&&pm.on?`attivo · ${pm.days} ${pm.days==1?"giorno":"giorni"}${[pm.we?"weekend":"",pm.hol?"vacanze":"",pm.ev?"giorni speciali":""].filter(Boolean).length?" · evita "+[pm.we?"weekend":"",pm.hol?"vacanze":"",pm.ev?"giorni speciali":""].filter(Boolean).join(", "):""}`:"spento"}</b></div>
+    <div><span>Cosa vedono</span><b>${pm?[pm.hw?"compiti":"",pm.own?"aggiunte":""].filter(Boolean).join(" e ")||"solo ClasseViva senza compiti":"compiti (predefinito)"}</b></div>
+    ${f?`<div><span>Voti tracciati</span><b>${f.nseen||0}</b></div>`:""}${!f?`<div><span>Collegamento</span><b>non ancora riconosciuto</b></div>`:""}`}
+  return `<div class="dsec dfam"><p>Genitori e tutori</p><div class="kv">${kv}</div>
+    <div class="dacc"><button class="btn i-sync" type="button" data-fop="relink">Ricalcola collegamento</button>
+      ${par?`<button class="btn i-undo" type="button" data-fop="role" data-to="student">Rendi studente</button>`:`<button class="btn i-fam" type="button" data-fop="role" data-to="parent">Rendi genitore</button>`}
+      ${!par&&f&&f.pm&&f.pm.on?`<button class="btn i-clock" type="button" data-fop="delayoff">Spegni voti con calma</button><button class="btn i-check" type="button" data-fop="release">Consegna subito i voti trattenuti</button>`:""}
+      ${!par&&f&&f.shared?`<button class="btn i-x" type="button" data-fop="unshare">Smetti di condividere le aggiunte</button>`:""}
+      ${f?`<button class="btn danger i-ban" type="button" data-fop="unlink">Scollega</button>`:""}</div>
+    <p class="note">«Ricalcola» rilegge il profilo ClasseViva (S… studente, G… genitore) e rifà il collegamento. «Rendi studente/genitore» corregge un ruolo scelto male alla registrazione: le credenziali devono essere del tipo giusto. «Scollega» toglie il legame finché l'account non viene ricalcolato.</p></div>`}
+function famDrawerWire(u){const d=$("drawer");
+  d.querySelectorAll("[data-fopen]").forEach(b=>b.onclick=()=>openUser(b.dataset.fopen));
+  d.querySelectorAll("[data-fop]").forEach(b=>b.onclick=async()=>{const op=b.dataset.fop,nm=famName(u);
+    const Q={unlink:`Scollegare ${nm} dalla sua famiglia su XXV Hub?`,role:`Cambiare il ruolo di ${nm} in ${b.dataset.to==="parent"?"genitore o tutore":"studente"}?`,delayoff:`Spegnere «Voti con calma» per ${nm}? I genitori vedranno subito tutti i voti.`,release:`Consegnare subito ai genitori i voti trattenuti di ${nm}?`,unshare:`Smettere di mostrare ai genitori quello che ${nm} aggiunge a mano?`};
+    if(Q[op]&&!confirm(Q[op]))return;b.disabled=true;
+    try{const r=await post("/admin/user",{id:u.id,action:"fam",op,to:b.dataset.to},tokH());const j=await r.json().catch(()=>({}));
+      if(!r.ok){alert(j.error==="role_mismatch"?"Le credenziali non sono del tipo giusto.":j.error==="cv_login"?"ClasseViva non risponde o le credenziali non sono più valide.":j.error==="no_creds"?"Nessuna credenziale ClasseViva salvata.":"Non riesco: riprova.")}
+      else if((op==="role"||op==="relink")&&j.kind&&j.kind!==j.role)alert(`Fatto, ma attenzione: le credenziali ClasseViva di ${nm} sono da ${j.kind==="parent"?"genitore":"studente"}.`);
+      else if(op==="release")alert(`Fatto: ${j.n||0} voti consegnati.`)}
+    catch(e){alert("Non riesco: riprova.")}
+    await load();if(sel)openUser(sel)})}
+function openFamAdm(){renderFamAdm();try{$("famAdmDlg").showModal()}catch(e){}}
+function renderFamAdm(){const c=FAMCFG||{parents:true,delay:true,maxDays:7,cap:10,autoAcc:true,maxPar:4,arco:false,share:true};
+  const P=USERS.filter(u=>u.role==="parent"),S=USERS.filter(u=>u.role!=="parent"),fams=S.filter(u=>u.fam&&u.fam.pars&&u.fam.pars.length),dl=S.filter(u=>u.fam&&u.fam.pm&&u.fam.pm.on);
+  $("faStats").innerHTML=`<div><b>${S.length}</b><span>Studenti</span></div><div><b>${P.length}</b><span>Genitori e tutori</span></div><div><b>${fams.length}</b><span>Famiglie collegate</span></div><div><b>${dl.length}</b><span>Voti con calma attivi</span></div><div><b>${S.filter(u=>u.fam&&u.fam.pm&&u.fam.pm.own).length}</b><span>Condividono le aggiunte</span></div><div><b>${famIssues().length}</b><span>Da controllare</span></div>`;
+  document.querySelectorAll("#famAdmDlg [data-fk]").forEach(i=>i.checked=!!c[i.dataset.fk]);
+  const opt=(a,v,f)=>a.map(n=>`<option value="${n}"${n==v?" selected":""}>${f(n)}</option>`).join("");
+  const g=n=>n+" "+(n===1?"giorno":"giorni");
+  document.querySelector('#famAdmDlg [data-fn="maxDays"]').innerHTML=opt([1,2,3,5,7,10,14],c.maxDays,g);
+  document.querySelector('#famAdmDlg [data-fn="cap"]').innerHTML=opt([5,7,10,14,21].filter(n=>n>=c.maxDays),c.cap,g);
+  document.querySelector('#famAdmDlg [data-fn="maxPar"]').innerHTML=opt([1,2,3,4,6,8],c.maxPar,n=>n+(n===1?" persona":" persone"));
+  const I=famIssues();
+  $("faIssues").innerHTML=I.length?`<div class="faiss"><p class="argrp">Da controllare</p>${I.map(x=>`<div class="accrow" data-fu="${esc(x.u.id)}">${avHTML(x.u)}<div class="accn"><b>${esc(famName(x.u))}</b><span>${esc(x.t)}${x.u.email?" · "+esc(x.u.email):""}</span></div><button class="btn i-sync" type="button" data-frl="${esc(x.u.id)}">Ricalcola</button></div>`).join("")}<p class="note">Succede se il genitore si è registrato prima dello studente, o se ClasseViva usa numeri diversi per genitore e figlio. Lo studente viene collegato da solo quando apre l'app.</p></div>`:"";
+  $("faIssues").querySelectorAll("[data-fu]").forEach(r=>r.onclick=e=>{if(e.target.closest("button"))return;$("famAdmDlg").close();openUser(r.dataset.fu)});
+  $("faIssues").querySelectorAll("[data-frl]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await post("/admin/user",{id:b.dataset.frl,action:"fam",op:"relink"},tokH())}catch(e){}await load()});
+}
+async function famSave(part){$("faMsg").textContent="";try{const r=await post("/admin/fam",part,tokH());if(!r.ok)throw 0;FAMCFG=(await r.json()).fam;renderFamAdm();renderAcc()}catch(e){$("faMsg").textContent="Non riesco a salvare: riprova.";renderFamAdm()}}
+$("famAdmDlg").addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.fk){const k=t.dataset.fk;
+    if(k==="parents"&&!t.checked&&!confirm("Bloccare le nuove registrazioni da genitore? Chi è già registrato continua a entrare."))return t.checked=true;
+    if(k==="delay"&&!t.checked&&!confirm("Spegnere «Voti con calma» per tutti? I genitori vedranno subito tutti i voti; le scelte degli studenti restano salvate e tornano se lo riaccendi."))return t.checked=true;
+    famSave({[k]:t.checked})}
+  if(t.dataset.fn)famSave({[t.dataset.fn]:+t.value})});
+$("faClose").onclick=()=>$("famAdmDlg").close();
 })();
