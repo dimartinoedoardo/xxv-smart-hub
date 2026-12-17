@@ -14,7 +14,8 @@
     "Profilo → Genitori e tutori (per lo studente), una pagina che si apre a parte: chi è collegato, con iniziali colorate, e «Voti con calma»: i nuovi voti arrivano ai genitori da 1 a 7 giorni dopo, mai nel weekend, in vacanza o nei giorni speciali e alle loro vigilie, al massimo dopo 10 giorni",
     "Giorni speciali (compleanni e altre date che tornano ogni anno) e anteprima dei prossimi 11 giorni con il giorno di arrivo che pulsa",
     "Pannello admin: etichetta «Genitore» accanto agli account dei genitori e tutori; un genitore entra da solo se lo studente collegato ha già l'accesso",
-    "Genitori e tutori → «Cosa vedono»: lo studente sceglie se mostrare ai genitori i compiti (ClasseViva e, se collegato, Classroom) e quello che aggiunge a mano in Agenda e Registro; per i genitori compaiono in sola lettura con l'etichetta «Studente» o «Classroom». I genitori non collegano Classroom"
+    "Genitori e tutori → «Cosa vedono»: lo studente sceglie se mostrare ai genitori i compiti (ClasseViva e, se collegato, Classroom) e quello che aggiunge a mano in Agenda e Registro; per i genitori compaiono in sola lettura con l'etichetta «Studente» o «Classroom». I genitori non collegano Classroom",
+    "Genitori e tutori: per i voti delle materie accorpate (es. Storia/Filosofia) non devono scegliere la materia, perché usano la scelta già fatta dallo studente; niente più domanda «Di che materia è?»"
    ]
   },
   {

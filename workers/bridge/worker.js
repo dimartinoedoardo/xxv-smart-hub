@@ -124,7 +124,7 @@ async function famUnlink(env, cid) {
   const h = await env.CVKV.get("sid:" + cid); if (!h) return;
   const l = JSON.parse((await env.CVKV.get("pars:" + h)) || "[]").filter((x) => x !== cid);
   if (l.length) await env.CVKV.put("pars:" + h, JSON.stringify(l)); else await env.CVKV.delete("pars:" + h);
-  if ((await env.CVKV.get("kid:" + h)) === cid) { for (const k of ["kid:", "pmon:", "pmseen:", "pshare:"]) await env.CVKV.delete(k + h); }
+  if ((await env.CVKV.get("kid:" + h)) === cid) { for (const k of ["kid:", "pmon:", "pmseen:", "pshare:", "psov:"]) await env.CVKV.delete(k + h); }
   for (const k of ["sid:", "role:"]) await env.CVKV.delete(k + cid);
 }
 const romeDay = (t) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(t ? new Date(t) : new Date());
@@ -797,7 +797,8 @@ export default {
         if (parent) {
           const k = h ? await env.CVKV.get("kid:" + h) : null, cfg = h ? await pmCfg(env, h) : null;
           let shared = []; if (h && cfg && (cfg.own || cfg.hw !== false)) { try { const sh = JSON.parse((await getSealed(env, "pshare:" + h)) || "null"); if (sh && Array.isArray(sh.items)) shared = sh.items.filter((it) => (it.s === "me" ? !!cfg.own : cfg.hw !== false)); } catch (e) {} }
-          return J({ role: "parent", child: k ? { name: await nameOf(k) } : null, shared });
+          let sov = {}; if (h) { try { sov = JSON.parse((await getSealed(env, "psov:" + h)) || "{}") || {}; } catch (e) {} }
+          return J({ role: "parent", child: k ? { name: await nameOf(k) } : null, shared, sov });
         }
         const pars = h ? JSON.parse((await env.CVKV.get("pars:" + h)) || "[]") : [];
         const list = []; for (const c of pars) { const n = await nameOf(c); if (n) list.push({ name: n }); }
@@ -811,6 +812,12 @@ export default {
         const block = [...new Set((Array.isArray(p.block) ? p.block : []).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= addDays(today, -15) && d <= max))].sort().slice(0, 400);
         const cfg = { on: !!p.on, days: Math.min(7, Math.max(1, Math.round(+p.days || 3))), we: !!p.we, hol: !!p.hol, ev: !!p.ev, own: !!p.own, hw: p.hw !== false, block, at: Date.now() };
         await env.CVKV.put("pmon:" + h, JSON.stringify(cfg));
+        // materie scelte dallo studente per i voti di materie accorpate (es. Fisica/Scienze): il genitore non deve ripeterle
+        if (p.sov && typeof p.sov === "object") {
+          const sov = {}; let n = 0;
+          for (const [k, v] of Object.entries(p.sov)) { if (n >= 600) break; if (typeof v === "string" && k.length <= 120 && v.length <= 60) { sov[k] = v; n++; } }
+          if (n) await putSealed(env, "psov:" + h, JSON.stringify(sov)); else await env.CVKV.delete("psov:" + h);
+        }
         // elementi che lo studente sceglie di mostrare: aggiunti da lui (s:"me") e compiti di Classroom (s:"gc")
         if (Array.isArray(p.items)) {
           const cl = (x, n) => String(x == null ? "" : x).slice(0, n);

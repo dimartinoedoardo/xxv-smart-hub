@@ -199,14 +199,16 @@ function saveEvNote(){ls("ssh-evnote",JSON.stringify(EV_NOTE));if(typeof udPush=
 // Funziona sia sui dati Classroom (hanno già un id e il nome del corso) sia su
 // quelli ClasseViva (arrivano dal ponte esterno così come sono: diamo loro un
 // id stabile al volo se non ne hanno già uno, calcolato dal contenuto stesso).
+// per genitori e tutori: le materie scelte dallo studente per i voti delle materie accorpate
+var KID_SOV={};try{const f=JSON.parse(localStorage.getItem("ssh-fam")||"null");if(f&&f.role==="parent"&&f.sov)KID_SOV=f.sov}catch(e){}
 function reconcileSubj(store){
   (store.events||[]).forEach(e=>{
     if(!e.id)e.id=hashId("ev|"+e.m+"|"+e.d+"|"+(e.n||""));
-    e.m=SUBJ_OVERRIDE[e.id]||splitCombinedSubj(e.m,e.n||e.corso||"");
+    e.m=SUBJ_OVERRIDE[e.id]||KID_SOV[e.id]||splitCombinedSubj(e.m,e.n||e.corso||"");
   });
   (store.grades||[]).forEach(g=>{
     if(!g.id)g.id=hashId("gr|"+g.m+"|"+g.d+"|"+g.v+"|"+(g.n||""));
-    g.m=SUBJ_OVERRIDE[g.id]||splitCombinedSubj(g.m,g.n||g.corso||"");
+    g.m=SUBJ_OVERRIDE[g.id]||KID_SOV[g.id]||splitCombinedSubj(g.m,g.n||g.corso||"");
   });
 }
 reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
@@ -662,7 +664,7 @@ const RINGC=2*Math.PI*52;
 function gradeCard(g,withSubj,i){const{c,fg}=gscale(g.v);
   const title=withSubj?g.m:(g.tipo||"Voto");
   const sub=withSubj?[g.tipo,g.n].filter(Boolean).join(" · "):(g.n||"");
-  const needPick=COMBINED_SUBJ[g.m]&&g.id;
+  const needPick=COMBINED_SUBJ[g.m]&&g.id&&!isParent();
   const pick=needPick?`<div class="assignRow">Di che materia è?${COMBINED_SUBJ[g.m].map(p=>`<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:"";
   const delay=i!=null?` style="animation-delay:${Math.min(i,10)*35}ms"`:"";
   return `<div class="gr"${delay}><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span>${pick}</div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
@@ -1906,7 +1908,7 @@ function renderSubjAsk(){
   return true;
 }
 function maybeAskSubj(){
-  if($("subjAskDlg").open)return;
+  if(isParent()||$("subjAskDlg").open)return;
   const{grades}=pendingAmbiguous();
   const ids=grades.map(it=>it.id);
   if(!ids.length)return;
@@ -3090,8 +3092,9 @@ let FAMSP=[];try{FAMSP=JSON.parse(ls("ssh-famsp")||"[]")||[]}catch(e){}
 async function famLoad(force){if(!CV_USER_ID||(ACC&&!ACC.ok))return;if(!force&&Date.now()-famAt<120000)return;famAt=Date.now();
   try{const r=await fetch(CV_ACCT+"/family",{headers:{"x-hub-key":HK()},cache:"no-store"});if(!r.ok)return;const j=await r.json();
     if(j.role)setRole(j.role);if(j.role==="student"&&FAM&&FAM.cfg&&j.cfg&&FAM.dirty)j.cfg=FAM.cfg;FAM=j;ls("ssh-fam",JSON.stringify(j));
-    if(j.role==="parent"){const nk=kidItems(j.shared);if(JSON.stringify(nk)!==JSON.stringify(KIDX)){KIDX=nk;try{render();renderAgendaList();renderNotes()}catch(e){}}}
-    famRender();if(j.role==="student"&&j.linked&&j.cfg&&(j.cfg.on||j.cfg.own||j.cfg.hw!==false))famPushSoon()}catch(e){}}
+    if(j.role==="parent"&&j.sov&&JSON.stringify(j.sov)!==JSON.stringify(KID_SOV)){KID_SOV=j.sov;reconcileSubj(CV);reconcileSubj(GC);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));try{render();renderVoti&&renderVoti()}catch(e){}}
+        if(j.role==="parent"){const nk=kidItems(j.shared);if(JSON.stringify(nk)!==JSON.stringify(KIDX)){KIDX=nk;try{render();renderAgendaList();renderNotes()}catch(e){}}}
+    famRender();if(j.role==="student"&&j.linked)famPushSoon()}catch(e){}}
 const FAM_PC=["#7c5cff","#ec4899","#0ea5e9","#22a06b","#e8892b","#e5484d"];
 const ini=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
 const FAM_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/></svg>';
@@ -3112,10 +3115,11 @@ function famItems(c){const out=[],from=iso(new Date(Date.now()-14*864e5));
   if(c.own){E.forEach(e=>{if(e.d&&e.d>=from)out.push({s:"me",k:e.k,d:e.d,m:e.m,n:e.n||""})});HW.forEach(n=>{if(n.d&&n.d>=from)out.push({s:"me",k:"compito",d:n.d,m:n.m||"",n:n.b||n.n||"",done:!!n.done})})}
   if(c.hw!==false)(GC.events||[]).forEach(e=>{if(e.d&&e.d>=from&&!e.done)out.push({s:"gc",k:e.k,d:e.d,m:e.m,n:e.n||""})});
   return out.slice(0,300)}
+function famSov(){const ids=new Set((CV.grades||[]).map(g=>g.id).concat((CV.events||[]).map(e=>e.id))),o={};for(const k in SUBJ_OVERRIDE)if(ids.has(k))o[k]=SUBJ_OVERRIDE[k];return o}
 let famT=0;function famPushSoon(){clearTimeout(famT);famT=setTimeout(famPush,700)}
-let famSig="";function famShareCheck(){if(isParent()||!FAM||!FAM.cfg||!FAM.linked)return;const sg=JSON.stringify(famItems(FAM.cfg));if(sg!==famSig){famSig=sg;famPushSoon()}}
+let famSig="";function famShareCheck(){if(isParent()||!FAM||!FAM.cfg||!FAM.linked)return;const sg=JSON.stringify([famItems(FAM.cfg),famSov()]);if(sg!==famSig){famSig=sg;famPushSoon()}}
 async function famPush(){if(!FAM||!FAM.cfg)return;const c=FAM.cfg;
-  try{const r=await fetch(CV_ACCT+"/family",{method:"POST",headers:{"x-hub-key":HK(),"content-type":"application/json"},body:JSON.stringify({on:c.on,days:c.days,we:c.we,hol:c.hol,ev:c.ev,own:!!c.own,hw:c.hw!==false,block:famBlock(c),items:famItems(c)})});if(r.ok){FAM.dirty=false;ls("ssh-fam",JSON.stringify(FAM))}}catch(e){}}
+  try{const r=await fetch(CV_ACCT+"/family",{method:"POST",headers:{"x-hub-key":HK(),"content-type":"application/json"},body:JSON.stringify({on:c.on,days:c.days,we:c.we,hol:c.hol,ev:c.ev,own:!!c.own,hw:c.hw!==false,block:famBlock(c),items:famItems(c),sov:famSov()})});if(r.ok){FAM.dirty=false;ls("ssh-fam",JSON.stringify(FAM))}}catch(e){}}
 function famRender(){const el=$("famSec");if(!el)return;
   const fb=$("famBlk");if(fb)fb.hidden=!(CV_USER_ID&&FAM);
   if(!CV_USER_ID||!FAM)return;
