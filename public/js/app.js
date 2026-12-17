@@ -3105,10 +3105,13 @@ let famT=0;function famPushSoon(){clearTimeout(famT);famT=setTimeout(famPush,700
 async function famPush(){if(!FAM||!FAM.cfg)return;const c=FAM.cfg;
   try{const r=await fetch(CV_ACCT+"/family",{method:"POST",headers:{"x-hub-key":HK(),"content-type":"application/json"},body:JSON.stringify({on:c.on,days:c.days,we:c.we,hol:c.hol,ev:c.ev,block:famBlock(c)})});if(r.ok){FAM.dirty=false;ls("ssh-fam",JSON.stringify(FAM))}}catch(e){}}
 function famRender(){const el=$("famSec");if(!el)return;
-  if(!CV_USER_ID||!FAM){el.hidden=true;return}el.hidden=false;
+  const fb=$("famBlk");if(fb)fb.hidden=!(CV_USER_ID&&FAM);
+  if(!CV_USER_ID||!FAM)return;
+  if(FAM.role==="parent"){$("famOpenT").textContent="Account da genitore o tutore";$("famOpenS").textContent=FAM.child?`Collegato a ${FAM.child.name}`:"Nessuno studente collegato"}
+  else{const n=(FAM.parents||[]).length,on=FAM.cfg&&FAM.cfg.on;$("famOpenT").textContent="Genitori e tutori";$("famOpenS").textContent=(n?`${n} ${n===1?"collegato":"collegati"}`:"Nessuno collegato")+" · voti con calma "+(on?"attivo":"spento")}
   const DN=["dom","lun","mar","mer","gio","ven","sab"],DNL=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"];
   if(FAM.role==="parent"){const k=FAM.child;
-    el.innerHTML=`<div class="famhd"><span class="famic">${FAM_IC}</span><div><h2 id="famTitle">Account da genitore o tutore</h2><p>Vedi orario, agenda, voti e assenze in sola lettura. Le annotazioni che scrivi le vedi solo tu.</p></div></div>
+    el.innerHTML=`<div class="famhd"><span class="famic">${FAM_IC}</span><div><h2>Account da genitore o tutore</h2><p>Vedi orario, agenda, voti e assenze in sola lettura. Le annotazioni che scrivi le vedi solo tu.</p></div></div>
       ${k?`<div class="famchild"><i>${esc(ini(k.name))}</i><div><b>${esc(k.name)}</b><span>Collegato al suo profilo ClasseViva</span></div></div>`:`<div class="famempty"><b>Nessuno studente collegato su XXV Hub</b>I dati arrivano comunque dal tuo ClasseViva da genitore. Quando tuo figlio o tua figlia entra in XXV Hub, comparirà qui.</div>`}`;return}
   const c=FAM.cfg||{on:false,days:3,we:true,hol:true,ev:true},P=FAM.parents||[];
   const first=todayIso,rel=famRelease(first,c),t0=new Date(first+"T12:00"),blk=new Set(famBlock(c));
@@ -3116,7 +3119,7 @@ function famRender(){const el=$("famSec");if(!el)return;
     strip+=`<span class="${k===0?"today ":""}${d===rel&&c.on?"hit":b&&c.on?"blk":""}" title="${DNL[w]} ${x.getDate()}">${DN[w]}<b>${x.getDate()}</b></span>`}
   const rd=new Date(rel+"T12:00");
   el.innerHTML=`<div class="famgrid"><div>
-    <div class="famhd"><span class="famic">${FAM_IC}</span><div><h2 id="famTitle">Genitori e tutori</h2><p>Chi segue i tuoi dati scolastici con il proprio account.</p></div></div>
+    <div class="famhd"><span class="famic">${FAM_IC}</span><div><h2>Chi è collegato</h2><p>Chi segue i tuoi dati scolastici con il proprio account.</p></div></div>
     ${P.length?`<div class="fampeople">${P.map((p,i)=>`<span class="fampp" style="--pc:${FAM_PC[i%FAM_PC.length]};animation-delay:${i*60}ms"><i>${esc(ini(p.name))}</i>${esc(p.name)}</span>`).join("")}</div>`
       :`<div class="famempty"><b>Nessun genitore o tutore collegato</b>Per collegarsi, un genitore o tutore crea il suo account XXV Hub scegliendo «Genitore o tutore» ed entra con le proprie credenziali ClasseViva da genitore: il collegamento avviene da solo.</div>`}
     ${FAM.linked===false?`<p class="famnote">Non riesco ancora a riconoscere il tuo profilo ClasseViva: riprova più tardi.</p>`:""}
@@ -3148,6 +3151,8 @@ $("famSec").addEventListener("click",e=>{
   if(e.target.closest("#fmSpAdd")){const n=$("fmSpN").value.trim(),v=$("fmSpD").value;if(!n||!v){$("fmSpN").focus();return}
     FAMSP.push({n:n.slice(0,40),md:v.slice(5)});FAMSP=FAMSP.slice(-30);ls("ssh-famsp",JSON.stringify(FAMSP));udPush();famRender();famPushSoon();return}
   const x=e.target.closest("[data-spdel]");if(x){FAMSP.splice(+x.dataset.spdel,1);ls("ssh-famsp",JSON.stringify(FAMSP));udPush();famRender();famPushSoon()}});
+$("famOpen").addEventListener("click",()=>{famRender();famLoad(true);try{$("famDlg").showModal()}catch(e){$("famDlg").setAttribute("open","")}$("famDlg").scrollTop=0});
+$("famClose").addEventListener("click",()=>$("famDlg").close());
 window.FAM_READY=true;applyRole();famRender();
 if(CV_USER_ID)setTimeout(()=>famLoad(true),1800);
 
@@ -3235,7 +3240,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice", "accDlg", "bcDlg"]);
-  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
+  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "famDlg": "famClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

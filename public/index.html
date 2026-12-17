@@ -742,7 +742,11 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .rolepick button[aria-checked=true] .rpic{background:var(--ink);color:var(--bg)}
 .rolepick button[aria-checked=true]::after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
 :root[data-theme=dark] .rolepick button[aria-checked=true]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E")}
-.famsec{margin:18px 0 6px;border-radius:28px;padding:22px 20px 20px;background:var(--chip);position:relative;overflow:hidden;isolation:isolate}
+.famsec{margin:4px 0 0;border-radius:24px;padding:18px 16px 16px;background:var(--chip);position:relative;overflow:hidden;isolation:isolate}
+.famdlg{width:min(860px,94vw)}
+.famdlg .famsec{background:none;padding:2px 0 0;border-radius:0;overflow:visible}.famdlg .famsec::before{display:none}
+.famdlg .famhd{align-items:flex-start}
+.famsec .famhd h2{font-size:18px}
 .famsec::before{content:"";position:absolute;inset:-40% -20% auto auto;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#7c5cff 22%,transparent),transparent 70%);z-index:-1;animation:famglow 9s ease-in-out infinite alternate}
 @keyframes famglow{to{transform:translate(-40px,30px) scale(1.15)}}
 .famhd{display:flex;align-items:center;gap:14px}
@@ -796,7 +800,7 @@ body.parent .addbox,body.parent #reg-compiti>.lbl,body.parent #nf,body.parent .s
 .pnit span{display:block;margin-top:5px;font-size:12.5px;color:var(--mute);font-weight:600}
 .pnit button{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;font-size:17px}
 .pnempty{font-size:14px;color:var(--mute);margin:12px 0 0}
-@media (min-width:900px){.famsec{padding:26px 28px}.famgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}.famgrid .famdelay{margin-top:0;padding-top:0;border-top:0}}
+@media (min-width:900px){.famgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}.famgrid .famdelay{margin-top:0;padding-top:0;border-top:0}}
 @media (prefers-reduced-motion:reduce){.famsec::before,.fampp,.pnit,.famstrip span.hit::after{animation:none}}
 /* messaggi a tutto schermo dall'amministratore */
 dialog.bcdlg{--tn:var(--ink);position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0;
@@ -1876,7 +1880,6 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <h1>Profilo</h1>
     <div class="pcard"><button class="avatar" type="button" id="pav" aria-label="Cambia foto o colore del profilo"><span id="pavTxt">S</span><i class="pavcam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button><div><div class="pname"><span id="pnm">Studente</span><button class="editNameBtn" type="button" id="editNameBtn" aria-label="Modifica nome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button></div><div class="psub" id="psb">Liceo XXV Aprile</div></div></div>
     <p class="lbl" id="accinfo"></p>
-    <section class="famsec" id="famSec" hidden aria-labelledby="famTitle"></section>
 
     <div class="pcols"><div class="pcol">
     <div class="pgrp g1">
@@ -1939,6 +1942,9 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
     </div>
     <div class="pgrp g3">
+    <div class="pblk" id="famBlk" hidden><p class="lbl" style="margin-top:18px">Genitori e tutori</p>
+    <button class="helpcard" type="button" id="famOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/></svg></span><span class="hctx"><b id="famOpenT">Genitori e tutori</b><span id="famOpenS">Chi è collegato e voti con calma</span></span><svg class="hchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    </div>
     <div class="pblk"><p class="lbl" style="margin-top:18px">Scopri XXV Hub</p>
     <button class="helpcard disccard" type="button" id="discOpen"><span class="hcic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg></span><span class="hctx"><b>Scopri XXV Hub</b><span>Tour guidato e tutte le funzioni dell'app</span></span><svg class="hchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
@@ -2158,6 +2164,10 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="dpfoot"><button class="ghost" type="button" id="dpClear">Nessuna data</button><button class="go" type="button" id="dpClose">Chiudi</button></div>
 </dialog>
 
+<dialog id="famDlg" class="helpdlg famdlg" aria-labelledby="famDlgT">
+  <div class="hdhead"><h3 id="famDlgT">Genitori e tutori</h3><button class="hdx" type="button" id="famClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <section class="famsec" id="famSec" aria-labelledby="famDlgT"></section>
+</dialog>
 <dialog id="discDlg" class="helpdlg discdlg">
   <div class="hdhead"><h3>Scopri XXV Hub</h3><button class="hdx" type="button" id="discClose" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dhero"><div class="dhart"><img src="/icon-192.png" alt=""></div><div class="dhtx"><b>Il tour guidato</b><span>Due minuti per vedere tutte le sezioni, passo passo.</span></div><button class="go" type="button" id="discTour">Inizia il tour</button></div>
