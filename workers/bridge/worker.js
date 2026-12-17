@@ -124,7 +124,7 @@ async function famUnlink(env, cid) {
   const h = await env.CVKV.get("sid:" + cid); if (!h) return;
   const l = JSON.parse((await env.CVKV.get("pars:" + h)) || "[]").filter((x) => x !== cid);
   if (l.length) await env.CVKV.put("pars:" + h, JSON.stringify(l)); else await env.CVKV.delete("pars:" + h);
-  if ((await env.CVKV.get("kid:" + h)) === cid) { await env.CVKV.delete("kid:" + h); await env.CVKV.delete("pmon:" + h); await env.CVKV.delete("pmseen:" + h); }
+  if ((await env.CVKV.get("kid:" + h)) === cid) { for (const k of ["kid:", "pmon:", "pmseen:", "pshare:"]) await env.CVKV.delete(k + h); }
   for (const k of ["sid:", "role:"]) await env.CVKV.delete(k + cid);
 }
 const romeDay = (t) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(t ? new Date(t) : new Date());
@@ -153,11 +153,15 @@ async function pmNote(env, cid, data) {
 async function pmFilter(env, cid, raw) {
   if ((await env.CVKV.get("role:" + cid)) !== "parent") return raw;
   const h = await env.CVKV.get("sid:" + cid); const cfg = h ? await pmCfg(env, h) : null;
-  if (!cfg || !cfg.on || !raw) return raw;
+  if (!cfg || !raw || (!cfg.on && cfg.hw !== false)) return raw;
   let d; try { d = JSON.parse(raw); } catch (e) { return raw; }
-  if (!d || !Array.isArray(d.grades)) return raw;
-  const seen = JSON.parse((await env.CVKV.get("pmseen:" + h)) || "{}"), today = romeDay();
-  d.grades = d.grades.filter((g) => g.v == null || pmRelease(seen[gradeKey(g)] || today, cfg) <= today);
+  if (!d) return raw;
+  // lo studente ha scelto di non mostrare i compiti ai genitori
+  if (cfg.hw === false && Array.isArray(d.events)) d.events = d.events.filter((e) => e.k !== "compito");
+  if (cfg.on && Array.isArray(d.grades)) {
+    const seen = JSON.parse((await env.CVKV.get("pmseen:" + h)) || "{}"), today = romeDay();
+    d.grades = d.grades.filter((g) => g.v == null || pmRelease(seen[gradeKey(g)] || today, cfg) <= today);
+  }
   return JSON.stringify(d);
 }
 async function findCvId(env, cvUid) {
@@ -790,19 +794,29 @@ export default {
         if (!h && !parent) { // account nati prima di questa funzione: ricava il collegamento una volta sola
           if (!(await limited(env, "famlink:" + uid, 3, 86400))) { const c = await readCreds(env, uid); if (c && c.cvUid) { const ci = await cvIdent(c.cvUid, c.cvPass); if (ci.ok && ci.kind !== "parent") h = await famLink(env, uid, ci.ident, "student"); } }
         }
-        if (parent) { const k = h ? await env.CVKV.get("kid:" + h) : null; return J({ role: "parent", child: k ? { name: await nameOf(k) } : null }); }
+        if (parent) {
+          const k = h ? await env.CVKV.get("kid:" + h) : null, cfg = h ? await pmCfg(env, h) : null;
+          let shared = []; if (h && cfg && (cfg.own || cfg.hw !== false)) { try { const sh = JSON.parse((await getSealed(env, "pshare:" + h)) || "null"); if (sh && Array.isArray(sh.items)) shared = sh.items.filter((it) => (it.s === "me" ? !!cfg.own : cfg.hw !== false)); } catch (e) {} }
+          return J({ role: "parent", child: k ? { name: await nameOf(k) } : null, shared });
+        }
         const pars = h ? JSON.parse((await env.CVKV.get("pars:" + h)) || "[]") : [];
         const list = []; for (const c of pars) { const n = await nameOf(c); if (n) list.push({ name: n }); }
-        return J({ role: "student", linked: !!h, parents: list, cfg: (h && (await pmCfg(env, h))) || { on: false, days: 3, we: true, hol: true, ev: true, block: [] } });
+        return J({ role: "student", linked: !!h, parents: list, cfg: Object.assign({ on: false, days: 3, we: true, hol: true, ev: true, own: false, hw: true, block: [] }, (h && (await pmCfg(env, h))) || {}) });
       }
       if (path === "/account/family" && req.method === "POST") {
         if (!uid) return J({ error: "unauthorized" }, 401);
         if ((await env.CVKV.get("role:" + uid)) === "parent") return J({ error: "forbidden" }, 403);
         const h = await env.CVKV.get("sid:" + uid); if (!h) return J({ error: "not_linked" }, 409);
-        const p = await readJson(8000), today = romeDay(), max = addDays(today, 200);
+        const p = await readJson(200000), today = romeDay(), max = addDays(today, 200);
         const block = [...new Set((Array.isArray(p.block) ? p.block : []).map(String).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= addDays(today, -15) && d <= max))].sort().slice(0, 400);
-        const cfg = { on: !!p.on, days: Math.min(7, Math.max(1, Math.round(+p.days || 3))), we: !!p.we, hol: !!p.hol, ev: !!p.ev, block, at: Date.now() };
+        const cfg = { on: !!p.on, days: Math.min(7, Math.max(1, Math.round(+p.days || 3))), we: !!p.we, hol: !!p.hol, ev: !!p.ev, own: !!p.own, hw: p.hw !== false, block, at: Date.now() };
         await env.CVKV.put("pmon:" + h, JSON.stringify(cfg));
+        // elementi che lo studente sceglie di mostrare: aggiunti da lui (s:"me") e compiti di Classroom (s:"gc")
+        if (Array.isArray(p.items)) {
+          const cl = (x, n) => String(x == null ? "" : x).slice(0, n);
+          const items = p.items.slice(0, 300).map((it) => ({ s: it.s === "gc" ? "gc" : "me", k: ["verifica", "interrogazione", "compito", "avviso"].includes(it.k) ? it.k : "compito", d: /^\d{4}-\d{2}-\d{2}$/.test(it.d) ? it.d : "", m: cl(it.m, 60), n: cl(it.n, 400), done: !!it.done })).filter((it) => it.d && (it.s === "me" ? cfg.own : cfg.hw));
+          if (items.length) await putSealed(env, "pshare:" + h, JSON.stringify({ at: Date.now(), items })); else await env.CVKV.delete("pshare:" + h);
+        }
         return J({ ok: true, cfg, sample: pmRelease(today, cfg) });
       }
 

@@ -401,7 +401,10 @@ let theme=ls("ssh-theme")||"auto";
 function applyTheme(){document.documentElement.dataset.theme=theme==="auto"?"":theme;if(theme==="auto")delete document.documentElement.dataset.theme}
 const gcid=()=>(ls("ssh-gcid")||GCID_DEFAULT).trim();
 const tok=()=>{try{const t=JSON.parse(ls("ssh-gctok")||"null");return t&&Date.now()<t.exp-60e3?t.t:null}catch(e){return null}};
-const ALL=()=>E.concat((GC.events||[]).filter(e=>!e.done)).concat(CV.events||[]);
+// per genitori e tutori: compiti e impegni che lo studente ha scelto di mostrare (sola lettura)
+var KIDX=[];try{const f=JSON.parse(localStorage.getItem("ssh-fam")||"null");if(f&&f.role==="parent"&&Array.isArray(f.shared))KIDX=kidItems(f.shared)}catch(e){}
+function kidItems(L){return (L||[]).filter(it=>!it.done).map((it,i)=>({id:"kid:"+i+":"+it.d+":"+String(it.n).slice(0,20),src:"kid",via:it.s,k:it.k,m:it.m||"",d:it.d,n:it.n}))}
+const ALL=()=>E.concat((GC.events||[]).filter(e=>!e.done)).concat(CV.events||[]).concat(KIDX);
 // Import dati da ClasseViva (via script Scriptable su iPhone, che apre l'hub con #cv=...)
 // Vecchio canale via hash: resta per compatibilità, ma su iPhone l'app aggiunta
 // alla Home e Safari hanno due "memorie" separate, quindi i dati arrivano
@@ -501,7 +504,7 @@ async function gcSync(interactive){
         if(s.assignedGrade!=null&&w.maxPoints)gr.push({id:id0,m:im,d:String(s.updateTime||w.updateTime||"").slice(0,10),v:Math.round(s.assignedGrade/w.maxPoints*100)/10,show:`${s.assignedGrade}/${w.maxPoints}`,tipo:"Classroom",n:w.title,corso:c.name});
       });
     }));
-    GC={events:ev,grades:gr,updated:new Date().toISOString(),corsi:courses.length};ls("ssh-gc",JSON.stringify(GC));syncState="ok";
+    GC={events:ev,grades:gr,updated:new Date().toISOString(),corsi:courses.length};ls("ssh-gc",JSON.stringify(GC));if(window.FAM_READY)setTimeout(famShareCheck,0);syncState="ok";
   }catch(e){
     if(e.auth){if(interactive)return gcAuth();syncState=GC.updated?"ok":"off"}
     else{syncState="err";syncMsg=e.message}
@@ -532,7 +535,7 @@ const fmt=s=>{const b=new Date(s+"T12:00");return `${["dom","lun","mar","mer","g
 const KN={verifica:"Verifica di ",interrogazione:"Interrogazione di ",compito:"Compito di ",avviso:"Avviso · "};
 const KL={verifica:"Verifica",interrogazione:"Interrogazione",compito:"Compito"};
 const isTest=k=>k==="verifica"||k==="interrogazione";
-function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"",ext=!!tag;
+function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":e.src==="kid"?(e.via==="gc"?"Classroom":"Studente"):"",ext=!!tag;
   // Per avvisi/verifiche/compiti non chiediamo mai Storia o Filosofia: il
   // testo da Classroom/ClasseViva di solito la rende già chiara da sola, e
   // il pop-up/le scelte manuali restano solo per i voti (vedi gradeCard).
@@ -547,7 +550,7 @@ const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(
 function findEvent(id){return ALL().find(e=>e.id===id)}
 function openEventSheet(id){
   const e=findEvent(id);if(!e)return;
-  const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"",ext=!!tag,local=!ext;
+  const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":e.src==="kid"?(e.via==="gc"?"Classroom (dallo studente)":"lo studente"):"",ext=!!tag,local=!ext;
   $("evBody").dataset.id=id;
   $("evBody").innerHTML=`
     <div class="subjhead"><div class="subjdot" style="background:${C[e.m]||"#999"}">${subjIcon(e.m)}</div><div><h1 style="font-size:22px">${KN[e.k]||""}${esc(e.m)}</h1><span>${fmt(e.d)}${ext?` · da ${tag}`:" · aggiunto a mano"}</span></div></div>
@@ -810,7 +813,7 @@ function renderNotes(){
   const due=(a,b)=>(a.d||"9999").localeCompare(b.d||"9999");
   const manual=[...hwList].sort((a,b)=>(a.done===b.done?0:a.done?1:-1)||(CF.sort==="due"?due(a,b):b.id.localeCompare(a.id)))
     .map(n=>`<div class="nt${n.done?" done":""}" style="border-left:4px solid ${n.m&&C[n.m]?C[n.m]:"var(--line)"}"><button class="x" type="button" data-delnote="${esc(n.id)}" aria-label="Elimina">×</button><time>${n.d?fmt(n.d):"senza data"}${n.m?" · "+esc(n.m):""}</time><label style="display:flex;gap:10px;align-items:flex-start;margin-top:2px;cursor:pointer"><input type="checkbox" data-donehw="${esc(n.id)}" ${n.done?"checked":""} style="min-height:auto;width:20px;height:20px;margin-top:2px;flex-shrink:0"><p style="margin:0">${esc(n.b)}</p></label></div>`).join("");
-  const sync=syncList.map(e=>`<div class="nt" style="border-left:4px solid ${C[e.m]||"var(--line)"}"><time>${fmt(e.d)}${e.m?" · "+esc(e.m):""} · ${e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":"dal telefono"}</time><p>${esc(e.n||"Compito")}</p></div>`).join("");
+  const sync=syncList.map(e=>`<div class="nt" style="border-left:4px solid ${C[e.m]||"var(--line)"}"><time>${fmt(e.d)}${e.m?" · "+esc(e.m):""} · ${e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":e.src==="kid"?(e.via==="gc"?"Classroom":"aggiunto dallo studente"):"dal telefono"}</time><p>${esc(e.n||"Compito")}</p></div>`).join("");
   box.innerHTML=manual+sync;
 }
 function toICS(events){
@@ -2265,6 +2268,7 @@ var CV_UD="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev/ud";
 var udTimer=null;
 function udPush(now){
   if(!CV_USER_ID)return;
+  if(window.FAM_READY)setTimeout(famShareCheck,0);
   clearTimeout(udTimer);
   udTimer=setTimeout(()=>{
     const ts=Date.now();
@@ -3085,7 +3089,9 @@ let FAM=null,famAt=0;try{FAM=JSON.parse(ls("ssh-fam")||"null")}catch(e){}
 let FAMSP=[];try{FAMSP=JSON.parse(ls("ssh-famsp")||"[]")||[]}catch(e){}
 async function famLoad(force){if(!CV_USER_ID||(ACC&&!ACC.ok))return;if(!force&&Date.now()-famAt<120000)return;famAt=Date.now();
   try{const r=await fetch(CV_ACCT+"/family",{headers:{"x-hub-key":HK()},cache:"no-store"});if(!r.ok)return;const j=await r.json();
-    if(j.role)setRole(j.role);if(j.role==="student"&&FAM&&FAM.cfg&&j.cfg&&FAM.dirty)j.cfg=FAM.cfg;FAM=j;ls("ssh-fam",JSON.stringify(j));famRender();if(j.role==="student"&&j.linked&&j.cfg&&j.cfg.on)famPushSoon()}catch(e){}}
+    if(j.role)setRole(j.role);if(j.role==="student"&&FAM&&FAM.cfg&&j.cfg&&FAM.dirty)j.cfg=FAM.cfg;FAM=j;ls("ssh-fam",JSON.stringify(j));
+    if(j.role==="parent"){const nk=kidItems(j.shared);if(JSON.stringify(nk)!==JSON.stringify(KIDX)){KIDX=nk;try{render();renderAgendaList();renderNotes()}catch(e){}}}
+    famRender();if(j.role==="student"&&j.linked&&j.cfg&&(j.cfg.on||j.cfg.own||j.cfg.hw!==false))famPushSoon()}catch(e){}}
 const FAM_PC=["#7c5cff","#ec4899","#0ea5e9","#22a06b","#e8892b","#e5484d"];
 const ini=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
 const FAM_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/></svg>';
@@ -3101,9 +3107,15 @@ function famRelease(first,cfg){const blk=new Set(famBlock(cfg)),f=new Date(first
   while(bad(r)&&r<cap)r.setDate(r.getDate()+1);
   if(bad(r)){const x=new Date(cap);while(x>f){if(!bad(x))return iso(x);x.setDate(x.getDate()-1)}}
   return iso(r)}
+// cosa mostrare ai genitori: quello che aggiungi tu (agenda e compiti a voce) e i compiti di Classroom
+function famItems(c){const out=[],from=iso(new Date(Date.now()-14*864e5));
+  if(c.own){E.forEach(e=>{if(e.d&&e.d>=from)out.push({s:"me",k:e.k,d:e.d,m:e.m,n:e.n||""})});HW.forEach(n=>{if(n.d&&n.d>=from)out.push({s:"me",k:"compito",d:n.d,m:n.m||"",n:n.b||n.n||"",done:!!n.done})})}
+  if(c.hw!==false)(GC.events||[]).forEach(e=>{if(e.d&&e.d>=from&&!e.done)out.push({s:"gc",k:e.k,d:e.d,m:e.m,n:e.n||""})});
+  return out.slice(0,300)}
 let famT=0;function famPushSoon(){clearTimeout(famT);famT=setTimeout(famPush,700)}
+let famSig="";function famShareCheck(){if(isParent()||!FAM||!FAM.cfg||!FAM.linked)return;const sg=JSON.stringify(famItems(FAM.cfg));if(sg!==famSig){famSig=sg;famPushSoon()}}
 async function famPush(){if(!FAM||!FAM.cfg)return;const c=FAM.cfg;
-  try{const r=await fetch(CV_ACCT+"/family",{method:"POST",headers:{"x-hub-key":HK(),"content-type":"application/json"},body:JSON.stringify({on:c.on,days:c.days,we:c.we,hol:c.hol,ev:c.ev,block:famBlock(c)})});if(r.ok){FAM.dirty=false;ls("ssh-fam",JSON.stringify(FAM))}}catch(e){}}
+  try{const r=await fetch(CV_ACCT+"/family",{method:"POST",headers:{"x-hub-key":HK(),"content-type":"application/json"},body:JSON.stringify({on:c.on,days:c.days,we:c.we,hol:c.hol,ev:c.ev,own:!!c.own,hw:c.hw!==false,block:famBlock(c),items:famItems(c)})});if(r.ok){FAM.dirty=false;ls("ssh-fam",JSON.stringify(FAM))}}catch(e){}}
 function famRender(){const el=$("famSec");if(!el)return;
   const fb=$("famBlk");if(fb)fb.hidden=!(CV_USER_ID&&FAM);
   if(!CV_USER_ID||!FAM)return;
@@ -3113,7 +3125,7 @@ function famRender(){const el=$("famSec");if(!el)return;
   if(FAM.role==="parent"){const k=FAM.child;
     el.innerHTML=`<div class="famhd"><span class="famic">${FAM_IC}</span><div><h2>Account da genitore o tutore</h2><p>Vedi orario, agenda, voti e assenze in sola lettura. Le annotazioni che scrivi le vedi solo tu.</p></div></div>
       ${k?`<div class="famchild"><i>${esc(ini(k.name))}</i><div><b>${esc(k.name)}</b><span>Collegato al suo profilo ClasseViva</span></div></div>`:`<div class="famempty"><b>Nessuno studente collegato su XXV Hub</b>I dati arrivano comunque dal tuo ClasseViva da genitore. Quando tuo figlio o tua figlia entra in XXV Hub, comparirà qui.</div>`}`;return}
-  const c=FAM.cfg||{on:false,days:3,we:true,hol:true,ev:true},P=FAM.parents||[];
+  const c=FAM.cfg||{on:false,days:3,we:true,hol:true,ev:true,own:false,hw:true},P=FAM.parents||[];
   const first=todayIso,rel=famRelease(first,c),t0=new Date(first+"T12:00"),blk=new Set(famBlock(c));
   let strip="";for(let k=0;k<11;k++){const x=new Date(t0);x.setDate(x.getDate()+k);const d=iso(x),w=x.getDay();const b=(c.we&&(w===5||w===6||w===0))||blk.has(d);
     strip+=`<span class="${k===0?"today ":""}${d===rel&&c.on?"hit":b&&c.on?"blk":""}" title="${DNL[w]} ${x.getDate()}">${DN[w]}<b>${x.getDate()}</b></span>`}
@@ -3125,6 +3137,10 @@ function famRender(){const el=$("famSec");if(!el)return;
     ${FAM.linked===false?`<p class="famnote">Non riesco ancora a riconoscere il tuo profilo ClasseViva: riprova più tardi.</p>`:""}
   </div>
   <div class="famdelay">
+    <span class="famlab" style="margin-top:0">Cosa vedono</span>
+    <div class="nprefs"><label><span>Compiti<small>Quelli di ClasseViva e, se l'hai collegato, di Classroom</small></span><input type="checkbox" id="fmHw"${c.hw!==false?" checked":""}></label>
+      <label><span>Quello che aggiungi tu<small>Verifiche, compiti e impegni aggiunti a mano in Agenda e Registro</small></span><input type="checkbox" id="fmOwn"${c.own?" checked":""}></label></div>
+    <span class="famlab">Voti</span>
     <div class="nprefs"><label><span>Voti con calma<small>I nuovi voti arrivano a genitori e tutori qualche giorno dopo, mai nei momenti sbagliati</small></span><input type="checkbox" id="fmOn"${c.on?" checked":""}></label></div>
     <div class="famdis${c.on?"":" off"}">
       <span class="famlab">Ritardo</span>
@@ -3143,8 +3159,8 @@ function famRender(){const el=$("famSec");if(!el)return;
     <p class="famnote">I voti arrivano comunque tutti, solo un po' dopo. Il registro ufficiale resta ClasseViva.</p>
   </div></div>`;
 }
-function famSet(k,v){if(!FAM||!FAM.cfg)FAM={...(FAM||{}),cfg:{on:false,days:3,we:true,hol:true,ev:true}};FAM.cfg[k]=v;FAM.dirty=true;ls("ssh-fam",JSON.stringify(FAM));famRender();famPushSoon()}
-$("famSec").addEventListener("change",e=>{const id=e.target.id;const m={fmOn:"on",fmWe:"we",fmHol:"hol",fmEv:"ev"}[id];if(m)famSet(m,e.target.checked)});
+function famSet(k,v){if(!FAM||!FAM.cfg)FAM={...(FAM||{}),cfg:{on:false,days:3,we:true,hol:true,ev:true,own:false,hw:true}};FAM.cfg[k]=v;FAM.dirty=true;ls("ssh-fam",JSON.stringify(FAM));famRender();famPushSoon()}
+$("famSec").addEventListener("change",e=>{const id=e.target.id;const m={fmOn:"on",fmWe:"we",fmHol:"hol",fmEv:"ev",fmOwn:"own",fmHw:"hw"}[id];if(m)famSet(m,e.target.checked)});
 $("famSec").addEventListener("click",e=>{
   const d=e.target.closest("#fmDays [data-d]");if(d){famSet("days",+d.dataset.d);return}
   if(e.target.closest("#fmSpDBtn")){openDatePicker("fmSpDBtn","fmSpD",false,v=>{if(v){const x=new Date(v+"T12:00");$("fmSpDBtn").textContent=x.getDate()+" "+MESI[x.getMonth()];$("fmSpDBtn").classList.remove("placeholder")}});return}
