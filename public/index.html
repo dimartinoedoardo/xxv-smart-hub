@@ -573,6 +573,15 @@ nav .thumb{background:var(--thumb-nav);box-shadow:inset 0 1px 0 color-mix(in srg
 .lensrim{position:absolute;left:0;top:0;z-index:3;pointer-events:none;border-radius:999px;opacity:0;
   box-shadow:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1.5px 1px rgb(255 255 255/.95),inset 0 -1.5px 3px rgb(0 0 0/.1),0 10px 26px rgb(0 0 0/.18),0 2px 6px rgb(0 0 0/.1)}
 @media (prefers-color-scheme:dark){.lensrim{box-shadow:inset 0 0 0 1px rgb(255 255 255/.28),inset 0 1.5px 1px rgb(255 255 255/.45),inset 0 -1.5px 3px rgb(0 0 0/.3),0 10px 26px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.3)}}
+/* Finestre lontane dalla barra di stato e dalla barra Home: sull'iPhone (app sulla Home) la parte
+   più in alto è coperta dall'ora e dalla sfocatura; le finestre si centrano nella zona libera. */
+dialog:where(:modal){top:calc(env(safe-area-inset-top,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+dialog.helpdlg{max-height:min(88dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px))}
+@supports (top:env(safe-area-inset-top)){:where(dialog:modal:not(.helpdlg)){max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 28px)}}
+/* X di chiusura nelle finestre con intestazione a icona */
+.dlgx{position:absolute;top:20px;right:20px;width:38px;height:38px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;z-index:2}
+.dlgx svg{width:18px;height:18px}
+.fbdlg .fbhead>div{padding-right:40px}
 /* finestra «Apri un ticket» */
 .fbdlg{width:min(460px,94vw)}
 .fbhead{display:flex;gap:14px;align-items:flex-start;margin:0 0 18px}
@@ -2041,6 +2050,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 <dialog id="imgView" class="imgview" aria-label="Foto allegata"><img id="imgViewI" alt="Foto allegata"><button class="hdx" type="button" id="imgViewX" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></dialog>
 
 <dialog id="fbDlg" class="fbdlg" aria-labelledby="fbTitle">
+  <button class="dlgx" type="button" id="fbX" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="fbhead"><span class="fbic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></svg></span>
     <div><h3 id="fbTitle">Apri un ticket</h3><p>Arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → I miei ticket.</p></div></div>
   <p class="fblab">Di cosa si tratta?</p>

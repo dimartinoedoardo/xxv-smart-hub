@@ -1129,6 +1129,7 @@ function fbCount(){const n=$("fbMsg").value.trim().length,el=$("fbCount");$("fbM
   el.classList.toggle("warn",n>0&&n<FBC.min||n>FBC.max*.95)}
 const fbSay=(t,k)=>{const o=$("fbOut");o.classList.remove("err","ok");void o.offsetWidth;o.textContent=t;if(k)o.classList.add(k)};
 $("fbMsg").addEventListener("input",()=>{fbCount();if($("fbOut").classList.contains("err"))fbSay("")});
+$("fbX").addEventListener("click",()=>$("fbClose").click());
 $("fbOpen").addEventListener("click",()=>{
   fbSay("");$("fbSend").disabled=false;fbCount();fbLoadCfg();
   if(!$("fbReply").value)$("fbReply").value=ls("ssh-acctemail")||"";
