@@ -30,15 +30,17 @@ function subjIcon(m,cls){
 }
 // Orario della classe scelta (salvato sul dispositivo da orari.json); 4Csa se non è ancora stata scelta.
 const D_4CSA=[
- [["08:05","09:10","Storia/Filosofia","Ciavarella"],["09:10","11:15","Italiano","Moretto"],["11:15","12:10","Scienze","Bandiziol"],["12:10","14:00","Scienze motorie","Capasso · Palestra Mecchia"]],
- [["08:05","09:10","Inglese","Pepe"],["09:10","10:05","Fisica","Franchetti"],["10:05","11:15","Disegno","Pitaccolo"],["11:15","12:10","Matematica","Baraviera"],["12:10","13:05","IRC","Peritore"]],
- [["08:05","09:10","Scienze","Bandiziol"],["09:10","10:05","Inglese","Pepe"],["10:05","11:15","Matematica","Baraviera"],["11:15","12:10","Storia/Filosofia","Ciavarella"],["12:10","13:05","Italiano","Moretto"]],
- [["08:05","10:05","Fisica","Franchetti"],["10:05","11:15","Storia/Filosofia","Ciavarella"],["11:15","13:05","Scienze","Bandiziol"]],
- [["08:05","10:05","Matematica","Baraviera"],["10:05","11:15","Italiano","Moretto"],["11:15","12:10","Inglese","Pepe"]],
- [["08:05","09:10","Storia/Filosofia","Ciavarella"],["09:10","11:15","Informatica","Malvezzi"],["11:15","12:10","Scienze","Bandiziol"],["12:10","13:05","Disegno","Pitaccolo"]]
+ [["08:05","09:10","Storia/Filosofia","Ciavarella"],["09:10","11:00","Italiano","Moretto"],["11:15","12:10","Scienze","Bandiziol"],["12:10","14:00","Scienze motorie","Capasso · Palestra Mecchia"]],
+ [["08:05","09:10","Inglese","Pepe"],["09:10","10:05","Fisica","Franchetti"],["10:05","11:00","Disegno","Pitaccolo"],["11:15","12:10","Matematica","Baraviera"],["12:10","13:05","IRC","Peritore"]],
+ [["08:05","09:10","Scienze","Bandiziol"],["09:10","10:05","Inglese","Pepe"],["10:05","11:00","Matematica","Baraviera"],["11:15","12:10","Storia/Filosofia","Ciavarella"],["12:10","13:05","Italiano","Moretto"]],
+ [["08:05","10:05","Fisica","Franchetti"],["10:05","11:00","Storia/Filosofia","Ciavarella"],["11:15","13:05","Scienze","Bandiziol"]],
+ [["08:05","10:05","Matematica","Baraviera"],["10:05","11:00","Italiano","Moretto"],["11:15","12:10","Inglese","Pepe"]],
+ [["08:05","09:10","Storia/Filosofia","Ciavarella"],["09:10","11:00","Informatica","Malvezzi"],["11:15","12:10","Scienze","Bandiziol"],["12:10","13:05","Disegno","Pitaccolo"]]
 ];
 const D=(()=>{try{const o=JSON.parse(localStorage.getItem("ssh-orario")||"null");if(o&&Array.isArray(o.d)&&o.d.length===6){
   Object.entries(o.c||{}).forEach(([k,v])=>{if(!C[k])C[k]=v});return o.d}}catch(e){}return D_4CSA})();
+// Ricreazione 11:00–11:15: la lezione della 3ª ora finisce alle 11:00 (anche negli orari salvati prima).
+D.forEach(day=>day.forEach(r=>{if(r[1]==="11:15"&&r[0]<"11:00")r[1]="11:00"}));
 // Materie in parallelo ("Latino / Scienze"): prendono il colore della prima.
 D.flat().forEach(r=>{if(!C[r[2]]){const f=r[2].split(/ \/ |\//)[0];C[r[2]]=C[f]||"#c8c8d0"}});
 const N=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"],S=["Lun","Mar","Mer","Gio","Ven","Sab"];
@@ -614,6 +616,7 @@ function render(){
   const today=sel===wd;
   const T=noSchool(todayIso)?[]:(D[wd]||[]),on=T.find(r=>cur>=mins(r[0])&&cur<mins(r[1])),nx=T.find(r=>cur<mins(r[0])),nb=$("nowbar");
   if(on){const a=T[T.indexOf(on)+1];nb.hidden=false;nb.innerHTML=`Adesso<strong>${esc(on[2])}</strong>fino alle ${hh(on[1])}${a?` · poi ${esc(a[2])}`:" · poi esci"}`}
+  else if(nx&&cur>=11*60&&cur<11*60+15&&T.some(r=>r[1]==="11:00")){nb.hidden=false;nb.innerHTML=`Adesso<strong>Ricreazione</strong>fino alle 11.15 · poi ${esc(nx[2])}`}
   else if(nx&&cur>=7*60){nb.hidden=false;nb.innerHTML=`Tra poco<strong>${esc(nx[2])}</strong>alle ${hh(nx[0])}`}
   else nb.hidden=true;
   const tm=new Date(todayIso+"T12:00");tm.setDate(tm.getDate()+1);
