@@ -99,12 +99,15 @@ function sizeWeekGrid(){
 function sizeChatArea(fitting){
   const el=$("chatArea");if(!el||!el.offsetParent)return;
   const nav=document.querySelector("nav"),vv=window.visualViewport,desk=matchMedia("(min-width:1024px)").matches;
-  const kb=!desk&&vv&&vv.height<window.innerHeight-120&&document.activeElement===$("c_in");
+  // tastiera a schermo: vale anche per l'iPad, che ha il layout largo (con una tastiera fisica lo spazio non cambia)
+  const kb=!!(vv&&vv.height<window.innerHeight-120&&document.activeElement===$("c_in"));
   // con la tastiera aperta il riquadro finisce al bordo della tastiera (parte visibile dello schermo)
   if(!kb&&window.scrollY)window.scrollTo(0,0);
   const top=el.getBoundingClientRect().top;
-  const bottom=kb?vv.offsetTop+vv.height-8:nav&&!desk?nav.getBoundingClientRect().top-14:window.innerHeight-24;
+  const bottom=kb?vv.offsetTop+vv.height-(desk?16:8):nav&&!desk?nav.getBoundingClientRect().top-14:window.innerHeight-24;
   el.style.height=Math.max(kb?160:240,bottom-top)+"px";
+  // iPad: anche la cronologia accanto si accorcia fino alla tastiera, così la pagina non scorre
+  const side=document.querySelector("#v-chat .chatside");if(side)side.style.height=kb&&desk?Math.max(160,bottom-side.getBoundingClientRect().top)+"px":"";
   if(!fitting)fitChatEmpty();
 }
 function fitChatEmpty(){
