@@ -62,7 +62,7 @@ const FEAT=[
   ["Commento dell'intelligenza artificiale","Sotto la media un commento breve su come stai andando, scritto in automatico e aggiornato quando arrivano voti nuovi."],
   ["Consigli","Analisi fatta sul dispositivo: materie da recuperare (sotto il 6), medie in calo o in crescita confrontando gli ultimi voti, il tuo punto di forza e le verifiche dei prossimi 7 giorni."],
   ["Pagella simulata","Medie arrotondate materia per materia come in pagella e la media in pagella accanto a quella reale."],
-  ["Voti da assegnare","Se un voto di un'ora condivisa non dice la materia, l'app ti chiede di assegnarlo; puoi anche rimandare."],
+  ["Voti da assegnare","Se un voto di un'ora condivisa non dice la materia, l'app ti chiede di assegnarlo; puoi anche rimandare. Se sbagli, sotto il voto c'è «Sposta in…» per metterlo nell'altra materia."],
   ["Tutti gli indirizzi","Materie riconosciute per classico, scientifico, scienze applicate e musicale (Latino, Greco, Geostoria, Arte, Tecnologie musicali...), Educazione civica compresa, ognuna con colore e icona."]]],
  ["reg","Registro","#c0563f",[
   ["Assenze, ritardi e uscite anticipate","Ognuno con il suo colore, il motivo, lo stato della giustificazione e quanto tempo fa; filtri per tipo, stato e motivo."],

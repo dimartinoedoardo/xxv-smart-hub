@@ -213,6 +213,7 @@ function reconcileSubj(store){
   });
   (store.grades||[]).forEach(g=>{
     if(!g.id)g.id=hashId("gr|"+g.m+"|"+g.d+"|"+g.v+"|"+(g.n||""));
+    if(COMBINED_SUBJ[g.m]&&!g.m0)g.m0=g.m; // ricorda che il voto era di una materia accorpata
     g.m=SUBJ_OVERRIDE[g.id]||KID_SOV[g.id]||splitCombinedSubj(g.m,g.n||g.corso||"");
   });
 }
@@ -671,7 +672,10 @@ function gradeCard(g,withSubj,i){const{c,fg}=gscale(g.v);
   const title=withSubj?g.m:(g.tipo||"Voto");
   const sub=withSubj?[g.tipo,g.n].filter(Boolean).join(" · "):(g.n||"");
   const needPick=COMBINED_SUBJ[g.m]&&g.id&&!isParent();
-  const pick=needPick?`<div class="assignRow">Di che materia è?${COMBINED_SUBJ[g.m].map(p=>`<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="${esc(p)}">${esc(p)}</button>`).join("")}</div>`:"";
+  // voto già assegnato a mano (o in automatico) a una delle materie accorpate: si può spostare nell'altra
+  const cb=!needPick&&g.id&&!isParent()&&(g.m0||SUBJ_OVERRIDE[g.id])?(g.m0&&COMBINED_SUBJ[g.m0]?g.m0:comboOf(g.m)):null,alt=cb&&COMBINED_SUBJ[cb]?COMBINED_SUBJ[cb].filter(p=>p!==g.m):[];
+  const pick=needPick?`<div class="assignRow">Di che materia è?${COMBINED_SUBJ[g.m].map(p=>`<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="${esc(p)}">${esc(p)}</button>`).join("")}</div>`
+    :alt.length?`<div class="assignRow moveRow">${alt.map(p=>`<button type="button" class="chip" data-assign="${esc(g.id)}" data-to="${esc(p)}">Sposta in ${esc(p)}</button>`).join("")}</div>`:"";
   const delay=i!=null?` style="animation-delay:${Math.min(i,10)*35}ms"`:"";
   return `<div class="gr"${delay}><div class="gv" style="background:${c};color:${fg}">${esc(g.show||"")}</div><div><strong>${esc(title||"Voto")}</strong><span>${esc(sub)}</span>${pick}</div><time>${g.d?fmt(String(g.d).slice(0,10)):""}</time></div>`}
 // Colore dell'anello della media generale (stesso calcolo di renderVoti):
