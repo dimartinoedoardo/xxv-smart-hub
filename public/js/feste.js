@@ -89,7 +89,7 @@ function scene(){
   function tick(ms){
     raf=0;if(!vis||document.hidden||!ready)return;
     const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;t+=dt;
-    if(frames++>20&&dt>.03){if(++slow>25&&q>.55){q-=.2;slow=0}}else if(slow>0)slow-=.5; // telefono lento: meno pixel, non meno fluidità
+    if(frames++>30&&dt>.045){if(++slow>30&&q>.65){q-=.15;slow=0}}else if(slow>0)slow-=.5; // telefono lento (sotto i 22 al secondo): meno pixel. A 30, come in risparmio energetico, resta nitida
     const r=size(),mid=(r.top+r.height/2)/innerHeight-.5;
     const f=1-Math.pow(.0025,dt);
     const ax=tx+.014*Math.sin(t*.31),ay=ty+.007*Math.sin(t*.43)-mid*.045;px+=(ax-px)*f;py+=(ay-py)*f;
