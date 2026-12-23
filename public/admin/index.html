@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="XXV Admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#201c16">
+<meta name="theme-color" content="#f2f0ea" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#121015" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="/admin/manifest.json">
 <link rel="apple-touch-icon" href="/admin/apple-touch-icon.png">
 <meta name="robots" content="noindex,nofollow">
@@ -18,6 +19,14 @@
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link href="/fonts/archivo.css" rel="stylesheet">
 <style>
+/* apertura: i tre archi del logo si disegnano mentre l'app si prepara (js/boot.js la toglie) */
+#splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:light-dark(#f2f0ea,#121015);color:light-dark(#201c16,#f3efe6);animation:spbye .3s 8s forwards}
+#splash svg{width:116px;overflow:visible}#splash path{fill:none;stroke:currentColor;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}#splash .sf path{opacity:.1}
+#splash .sl path{stroke-dasharray:1 2;stroke-dashoffset:1.12;animation:spdraw .62s cubic-bezier(.55,0,.15,1) .04s forwards,spwait 1.5s ease-in-out 1.3s infinite}#splash .sl path:nth-child(2){animation-delay:.16s,1.45s}#splash .sl path:nth-child(3){animation-delay:.28s,1.6s}
+@keyframes spdraw{to{stroke-dashoffset:0}}@keyframes spwait{50%{opacity:.35}}@keyframes spbye{to{opacity:0;visibility:hidden}}
+#splash.out{opacity:0;pointer-events:none;transition:opacity .34s .1s}#splash.out svg{transform:scale(1.55);opacity:0;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .3s}
+html.sp dialog,html.sp dialog::backdrop{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#splash .sl path{animation:none;stroke-dashoffset:0}#splash.out svg{transform:none}}
 :root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--card:light-dark(#ffffff,#1f1c22);
   --accent:#9a5b36;--red:#e5484d;--green:#30a46c;--orange:#f5a623;--blue:#3a6ea5;--violet:#7b5ea7;--teal:#2a9d8f;
   --lg-tint:light-dark(rgba(255,255,255,.62),rgba(44,40,46,.56));--lg-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--lg-shade:light-dark(rgba(32,28,22,.13),rgba(0,0,0,.55));--thumb:light-dark(rgba(32,28,22,.07),rgba(243,239,230,.11));
@@ -546,8 +555,10 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 #logBox .link{margin:4px 0 0}
 @media (max-width:640px){.card>.ch{flex-wrap:wrap;gap:0 12px}}
 </style>
+<link rel="stylesheet" href="/admin/native.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="80 90 352 322"><g class="sf"><path d="M100 392V262a32 32 0 0 1 64 0V392"/><path d="M224 392V202a32 32 0 0 1 64 0V392"/><path d="M348 392V142a32 32 0 0 1 64 0V392"/></g><g class="sl"><path d="M100 392V262a32 32 0 0 1 64 0V392" pathLength="1"/><path d="M224 392V202a32 32 0 0 1 64 0V392" pathLength="1"/><path d="M348 392V142a32 32 0 0 1 64 0V392" pathLength="1"/></g></svg></div>
 <div class="bar" id="bar">
   <button class="brand" type="button" id="home"><img src="/admin/icon-192.png" alt=""><b>XXV Hub</b><span>Admin</span></button>
   <div class="tabs" id="tabs" hidden>

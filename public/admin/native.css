@@ -1,0 +1,36 @@
+/* Pannello admin: stesso aspetto dell'app (vedi /native.css). Superfici senza bordi, righe sottili, vetro sobrio. */
+:root{--bg:light-dark(#f2f0ea,#121015);--card:light-dark(#fffefc,#211e23);--chip:light-dark(#eceae3,#2c2930);--mute:light-dark(#716b60,#a6a095);--line:light-dark(#e6e3db,#353139);--thumb:light-dark(rgb(32 28 22/.075),rgb(255 255 255/.12));
+  --gl:light-dark(rgb(255 254 251/.68),rgb(34 32 37/.7));--gle:light-dark(rgb(255 255 255/.8),rgb(255 255 255/.13));--glo:light-dark(rgb(32 28 22/.06),rgb(0 0 0/.45));--gls:light-dark(rgb(32 28 22/.12),rgb(0 0 0/.4));--seg:light-dark(#fff,rgb(255 255 255/.17))}
+/* vetro */
+.bar{background:var(--gl);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 0 0 .5px var(--gle),0 0 0 .5px var(--glo),0 6px 22px var(--gls)}
+.tabs .thumb,.ib{box-shadow:none}
+@media (max-width:1023px){.bar{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tabs{background:var(--gl);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:inset 0 0 0 .5px var(--gle),0 0 0 .5px var(--glo),0 6px 22px var(--gls)}}
+dialog:not(.imgv){background:var(--bg);box-shadow:inset 0 0 0 .5px var(--gle),0 0 0 .5px var(--glo),0 24px 70px rgb(0 0 0/.3)}
+.drawer{border:0;box-shadow:inset 0 0 0 .5px var(--gle),0 0 0 .5px var(--glo),0 24px 70px rgb(0 0 0/.3)}
+/* superfici: niente bordi, stesso raggio */
+.card,.table,.vgroup,.mcard,.fbset,.chatsw,.accreq,.bclist,.famset,.accadd{border:0;border-radius:26px}
+.kv div,.dev,.arit,.famstats div,.srch input,.chip,select.sort,.gbtn,.clsgrid button,.bcchips button{border:0}
+.kv div,.dev,.arit,.famstats div{border-radius:18px}
+.srch input,.chip,select.sort{background-color:var(--card)}
+dialog .srch input,dialog select.sort,.card input.f,.card select.sort,.table select.sort{background-color:var(--chip)}
+.mrep textarea,.accadd input[type=text],.dban input[type=text],.bcnew textarea,.bcnew input[type=text]{border-color:transparent;background:var(--chip)}
+.mcard.open{box-shadow:none}.mcard.new{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
+/* pulsanti pieni, senza contorno */
+.btn{border-color:transparent;background:var(--chip)}.btn.go{background:var(--ink);color:var(--bg);border-color:transparent}
+.btn.danger{border-color:transparent;background:color-mix(in srgb,var(--red) 13%,var(--card));color:light-dark(#b8262c,#ff9094)}
+/* selettori come quelli di sistema */
+.mfilt,.msts,.seg2{background:var(--chip);border-radius:999px;padding:3px}
+.mfilt button,.msts button,.seg2 button{border-radius:999px;color:var(--ink)}
+.mfilt button[aria-pressed=true],.msts button[aria-pressed=true],.seg2 button[aria-pressed=true]{background:var(--seg);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.1),0 0 0 .5px light-dark(rgb(0 0 0/.04),rgb(255 255 255/.06))}
+body .mfilt{background:light-dark(#e6e3db,#242127)}
+/* titoletti: frase normale, non maiuscolo */
+.acch,.argrp,.dsec>p:not(.note),.tr.h{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:600}
+.badge{background:var(--chip)}
+/* colori leggibili anche in scuro */
+.accst.pending{color:light-dark(#a3560f,#f2b27a)}.accst.ban{color:light-dark(#83580c,#e9c06b)}.accst.deny,.aitag.off{color:light-dark(#b8262c,#ff9094)}.accst.ok,.onltxt{color:light-dark(#1d7a4d,#7ddc93)}
+.aitag.unl{color:light-dark(#2f5c8c,#9fc3ea)}.aitag.custom{color:light-dark(#8a4d2b,#e0a57e)}
+@media (prefers-reduced-transparency:reduce){.bar,.tabs{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-transparency:reduce) and (max-width:1023px){.bar{background:none!important}}
+/* sullo sfondo della pagina i controlli sono chiari come le schede, dentro le schede sono grigi */
+.head .btn,.head .ib,.accbtns .btn,.nedit .btn,.drawer .dacts .btn:not(.danger),.drawer input.f,.drawer .dacc .btn:not(.danger){background-color:var(--card)}

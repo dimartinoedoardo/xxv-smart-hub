@@ -31,7 +31,7 @@ const FEAT=[
  ["oggi","Oggi","#d9822b",[
   ["Lezione in corso viva","Anello del colore della materia che pulsa, un riflesso di luce che scorre sulla scheda, la pillola «In corso · mancano N min» e una barra che si riempie: tutto si aggiorna da solo ogni 30 secondi, e le ore già finite si attenuano."],
   ["Giorni con verifiche segnati","Nella fila dei giorni (da lunedì a sabato, con «Oggi» e «Domani») un pallino rosso segna quelli con una verifica; sotto, quante materie, a che ora esci e quante verifiche ci sono."],
-  ["Giorni senza scuola","Durante le vacanze (prese dal calendario del liceo) al posto dell'orario vedi quanti giorni mancano al rientro, a che punto è la pausa, la data in cui si torna, la prima ora di quel giorno e quante verifiche ci sono nella prima settimana. Con lo stile «Classico» (Profilo → Aspetto) tornano le cartoline illustrate."],
+  ["Giorni senza scuola","Durante le vacanze (prese dal calendario del liceo) al posto dell'orario vedi quanti giorni mancano al rientro, a che punto è la pausa, la data in cui si torna, la prima ora di quel giorno e quante verifiche ci sono nella prima settimana. Sotto Natale in cima al riquadro c'è una scena 3D con rami innevati, palline e lucine che tremolano: la prospettiva segue il dito e un tocco alza una folata di neve; nei giorni di festa ti saluta per nome."],
   ["Avviso vacanze","Prima di una vacanza compare in Oggi il conto alla rovescia, con le date. Scegli in Profilo quanto prima vederlo."],
   ["Frequenza intelligente","Il riquadro della frequenza distingue assenze, ritardi e uscite anticipate da giustificare («1 assenza e 2 ritardi da giustificare»)."],
   ["Niente falsi allarmi per il badge","ClasseViva segna assente finché non passi il badge: l'assenza di oggi compare solo dalle 9:30, e mai se quel giorno hai già un ritardo o un'uscita anticipata."],
@@ -83,7 +83,8 @@ const FEAT=[
   ["Classe e orario sincronizzati","Scegli la classe con «Conferma»: l'orario si carica da solo e la scelta passa su tutti i tuoi dispositivi, come agenda, compiti, nome e immagine."],
   ["Diviso in pagine",{m:"Come le Impostazioni dell'iPhone: poche voci con il valore accanto (classe, tema, ora dell'ultimo aggiornamento, risposte ai ticket). Toccandone una la pagina entra da destra; si torna con il pulsante di vetro in alto, ritoccando Profilo o, con l'app sulla Home, trascinando dal bordo sinistro.",t:"Come le Impostazioni di iPad: poche voci con il valore accanto; toccandone una si apre la sua pagina e si torna con il pulsante di vetro in alto.",d:"Come le Impostazioni di Sistema del Mac: l'elenco a sinistra e la pagina scelta a destra."}],
   ["Tema","Aspetto → Tema: chiaro, scuro o automatico come il sistema."],
-  ["Nativo o Classico",{m:"Aspetto → Stile dell'app: «Nativo» usa elenchi raggruppati, fogli che salgono dal basso e si chiudono trascinandoli giù, e il titolo che sale nella barra mentre scorri; «Classico» è l'aspetto di prima. Si cambia quando vuoi.",t:"Aspetto → Stile dell'app: «Nativo» usa elenchi raggruppati come le app di iPad, «Classico» è l'aspetto di prima.",d:"Aspetto → Stile dell'app: «Nativo» usa elenchi raggruppati e il Profilo a due colonne, «Classico» è l'aspetto di prima."}],
+  ["Atmosfera di Natale","Dall'8 dicembre all'Epifania: neve leggera dietro alle schede, neve posata sulla barra delle sezioni e scena 3D nel riquadro delle vacanze. In Aspetto la spegni quando vuoi; con «Riduci movimento» attivo la scena resta ferma."],
+  ["Assistenza","Un controllo dice subito se connessione, server, ClasseViva, Classroom e Arco funzionano; sotto ci sono le soluzioni ai problemi più comuni, i ticket già divisi per tipo (problema, idea, privacy), l'email e un pulsante che copia versione e dispositivo da incollare nel messaggio."],
   ["Notifiche a scelta",{m:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte. Su iPhone funzionano con l'app aggiunta alla Home; se le avevi rifiutate c'è la guida per riattivarle.",t:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte. Su iPad funzionano con l'app aggiunta alla Home; c'è la guida per riattivarle.",d:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte, con la guida per riattivarle nel browser."}],
   ["Connessioni","Stato di ClasseViva e Classroom con l'ora dell'ultimo aggiornamento, «Aggiorna tutto ora» e i pulsanti per scollegarli."],
   ["Google Classroom","Lo colleghi in Connessioni con l'account della scuola: compiti e scadenze entrano in Agenda, letti solo dal tuo dispositivo. In alto compare un pulsante solo se dà errore o se i dati sono fermi da più di un giorno."],
@@ -109,7 +110,8 @@ const FEAT=[
   ["Uscita senza tracce","«Esci» cancella dal dispositivo tutto ciò che è tuo (dati di ClasseViva e Classroom, chat con Arco, commenti, foto, note, classe) e ricarica l'app da zero; prima dell'accesso, dietro la schermata sfocata, c'è solo l'orario pubblico di una classe a caso."],
   ["Elimina account","Cancella dal server account, credenziali, sessioni e dati in modo definitivo."]]],
  ["help","Aiuto e assistenza","#3b82c4",[
-  ["Tour guidato",{m:"«Inizia il tour» si allarga a coprire lo schermo, l'icona dell'app vola al centro e si accende con anelli e scintille (con una vibrazione leggera), poi si apre come un diaframma e atterra nella scheda di benvenuto. Il tour scurisce lo schermo e illumina una parte dell'app alla volta, spostandosi da solo tra le sezioni e saltando quelle che non ti riguardano; parte al primo accesso e si rifà da qui.",t:"«Inizia il tour» si allarga a coprire lo schermo, l'icona dell'app vola al centro e si accende con anelli e scintille, poi si apre come un diaframma e atterra nella scheda di benvenuto. Il tour scurisce lo schermo e illumina una parte dell'app alla volta, spostandosi da solo tra le sezioni; parte al primo accesso e si rifà da qui.",d:"«Inizia il tour» si allarga a coprire lo schermo, l'icona dell'app vola al centro e si accende con anelli e scintille, poi si apre come un diaframma e atterra nella scheda di benvenuto. Il tour scurisce la pagina e illumina una parte alla volta (frecce e Invio per andare avanti, Esc per uscire); parte al primo accesso e si rifà da qui."}],
+  ["Tour guidato",{m:"Una pagina di benvenuto e poi le sezioni una per una: l'app apre quella giusta, illumina il punto di cui parla e lo spiega in una scheda in basso. Si va avanti con «Avanti» o scorrendo la scheda di lato; parte da solo al primo accesso.",t:"Una pagina di benvenuto e poi le sezioni una per una: l'app apre quella giusta, illumina il punto di cui parla e lo spiega in una scheda accanto; parte da solo al primo accesso.",d:"Una pagina di benvenuto e poi le sezioni una per una, con la spiegazione accanto al punto illuminato; si usa anche con le frecce della tastiera ed Esc."}],
+  ["Apertura con gli archi","Quando apri l'app i tre archi del logo si disegnano mentre si prepara tutto, poi lasciano il posto alla pagina; niente più schermo nero."],
   ["Messaggi a tutto schermo","Gli avvisi importanti della scuola o dell'app compaiono una sola volta a tutto schermo appena entri, anche con l'app già aperta, con titolo, testo e colore; se sono più di uno li scorri con «Avanti» e chiudi con «Ho letto»."],
   ["Guida con ricerca","Istruzioni di ogni sezione e soluzioni ai problemi più comuni, con una ricerca che apre le risposte trovate."],
   ["Ticket come una chat","Apri un ticket (problema, idea, privacy o altro) con il conteggio dei caratteri accanto al messaggio, la X o «Annulla» per chiudere; le risposte arrivano in tempo reale, vedi quando l'assistenza sta scrivendo e segui lo stato: Aperto, In lavorazione, Risolto."],
@@ -157,10 +159,11 @@ const svg=(k,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c||"currentColo
 
 function renderDisc(){
   const q=$("discQ").value.trim().toLowerCase(),d=dev();
-  $("discDev").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===d));
   const C=cats().map(([k,t,col,items])=>[k,t,col,items.filter(x=>!x[2]||x[2].includes(d))]);
   const tot=C.reduce((a,c)=>a+c[3].length,0);
-  $("discCount").textContent=`${tot} funzioni in ${C.length} sezioni · versione per ${{m:"telefono",t:"tablet",d:"computer"}[d]}`;
+  $("discCount").textContent=`${tot} funzioni in ${C.length} sezioni${devSel?` · ${{m:"sul telefono",t:"sul tablet",d:"sul computer"}[d]}`:""}`;
+  // le funzioni sono già quelle del dispositivo in uso; in fondo si possono vedere anche quelle dell'altro
+  $("discOther").textContent=devSel?`Torna a ${{m:"questo telefono",t:"questo tablet",d:"questo computer"}[DEV()]}`:DEV()==="d"?"Vedi le funzioni sul telefono":"Vedi le funzioni sul computer";
   let html="";
   C.forEach(([k,t,col,items])=>{
     const it=items.map(([a,b])=>[tx(a,d),tx(b,d)]).filter(([a,b])=>!q||(t+" "+a+" "+b).toLowerCase().includes(q));if(!it.length)return;
@@ -171,143 +174,101 @@ function openDisc(){devSel=null;$("discQ").value="";renderDisc();try{$("discDlg"
 $("discOpen").addEventListener("click",openDisc);
 $("discClose").addEventListener("click",()=>$("discDlg").close());
 $("discQ").addEventListener("input",renderDisc);
-$("discDev").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;devSel=b.dataset.d;renderDisc()});
-$("discTour").addEventListener("click",()=>tourIntro($("discTour"),$("discDlg").querySelector(".dhart img")));
-
-// Apertura del tour: dal pulsante si allarga un cerchio che copre lo schermo; l'icona dell'app
-// vola al centro e "si accende" con anelli e scintille; poi il cerchio si apre come un
-// diaframma sul tour e l'icona atterra nella prima scheda. Con "riduci movimento": dissolvenza.
-let introBusy=false;
-function tourIntro(btn,icon){
-  if(introBusy||T)return;
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(reduce||!document.body.animate){$("discDlg").close();setTimeout(()=>startTour(),200);return}
-  introBusy=true;
-  const W=innerWidth,H=innerHeight,br=btn.getBoundingClientRect(),ir=icon?icon.getBoundingClientRect():{left:W/2-26,top:H/2-26,width:52,height:52};
-  const cx=br.left+br.width/2,cy=br.top+br.height/2,R=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))+20;
-  // è una finestra modale così sta sopra a "Scopri XXV Hub" (le finestre aperte stanno sempre in cima)
-  const fx=document.createElement("dialog");fx.className="tfx";fx.setAttribute("aria-label","Apertura del tour");
-  const S=96; // icona al centro
-  let sparks="";for(let i=0;i<14;i++){const a=i/14*Math.PI*2+(i%2?.12:0),d=(i%2?118:150);sparks+=`<i style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--d:${(i%3)*40}ms"></i>`}
-  fx.innerHTML=`<div class="tfxbg"></div><div class="tfxr"></div><div class="tfxr"></div><div class="tfxr"></div><div class="tfxsp">${sparks}</div><img class="tfxic" src="/icon-192.png" alt=""><p class="tfxtx">Il tour di XXV Hub</p>`;
-  document.body.appendChild(fx);fx.addEventListener("cancel",e=>e.preventDefault());
-  try{fx.showModal()}catch(e){fx.setAttribute("open","")}
-  const bg=fx.querySelector(".tfxbg"),ic=fx.querySelector(".tfxic"),tx=fx.querySelector(".tfxtx");
-  // 1. il pulsante si "versa" sullo schermo
-  btn.animate([{transform:"scale(1)"},{transform:"scale(.94)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"});
-  bg.animate([{clipPath:`circle(${br.height/2}px at ${cx}px ${cy}px)`},{clipPath:`circle(${R}px at ${cx}px ${cy}px)`}],{duration:620,easing:"cubic-bezier(.65,0,.25,1)",fill:"forwards"});
-  // 2. l'icona del riquadro vola al centro con una molla
-  const x0=ir.left+ir.width/2-W/2,y0=ir.top+ir.height/2-H/2,s0=ir.width/S;
-  ic.animate([{transform:`translate(${x0}px,${y0}px) scale(${s0})`,borderRadius:"30%"},{transform:`translate(0,-14px) scale(1.12)`,offset:.62},{transform:"translate(0,4px) scale(.97)",offset:.82},{transform:"translate(0,0) scale(1)"}],{duration:820,delay:120,easing:"cubic-bezier(.3,.7,.3,1)",fill:"both"});
-  if(icon)icon.style.visibility="hidden";
-  setTimeout(()=>{fx.classList.add("lit");try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}},700);
-  tx.animate([{opacity:0,transform:"translateY(10px)",filter:"blur(6px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:420,delay:780,easing:"cubic-bezier(.2,.8,.2,1)",fill:"both"});
-  // 3. sotto, mentre lo schermo è coperto, parte il tour
-  setTimeout(()=>{$("discDlg").close();if(icon)icon.style.visibility="";startTour()},680);
-  // 4. il cerchio si apre come un diaframma e l'icona atterra nella scheda di benvenuto
-  setTimeout(()=>{
-    const hero=T&&T.root.querySelector(".thero img");
-    tx.animate([{opacity:1},{opacity:0,transform:"translateY(-6px)"}],{duration:200,fill:"forwards"});
-    fx.classList.remove("lit");fx.classList.add("out");
-    bg.animate([{clipPath:`circle(${R}px at 50% 50%)`,opacity:1},{clipPath:`circle(0px at 50% 50%)`,opacity:1}],{duration:560,easing:"cubic-bezier(.7,0,.3,1)",fill:"forwards"});
-    if(hero){
-      const hr=hero.getBoundingClientRect();hero.style.visibility="hidden";
-      const a=ic.animate([{transform:"translate(0,0) scale(1)"},{transform:`translate(${hr.left+hr.width/2-W/2}px,${hr.top+hr.height/2-H/2}px) scale(${hr.width/S})`}],{duration:560,easing:"cubic-bezier(.5,0,.15,1)",fill:"forwards"});
-      a.onfinish=()=>{hero.style.visibility="";hero.animate([{transform:"scale(1.08)"},{transform:"scale(1)"}],{duration:260,easing:"ease-out"});fx.close();fx.remove();introBusy=false};
-    }else{ic.animate([{opacity:1},{opacity:0,transform:"scale(.6)"}],{duration:300,fill:"forwards"});setTimeout(()=>{fx.close();fx.remove();introBusy=false},560)}
-  },1650);
-}
+$("discOther").addEventListener("click",()=>{devSel=devSel?null:DEV()==="d"?"m":"d";renderDisc();$("discDlg").scrollTo({top:0,behavior:"smooth"})});
+$("discTour").addEventListener("click",()=>{$("discDlg").close();startTour()});
 
 // ---------- tour guidato ----------
-// Ogni tappa: sezione da aprire, elemento da evidenziare (se manca o è nascosto la tappa si salta),
-// titolo e testo. Le tappe senza elemento compaiono al centro.
+// Una pagina di benvenuto, poi le tappe: ognuna apre la sua sezione, illumina un elemento (se manca o è nascosto
+// la tappa si salta) e lo spiega in una scheda in basso, a portata di pollice. Si va avanti anche scorrendo la scheda.
+IC.nav='<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 15h18M8 17.6v.01M12 17.6v.01M16 17.6v.01"/>';IC.plus='<path d="M12 5v14M5 12h14"/>';IC.wave='<path d="M3 17l5-6 4 3 5-8 4 5"/>';IC.life='<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17v.01"/>';IC.star='<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.800-5.200-2.700-5.200 2.700 1-5.800L3.500 9.700l5.900-.9z"/>';
+const COL={oggi:"#c4622d",agenda:"#3a6ea5",voti:"#1f8a4c",reg:"#9a5b36",chat:"#a5423d",prof:"#5d5863"};
+const ios=()=>/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const vac=()=>!!document.querySelector("#list .hnat");
 const STEPS=[
- {t:"Benvenuto in XXV Hub",d:"In un paio di minuti ti mostro come è fatta l'app. Puoi saltare quando vuoi e rifare il tour da Profilo → Scopri XXV Hub.",hero:1},
- {v:"oggi",el:"nav",t:"Le sezioni",d:{m:"Da qui passi da una sezione all'altra. Tieni premuto e trascina: l'indicatore diventa una lente di vetro che segue il dito. Scorrendo, la barra si rimpicciolisce.",t:"Da qui passi da una sezione all'altra. Tieni premuto e trascina: l'indicatore diventa una lente di vetro che segue il dito.",d:"Da qui passi da una sezione all'altra; a destra trovi la Settimana e il collegamento con Classroom."}},
- {v:"oggi",el:"#tabs",t:"La tua giornata",d:"Scegli il giorno: sotto trovi le lezioni con orari e prof. Un pallino rosso segna i giorni con una verifica."},
- {v:"oggi",el:"#list",t:"Lezioni",d:"La lezione in corso pulsa e ti dice quanto manca. {T} una lezione per aprire la pagina della materia con voti e prossima lezione."},
- {v:"oggi",el:"#oggiAbsBtn",t:"Frequenza",d:"Percentuale di presenze e cosa c'è da giustificare. L'assenza di oggi compare solo dalle 9:30, così il badge non ancora passato non ti fa preoccupare."},
- {v:"oggi",el:".dside",t:"In arrivo",d:"Le prossime verifiche, interrogazioni e compiti. {T}ne uno per aprirlo."},
- {v:"oggi",el:"#settBtn",t:"Settimana",d:"Qui c'è l'orario della settimana intera, con bollini su verifiche e compiti. Puoi anche stamparlo o salvarlo in PDF."},
- {v:"agenda",el:"#agSeg",t:"Agenda",d:"Elenco dei prossimi impegni o calendario del mese, con vacanze e festività. Dal calendario esporti tutto nel calendario del {dev}."},
- {v:"agenda",el:"#fPlus,#f",t:"Aggiungi un impegno",d:"Verifiche e compiti arrivano da soli da ClasseViva e Classroom; qui aggiungi i tuoi. Metti la stellina a quelli importanti."},
- {v:"voti",el:"#votiSeg",t:"Voti",d:"Andamento con medie e grafico, Consigli su cosa ripassare e una Pagella simulata. {T} il cerchio della media per vederlo animarsi."},
- {v:"reg",el:"#regSeg",t:"Registro",d:"Assenze, ritardi e uscite anticipate con la frequenza, gli argomenti delle lezioni, le note e i compiti, anche quelli dati a voce."},
- {v:"chat",el:"#cf",t:"Arco",d:{m:"L'assistente che conosce orario, voti, agenda e l'app stessa. La barra resta ferma, scorre solo la conversazione; le chat passate sono sotto l'icona dell'orologio.",t:"L'assistente che conosce orario, voti, agenda e l'app stessa. Chiedigli di organizzarti lo studio o di aiutarti se qualcosa non va.",d:"L'assistente che conosce orario, voti, agenda e l'app stessa. Le chat passate sono nella colonna Cronologia a destra; Invio per mandare."}},
- {v:"prof",el:".nroot .nlist,#classBtn",t:"Profilo",d:"Ogni voce si apre: classe e orario, tema, notifiche a scelta, collegamenti con ClasseViva e Classroom, backup e sicurezza dell'account."},
- {v:"prof",el:'.nrow[data-p="guida"],#helpOpen',t:"Guida e ticket",d:"Risposte alle domande più comuni e, se serve, un ticket all'assistenza: la risposta arriva qui in tempo reale."},
- {v:"prof",el:'.nrow[data-p="disc"],#discOpen',t:"Scopri XXV Hub",d:"Qui ritrovi questo tour e l'elenco completo di tutte le funzioni, nella versione per telefono, tablet o computer."},
- {t:"Tutto pronto",d:"Ora l'app è tua. Buono studio!",hero:2}
+ {v:"oggi",el:"nav",i:"nav",t:"Le sezioni",d:{m:"Tutto sta in questa barra. Tieni premuto e trascina: l'indicatore diventa una lente che segue il dito.",t:"Tutto sta in questa barra. Tieni premuto e trascina: l'indicatore diventa una lente che segue il dito.",d:"Tutto sta in questa barra; a destra c'è l'orario della settimana."}},
+ {v:"oggi",el:"#tabs",i:"agenda",t:"La tua giornata",d:()=>"Scegli il giorno. Un pallino rosso segna quelli con una verifica."+(ios()?" Per aggiornare, tira giù la pagina.":"")},
+ {v:"oggi",el:"#list",i:"oggi",t:()=>vac()?"Quando non c'è scuola":"Le lezioni",d:()=>vac()?"Al posto dell'orario vedi quanto manca al rientro, la prima ora e le verifiche della prima settimana.":"Quella in corso ti dice quanto manca alla fine. {T}ne una per aprire la materia, con voti e prossima lezione."},
+ {v:"oggi",el:"#oggiAbsBtn",i:"reg",t:"Frequenza",d:"La percentuale di presenze e cosa resta da giustificare."},
+ {v:"oggi",el:".dside",i:"star",t:"In arrivo",d:"Verifiche, interrogazioni e compiti più vicini. La stella mette in evidenza quelli importanti."},
+ {v:"oggi",el:"#settBtn",i:"sett",t:"Settimana",d:"L'orario intero, con i bollini su verifiche e compiti. Si stampa o si salva in PDF."},
+ {v:"agenda",el:"#agSeg",i:"agenda",t:"Agenda",d:"In elenco o nel calendario del mese, con vacanze e festività. Dal calendario esporti tutto in quello del {dev}."},
+ {v:"agenda",el:"#fPlus,#f",i:"plus",t:"Aggiungi i tuoi impegni",d:"Quelli di ClasseViva e Classroom arrivano da soli; con questo pulsante aggiungi i tuoi."},
+ {v:"voti",el:"#votiSeg",i:"voti",t:"Voti",d:"Le medie, i consigli su cosa ripassare e una pagella simulata."},
+ {v:"voti",el:"#v-voti .subj .sr",i:"wave",t:"Ogni materia ha il suo grafico",d:"{T}la per vedere l'andamento con la linea del 6, l'ultimo voto e quanto ti serve per alzare la media."},
+ {v:"reg",el:"#regSeg",i:"reg",t:"Registro",d:"Assenze, argomenti delle lezioni, note e compiti, anche quelli dati a voce."},
+ {v:"chat",el:"#cf",i:"chat",t:"Arco, l'assistente",d:"Conosce orario, voti e agenda: chiedigli di organizzarti lo studio o di spiegarti qualcosa."},
+ {v:"prof",el:".nroot .nlist,#classBtn",i:"prof",t:"Profilo",d:"Classe, connessioni, notifiche e aspetto: ogni voce apre la sua pagina."},
+ {v:"prof",el:'.nrow[data-p="aiuto"]',i:"life",t:"Assistenza",d:"Controlla se i servizi funzionano, risolve i problemi più comuni e ti fa scrivere a chi sviluppa l'app."}
 ];
-const stx=v=>tx(v).replace("{dev}",{m:"telefono",t:"tablet",d:"computer"}[dev()]);
+const val=v=>typeof v==="function"?v():v,stx=v=>tx(val(v)).replace("{dev}",{m:"telefono",t:"tablet",d:"computer"}[dev()]);
+const LOGO='<svg class="tlogo" viewBox="80 90 352 322" aria-hidden="true"><path pathLength="1" d="M100 392V262a32 32 0 0 1 64 0V392"/><path pathLength="1" d="M224 392V202a32 32 0 0 1 64 0V392"/><path pathLength="1" d="M348 392V142a32 32 0 0 1 64 0V392"/></svg>';
 let T=null;
 function visible(el){if(!el||el.hidden||el.closest("[hidden]"))return false;const r=el.getBoundingClientRect();return r.width>2&&r.height>2}
 function goView(v){if(!v)return;const cur=document.querySelector(".view.on");if(cur&&cur.id==="v-"+v)return;
-  if(v==="sett")$("settBtn").click();else{const b=document.querySelector(`nav button[data-v="${v}"]`);if(b&&!b.hidden)b.click()}}
-function stepOk(s){if(!s.el)return true;if(s.v&&s.v!=="sett"){const b=document.querySelector(`nav button[data-v="${s.v}"]`);if(!b||b.hidden)return false}
-  goView(s.v);return visible(pick(s.el))}
-function pick(q){const L=[...document.querySelectorAll(q)];return L.find(visible)||L[0]||null} // il primo visibile: lo stile nativo e il classico hanno elementi diversi
+  const b=document.querySelector(`nav button[data-v="${v}"]`);if(b&&!b.hidden)b.click()}
+function pick(q){const L=[...document.querySelectorAll(q)];return L.find(visible)||L[0]||null}
+// la sezione c'è? (la chat può essere spenta)
+function has(s){const b=document.querySelector(`nav button[data-v="${s.v}"]`);return !!b&&!b.hidden}
+function there(s){return has(s)&&[...document.querySelectorAll(s.el)].some(el=>!el.hidden&&!el.closest("[hidden]"))}
+function page(end){
+  const f=(c,i,b,t)=>`<li><span class="ticn" style="--tc:${c}">${svg(i)}</span><div><b>${b}</b><span>${t}</span></div></li>`;
+  return end?`<div class="tpin">${LOGO}<h2>Tutto pronto</h2><p>Ora l'app è tua. Rifai il tour quando vuoi da Profilo → Scopri XXV Hub.</p><div class="tgo"><button type="button" class="tnext" data-end>Inizia a usare l'app</button></div></div>`
+  :`<div class="tpin">${LOGO}<h2>Benvenuto in<br>XXV Hub</h2><ul class="tfeat">${f(COL.oggi,"oggi","La scuola in un posto solo","Orario, agenda, voti e registro sempre aggiornati")}${f(COL.voti,"wave","Capisci come stai andando","Medie, grafici e quanto ti serve per arrivare al voto che vuoi")}${f(COL.prof,"sec","I tuoi dati restano tuoi","Cifrati, senza pubblicità, cancellabili quando vuoi")}</ul><div class="tgo"><button type="button" class="tnext" data-start>Fai il tour</button><button type="button" class="tskip" data-end>Salta</button></div></div>`}
 function startTour(){
-  if(T)return;devSel=null;document.querySelectorAll("dialog[open]:not(.tfx)").forEach(d=>{try{d.close()}catch(e){}});
+  if(T)return;devSel=null;document.querySelectorAll("dialog[open]").forEach(d=>{try{d.close()}catch(e){}});
   const root=document.createElement("div");root.id="tour";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","Tour guidato");
-  root.innerHTML=`<div class="thole"></div><div class="tcard" tabindex="-1"><button type="button" class="tskip">Salta</button><div class="thero"></div><p class="tnum"></p><h3></h3><p class="ttx"></p><div class="tfoot"><div class="tdots"></div><div class="tbtns"><button type="button" class="ghost tprev">Indietro</button><button type="button" class="go tnext">Avanti</button></div></div></div>`;
-  document.body.appendChild(root);
-  T={root,i:-1,list:STEPS.slice()};
-  root.querySelector(".tskip").onclick=()=>endTour();
-  root.querySelector(".tprev").onclick=()=>show(T.i-1,-1);
-  root.querySelector(".tnext").onclick=()=>T.i>=T.list.length-1?endTour():show(T.i+1,1);
-  root.addEventListener("click",e=>{if(e.target===root)root.querySelector(".tcard").focus()});
+  root.innerHTML=`<div class="thole none"></div><div class="tcard" tabindex="-1"><div class="tbar" aria-hidden="true"></div><div class="tin"><div class="thd"><span class="ticn"></span><h3></h3><span class="tnum"></span></div><p class="ttx" aria-live="polite"></p></div><div class="tfoot"><button type="button" class="tprev" aria-label="Indietro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.500 6.500 6.500 6.500"/></svg></button><button type="button" class="tskip" data-end>Salta</button><button type="button" class="tnext" data-next>Avanti</button></div></div><div class="tpage">${page()}</div>`;
+  document.body.appendChild(root);T={root,i:-1,list:STEPS.filter(has)};
+  root.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.hasAttribute("data-end"))endTour();
+    else if(b.hasAttribute("data-start")){root.querySelector(".tpage").classList.add("off");show(0,1)}
+    else if(b.classList.contains("tprev"))T.i>0?show(T.i-1,-1):back0();
+    else show(T.i+1,1)});
+  // si scorre anche con il dito, come le pagine
+  let x0=null;const card=root.querySelector(".tcard");card.addEventListener("pointerdown",e=>{x0=e.clientX});card.addEventListener("pointerup",e=>{if(x0==null||!T)return;const dx=e.clientX-x0;x0=null;if(e.pointerType==="mouse"||Math.abs(dx)<56)return;dx<0?show(T.i+1,1):T.i>0&&show(T.i-1,-1)});card.addEventListener("pointercancel",()=>{x0=null});
   addEventListener("resize",place);addEventListener("scroll",place,true);addEventListener("keydown",key);
-  requestAnimationFrame(()=>root.classList.add("on"));
-  show(0,1);
-}
-function key(e){if(!T)return;if(e.key==="Escape"){e.preventDefault();endTour()}else if(e.key==="ArrowRight"||e.key==="Enter"){e.preventDefault();T.root.querySelector(".tnext").click()}else if(e.key==="ArrowLeft"){e.preventDefault();if(T.i>0)show(T.i-1,-1)}}
+  requestAnimationFrame(()=>{root.classList.add("on");root.querySelector("[data-start]").focus({preventScroll:true})})}
+function back0(){T.i=-1;const p=T.root.querySelector(".tpage");p.innerHTML=page();T.root.querySelector(".tcard").classList.remove("in");p.classList.remove("off")}
+function key(e){if(!T)return;const k=e.key;if(k==="Escape"){e.preventDefault();endTour()}else if(k==="ArrowRight"){e.preventDefault();const p=T.root.querySelector(".tpage:not(.off) .tnext");p?p.click():show(T.i+1,1)}else if(k==="ArrowLeft"){e.preventDefault();if(T.i>0)show(T.i-1,-1)}
+  else if(k==="Tab"){const F=[...T.root.querySelectorAll(T.root.querySelector(".tpage").classList.contains("off")?".tcard button":".tpage button")];if(!F.length)return;const i=F.indexOf(document.activeElement);e.preventDefault();F[(i+(e.shiftKey?-1:1)+F.length)%F.length].focus()}}
 function show(i,dir){
-  // salta le tappe il cui elemento non c'è (per esempio la chat spenta o nessuna assenza)
-  while(i>0&&i<T.list.length-1&&!stepOk(T.list[i]))i+=dir||1;
-  i=Math.max(0,Math.min(T.list.length-1,i));T.i=i;const s=T.list[i],R=T.root,card=R.querySelector(".tcard");
-  if(s.v)goView(s.v);else if(s.hero===2)goView("oggi");
-  card.classList.remove("in");
-  const real=T.list.filter((x,j)=>j===0||j===T.list.length-1||stepOk2(x));
+  const R=T.root,L=T.list,card=R.querySelector(".tcard");
+  if(i>=L.length){T.i=L.length;const p=R.querySelector(".tpage");p.innerHTML=page(1);card.classList.remove("in");p.classList.remove("off");goView("oggi");setTimeout(()=>p.querySelector("button").focus({preventScroll:true}),60);return}
+  const s=L[Math.max(0,i)],change=!document.getElementById("v-"+s.v).classList.contains("on");
+  goView(s.v);const me=T.tk=(T.tk||0)+1;
   setTimeout(()=>{
-    const el=s.el&&pick(s.el);
-    if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-110)el.scrollIntoView({block:"center",behavior:"instant"})}
-    R.querySelector(".thero").innerHTML=s.hero===1?`<img src="/icon-192.png" alt="">`:s.hero===2?`<span class="tdone">${svg("sec")}</span>`:"";
-    R.querySelector(".thero").hidden=!s.hero;
-    R.querySelector(".tnum").textContent=s.hero?"":`${real.indexOf(s)} di ${real.length-2}`;
-    R.querySelector("h3").textContent=s.t;R.querySelector(".ttx").textContent=stx(s.d);
-    R.querySelector(".tdots").innerHTML=real.map(x=>`<i${x===s?' class="on"':""}></i>`).join("");
-    R.querySelector(".tprev").hidden=i===0;
-    R.querySelector(".tnext").textContent=i===0?"Iniziamo":i===T.list.length-1?"Inizia a usare l'app":"Avanti";
-    R.querySelector(".tskip").hidden=i===T.list.length-1;
-    T.el=el;place();requestAnimationFrame(()=>{card.classList.add("in");R.querySelector(".tnext").focus({preventScroll:true})});
-  },s.v?260:60);
-}
-// come stepOk ma senza cambiare sezione: serve solo a contare le tappe per i puntini
-function stepOk2(s){if(!s.el)return true;if(s.v&&s.v!=="sett"){const b=document.querySelector(`nav button[data-v="${s.v}"]`);if(!b||b.hidden)return false}
-  return [...document.querySelectorAll(s.el)].some(el=>!el.hidden&&!el.closest("[hidden]"))}
+    if(!T||T.tk!==me)return;const el=pick(s.el);
+    if(!visible(el)){show(i+(dir<0&&i>0?-1:1),i===0?1:dir);return} // tappa senza elemento: si passa oltre
+    T.i=i;T.el=el;T.s=s;
+    const r=el.getBoundingClientRect();if(!el.closest("nav,.top")&&(r.top<84||r.bottom>innerHeight*.56)){const y=scrollY+r.top-(r.height>innerHeight*.4?84:innerHeight*.2);scrollTo({top:Math.max(0,y),behavior:"instant"})}
+    const real=L.filter(there),n=Math.max(1,real.indexOf(s)+1),bar=R.querySelector(".tbar"),tin=R.querySelector(".tin");
+    if(bar.children.length!==real.length)bar.innerHTML=real.map(()=>"<i></i>").join("");[...bar.children].forEach((x,k)=>x.classList.toggle("on",k<n));
+    tin.style.setProperty("--dir",dir);tin.classList.add("tsw");
+    const ic=R.querySelector(".tcard .ticn");ic.style.setProperty("--tc",COL[s.v]);ic.innerHTML=svg(s.i);
+    R.querySelector("h3").textContent=stx(s.t);R.querySelector(".ttx").textContent=stx(s.d);R.querySelector(".tnum").textContent=n+"/"+real.length;
+    R.querySelector(".tnext[data-next]").textContent=i===L.length-1?"Fine":"Avanti";
+    void tin.offsetWidth;place();requestAnimationFrame(()=>{if(!T)return;tin.classList.remove("tsw");card.classList.add("in");const h=R.querySelector(".thole");h.classList.remove("hit");void h.offsetWidth;h.classList.add("hit");R.querySelector("[data-next]").focus({preventScroll:true})});
+  },change?240:20)}
 function place(){
-  if(!T)return;const R=T.root,hole=R.querySelector(".thole"),card=R.querySelector(".tcard"),el=T.el;
-  const W=innerWidth,H=innerHeight,narrow=W<700;
-  if(!el){hole.classList.add("none");hole.style.cssText=`left:${W/2}px;top:${H/2}px;width:0;height:0`;
-    card.style.cssText=`left:50%;top:50%;transform:translate(-50%,-50%)`;card.classList.add("mid");return}
-  card.classList.remove("mid");hole.classList.remove("none");
-  const r=el.getBoundingClientRect(),pad=8,rad=Math.min(26,parseFloat(getComputedStyle(el).borderRadius)||14)+pad/2;
-  const x=Math.max(6,r.left-pad),y=Math.max(6,r.top-pad),w=Math.min(W-12,r.width+pad*2),h=Math.min(H-12,r.height+pad*2);
-  hole.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${rad}px`;
-  const cw=narrow?W-24:Math.min(380,W-24),ch=card.offsetHeight||220;
-  let left=narrow?12:Math.min(Math.max(12,r.left+r.width/2-cw/2),W-cw-12),top;
-  if(y+h+12+ch<=H-12)top=y+h+12;else if(y-12-ch>=12)top=y-12-ch;
-  else if(!narrow&&(x-cw-16>=12||x+w+16+cw<=W-12)){ // niente spazio sopra o sotto: di lato, se c'è posto
-    left=x-cw-16>=12?x-cw-16:x+w+16;top=Math.min(Math.max(12,r.top+r.height/2-ch/2),H-ch-12)}
-  else top=Math.max(12,H-ch-12);
-  card.style.cssText=`left:${left}px;top:${top}px;width:${cw}px`;
-}
+  if(!T||!T.el||T.i<0||T.i>=T.list.length)return;const R=T.root,hole=R.querySelector(".thole"),card=R.querySelector(".tcard"),el=T.el;
+  const W=innerWidth,H=innerHeight,narrow=W<700,pad=el.matches("nav")?5:7,r=el.getBoundingClientRect();
+  const safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab"))||0,cw=narrow?W-20:Math.min(400,W-24);card.style.width=cw+"px";const ch=card.offsetHeight||210;
+  let x=Math.max(5,r.left-pad),y=Math.max(5,r.top-pad),w=Math.min(W-x-5,r.width+pad*2),h=Math.min(H-y-5,r.height+pad*2),left,bottom;
+  if(narrow){ // sempre in basso; sopra l'elemento solo se l'elemento è in fondo allo schermo
+    left=10;const low=y>H-ch-34-safe-60;bottom=low?H-y+12:Math.max(12,safe);if(!low)h=Math.min(h,H-bottom-ch-14-y)
+  }else{let top;left=Math.min(Math.max(12,r.left+r.width/2-cw/2),W-cw-12);
+    if(y+h+14+ch<=H-12)top=y+h+14;else if(y-14-ch>=12)top=y-14-ch;
+    else if(x+w+16+cw<=W-12||x-cw-16>=12){left=x+w+16+cw<=W-12?x+w+16:x-cw-16;top=Math.min(Math.max(12,r.top+20),H-ch-12)}
+    else{top=H-ch-14;h=Math.min(h,top-14-y)}
+    bottom=H-top-ch}
+  const rad=Math.min(h/2,(parseFloat(getComputedStyle(el).borderTopLeftRadius)||20)+pad);
+  hole.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${Math.max(30,h)}px;border-radius:${rad}px`;hole.classList.remove("none");
+  card.style.cssText=`left:${left}px;bottom:${bottom}px;width:${cw}px`}
 function endTour(){
   if(!T)return;const R=T.root;T=null;
   removeEventListener("resize",place);removeEventListener("scroll",place,true);removeEventListener("keydown",key);
   try{localStorage.setItem("ssh-tour","done");localStorage.removeItem("ssh-tour-pend")}catch(e){}
-  R.classList.remove("on");setTimeout(()=>R.remove(),350);goView("oggi");
+  R.classList.remove("on");setTimeout(()=>R.remove(),350);goView("oggi");scrollTo(0,0);
 }
 window.startTour=startTour;
 // primo accesso: app.js segna "ssh-tour-pend"; il tour parte appena non ci sono finestre aperte

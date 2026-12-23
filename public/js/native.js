@@ -1,17 +1,11 @@
 // Comportamenti dello stile nativo: Profilo a pagine, titoli che salgono nella barra, fogli da trascinare,
-// gesto per tornare indietro, «+» per aggiungere, aggiorna trascinando. Lo stile si sceglie in Profilo → Aspetto.
+// gesto per tornare indietro, «+» per aggiungere, aggiorna trascinando.
 (function(){
-const $=id=>document.getElementById(id),root=document.documentElement,NAT=root.classList.contains("nat");
+const $=id=>document.getElementById(id),root=document.documentElement;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const mk=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
 const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,phone=()=>matchMedia("(max-width:699px)").matches,wide=()=>matchMedia("(min-width:1024px)").matches;
-
-// --- scelta dello stile (c'è in tutti e due, così si torna sempre indietro) ---
-const stile=mk(`<div><p class="lbl" style="margin-top:18px">Stile dell'app</p><div class="seg" id="stileSeg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Stile dell'app"><button type="button" data-s="nativo" aria-pressed="${NAT}">Nativo</button><button type="button" data-s="classico" aria-pressed="${!NAT}">Classico</button></div><p class="note">Nativo segue le app di iPhone e Mac: elenchi raggruppati, fogli dal basso e Profilo diviso in pagine. Classico è l'aspetto di prima.</p></div>`);
-document.addEventListener("click",e=>{const b=e.target.closest("#stileSeg [data-s]");if(!b||b.getAttribute("aria-pressed")==="true")return;set("ssh-stile",b.dataset.s);try{sessionStorage.setItem("xh-prof","1")}catch(x){}location.reload()});
-const back=()=>{try{if(sessionStorage.getItem("xh-prof")){sessionStorage.removeItem("xh-prof");setTimeout(()=>{document.querySelector('nav button[data-v="prof"]').click();if(NAT)open("aspetto",true)},80)}}catch(x){}};
-if(!NAT){$("themeSeg").after(...stile.childNodes);back();return}
 
 // --- Profilo: elenco e pagine -------------------------------------------------
 const P=$("v-prof"),pages={},order=[];P.classList.add("natp");
@@ -23,10 +17,10 @@ const SETS={
   conn:["Connessioni",(()=>{const h=t=>mk(`<p class="lbl">${t}</p>`),g=()=>mk('<div class="btns"></div>'),a=g(),b=g(),c=g(),i=$("accinfo");i.hidden=true;a.append($("cvoff"));b.append($("gcGo"),$("gcoff"));c.append($("syncAll"));
     return [i,h("ClasseViva"),P.querySelector("details.cvupd"),a,$("acctCv"),h("Google Classroom"),b,$("gcSt"),c]})()],
   notif:["Notifiche",blk("notifOn")],
-  aspetto:["Aspetto",[...withLbl($("themeSeg")),...stile.childNodes]],
+  aspetto:["Aspetto",withLbl($("themeSeg"))],
   account:["Account e sicurezza",[P.querySelector(".acctcard"),...blk("secPw")]],
   dati:["Privacy e dati",[...blk("ckManage"),...blk("expBtn"),...blk("wipeBtn")]],
-  aiuto:["Assistenza",[$("tkBtns"),$("tkBtns").nextElementSibling]],
+  aiuto:["Assistenza",[mk('<div id="helpHub"></div>'),(()=>{const h=mk("<div hidden></div>");h.append($("tkBtns"));return h})()]],
   home:["App sulla Home",[$("a2hsState"),$("a2hsHow")]],
   info:["Informazioni",[...P.querySelector(".pblk.monly").children]]
 };
@@ -52,7 +46,7 @@ function paint(k){cur=k;const w=wide();
   document.body.classList.toggle("npsub",!!k&&!w&&P.classList.contains("on"))}
 function vt(dir,fn){if(calm()||wide()||!document.startViewTransition||document.hidden){fn();return}
   root.dataset.vt=dir;const t=document.startViewTransition(fn);t.finished.finally(()=>{delete root.dataset.vt})}
-function open(k,quick){if(!pages[k]||cur===k)return;if(!cur)y0=scrollY;const f=()=>{paint(k);scrollTo(0,0);bar()};quick?f():vt("push",f)}
+function open(k,quick){if(!pages[k]||cur===k)return;if(k==="aiuto"&&window.helpHubCheck)helpHubCheck();if(!cur)y0=scrollY;const f=()=>{paint(k);scrollTo(0,0);bar()};quick?f():vt("push",f)}
 function close(quick){if(!cur||wide())return;const f=()=>{paint(null);scrollTo(0,y0);bar()};quick?f():vt("pop",f)}
 backB.addEventListener("click",()=>close());
 rootL.addEventListener("click",e=>{const r=e.target.closest(".nrow");if(!r)return;r.dataset.go?$(r.dataset.go).click():open(r.dataset.p)});
@@ -61,7 +55,7 @@ const sync=()=>{const em=k=>rootL.querySelector(`.nrow[data-p="${k}"] em`),put=(
   put("classe",get("ssh-classe"));put("aspetto",{light:"Chiaro",dark:"Scuro"}[get("ssh-theme")]||"Auto");
   const n=$("notifOn").textContent;put("notif",/attive$/.test(n)&&!/^Attiva/.test(n)?"Attive":/bloccate/.test(n)?"Bloccate":"");
   const m=/alle (\d+\.\d+)/.exec($("accinfo").textContent);put("conn",m?"ore "+m[1]:"");
-  const b=$("myTkBadge");put("aiuto",!b.hidden&&b.textContent?b.textContent:"",1);
+  const b=$("myTkBadge"),nb=!b.hidden&&b.textContent?b.textContent:"";put("aiuto",nb,1);const mt=document.querySelector('#helpHub [data-h="mine"] em');if(mt&&mt.textContent!==nb){mt.textContent=nb;mt.classList.add("bdg")}if(mt)mt.hidden=!nb;
   const v=/Versione ([\d.]+)/.exec(P.querySelector(".verbadge").textContent);put("info",v?v[1]:"");
   put("fam","");["disc","guida","dati","account","home"].forEach(k=>put(k,""));
   const row=k=>rootL.querySelector(`.nrow[data-p="${k}"]`);
@@ -72,7 +66,7 @@ let st=0;new MutationObserver(()=>{if(!st)st=requestAnimationFrame(()=>{st=0;syn
 sync();
 const enter=()=>{if(wide()){if(!cur)paint("classe");else paint(cur)}else paint(null)};
 document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-v],#settBtn");if(!b)return;
-  if(b.dataset.v==="prof"&&P.classList.contains("on")&&cur&&!wide()&&!back.first){vt("pop",()=>{paint(null);scrollTo(0,0);bar()});return}
+  if(b.dataset.v==="prof"&&P.classList.contains("on")&&cur&&!wide()){vt("pop",()=>{paint(null);scrollTo(0,0);bar()});return}
   setTimeout(()=>{if(P.classList.contains("on")){if(!document.body.classList.contains("npsub"))enter()}else{if(!wide())paint(null);document.body.classList.remove("npsub")}bar()},0)},true);
 matchMedia("(min-width:1024px)").addEventListener("change",()=>{const k=cur;paint(k||(wide()?"classe":null))});
 if(wide())paint("classe");else paint(null);
@@ -130,6 +124,26 @@ document.addEventListener("touchend",endG);document.addEventListener("touchcance
 // tastiera: il foglio sale sopra
 if(window.visualViewport){const kb=()=>{const k=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop),a=document.activeElement,t=a&&a.matches&&a.matches("input,textarea");root.style.setProperty("--kb",(t&&k>80&&document.querySelector("dialog[open]")?k:0)+"px")};visualViewport.addEventListener("resize",kb);visualViewport.addEventListener("scroll",kb);document.addEventListener("focusout",()=>setTimeout(kb,60))}
 
+// --- finestre: escono come sono entrate ---
+// close() resta immediato (il resto dell'app conta su quello): a uscire è una copia, che sparisce a fine animazione.
+{const D=HTMLDialogElement.prototype,shut=D.close,NO=".accdlg,.bcdlg,.imgview,.tfx,#cvLoginDlg,.natdrag";
+ D.close=function(v){
+  if(!this.open||calm()||document.hidden||root.classList.contains("sp")||!this.showPopover||this.matches(NO))return shut.apply(this,arguments);
+  let g=null;try{const b=this.getBoundingClientRect(),c=getComputedStyle(this),y=this.scrollTop;if(b.width>2&&b.height>2){g=this.cloneNode(true);g.removeAttribute("open");g.classList.add("dghost");g.setAttribute("popover","manual");g.setAttribute("aria-hidden","true");g.inert=true;
+    g.style.cssText=`position:fixed;inset:auto;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;max-width:none;max-height:none;margin:0;box-sizing:border-box;padding:${c.padding};border-radius:${c.borderRadius};display:${c.display};animation:none;overflow:hidden`;g._y=y}}catch(e){g=null}
+  shut.apply(this,arguments);if(!g)return;
+  document.body.appendChild(g);try{g.showPopover()}catch(e){g.remove();return}g.scrollTop=g._y;
+  const ph=phone()&&!g.matches(".hask"),a=g.animate(ph?[{transform:"none"},{transform:"translateY(calc(100% + 40px))"}]:[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.96)"}],{duration:ph?300:170,easing:ph?"cubic-bezier(.4,0,.7,.4)":"ease-out",fill:"forwards"});
+  const end=()=>g.remove();a.finished.then(end,end)};
+ document.addEventListener("cancel",e=>{const d=e.target;if(d.tagName!=="DIALOG"||fixed(d))return;if(!e.defaultPrevented&&d.open){e.preventDefault();d.close()}},true)}
+
+// --- risposte e sezioni che si aprono: l'altezza cresce invece di saltare ---
+document.addEventListener("click",e=>{const sm=e.target.closest&&e.target.closest("summary");if(!sm||e.defaultPrevented||calm())return;const d=sm.parentElement;if(!d||d.tagName!=="DETAILS")return;
+  e.preventDefault();const h0=d.offsetHeight,opening=!d.open||d.classList.contains("dcl");if(d._an)d._an.cancel();d.classList.remove("dcl");
+  d.open=opening;const h1=d.offsetHeight;if(!opening){d.open=true;d.classList.add("dcl")}
+  d.style.overflow="hidden";const an=d._an=d.animate([{height:h0+"px"},{height:h1+"px"}],{duration:Math.min(420,220+Math.abs(h1-h0)*.35),easing:"cubic-bezier(.32,.72,0,1)"});
+  an.onfinish=()=>{d._an=null;d.style.overflow="";if(d.classList.contains("dcl")){d.classList.remove("dcl");d.open=false}}});
+
 // --- pagine a comparsa: escono da dove sono entrate, anche col gesto dal bordo sinistro ---
 function slideOut(s,from,ms){if(s._out)return;s._out=1;const an=s.animate([{transform:`translateX(${from||0}px)`},{transform:"translateX(100%)"}],{duration:calm()?0:ms||320,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"});
   an.finished.finally(()=>{s.hidden=true;s.style.transform="";s.classList.remove("natdrag");an.cancel();s._out=0})}
@@ -147,14 +161,51 @@ if(APP){ // nel browser il gesto dal bordo è già «indietro»
 
 // --- aggiorna trascinando: usa il rimbalzo vero di iOS (la pagina scende oltre l'inizio) ---
 if(/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){
-  const p=mk(`<div class="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${[...Array(8)].map((_,i)=>`<path d="M12 3v4" transform="rotate(${i*45} 12 12)" opacity="${(.25+i*.1).toFixed(2)}"/>`).join("")}</svg></div>`);document.body.appendChild(p);
+  const p=mk(`<div class="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${[...Array(8)].map((_,i)=>`<path d="M12 3v4" transform="rotate(${i*45} 12 12)" opacity="${(.25+i*.1).toFixed(2)}"/>`).join("")}</svg></div>`);const seat=()=>{const w=wide();p.classList.toggle("free",w);(w?document.body:top).appendChild(p)};seat();matchMedia("(min-width:1024px)").addEventListener("change",seat);
   let busy=0,arm=false;const ok=()=>{const v=document.querySelector(".view.on");return v&&/^v-(oggi|agenda|voti|reg)$/.test(v.id)&&!document.querySelector("dialog[open],.sheet:not([hidden])")};
   addEventListener("scroll",()=>{if(busy)return;const o=-scrollY;if(o<=0||!ok()){p.style.opacity=0;arm=false;return}p.style.opacity=Math.min(1,o/70);p.firstChild.style.transform=`rotate(${Math.min(180,o*2)}deg)`;arm=o>72},{passive:true});
   document.addEventListener("touchend",()=>{if(!arm||busy)return;arm=false;busy=1;p.classList.add("spin");p.firstChild.style.transform="";
     try{if(typeof cvSync==="function")cvSync()}catch(e){}try{if(typeof cvWake==="function")cvWake()}catch(e){}
     setTimeout(()=>{p.classList.remove("spin");p.style.opacity=0;busy=0;if(navigator.onLine===false&&typeof hubToast==="function")hubToast("Sei offline")},1500)})}
 
+// --- Assistenza: stato dei servizi, problemi comuni, a chi scrivere ---
+{const H=$("helpHub"),base="https://smarthub-cv-bridge.edoardodimartinomusic.workers.dev",par=()=>typeof isParent==="function"&&isParent();
+ const row=(k,c,ic,t)=>`<button type="button" class="nrow" data-h="${k}"><i style="--c:${c}">${svg(ic)}</i><span>${t}</span><em></em><b class="nchev"></b></button>`;
+ H.innerHTML=`<div class="svst" id="svSt" role="status"><i class="svd"></i><div><b id="svT">Controllo in corso…</b><span id="svD">Verifico i servizi</span></div><button type="button" class="svbtn" id="svGo">Ricontrolla</button></div>
+  <div class="nlist svl" id="svL"></div>
+  <p class="lbl">Risolvi subito</p><div class="nlist nfaq" id="svQ"></div>
+  <p class="lbl">Scrivi a chi sviluppa l'app</p><div class="nlist">${row("bug","#d9623b",'<path d="M12 8v5M12 16.5v.01"/><path d="M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',"Segnala un problema")}${row("idea","#3a6ea5",'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/>',"Proponi un'idea")}${row("privacy","#1f8a4c",'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/>',"Domanda su privacy e dati")}${row("mine","#6b7280",'<path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>',"I miei ticket")}</div>
+  <p class="note">Le risposte arrivano qui, in «I miei ticket».</p>
+  <p class="lbl">Altri modi</p><div class="nlist">${row("mail","#9a5b36",'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7.5 8 6 8-6"/>',"Email")}${row("copy","#5d5863",'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15a2 2 0 0 1-1-1.7V6a2 2 0 0 1 2-2h7.3A2 2 0 0 1 15 5"/>',"Copia le informazioni tecniche")}</div>
+  <p class="note">Versione, dispositivo, browser, classe e ora degli aggiornamenti. Mai password, voti o altri dati personali.</p>`;
+ H.querySelectorAll(".nlist").forEach(l=>{const c=l.querySelectorAll(".nrow");if(c.length)c[c.length-1].classList.add("last")});
+ const it=window.hubFaq||[],stt=()=>window.hubState?hubState():{};
+ $("svQ").innerHTML=it.map(([t,a])=>`<details><summary>${t}</summary><div class="ha">${a}</div></details>`).join("")+`<button type="button" class="nrow last" data-h="guide"><span>Tutta la guida</span><b class="nchev"></b></button>`;
+ const ago=u=>{const d=new Date(u),n=new Date(),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),h=`${d.getHours()}.${String(d.getMinutes()).padStart(2,"0")}`;return k<=0?"oggi alle "+h:k===1?"ieri alle "+h:`${k} giorni fa`};
+ let run=0;
+ async function check(){const me=++run,L=[],J=async(p,h)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+p,{cache:"no-store",signal:c.signal,headers:h||{}});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}};
+  const put=()=>{$("svL").innerHTML=L.map(([n,v,s],i)=>`<div class="nrow svr${i===L.length-1?" last":""}"><i class="svd ${s}"></i><span>${n}</span><em>${v}</em></div>`).join("")};
+  if(!$("svL").children.length){[["Connessione"],["Server di XXV Hub"],["ClasseViva"],...(par()?[]:[["Arco, l'assistente"]])].forEach(x=>L.push([x[0],"…","no"]));put();L.length=0}
+  const net=navigator.onLine!==false;L.push(["Connessione",net?"Attiva":"Assente",net?"ok":"ko"]);
+  $("svSt").className="svst run";$("svT").textContent="Controllo in corso…";$("svD").textContent="Verifico i servizi";$("svGo").disabled=true;
+  const [srv,ai]=net?await Promise.all([J("/feedback/cfg"),par()||!window.hubAi?null:hubAi()]):[null,null];if(me!==run)return;
+  L.push(["Server di XXV Hub",srv?"Funziona":net?"Non risponde":"Serve la rete",srv?"ok":net?"ko":"no"]);
+  const {cv:cu,gc:gu}=stt(),co=cu&&Date.now()-new Date(cu)<36*36e5;L.push(["ClasseViva",cu?"Aggiornato "+ago(cu):"Non ancora aggiornato",co?"ok":"wa"]);
+  if(!par()&&gu)L.push(["Google Classroom","Aggiornato "+ago(gu),Date.now()-new Date(gu)<864e5?"ok":"wa"]);
+  if(!par())L.push(["Arco, l'assistente",ai?(ai.chat?"Attivo":"In pausa"):net?"Non risponde":"Serve la rete",ai?(ai.chat?"ok":"wa"):net?"ko":"no"]);
+  put();const bad=L.filter(x=>x[2]==="ko"),wa=L.filter(x=>x[2]==="wa"),S=$("svSt");S.className="svst "+(!net||bad.length?"ko":wa.length?"wa":"ok");$("svGo").disabled=false;
+  $("svT").textContent=!net?"Sei senza connessione":bad.length?bad[0][0]+": non risponde":wa.length?wa[0][0]+": da controllare":"Funziona tutto";
+  $("svD").textContent=!net?"L'app mostra gli ultimi dati scaricati":bad.length?"Riprova tra qualche minuto: se continua, segnalalo qui sotto":wa.length&&wa[0][0]==="ClasseViva"?"Aggiorna o ricontrolla la password in Connessioni":wa.length?"Il resto funziona":"Controllato adesso"}
+ const info=()=>{const n=navigator,m=n.userAgent,os=/iPhone/.test(m)?"iPhone":/iPad/.test(m)?"iPad":/Android/.test(m)?"Android":/Mac/.test(m)?"Mac":/Windows/.test(m)?"Windows":"altro",br=/EdgA?\//.test(m)?"Edge":/SamsungBrowser/.test(m)?"Samsung Internet":/Firefox|FxiOS/.test(m)?"Firefox":/Chrome|CriOS/.test(m)?"Chrome":/Safari/.test(m)?"Safari":"altro";
+  return [`XXV Hub ${APP_VER}`,`Dispositivo: ${os}, ${br}${APP?", app sulla Home":""}`,`Schermo: ${innerWidth}×${innerHeight}`,`Classe: ${get("ssh-classe")||"non scelta"}`,`ClasseViva: ${stt().cv?ago(stt().cv):"mai aggiornato"}`,`Rete: ${n.onLine===false?"assente":"attiva"}`].join("\n")};
+ H.addEventListener("click",async e=>{if(e.target.closest("#svGo")){check();return}const b=e.target.closest("[data-h]");if(!b)return;const k=b.dataset.h;
+  if(k==="guide")$("helpOpen").click();else if(k==="mine"){$("myTk").hidden?(typeof hubToast==="function"&&hubToast("Non hai ancora aperto ticket",b)):$("myTk").click()}
+  else if(k==="mail")location.href="mailto:"+window.hubMail+"?subject="+encodeURIComponent("XXV Hub");
+  else if(k==="copy"){let ok=false;try{await navigator.clipboard.writeText(info());ok=true}catch(x){}if(typeof hubToast==="function")hubToast(ok?"Copiate: incollale nel messaggio":"Copia non riuscita",b)}
+  else{$("fbOpen").click();const c=document.querySelector(`#fbCat [data-c="${k}"]`);if(c)c.click()}});
+ window.helpHubCheck=check}
+
 // barra di stato dello stesso colore della pagina
 document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=/dark/.test(m.media)?"#121015":"#f2f0ea"});
-back();bar();
+bar();
 })();

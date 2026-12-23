@@ -1,5 +1,5 @@
-/* XXV Hub, stile nativo: elenchi raggruppati, fogli dal basso, barre di vetro, come un'app iOS.
-   Vale solo con <html class="nat"> (vedi js/boot.js); togliendo questo file e js/native.js torna lo stile classico. */
+/* XXV Hub, aspetto dell'app: elenchi raggruppati, fogli dal basso, barre di vetro, come un'app iOS.
+   Le regole valgono con <html class="nat">, messo da js/boot.js. */
 
 /* ---------- superfici: pagina più scura, gruppi più chiari ---------- */
 html.nat{--bg:light-dark(#f2f0ea,#121015);--chip:light-dark(#fffefc,#211e23);--mute:light-dark(#716b60,#a6a095);
@@ -110,7 +110,7 @@ html.nat .hnic svg{width:25px;height:25px;animation:none;filter:none}
 html.nat .holbadge{width:24px;height:24px;border-radius:7px}html.nat .holbadge svg{width:15px;height:15px;animation:none;filter:none}
 html.nat .holnext{position:relative;isolation:auto;gap:14px;margin:12px 0 0;padding:14px 16px;border:0;border-radius:var(--r);background:var(--chip);color:var(--ink);box-shadow:none;overflow:hidden}
 html.nat .holnext::before,html.nat .holnext::after{display:none}
-html.nat .holnext div span{color:var(--mute);opacity:1}html.nat .holnext .chev{color:var(--mute)}html.nat .holnext b{font-size:16px;font-weight:700}
+html.nat .holnext div span{color:var(--mute);opacity:1}html.nat .holnext .chev{color:var(--mute)}html.nat .holnext b{color:var(--ink);font-size:16px;font-weight:700}
 html.nat .holcard{border:0;border-radius:18px;background:var(--fill);color:var(--ink)}html.nat .holcard::before,html.nat .holcard::after{display:none}html.nat .holcard .holico{color:var(--hc);animation:none;filter:none}
 html.nat .hnat{padding:16px;border-radius:var(--r);background:var(--chip);color:var(--ink)}
 html.nat .hnh{display:flex;align-items:center;gap:14px}html.nat .hnh b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}html.nat .hnh div>span{display:block;margin-top:1px;font-size:14px;color:var(--mute)}
@@ -216,7 +216,8 @@ html.nat .hask.dng .hkok{background:color-mix(in srgb,#e5484d 15%,transparent);c
   html.nat[data-vt]::view-transition-group(natnav){z-index:9}
 }
 /* aggiorna trascinando (iPhone) */
-html.nat .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 66px);z-index:29;width:30px;height:30px;margin-left:-15px;color:var(--mute);opacity:0;pointer-events:none}
+html.nat .ptr{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 25px);z-index:2;width:26px;height:26px;margin-left:-13px;color:var(--mute);opacity:0;pointer-events:none}
+html.nat .ptr.free{position:fixed;top:84px;z-index:29}
 html.nat .ptr svg{width:100%;height:100%}html.nat .ptr.spin{opacity:1!important}html.nat .ptr.spin svg{animation:natspin .9s steps(8) infinite}
 @keyframes natspin{to{transform:rotate(360deg)}}
 
@@ -234,3 +235,44 @@ html.nat body.parent .npage[data-p=conn] .lbl:nth-of-type(n+3),html.nat body.par
 @media (prefers-reduced-transparency:reduce){html.nat .lg,html.nat dialog:not(.bcdlg,.tfx,.imgview){background:var(--chip);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media (prefers-contrast:more){html.nat .lg,html.nat dialog:not(.bcdlg,.tfx,.imgview){background:var(--chip);box-shadow:0 0 0 1px var(--ink)}}
 @media (prefers-reduced-motion:reduce){html.nat .brt>b,html.nat .nct{transition:opacity .15s linear;transform:none!important}}
+
+/* ---------- Assistenza ---------- */
+html.nat .svst{display:flex;align-items:center;gap:14px;padding:16px;border-radius:var(--r);background:var(--chip)}
+html.nat .svst>div{flex:1;min-width:0}html.nat .svst b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}html.nat .svst div span{display:block;margin-top:1px;font-size:14px;color:var(--mute);line-height:1.35}
+html.nat .svbtn{flex:none;height:38px;padding:0 15px;border:0;border-radius:19px;background:var(--fill);color:var(--ink);font:600 14px Archivo,system-ui,sans-serif;cursor:pointer}html.nat .svbtn:active{transform:scale(.97)}html.nat .svbtn:disabled{opacity:.5}html.nat #helpHub{margin-top:18px}
+html.nat .svd{flex:none;width:12px!important;height:12px!important;border-radius:50%!important;background:var(--mute)!important}
+html.nat .ok>.svd,html.nat .svd.ok{background:light-dark(#2f9e63,#57d08a)!important}html.nat .wa>.svd,html.nat .svd.wa{background:#f0a030!important}html.nat .ko>.svd,html.nat .svd.ko{background:var(--red)!important}
+html.nat .svl{margin-top:10px}html.nat .svl:empty{display:none}html.nat .svr{cursor:default;min-height:48px}html.nat .svr:active{background:none}html.nat .svr i{margin:0 4px}html.nat .svr:not(.last)::after{left:39px}html.nat .svr em{max-width:62%}
+html.nat #helpHub .lbl{margin:26px 0 0}html.nat #helpHub .lbl+.nlist{margin-top:10px}
+html.nat .nfaq details{position:relative}html.nat .nfaq details::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:1px;transform:scaleY(.6);background:var(--hl)}
+html.nat .nfaq summary{list-style:none;position:relative;min-height:52px;box-sizing:border-box;padding:14px 44px 14px 16px;font-size:16px;line-height:1.4;cursor:pointer}html.nat .nfaq summary::-webkit-details-marker{display:none}
+html.nat .nfaq summary::after{content:"";position:absolute;right:19px;top:20px;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .25s}html.nat .nfaq details[open] summary::after{transform:translateY(4px) rotate(-135deg)}
+html.nat .nfaq .ha{padding:0 16px 14px;font-size:15px;line-height:1.5;color:var(--mute)}html.nat .nfaq .ha b{color:var(--ink);font-weight:600}html.nat .nfaq .ha p{margin:0 0 8px}html.nat .nfaq .ha ol{margin:0 0 8px;padding-left:20px}html.nat .nfaq .nrow{padding-left:16px}
+
+/* ---------- atmosfera di Natale (js/feste.js) ---------- */
+/* il colore di fondo resta su <html>, così la neve sta tra lo sfondo e le schede */
+html.nat.xmas body{background:none}
+.xsnow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.xslot{position:relative;height:210px;overflow:hidden;background:light-dark(#b9c4d6,#1b2338)}
+.xs{position:absolute;inset:0;background-size:cover;background-position:50% 52%;touch-action:pan-y;cursor:pointer}
+.xs canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.xs canvas.on{opacity:1}
+.xslot::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:34%;pointer-events:none;background:linear-gradient(to top,var(--chip) 2%,color-mix(in srgb,var(--chip) 72%,transparent) 30%,color-mix(in srgb,var(--chip) 25%,transparent) 65%,transparent)}
+html.nat .hnat.xs1{overflow:hidden}html.nat .hnat.xs1 .xslot{margin:-16px -16px 6px;height:232px}
+html.nat .holnext.xs1{flex-wrap:wrap}html.nat .holnext.xs1 .xslot{flex:none;width:calc(100% + 32px);height:176px;margin:-14px -16px 0}
+html.nat .holnext.xs1>div:not(.xslot){flex:1}
+@media (min-width:700px){html.nat .hnat.xs1 .xslot{height:290px}html.nat .holnext.xs1 .xslot{height:220px}}
+.xcap{display:none}
+html.xmas nav .xcap{display:block;position:absolute;z-index:3;left:0;right:0;top:0;height:0;pointer-events:none}
+html.xmas nav .xcap::before{content:"";position:absolute;left:0;width:100%;top:0;aspect-ratio:1464/168;translate:0 -71.5%;background:url(/img/natale/cresta.webp) center/100% 100% no-repeat;filter:brightness(1.07) drop-shadow(0 1px 1.5px light-dark(rgb(60 72 100/.45),rgb(0 0 0/.5)))}
+@media (min-width:1024px){html.xmas nav .xcap::before,html.xmas nav .xcap::after{content:"";position:absolute;top:0;width:158px;height:42px;aspect-ratio:auto;translate:0 -30px;background:url(/img/natale/cresta.webp) left top/366px 42px no-repeat;filter:brightness(1.07) drop-shadow(0 1px 1.5px light-dark(rgb(60 72 100/.45),rgb(0 0 0/.5)))}
+  html.xmas nav .xcap::after{left:auto;right:0;width:100px;background-position:right top}}
+
+/* ---------- movimento ---------- */
+html.nat dialog.dghost{pointer-events:none}html.nat dialog.dghost::backdrop{animation:dgout .26s ease both}@keyframes dgout{to{opacity:0}}
+:is(.hq,.dcat).dcl summary::after{transform:translateY(-70%) rotate(45deg)!important}html.nat .nfaq details.dcl summary::after{transform:rotate(45deg)}
+details[open]:not(.dcl)>:not(summary){animation:dtin .32s cubic-bezier(.2,.8,.2,1)}@keyframes dtin{from{opacity:0;transform:translateY(-6px)}}
+html.nat .svst.run .svd{animation:svp 1s ease-in-out infinite}@keyframes svp{50%{transform:scale(.6);opacity:.5}}
+html.nat .svd{transition:background-color .35s}
+.xsnow{animation:xin 1.2s ease both}html.xmas nav .xcap{animation:xcap .7s cubic-bezier(.2,.8,.2,1) both}@keyframes xin{from{opacity:0}}@keyframes xcap{from{opacity:0;transform:translateY(-10px)}}
+html.anim .hnseg i:is(.hnp,.hnt){animation:segin .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}@keyframes segin{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){details[open]>*,.svd,.xsnow,.xcap,.hnseg i{animation:none!important}}

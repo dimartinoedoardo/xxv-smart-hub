@@ -1,7 +1,25 @@
 {
- "current": "0.9.50",
+ "current": "0.9.51",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.51",
+   "d": "2026-12-23",
+   "t": "Natale in 3D",
+   "items": [
+    "Atmosfera di Natale fino all'Epifania: scena 3D nel riquadro delle vacanze con rami innevati, palline e lucine; la palla dondola, la scena segue il dito e, toccandola, si alza la neve",
+    "Neve leggera dietro alle schede e neve posata sulla barra delle sezioni; si spegne in Profilo → Aspetto",
+    "Nei giorni di festa il riquadro ti saluta per nome",
+    "Aprendo l'app i tre archi del logo si disegnano mentre si carica, al posto dello schermo nero",
+    "Tour guidato rifatto: pagina di benvenuto, scheda in basso a portata di pollice, tappe aggiornate alla nuova app, si scorre anche con il dito",
+    "Scopri XXV Hub mostra da solo le funzioni del dispositivo che stai usando; in fondo puoi vedere quelle per computer",
+    "Assistenza rifatta: controllo dei servizi, soluzioni ai problemi comuni, ticket divisi per tipo, email e informazioni tecniche da copiare",
+    "La rotellina di aggiornamento è al centro, sulla riga di «XXV Hub»",
+    "Movimento: le finestre escono come sono entrate, le risposte della Guida si aprono con dolcezza, i giorni di pausa si riempiono uno a uno",
+    "Tolta la scelta tra stile Nativo e Classico: resta l'aspetto nuovo per tutti",
+    "Pannello admin con lo stesso aspetto dell'app: superfici senza bordi, vetro sobrio, selettori e colori leggibili nel tema scuro"
+   ]
+  },
   {
    "v": "0.9.50",
    "d": "2026-12-23",
@@ -10,7 +28,7 @@
     "Scorrendo, il titolo in alto cambia senza scatti e il pulsante «Settimana» resta fermo, anche in Profilo",
     "Tirando giù per aggiornare non compare più la pillola bianca, solo la rotellina",
     "Vetro rifatto, soprattutto nel tema scuro: meno riflessi, bordo sottile, colori più puliti",
-    "Vacanze: via le cartoline, ora vedi i giorni che mancano al rientro, a che punto è la pausa, la prima ora e le verifiche della prima settimana (con lo stile Classico restano com'erano)",
+    "Vacanze: via le cartoline, ora vedi i giorni che mancano al rientro, a che punto è la pausa, la prima ora e le verifiche della prima settimana",
     "Grafici dei voti ridisegnati: scala più precisa, mesi sull'asse, curva che passa esattamente dai voti, linea del 6 e dettagli sopra il dito",
     "Il cerchio della media e le barre delle materie hanno una tacca sul 6",
     "Assistente: corretta la doppia pillola nella barra dove scrivi"
@@ -38,8 +56,7 @@
     "Le pagine di materie e impegni entrano da destra ed escono dalla stessa parte; con l'app sulla Home si torna indietro trascinando dal bordo sinistro",
     "Scorrendo, il titolo della sezione sale nella barra in alto; su iPhone si aggiorna tirando giù la pagina in Oggi, Agenda, Voti e Registro",
     "Agenda e Registro → Compiti: pulsante «+» accanto a Filtra per aggiungere, senza scorrere fino in fondo",
-    "Selettori e avvisi come quelli di sistema, testi secondari più leggibili",
-    "Profilo → Aspetto → «Stile dell'app»: con «Classico» torna l'aspetto di prima, quando vuoi"
+    "Selettori e avvisi come quelli di sistema, testi secondari più leggibili"
    ]
   },
   {

@@ -247,95 +247,29 @@ function relDay(d){const t=new Date(todayIso+"T12:00"),x=new Date(d+"T12:00"),n=
 function holKey(n){n=String(n||"").toLowerCase();
   return /natale/.test(n)?"natale":/immacolata/.test(n)?"inverno":/epifania/.test(n)?"epifania":/carnevale|ceneri/.test(n)?"carnevale":/pasqua/.test(n)?"pasqua":
     /liberazione|repubblica/.test(n)?"italia":/lavoro/.test(n)?"lavoro":/patrono/.test(n)?"patrono":/francesco|santi/.test(n)?"autunno":/estiv/.test(n)?"estate":"sole"}
-const HOL_TH={
-  natale:{fx:"snow",i:'<g class="hi-wob"><path d="M4.2 16.6C4.6 10.2 8.2 4.4 13.6 4.4c3.5 0 5.9 2.3 6.4 5.9l-1.6.9c-.6-1.4-1.6-2.1-2.8-2.2 1.6 2 2.6 4.4 3 7.6Z" fill="#e5333b"/><path d="M13.6 4.4c3.5 0 5.9 2.3 6.4 5.9l-1.6.9c-.6-1.4-1.6-2.1-2.8-2.2-.5-1.6-1.2-3-2-4.6Z" fill="#b81f27"/><rect x="2.6" y="15.4" width="18.8" height="4.8" rx="2.4" fill="#fff"/><circle cx="19.4" cy="11.6" r="2.5" fill="#fff"/></g>'},
-  inverno:{fx:"spark",i:'<path class="hi-tw" d="M12 2.5l2.6 6 6.4.6-4.9 4.2 1.5 6.3L12 16.3l-5.6 3.3 1.5-6.3L3 9.1l6.4-.6Z" fill="#ffd35c"/>'},
-  epifania:{fx:"spark",i:'<g class="hi-wob"><path d="M8 7h8v6.5l2.6 2.7a3.1 3.1 0 0 1-4.4 4.4l-5.2-4.4A3 3 0 0 1 8 14Z" fill="#e5333b"/><rect x="7.3" y="3" width="9.4" height="4.6" rx="1.4" fill="#fff"/><circle cx="12" cy="12.5" r="1.2" fill="#ffd35c"/><circle cx="14.6" cy="16.6" r="1.1" fill="#ffd35c"/></g>'},
-  carnevale:{fx:"confetti",i:'<g class="hi-wob"><path d="M2 8.6c3-2.4 7-2.4 10-.2 3-2.2 7-2.2 10 .2-.4 5.4-3 8.6-6.2 8.6-2 0-3.1-1.4-3.8-3-.7 1.6-1.8 3-3.8 3C5 17.2 2.4 14 2 8.6Z" fill="#a855f7"/><ellipse cx="7.4" cy="10.6" rx="2.2" ry="1.4" fill="#2a1240"/><ellipse cx="16.6" cy="10.6" rx="2.2" ry="1.4" fill="#2a1240"/><path d="M19.5 6.5c1-2.4 2.4-3.6 3.5-3.5" stroke="#ffd35c" stroke-width="1.6" stroke-linecap="round" fill="none"/></g>'},
-  pasqua:{fx:"spark",i:'<g class="hi-wob"><path d="M12 2.5c4 0 7 6 7 11.2A7 7 0 0 1 5 13.7C5 8.5 8 2.5 12 2.5Z" fill="#fff4d6"/><path d="M5.3 12.2l2.3-1.8 2.2 1.8 2.2-1.8 2.2 1.8 2.2-1.8 2.3 1.8" stroke="#ec7fa8" stroke-width="1.7" fill="none" stroke-linejoin="round"/><circle cx="9" cy="16.5" r="1" fill="#7cc6a0"/><circle cx="15" cy="16.5" r="1" fill="#7cc6a0"/><circle cx="12" cy="7.2" r="1" fill="#8fb7f0"/></g>'},
-  italia:{fx:"spark",i:'<g class="hi-wave"><path d="M3 5.5c2.2-1 4.3 1 6.5 0v13c-2.2 1-4.3-1-6.5 0Z" fill="#1f9d55"/><path d="M9.5 5.5c2.2-1 4.4 1 6.5 0v13c-2.1 1-4.3-1-6.5 0Z" fill="#fff"/><path d="M16 5.5c1.7-.8 3.3.3 5 0v13c-1.7.3-3.3-.8-5 0Z" fill="#e5333b"/></g>'},
-  lavoro:{fx:"none",i:'<g class="hi-spin"><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" stroke="#ffd35c" stroke-width="2.2" stroke-linecap="round"/></g><circle cx="12" cy="12" r="4.6" fill="#ffd35c"/>'},
-  sole:{fx:"none",i:'<g class="hi-spin"><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1" stroke="#ffd35c" stroke-width="2.2" stroke-linecap="round"/></g><circle cx="12" cy="12" r="4.6" fill="#ffd35c"/>'},
-  estate:{fx:"none",i:'<g class="hi-tw"><path d="M12 2.2v2.6M4.4 5.6l1.8 1.8M19.6 5.6l-1.8 1.8M1.8 12.4h2.6M19.6 12.4h2.6" stroke="#ffd35c" stroke-width="2" stroke-linecap="round"/></g><path d="M5.8 13.6a6.2 6.2 0 0 1 12.4 0Z" fill="#ffd35c"/><path class="hi-wave" d="M2.5 16.4c1.6-1.1 3.2-1.1 4.8 0s3.2 1.1 4.7 0 3.2-1.1 4.8 0 3.1 1.1 4.7 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5 20.2c1.4-.9 2.8-.9 4.2 0s2.8.9 4.2 0 2.8-.9 4.2 0" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/>'},
-  patrono:{fx:"spark",i:'<g class="hi-bell"><path d="M12 3.2c-3.6 0-6 2.8-6 6.6v4.4L4.2 17h15.6L18 14.2V9.8c0-3.8-2.4-6.6-6-6.6Z" fill="#ffd35c"/><circle cx="12" cy="19.4" r="2" fill="#ffd35c"/><path d="M12 1.6v1.8" stroke="#ffd35c" stroke-width="2" stroke-linecap="round"/></g>'},
-  autunno:{fx:"leaves",i:'<g class="hi-wob"><path d="M5 19c0-9 5-14.5 15-15-.4 10-6 15-15 15Z" fill="#f59e3a"/><path d="M5 19c3-4 6.5-7.5 11-10.5" stroke="#9a4a12" stroke-width="1.5" stroke-linecap="round" fill="none"/></g>'}};
-// Stile nativo: icone a tratto e un solo colore per festa, niente decorazioni. Lo stile classico tiene le cartoline.
-const NATIVO=document.documentElement.classList.contains("nat");
+// Ogni festa ha un'icona a tratto e un colore (classe th-*). La scena 3D di Natale sta in /js/feste.js.
 const HOL_LN={natale:'<path d="M12 3 7.5 9H10l-4 5h3l-4 5h14l-4-5h3l-4-5h2.5z"/><path d="M12 19v2.5"/>',inverno:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',epifania:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.500 9.700l5.900-.9z"/>',
   carnevale:'<path d="M3 8c3-1.800 6-1.600 9 0 3-1.600 6-1.800 9 0 0 5-2.300 8.500-5.500 8.500-1.800 0-2.800-1.500-3.500-2.700-.700 1.200-1.700 2.700-3.500 2.700C5.300 16.500 3 13 3 8z"/><path d="M7 11h2M15 11h2"/>',pasqua:'<path d="M12 3c3.600 0 6.500 5.300 6.500 10a6.500 6.500 0 0 1-13 0C5.500 8.300 8.400 3 12 3z"/><path d="m6 11 3 2 3-2 3 2 3-2"/>',italia:'<path d="M5 21V4M5 4.500h13l-2.500 4 2.500 4H5"/>',lavoro:'<rect x="3" y="7.500" width="18" height="12" rx="2.500"/><path d="M9 7.500V5.500a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 5.500v2M3 12.500h18"/>',
   patrono:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15z"/><path d="M12 5V3M10.300 21.500h3.400"/>',autunno:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-13 14"/><path d="M5 20.500C7 15 10 12 14 10"/>',estate:'<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'};
 HOL_LN.sole=HOL_LN.estate;
-function holIcon(n){if(NATIVO)return `<svg class="holico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOL_LN[holKey(n)]||HOL_LN.sole}</svg>`;
-  const t=HOL_TH[holKey(n)]||HOL_TH.sole;return `<svg class="holico" viewBox="0 0 24 24" aria-hidden="true">${t.i}</svg>`}
-// Decorazioni che si muovono nello sfondo del riquadro (neve, coriandoli, foglie, scintille).
-function holFx(n){if(NATIVO)return "";const fx=(HOL_TH[holKey(n)]||{}).fx;if(!fx||fx==="none")return "";let h="";
-  for(let k=0;k<14;k++){const x=(k*37+11)%100,d=(k*53%40)/10,s=0.6+(k*29%10)/14,dur=5+(k*17%50)/10;h+=`<i style="--x:${x}%;--d:-${d}s;--s:${s.toFixed(2)};--t:${dur}s;--h:${(k*47)%360}"></i>`}
-  return `<span class="holfx fx-${fx}" aria-hidden="true">${h}</span>`}
+function holIcon(n){return `<svg class="holico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOL_LN[holKey(n)]||HOL_LN.sole}</svg>`}
 function holCls(n){return " th-"+holKey(n)}
-// --- Giorno senza scuola in Oggi: una "cartolina" a tutta larghezza, diversa dal riquadro in alto.
-// Anello con il giorno della pausa, paesaggio a strati, dati utili; al tocco esplode in fiocchi,
-// coriandoli o foglie a seconda della festa; col mouse (solo computer) la luce segue il puntatore e gli strati si muovono.
 function holSpan(d){for(const[a,b]of SCHOOL_CAL.off)if(d>=a&&d<=b)return[a,b];
   if(d>SCHOOL_CAL.end){const x=new Date(SCHOOL_CAL.end+"T12:00");x.setDate(x.getDate()+1);return[iso(x),null]}return[d,d]}
-// Giorno senza scuola, stile nativo: quanto manca al rientro, a che punto è la pausa e cosa c'è il primo giorno.
-function holDayNat(off,d){
+// Giorno senza scuola in Oggi: quanto manca al rientro, a che punto è la pausa e cosa c'è il primo giorno.
+// true se per quel giorno c'è la scena di Natale (dal 24 dicembre all'Epifania, se l'atmosfera è accesa)
+function holXmas(d){const g=d.slice(5);return !!(window.festaOn&&festaOn())&&(g>="12-08"||g<="01-06")}
+function holDayHTML(off,d){
   const [a,b0]=holSpan(d),before=d<SCHOOL_CAL.start,summer=!b0||before,b=before?d:b0||d,N=summer?0:holDays(a,b),nx=nextSchoolDay(b),t=todayIso,inside=t>=a&&(summer||t<=b);
   const DN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],x=y=>new Date(y+"T12:00"),long=y=>`${DN[x(y).getDay()]} ${x(y).getDate()} ${MESI_FULL[x(y).getMonth()].toLowerCase()}`,gap=(p,q)=>Math.round((x(q)-x(p))/864e5);
   const left=nx?gap(t,nx):0,big=summer&&!nx?["Estate","si torna a settembre"]:inside&&nx?(left===1?["Domani","si torna a scuola"]:[left,"giorni al rientro"]):[N,N===1?"giorno libero":"giorni di pausa"];
   const i=holDays(a,d);let seg="";if(inside&&N>1&&N<=21)for(let k=1;k<=N;k++){const o=new Date(x(a));o.setDate(o.getDate()+k-1);const q=iso(o);seg+=`<i${q<t?' class="hnp"':q===t?' class="hnt"':""}></i>`}
   const rows=[];if(nx){const L=D[(x(nx).getDay()+6)%7]||[],w=new Date(x(nx));w.setDate(w.getDate()+6);const T=ALL().filter(e=>isTest(e.k)&&e.d>=nx&&e.d<=iso(w)).length;
     rows.push(["Rientro",long(nx)]);if(L.length)rows.push(["Prima ora",`${L[0][2]}, ${hh(L[0][0])}`]);if(T)rows.push(["Prima settimana",T===1?"1 verifica o orale":`${T} tra verifiche e orali`])}
-  return `<li class="holday"><div class="hnat${holCls(off)}"><div class="hnh"><span class="hnic">${holIcon(off)}</span><div><b>${esc(off)}</b><span>${before?`fino a ${long(iso(new Date(+x(SCHOOL_CAL.start)-864e5)))}`:summer?`dal ${x(a).getDate()} ${MESI_FULL[x(a).getMonth()].toLowerCase()}`:esc(holRange(a,b))+(N>1?` · ${N} giorni`:"")}</span></div></div>
+  const sc=holXmas(d),hi=sc&&window.festaSaluto?festaSaluto(d,isParent()?"":dispName()):"";
+  return `<li class="holday"><div class="hnat${holCls(off)}${sc?" xs1":""}">${sc?'<div class="xslot"></div>':""}<div class="hnh"><span class="hnic">${holIcon(off)}</span><div><b>${esc(hi||off)}</b><span>${hi?esc(off)+" · ":""}${before?`fino a ${long(iso(new Date(+x(SCHOOL_CAL.start)-864e5)))}`:summer?`dal ${x(a).getDate()} ${MESI_FULL[x(a).getMonth()].toLowerCase()}`:esc(holRange(a,b))+(N>1&&!hi?` · ${N} giorni`:"")}</span></div></div>
     <p class="hnbig"><b>${big[0]}</b><span>${big[1]}</span></p>${seg?`<div class="hnseg" role="img" aria-label="Giorno ${i} di ${N}">${seg}</div>`:""}
     ${rows.length?`<dl class="hnrows">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}</div></li>`}
-function holDayHTML(off,d){
-  if(NATIVO)return holDayNat(off,d);
-  const k=holKey(off),[a,b0]=holSpan(d),summer=!b0,b=b0||d,N=summer?1:holDays(a,b),i=holDays(a,d),nx=nextSchoolDay(d),C=2*Math.PI*54,pr=Math.min(1,i/N);
-  const night=["natale","inverno","epifania","patrono"].includes(k),snow=["natale","inverno","epifania"].includes(k);
-  const DN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],dm=x=>{const y=new Date(x+"T12:00");return y.getDate()+" "+MESI[y.getMonth()]},wdn=x=>DN[new Date(x+"T12:00").getDay()];
-  const inDays=x=>{const n=Math.round((new Date(x+"T12:00")-new Date(todayIso+"T12:00"))/864e5);return n===0?"oggi":n===1?"domani":`tra ${n} giorni`};
-  const st=a<=todayIso&&(summer||b>=todayIso)?["In corso",`dal ${dm(a)}`]:a>todayIso?[dm(a),inDays(a)]:[dm(a),wdn(a)];
-  let stars="";if(night)for(let j=0;j<18;j++)stars+=`<circle cx="${(j*61+17)%400}" cy="${(j*37+9)%120}" r="${(j%3?.9:1.6)}" style="--d:${(j*0.37%3).toFixed(2)}s"/>`;
-  const cap=snow?"#fff":"rgba(255,255,255,.26)";
-  return `<li class="holday"><div class="hday${holCls(off)}${night?" night":""}" data-live data-fx="${(HOL_TH[k]||{}).fx||"spark"}" role="img" aria-label="${esc(off)}: giorno ${i} di ${N}${nx?`, si torna a scuola ${relDay(nx)}`:""}">
-    ${holFx(off)}<span class="hdsheen" aria-hidden="true"></span>
-    <svg class="hdscene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <g class="hdstars">${stars}</g>
-      <path class="hdl1" d="M0 150 C60 110 110 120 160 138 S260 100 320 120 S380 118 400 108 V220 H0Z" fill="rgba(255,255,255,.10)"/>
-      <path class="hdl2" d="M0 176 C50 150 110 158 170 172 S280 140 340 160 S390 160 400 154 V220 H0Z" fill="${snow?"rgba(255,255,255,.55)":"rgba(255,255,255,.16)"}"/>
-      <path class="hdl3" d="M0 198 C70 182 130 190 200 198 S320 180 400 192 V220 H0Z" fill="${cap}"/>
-    </svg>
-    <div class="hdtop">
-      <div class="hdring"><svg viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="54" class="hdtrk"/><circle cx="62" cy="62" r="54" class="hdprg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C*(1-pr)).toFixed(1)}"/></svg><span class="hdico">${holIcon(off)}</span></div>
-      <div class="hdtx"><small>${summer?"Buona estate":N>1?`Giorno ${i} di ${N}`:"Un giorno libero"}</small><b>${esc(off)}</b><span>${summer?`dal ${dm(a)}`:esc(holRange(a,b))}</span></div>
-    </div>
-    <div class="hdstats">
-      <div><small>Durata</small>${summer?`<b>Estate</b><em>3 mesi</em>`:`<b>${N} ${N===1?"giorno":"giorni"}</b><em>${N>1?`al ${dm(b)}`:wdn(a)}</em>`}</div>
-      <div><small>Inizio</small><b>${esc(st[0])}</b><em>${esc(st[1])}</em></div>
-      <div><small>Rientro</small><b>${nx?esc(dm(nx)):"—"}</b><em>${nx?esc(wdn(nx)):"a settembre"}</em></div>
-    </div>
-    <span class="hdburst" aria-hidden="true"></span>
-  </div></li>`}
-(function(){const L=$("list"),fine=matchMedia("(hover:hover) and (pointer:fine)"),still=matchMedia("(prefers-reduced-motion: reduce)");
-  const COL={snow:["#fff","#e8f1ff","#cfe3ff"],confetti:["#f59e0b","#ec4899","#8b5cf6","#22c55e","#3b82f6"],leaves:["#f59e3a","#d9622b","#facc15"],spark:["#ffd35c","#fff3b0","#fff"],none:["#ffd35c","#fff"]};
-  L.addEventListener("pointerdown",e=>{const c=e.target.closest(".hday");if(!c)return;
-    const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,fx=c.dataset.fx||"spark",cols=COL[fx]||COL.spark,box=c.querySelector(".hdburst");
-    try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
-    const ic=c.querySelector(".hdico");if(ic&&ic.animate)ic.animate([{transform:"scale(1)"},{transform:"scale(1.28) rotate(-8deg)"},{transform:"scale(.94) rotate(4deg)"},{transform:"scale(1)"}],{duration:620,easing:"cubic-bezier(.3,.7,.3,1)"});
-    const rg=c.querySelector(".hdring");if(rg&&rg.animate)rg.animate([{boxShadow:"0 0 0 0 rgba(255,255,255,.55)"},{boxShadow:"0 0 0 22px rgba(255,255,255,0)"}],{duration:700,easing:"ease-out"});
-    c.classList.add("tapped");clearTimeout(c._tp);c._tp=setTimeout(()=>c.classList.remove("tapped"),900);
-    if(still.matches||!box||!box.animate)return;
-    const n=fx==="confetti"?22:16;
-    for(let j=0;j<n;j++){const p=document.createElement("i"),ang=Math.random()*Math.PI*2,sp=60+Math.random()*110,col=cols[j%cols.length];
-      p.className="hp hp-"+fx;p.style.left=x+"px";p.style.top=y+"px";p.style.background=col;if(fx==="spark"||fx==="none")p.style.color=col;box.appendChild(p);
-      const dx=Math.cos(ang)*sp,dy=Math.sin(ang)*sp-40,rot=(Math.random()*720-360)|0;
-      p.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(0)",opacity:1},{transform:`translate(calc(-50% + ${dx*.7}px),calc(-50% + ${dy*.7}px)) scale(1) rotate(${rot/2}deg)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+90}px)) scale(.8) rotate(${rot}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:"cubic-bezier(.15,.6,.35,1)"}).onfinish=()=>p.remove()}});
-  if(fine.matches&&!still.matches){
-    L.addEventListener("pointermove",e=>{const c=e.target.closest(".hday");if(!c)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
-      c.style.setProperty("--px",px.toFixed(3));c.style.setProperty("--py",py.toFixed(3));
-      c.style.setProperty("--mx",((px+.5)*100).toFixed(1)+"%");c.style.setProperty("--my",((py+.5)*100).toFixed(1)+"%")});
-    L.addEventListener("pointerout",e=>{const c=e.target.closest(".hday");if(!c||c.contains(e.relatedTarget))return;["--px","--py"].forEach(k=>c.style.setProperty(k,0))});
-  }})();
 // Prossimo periodo senza scuola (escluse le domeniche), per il riquadro in Oggi e per l'assistente.
 function nextHolidays(n){const t=todayIso;return SCHOOL_CAL.off.filter(([a,b])=>b>=t).slice(0,n||99)}
 function holRange(a,b){const f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};return a===b?f(a):`${f(a)} – ${f(b)}`}
@@ -363,8 +297,8 @@ function renderHolNext(){
   const el=$("holNext");if(!el)return;const h=nextHolidays(1)[0];
   if(!h||noSchool(todayIso)&&h[0]<=todayIso){el.hidden=true;return}
   const n=Math.round((new Date(h[0]+"T12:00")-new Date(todayIso+"T12:00"))/864e5);
-  const lim=holWarnDays();if(!lim||n>lim||(NATIVO&&noSchool(dateOf(sel))===h[2])){el.hidden=true;return}
-  el.hidden=false;el.className="holnext"+holCls(h[2]);el.innerHTML=`${holFx(h[2])}${NATIVO?`<span class="hnic">${holIcon(h[2])}</span>`:holIcon(h[2])}<div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
+  const lim=holWarnDays();if(!lim||n>lim||noSchool(dateOf(sel))===h[2]){el.hidden=true;return}
+  el.hidden=false;el.className="holnext"+holCls(h[2]);const sc=h[2]&&holXmas(h[0]);el.classList.toggle("xs1",sc);el.innerHTML=`${sc?'<div class="xslot"></div>':""}<span class="hnic">${holIcon(h[2])}</span><div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
 }
 // Trimestre fino al 31 dicembre compreso, pentamestre dal 1 gennaio: regola fissa della scuola.
 // Il confine NON si prende da ClasseViva, che chiude il primo periodo qualche giorno prima: i voti
@@ -1264,7 +1198,7 @@ const HELP=[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere: verifiche e compiti, voti, avvisi, vacanze.</li></ol><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
   ["Collegare Google Classroom","<p>Vai in <b>Profilo → Connessioni</b>, tocca <b>Collega Google Classroom</b> e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo aggiorni e lo scolleghi dallo stesso posto. Google chiede di rifare l'accesso dopo un'ora: se i dati sono fermi da più di un giorno in alto compare <b>Aggiorna Classroom</b>.</p>"],
   ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
-  ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro e lo stile <b>Nativo</b> o <b>Classico</b>.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
+  ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro; sotto le feste c'è anche <b>Atmosfera di Natale</b>, che accende o spegne neve e scena 3D.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
  ["Problemi comuni",[
   ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → Connessioni</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
@@ -1272,7 +1206,12 @@ const HELP=[
   ["Le notifiche non arrivano","<p>Controlla che siano attive in <b>Profilo → Notifiche</b> e nelle impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
   ["L'orario è sbagliato o manca","<p>Controlla di aver scelto la classe giusta in <b>Profilo → Classe e orario</b>. Se la scuola ha appena cambiato l'orario, l'app lo aggiorna entro un giorno. Se è ancora sbagliato, apri un ticket.</p>"],
   ["Mi segna assente ma sono a scuola","<p>ClasseViva segna assente chiunque finché non passa il badge all'ingresso (entro le 8:10). Per questo l'app <b>mostra l'assenza di oggi solo dalle 9:30</b>, e mai se oggi risulta già un ritardo o un'uscita anticipata: se passi il badge diventa un ritardo o sparisce, se manchi davvero compare alle 9:30.</p><p>Se dopo le 9:30 risulti ancora assente ma eri a scuola, parlane con la segreteria: l'app mostra quello che c'è su ClasseViva.</p>"],
-  ["Ho dimenticato la password","<p>Nella schermata di accesso tocca <b>Password dimenticata?</b>. Se non riesci, apri un ticket indicando l'email dell'account.</p>"]]]];
+  ["Ho dimenticato la password","<p>Nella schermata di accesso tocca <b>Password dimenticata?</b>. Se non riesci, apri un ticket indicando l'email dell'account.</p>"],
+  ["Ho perso la password di ClasseViva","<p>XXV Hub non può recuperarla: usa il recupero password sul sito di ClasseViva o chiedi alla segreteria. Poi scrivi quella nuova in <b>Profilo → Connessioni</b>.</p>"]]]];
+// per la pagina Assistenza (native.js): solo ora degli aggiornamenti e stato della chat, mai chiavi o dati
+window.hubFaq=HELP.find(g=>g[0]==="Problemi comuni")[1];window.hubMail=CONTACT_MAIL;
+window.hubState=()=>({cv:CV.updated||null,gc:GC.updated||null});
+window.hubAi=async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const q=await fetch(CV_ACCT.replace(/\/account$/,"/ai/status"),{cache:"no-store",signal:c.signal,headers:CV_USER_ID?{"x-hub-key":HK()}:{}});return q.ok?await q.json():null}catch(e){return null}finally{clearTimeout(t)}};
 function renderHelp(){
   const q=$("helpQ").value.trim().toLowerCase(),strip=h=>h.replace(/<[^>]+>/g," ");
   let html="";
@@ -1973,7 +1912,7 @@ $("cvRegOff").addEventListener("click",async()=>{
 // ClasseViva e Classroom, chat con Arco, commenti AI, foto, note, classe e orario, preferenze personali)
 // e restano solo le scelte del dispositivo (tema, cookie, tour già visto). Poi si ricarica da zero,
 // così anche la memoria della pagina è pulita e dietro l'accesso non si vede niente di nessuno.
-const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-consent-at","ssh-stile","ssh-tour","ssh-fbcfg"]);
+const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-consent-at","ssh-feste","ssh-tour","ssh-fbcfg"]);
 function wipeUserData(){try{Object.keys(localStorage).filter(k=>k.startsWith("ssh-")&&!DEVICE_KEYS.has(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
 function signOutLocal(serverToo,msg){
   if(serverToo&&CV_TOK)fetch(CV_ACCT+"/logout",{method:"POST",keepalive:true,headers:{"x-hub-key":CV_TOK}}).catch(()=>{});
@@ -2424,7 +2363,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.50";
+var APP_VER="0.9.51";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2750,7 +2689,7 @@ function calDayRender(){
   const ds=calSel,d=new Date(ds+"T12:00"),wd=(d.getDay()+6)%7;
   const ev=ALL().filter(e=>e.d===ds);
   const hol=noSchool(ds),les=wd<6&&!hol?(D[wd]||[]):[];
-  $("calDay").innerHTML=`<h3>${["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]} <span>${d.getDate()} ${MESI_FULL[d.getMonth()].toLowerCase()}</span></h3>${hol&&wd<6?`<div class="holcard sm${holCls(hol)}">${holFx(hol)}${holIcon(hol)}<div><b>Niente scuola</b><span>${esc(hol)}</span></div></div>`:""}
+  $("calDay").innerHTML=`<h3>${["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]} <span>${d.getDate()} ${MESI_FULL[d.getMonth()].toLowerCase()}</span></h3>${hol&&wd<6?`<div class="holcard sm${holCls(hol)}">${holIcon(hol)}<div><b>Niente scuola</b><span>${esc(hol)}</span></div></div>`:""}
     <p class="lbl">Impegni</p>${ev.length?`<div class="mcevs">${ev.map(calEvRow).join("")}</div>`:`<p class="empty" style="margin:0 0 6px">Nessun compito o verifica.</p>`}
     ${les.length?`<p class="lbl" style="margin-top:16px">Lezioni</p><div class="mclessons">${les.map(([a,b,m])=>`<button type="button" class="mcles" data-m="${esc(m)}"><time>${a}</time><i style="background:${C[m]}"></i><span>${esc(m)}</span><em>${b}</em></button>`).join("")}</div>`:`<p class="empty" style="margin-top:12px">${d.getDay()===0?"Domenica, niente scuola.":""}</p>`}`;
 }
