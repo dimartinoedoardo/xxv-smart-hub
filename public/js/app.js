@@ -257,8 +257,9 @@ function holCls(n){return " th-"+holKey(n)}
 function holSpan(d){for(const[a,b]of SCHOOL_CAL.off)if(d>=a&&d<=b)return[a,b];
   if(d>SCHOOL_CAL.end){const x=new Date(SCHOOL_CAL.end+"T12:00");x.setDate(x.getDate()+1);return[iso(x),null]}return[d,d]}
 // Giorno senza scuola in Oggi: quanto manca al rientro, a che punto è la pausa e cosa c'è il primo giorno.
-// true se per quel giorno c'è la scena di Natale (dal 24 dicembre all'Epifania, se l'atmosfera è accesa)
-function holXmas(d){const g=d.slice(5);return !!(window.festaOn&&festaOn())&&(g>="12-08"||g<="01-06")}
+// tema della scena 3D per quel giorno senza scuola (js/feste.js), "" se non ce n'è una o se l'atmosfera è spenta
+window.hubCal={off:SCHOOL_CAL.off,start:SCHOOL_CAL.start,end:SCHOOL_CAL.end,key:holKey};window.hubRedraw=()=>{try{render();calRender(0)}catch(e){}};
+function holXmas(d){return window.festaTema?festaTema(d,noSchool(d)||""):""}
 function holDayHTML(off,d){
   const [a,b0]=holSpan(d),before=d<SCHOOL_CAL.start,summer=!b0||before,b=before?d:b0||d,N=summer?0:holDays(a,b),nx=nextSchoolDay(b),t=todayIso,inside=t>=a&&(summer||t<=b);
   const DN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],x=y=>new Date(y+"T12:00"),long=y=>`${DN[x(y).getDay()]} ${x(y).getDate()} ${MESI_FULL[x(y).getMonth()].toLowerCase()}`,gap=(p,q)=>Math.round((x(q)-x(p))/864e5);
@@ -267,7 +268,7 @@ function holDayHTML(off,d){
   const rows=[];if(nx){const L=D[(x(nx).getDay()+6)%7]||[],w=new Date(x(nx));w.setDate(w.getDate()+6);const T=ALL().filter(e=>isTest(e.k)&&e.d>=nx&&e.d<=iso(w)).length;
     rows.push(["Rientro",long(nx)]);if(L.length)rows.push(["Prima ora",`${L[0][2]}, ${hh(L[0][0])}`]);if(T)rows.push(["Prima settimana",T===1?"1 verifica o orale":`${T} tra verifiche e orali`])}
   const sc=holXmas(d),hi=sc&&window.festaSaluto?festaSaluto(d,isParent()?"":dispName()):"";
-  return `<li class="holday"><div class="hnat${holCls(off)}${sc?" xs1":""}">${sc?'<div class="xslot"></div>':""}<div class="hnh"><span class="hnic">${holIcon(off)}</span><div><b>${esc(hi||off)}</b><span>${hi?esc(off)+" · ":""}${before?`fino a ${long(iso(new Date(+x(SCHOOL_CAL.start)-864e5)))}`:summer?`dal ${x(a).getDate()} ${MESI_FULL[x(a).getMonth()].toLowerCase()}`:esc(holRange(a,b))+(N>1&&!hi?` · ${N} giorni`:"")}</span></div></div>
+  return `<li class="holday"><div class="hnat${holCls(off)}${sc?" xs1":""}">${sc?`<div class="xslot" data-k="${sc}"></div>`:""}<div class="hnh"><span class="hnic">${holIcon(off)}</span><div><b>${esc(hi||off)}</b><span>${hi?esc(off)+" · ":""}${before?`fino a ${long(iso(new Date(+x(SCHOOL_CAL.start)-864e5)))}`:summer?`dal ${x(a).getDate()} ${MESI_FULL[x(a).getMonth()].toLowerCase()}`:esc(holRange(a,b))+(N>1&&!hi?` · ${N} giorni`:"")}</span></div></div>
     <p class="hnbig"><b>${big[0]}</b><span>${big[1]}</span></p>${seg?`<div class="hnseg" role="img" aria-label="Giorno ${i} di ${N}">${seg}</div>`:""}
     ${rows.length?`<dl class="hnrows">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}</div></li>`}
 // Prossimo periodo senza scuola (escluse le domeniche), per il riquadro in Oggi e per l'assistente.
@@ -298,7 +299,7 @@ function renderHolNext(){
   if(!h||noSchool(todayIso)&&h[0]<=todayIso){el.hidden=true;return}
   const n=Math.round((new Date(h[0]+"T12:00")-new Date(todayIso+"T12:00"))/864e5);
   const lim=holWarnDays();if(!lim||n>lim||noSchool(dateOf(sel))===h[2]){el.hidden=true;return}
-  el.hidden=false;el.className="holnext"+holCls(h[2]);const sc=h[2]&&holXmas(h[0]);el.classList.toggle("xs1",sc);el.innerHTML=`${sc?'<div class="xslot"></div>':""}<span class="hnic">${holIcon(h[2])}</span><div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
+  el.hidden=false;el.className="holnext"+holCls(h[2]);const sc=h[2]&&holXmas(h[0]);el.classList.toggle("xs1",!!sc);el.innerHTML=`${sc?`<div class="xslot" data-k="${sc}"></div>`:""}<span class="hnic">${holIcon(h[2])}</span><div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
 }
 // Trimestre fino al 31 dicembre compreso, pentamestre dal 1 gennaio: regola fissa della scuola.
 // Il confine NON si prende da ClasseViva, che chiude il primo periodo qualche giorno prima: i voti
@@ -1198,7 +1199,7 @@ const HELP=[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere: verifiche e compiti, voti, avvisi, vacanze.</li></ol><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
   ["Collegare Google Classroom","<p>Vai in <b>Profilo → Connessioni</b>, tocca <b>Collega Google Classroom</b> e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo aggiorni e lo scolleghi dallo stesso posto. Google chiede di rifare l'accesso dopo un'ora: se i dati sono fermi da più di un giorno in alto compare <b>Aggiorna Classroom</b>.</p>"],
   ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
-  ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro; sotto le feste c'è anche <b>Atmosfera di Natale</b>, che accende o spegne neve e scena 3D.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
+  ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro; con <b>Atmosfera delle feste</b> accendi o spegni scene 3D e decorazioni.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
  ["Problemi comuni",[
   ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → Connessioni</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
@@ -2363,7 +2364,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.51";
+var APP_VER="0.9.52";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2485,7 +2486,9 @@ document.querySelector(".navbrand").addEventListener("keydown",e=>{if(e.key==="E
     return th};
   const step=t=>{
     const dt=Math.min(.05,prevT?(t-prevT)/1000:1/60);prevT=t;
-    vel+=(-2*W*vel-W*W*(x-target))*dt;x+=vel*dt;
+    // a passi piccoli: con fotogrammi lenti (telefono sotto sforzo) la molla a passo intero diventava instabile e la barra si gonfiava
+    for(let n=Math.max(1,Math.ceil(dt*120)),h=dt/n;n>0;n--){vel+=(-2*W*vel-W*W*(x-target))*h;x+=vel*h}
+    x=Math.min(1.02,Math.max(-.02,x));
     const done=Math.abs(x-target)<.002&&Math.abs(vel)<.01;
     if(done){x=target;vel=0}
     nav.style.setProperty("--np",x.toFixed(4));nav.classList.toggle("mini",x>.5);
@@ -2689,7 +2692,7 @@ function calDayRender(){
   const ds=calSel,d=new Date(ds+"T12:00"),wd=(d.getDay()+6)%7;
   const ev=ALL().filter(e=>e.d===ds);
   const hol=noSchool(ds),les=wd<6&&!hol?(D[wd]||[]):[];
-  $("calDay").innerHTML=`<h3>${["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]} <span>${d.getDate()} ${MESI_FULL[d.getMonth()].toLowerCase()}</span></h3>${hol&&wd<6?`<div class="holcard sm${holCls(hol)}">${holIcon(hol)}<div><b>Niente scuola</b><span>${esc(hol)}</span></div></div>`:""}
+  $("calDay").innerHTML=`<h3>${["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]} <span>${d.getDate()} ${MESI_FULL[d.getMonth()].toLowerCase()}</span></h3>${hol&&hol!=="Domenica"?(sc=>sc?`<div class="hnat xs1 calx${holCls(hol)}"><div class="xslot" data-k="${sc}"></div><div class="hnh"><span class="hnic">${holIcon(hol)}</span><div><b>${esc(hol)}</b><span>Niente scuola</span></div></div></div>`:`<div class="holcard sm${holCls(hol)}">${holIcon(hol)}<div><b>Niente scuola</b><span>${esc(hol)}</span></div></div>`)(holXmas(iso(d))):""}
     <p class="lbl">Impegni</p>${ev.length?`<div class="mcevs">${ev.map(calEvRow).join("")}</div>`:`<p class="empty" style="margin:0 0 6px">Nessun compito o verifica.</p>`}
     ${les.length?`<p class="lbl" style="margin-top:16px">Lezioni</p><div class="mclessons">${les.map(([a,b,m])=>`<button type="button" class="mcles" data-m="${esc(m)}"><time>${a}</time><i style="background:${C[m]}"></i><span>${esc(m)}</span><em>${b}</em></button>`).join("")}</div>`:`<p class="empty" style="margin-top:12px">${d.getDay()===0?"Domenica, niente scuola.":""}</p>`}`;
 }

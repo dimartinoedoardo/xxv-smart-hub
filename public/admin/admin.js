@@ -730,7 +730,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
   setTi();new MutationObserver(setTi).observe(nav,{attributes:true,subtree:true,attributeFilter:["aria-current"]});
   // rimpicciolimento graduale: lo scorrimento decide il bersaglio, una molla smorzata lo raggiunge
   const RANGE=90,W=2*Math.PI/.32;let last=window.scrollY,target=0,x=0,vel=0,raf=0,prevT=0,idle=0;
-  const step=t=>{const dt=Math.min(.05,prevT?(t-prevT)/1000:1/60);prevT=t;vel+=(-2*W*vel-W*W*(x-target))*dt;x+=vel*dt;
+  const step=t=>{const dt=Math.min(.05,prevT?(t-prevT)/1000:1/60);prevT=t;for(let n=Math.max(1,Math.ceil(dt*120)),h=dt/n;n>0;n--){vel+=(-2*W*vel-W*W*(x-target))*h;x+=vel*h}x=Math.min(1.02,Math.max(-.02,x));
     const done=Math.abs(x-target)<.002&&Math.abs(vel)<.01;if(done){x=target;vel=0}
     nav.style.setProperty("--np",x.toFixed(4));if(done){raf=0;prevT=0}else raf=requestAnimationFrame(step)};
   const aim=v=>{target=Math.min(1,Math.max(0,v));if(!raf&&target!==x)raf=requestAnimationFrame(step)};

@@ -1,7 +1,20 @@
 {
- "current": "0.9.51",
+ "current": "0.9.52",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.52",
+   "d": "2026-12-24",
+   "t": "Tutte le feste in 3D",
+   "items": [
+    "Ogni festività ha la sua scena 3D, come Natale: calza della Befana, maschera di Carnevale, uovo di Pasqua, coccarda tricolore, altalena per il Primo Maggio, limone d'estate, lanterna d'autunno, campana del Patrono",
+    "Nei giorni di festa cambiano anche la barra delle sezioni e l'aria dietro alle schede: neve, petali, foglie, coriandoli o puntini di luce",
+    "In Agenda → Calendario tocca una festa per vederne subito la scena e l'atmosfera",
+    "Saluti per ogni festa, dalla Pasqua al XXV Aprile",
+    "Le decorazioni sulla barra ora seguono perfettamente la curva dei bordi",
+    "Corretto un errore che, con il telefono sotto sforzo, poteva far gonfiare la barra delle sezioni mentre scorrevi"
+   ]
+  },
   {
    "v": "0.9.51",
    "d": "2026-12-23",
