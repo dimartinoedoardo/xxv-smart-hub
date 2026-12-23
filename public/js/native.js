@@ -20,7 +20,8 @@ const withLbl=el=>{const o=[];const a=el.previousElementSibling;if(a&&a.classLis
 const blk=id=>{const b=$(id).closest(".pblk");return [...b.children].filter(c=>!c.classList.contains("sect"))};
 const SETS={
   classe:["Classe e orario",[...withLbl($("classBtn")),...withLbl($("holWarnSeg")),...blk("termInfo"),...blk("icsBtn")]],
-  conn:["Connessioni",[$("accinfo"),$("acctCv").previousElementSibling,$("acctCv"),P.querySelector("details.cvupd"),...blk("gcoff")]],
+  conn:["Connessioni",(()=>{const h=t=>mk(`<p class="lbl">${t}</p>`),g=()=>mk('<div class="btns"></div>'),a=g(),b=g(),c=g(),i=$("accinfo");i.hidden=true;a.append($("cvoff"));b.append($("gcGo"),$("gcoff"));c.append($("syncAll"));
+    return [i,h("ClasseViva"),P.querySelector("details.cvupd"),a,$("acctCv"),h("Google Classroom"),b,$("gcSt"),c]})()],
   notif:["Notifiche",blk("notifOn")],
   aspetto:["Aspetto",[...withLbl($("themeSeg")),...stile.childNodes]],
   account:["Account e sicurezza",[P.querySelector(".acctcard"),...blk("secPw")]],

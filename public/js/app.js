@@ -516,9 +516,15 @@ async function sync(force){
   if(tok()&&(!GC.updated||Date.now()-Date.parse(GC.updated)>10*60e3))return gcSync(false);
   paintSync();
 }
-function paintSync(){const go=$("gcoff");if(go)go.hidden=syncState==="off"&&!GC.updated&&!tok();const b=$("sync"),t=$("synct");b.className="sync lg "+syncState;
+function paintSync(){const go=$("gcoff");if(go)go.hidden=syncState==="off"&&!GC.updated&&!tok();const b=$("sync"),t=$("synct");b.className="sync lg "+(syncState==="ok"?"old":syncState);
   const u=GC.updated?new Date(GC.updated):null,hm=u?`${u.getHours()}.${String(u.getMinutes()).padStart(2,"0")}`:"";
-  t.textContent=syncState==="off"?"Collega Classroom":syncState==="load"?"Aggiorno…":syncState==="err"?"Errore Classroom":`Classroom ${hm}`;
+  // In alto il pulsante compare solo se c'è qualcosa da fare: un errore, oppure dati di Classroom fermi da più di un giorno
+  // (l'accesso Google dura un'ora). Collegamento, stato e aggiornamento normale stanno in Profilo → Connessioni.
+  const old=!!u&&!tok()&&Date.now()-u>864e5,todo=!isParent()&&syncState!=="load"&&(syncState==="err"||old);
+  b.hidden=!todo;document.body.classList.toggle("gcpill",todo);t.textContent=syncState==="err"?"Riprova Classroom":"Aggiorna Classroom";
+  const g=$("gcGo");if(g){g.hidden=isParent();g.disabled=syncState==="load";g.textContent=syncState==="load"?"Aggiorno Classroom…":u||tok()?"Aggiorna Classroom":"Collega Google Classroom"}
+  const gs=$("gcSt");if(gs){gs.hidden=isParent();const day=u&&iso(u)===iso(new Date())?"oggi":u?"il "+u.getDate()+" "+MESI[u.getMonth()]:"";
+    gs.textContent=syncState==="err"?"Classroom non risponde. "+syncMsg:u?`Classroom collegato · ${GC.corsi?GC.corsi+(GC.corsi===1?" corso":" corsi")+" · ":""}aggiornato ${day} alle ${hm}`:"Classroom non è collegato. Serve l'account della scuola: compiti e scadenze arrivano in Agenda da soli."}
   const ce=$("cverr");ce.hidden=syncState!=="err";if(syncState==="err")ce.innerHTML=`<b>Classroom non risponde.</b> ${esc(syncMsg)}`}
 function openKey(){$("gcid").value=gcid();try{$("dlg").showModal()}catch(e){$("dlg").setAttribute("open","")}}
 
@@ -706,7 +712,7 @@ function avgBrief(a,rows){
 }
 function renderVoti(){
   const ALLG=(GC.grades||[]).concat(CV.grades||[]).filter(g=>g.v!=null);
-  if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=emptyState("grade","Ancora nessun voto","Collega Classroom dal pulsante in alto o accedi con ClasseViva: i voti arrivano da soli, con medie e andamento.");return}
+  if(!GC.updated&&!CV.updated&&!ALLG.length){$("voti").innerHTML=emptyState("grade","Ancora nessun voto","Accedi con ClasseViva o collega Classroom da Profilo → Connessioni: i voti arrivano da soli, con medie e andamento.");return}
   if(!ALLG.length){$("voti").innerHTML=emptyState("grade","Nessun voto per ora","Appena arriva il primo voto, qui trovi la media generale, le materie e l'andamento nel tempo.");return}
   const{G,by}=getGradesBySubject();
   if(!G.length){$("voti").innerHTML=termSegHTML()+emptyState("grade","Nessun voto in questo periodo","Prova l'altro periodo oppure «Tutto l'anno».");return}
@@ -793,7 +799,7 @@ function renderProfilo(){
   $("acctCv").textContent=ls("ssh-cvuname")?`Utente ClasseViva: ${ls("ssh-cvuname")}`:"";
   {const c=consentOf(),set=!!ls("ssh-consent");$("ckStatus").textContent=!set?"Non hai ancora scelto: per ora nessun cookie statistico.":`Google Analytics: ${c.ga?"consentito":"rifiutato"} · Uso delle sezioni: ${c.pv?"consentito":"rifiutato"}.${+ls("ssh-consent-at")?` Scelta del ${new Date(+ls("ssh-consent-at")).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})}, vale 12 mesi.`:""}`}
   const accinfo=[];
-  accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
+  if(!isParent())accinfo.push(GC.updated||tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
   $("accinfo").textContent=accinfo.join(" · ");
   if(window.FAM_READY){famRender();famLoad(false)}
@@ -1226,7 +1232,7 @@ const HELP=[
   ["Voglio vedere tutto quello che fa l'app","<p>Vai in <b>Profilo → Scopri XXV Hub</b>: trovi il <b>tour guidato</b> delle sezioni e l'elenco completo di tutte le funzioni, con una ricerca.</p>"],
   ["Cos'è XXV Hub?","<p>È l'organizer scolastico del Liceo XXV Aprile: mette insieme <b>orario</b>, <b>agenda</b> (verifiche, interrogazioni, compiti), <b>voti</b>, <b>registro</b> (assenze, lezioni, note) e una <b>chat</b> con l'assistente Arco. I dati arrivano da ClasseViva e, se vuoi, da Google Classroom.</p>"],
   ["Come creo l'account e collego ClasseViva?","<ol><li>Accedi con Google oppure crea un account con email e password.</li><li>Inserisci nome utente e password di ClasseViva: servono solo per scaricare i tuoi dati dal registro e sono salvati cifrati.</li><li>Dopo qualche secondo trovi voti, agenda e registro già compilati.</li></ol><p>Puoi cambiarle quando vuoi da <b>Profilo → Connessioni</b>.</p>"],
-  ["Come scelgo la mia classe e l'orario?","<p>Vai in <b>Profilo → Classe e orario → Scegli la tua classe</b>. L'orario di tutte le classi viene preso dal sito della scuola e si aggiorna da solo quando la scuola lo cambia. Lo vedi in <b>Settimana</b> (il pulsante accanto al logo in alto).</p>"],
+  ["Come scelgo la mia classe e l'orario?","<p>Vai in <b>Profilo → Classe e orario → Scegli la tua classe</b>. L'orario di tutte le classi viene preso dal sito della scuola e si aggiorna da solo quando la scuola lo cambia. Lo vedi in <b>Settimana</b> (il pulsante in alto a destra).</p>"],
   ["Come la metto sulla schermata Home come un'app?","<p><b>iPhone</b>: apri il sito in Safari, tocca Condividi e poi <b>Aggiungi alla schermata Home</b>.</p><p><b>Android</b>: in Chrome apri il menu ⋮ e tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p><p>Trovi la guida con le immagini in <b>Profilo → App sulla Home</b>.</p>"]]],
  ["Le sezioni",[
   ["Oggi","<p>Il riepilogo della giornata: le lezioni di oggi (o del prossimo giorno di scuola), cosa c'è in arrivo, le ultime novità e gli avvisi delle vacanze in arrivo. Tocca un impegno per aprirlo in Agenda.</p>"],
@@ -1237,7 +1243,7 @@ const HELP=[
   ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Classe e orario</b>, con <b>Avviso vacanze in Oggi</b>, scegli quanto prima vederle annunciate.</p>"]]],
  ["Impostazioni utili",[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere: verifiche e compiti, voti, avvisi, vacanze.</li></ol><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
-  ["Collegare Google Classroom","<p>Tocca <b>Collega Classroom</b> in alto e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo scolleghi da <b>Profilo → Connessioni</b>.</p>"],
+  ["Collegare Google Classroom","<p>Vai in <b>Profilo → Connessioni</b>, tocca <b>Collega Google Classroom</b> e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo aggiorni e lo scolleghi dallo stesso posto. Google chiede di rifare l'accesso dopo un'ora: se i dati sono fermi da più di un giorno in alto compare <b>Aggiorna Classroom</b>.</p>"],
   ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
   ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro e lo stile <b>Nativo</b> o <b>Classico</b>.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
  ["Problemi comuni",[
@@ -1420,7 +1426,7 @@ document.querySelector("nav").addEventListener("click",e=>{const b=e.target.clos
   if(b.dataset.v==="chat"){suggCache=null;if(!CHAT.length)renderChat();sizeChatArea();syncAiq()}
   if(b.dataset.v==="reg")renderReg();});
 
-$("sync").addEventListener("click",()=>{gcid()?gcSync(true):openKey()});
+["sync","gcGo"].forEach(k=>$(k).addEventListener("click",()=>{gcid()?gcSync(true):openKey()}));
 $("kno")?.addEventListener("click",()=>$("dlg").close());
 
 // --- quaderno, chat, tema, backup ---
@@ -1855,7 +1861,8 @@ $("reg-ass").addEventListener("keydown",e=>{
   e.preventDefault();cell.click();
 });
 $("oggiAbsBtn").addEventListener("click",()=>{document.querySelector('nav button[data-v="reg"]').click()});
-$("syncAll").addEventListener("click",()=>{gcid()?gcSync(true):openKey();cvSync()});
+// Classroom si aggiorna solo se è già stato collegato: altrimenti il pulsante porterebbe alla pagina di accesso di Google
+$("syncAll").addEventListener("click",()=>{if(!isParent()&&gcid()&&(GC.updated||tok()))gcSync(true);cvSync();hubToast("Aggiornamento avviato")});
 $("nPrefs").addEventListener("change",e=>{const i=e.target.closest("[data-np]");if(!i)return;const P=nPrefs();P[i.dataset.np]=i.checked;ls("ssh-nprefs",JSON.stringify(P))});
 $("notifHelp").addEventListener("click",()=>{const ua=navigator.userAgent;notifHelpRender(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(ua)?"android":"pc");try{$("notifDlg").showModal()}catch(e){$("notifDlg").setAttribute("open","")}});
 $("notifSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)notifHelpRender(b.dataset.p)});
@@ -2413,7 +2420,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.48";
+var APP_VER="0.9.49";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2795,6 +2802,7 @@ document.addEventListener("click",e=>{
 // --- Icone sui pulsanti di Profilo / impostazioni ---------------------------
 (function(){
   const I={
+    gcGo:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="9" r="1.8"/><path d="M8.8 14c.5-1.7 1.7-2.4 3.2-2.4s2.7.7 3.2 2.4"/>',
     gcoff:'<path d="M9 15l6-6"/><path d="M11 6.5l1.4-1.4a4.5 4.5 0 0 1 6.4 6.4L17.5 13M13 17.5l-1.4 1.4a4.5 4.5 0 0 1-6.4-6.4L6.5 11"/><path d="M3 3l18 18"/>',
     cvoff:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     syncAll:'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>',

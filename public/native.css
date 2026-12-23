@@ -181,3 +181,5 @@ html.nat .ev.lez:has(>.dot){--in:16px!important;grid-template-columns:minmax(0,1
 html.nat .ev.lez strong{font-weight:500}
 html.nat .npage details.cvupd+.btns{margin-top:18px!important}
 html.nat #reg-compiti>.lbl{display:none}html.nat #reg-compiti>.lhd{margin-top:22px!important}
+html.nat .npage .btns:has(>#syncAll){margin-top:26px!important}html.nat .npage #acctCv:empty{display:none}
+html.nat body.parent .npage[data-p=conn] .lbl:nth-of-type(n+3),html.nat body.parent .npage .btns:has(>#gcGo){display:none!important}
