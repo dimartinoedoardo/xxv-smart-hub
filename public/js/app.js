@@ -2392,7 +2392,7 @@ function setConsent(ga,pv){
 // lo stesso peso, come chiedono le linee guida del Garante) e «Personalizza»; poi le categorie una per una.
 // Da Profilo → Gestisci cookie si apre direttamente sulle preferenze.
 function ckLayer(prefs){$("ckMain").hidden=!!prefs;$("ckPrefs").hidden=!prefs;$("cookieDlg").scrollTop=0}
-function openCookieDlg(prefs){const c=consentOf(),set=!!ls("ssh-consent");$("ckNew").hidden=!(set&&!consentCurrent());$("ckGa").checked=set&&c.ga;$("ckPv").checked=set&&c.pv;ckLayer(prefs===true);try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}}
+function openCookieDlg(prefs){const c=consentOf(),set=!!ls("ssh-consent");$("ckNew").hidden=!(set&&!consentCurrent());if(set&&ls("ssh-consent-v")===CONSENT_VER)$("ckNew").innerHTML="<b>Sono passati 12 mesi</b> dalla tua ultima scelta: confermala o cambiala.";$("ckGa").checked=set&&c.ga;$("ckPv").checked=set&&c.pv;ckLayer(prefs===true);try{$("cookieDlg").showModal()}catch(e){$("cookieDlg").setAttribute("open","")}}
 $("ckYes").addEventListener("click",()=>setConsent(true,true));
 $("ckNo").addEventListener("click",()=>setConsent(false,false));
 $("ckYes2").addEventListener("click",()=>setConsent(true,true));
