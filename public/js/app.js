@@ -221,16 +221,10 @@ reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));
 reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));
 // --- profilo, note, tema ---
 let PROFILE={name:"",classe:localStorage.getItem("ssh-classe")||"",scuola:"Liceo XXV Aprile"};try{PROFILE={...PROFILE,...JSON.parse(ls("ssh-profile")||"null")}}catch(e){}
-// Divisione trimestre/pentamestre: una sola data di confine (lo scrutinio del
-// primo trimestre), modificabile in Profilo. Finché l'utente non la cambia,
-// una stima ragionevole (10 gennaio dell'anno scolastico in corso).
 // Anno scolastico in corso oggi, come anno di inizio (es. per nov 2026 o mar 2027 è
 // comunque 2026, cioè l'anno in cui è iniziato: settembre-dicembre è lo stesso anno,
 // gennaio-agosto è l'anno precedente).
 function schoolYearStartYear(){const n=new Date();return n.getMonth()>=8?n.getFullYear():n.getFullYear()-1}
-// Trimestre: dall'inizio dell'anno scolastico (1 settembre) al 23 dicembre.
-// Pentamestre: dal 1 gennaio al 10 giugno. Entrambe le date di confine sono
-// modificabili in Profilo (scrutini veri, non sempre identici ogni anno).
 // Calendario del Liceo XXV Aprile (liceoxxv.edu.it → Calendario scolastico, DGR Veneto 712/2026).
 // Uguale per tutti: niente più date da scegliere a mano.
 const SCHOOL_CAL={year:"2026/2027",start:"2026-09-10",end:"2027-06-08",source:"https://www.liceoxxv.edu.it/pagine/calendario-scolastico",
@@ -351,23 +345,19 @@ function renderHolNext(){
   const lim=holWarnDays();if(!lim||n>lim){el.hidden=true;return}
   el.hidden=false;el.className="holnext"+holCls(h[2]);el.innerHTML=`${holFx(h[2])}${holIcon(h[2])}<div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
 }
-// Trimestre e pentamestre: prima le date ufficiali che arrivano da ClasseViva (uguali per tutta la scuola),
-// altrimenti quelle ricavate dal calendario: trimestre fino all'inizio delle vacanze di Natale.
+// Trimestre fino al 31 dicembre compreso, pentamestre dal 1 gennaio: regola fissa della scuola.
+// Il confine NON si prende da ClasseViva, che chiude il primo periodo qualche giorno prima: i voti
+// degli ultimi giorni di dicembre finirebbero nel pentamestre. Da ClasseViva arrivano solo inizio e fine anno.
 function cvPeriods(){const P=(CV.periods||[]).filter(p=>p.start&&p.end).sort((a,b)=>a.start.localeCompare(b.start));return P.length>=2?P:null}
-function defaultTermCutoff(){const P=cvPeriods();return P?P[0].end:"2026-12-23"}
+function defaultTermCutoff(){return SCHOOL_CAL.start.slice(0,4)+"-12-31"}
 function defaultPentEnd(){const P=cvPeriods();return P?P[P.length-1].end:SCHOOL_CAL.end}
 let TERM_CUTOFF=defaultTermCutoff();
 let PENT_END=defaultPentEnd();
 try{ls("ssh-termcut",null);ls("ssh-pentend",null)}catch(e){}
 function termOf(d){return String(d)<=TERM_CUTOFF?"T":"P"}
 function termWindows(){
-  const y=schoolYearStartYear();
-  // Il Pentamestre si mostra "dal 1 gennaio" (come lo intende Edoardo) anche se,
-  // per la divisione vera e propria dei voti/assenze (termOf), tutto quello che
-  // viene dopo TERM_CUTOFF è già Pentamestre: nelle vacanze di Natale di mezzo
-  // comunque non ci sono voti né assenze, quindi non cambia nulla nella pratica.
   const P=cvPeriods();
-  return{T:{start:P?P[0].start:SCHOOL_CAL.start,end:TERM_CUTOFF},P:{start:P?P[P.length-1].start:"2027-01-07",end:PENT_END}};
+  return{T:{start:P?P[0].start:SCHOOL_CAL.start,end:TERM_CUTOFF},P:{start:SCHOOL_CAL.end.slice(0,4)+"-01-01",end:PENT_END}};
 }
 let votiTerm=termOf(iso(new Date())); // "T" trimestre, "P" pentamestre, "ALL" tutto l'anno
 let regTab="ass"; // sezione attiva nel Registro: "ass" assenze, "circ" circolari, "note" note
@@ -795,7 +785,7 @@ function renderProfilo(){
   $("pnm").textContent=disp;
   $("psb").textContent=`${PROFILE.classe||""}${PROFILE.classe&&PROFILE.scuola?" · ":""}${PROFILE.scuola||""}`;
   {const W=termWindows(),f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};
-   $("termInfo").innerHTML=`<div><span>Trimestre</span><b>${f(W.T.start)} – ${f(W.T.end)}</b></div><div><span>Pentamestre</span><b>${f(W.P.start)} – ${f(W.P.end)}</b></div><p class="note">Date uguali per tutta la scuola${cvPeriods()?", prese da ClasseViva":", dal calendario del liceo"}.</p>`}
+   $("termInfo").innerHTML=`<div><span>Trimestre</span><b>${f(W.T.start)} – ${f(W.T.end)}</b></div><div><span>Pentamestre</span><b>${f(W.P.start)} – ${f(W.P.end)}</b></div><p class="note">Date uguali per tutta la scuola: ogni voto fino al 31 dicembre conta nel trimestre.</p>`}
   $("acctName").textContent=ls("ssh-acctname")||"—";
   $("acctMail").textContent=ls("ssh-acctemail")||"";
   $("acctCv").textContent=ls("ssh-cvuname")?`Utente ClasseViva: ${ls("ssh-cvuname")}`:"";
@@ -2383,7 +2373,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.46";
+var APP_VER="0.9.47";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
