@@ -2,8 +2,8 @@
 // così si apre anche senza rete. Prima si prova sempre la rete: la copia serve solo se manca o è lentissima,
 // quindi gli aggiornamenti arrivano subito. Non salva MAI dati personali: solo file pubblici di questo sito.
 // Il pannello /admin e le richieste al server (altro indirizzo) non passano di qui.
-const CACHE = "xxvhub-app-1";
-const CORE = ["/", "/js/boot.js", "/js/ask.js", "/js/app.js", "/js/discover.js", "/fonts/archivo.css", "/fonts/archivo-latin.woff2", "/orari.json", "/changelog.json", "/privacy.html", "/lib/liquid-glass.js", "/icon-192.png", "/favicon-64.png"];
+const CACHE = "xxvhub-app-2";
+const CORE = ["/", "/js/boot.js", "/js/ask.js", "/js/app.js", "/js/discover.js", "/js/native.js", "/native.css", "/fonts/archivo.css", "/fonts/archivo-latin.woff2", "/orari.json", "/changelog.json", "/privacy.html", "/lib/liquid-glass.js", "/icon-192.png", "/favicon-64.png"];
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(CORE.map((u) => c.add(new Request(u, { cache: "no-cache" })).catch(() => {})))));

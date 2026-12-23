@@ -1736,7 +1736,10 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
 }
 /* chi chiede più contrasto lo trova anche nei testi secondari */
 @media (prefers-contrast:more){:root{--mute:light-dark(#5b564c,#c9c3b8)}}
+/* icona della materia dentro la barretta: si vede solo nello stile nativo */
+.dot .dico{display:none}.daybox{display:contents}
 </style>
+<link rel="stylesheet" href="/native.css">
 </head>
 <body>
 <div class="wrap">
@@ -2074,13 +2077,13 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
     </div>
     <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.47</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.48</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p>
 
     </div>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.47</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.48</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p></div></div></div>
   </section>
 </div>
 
@@ -2252,7 +2255,7 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
   <div id="helpGuide">
     <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input type="search" id="helpQ" placeholder="Cerca nella guida…" autocomplete="off"></div>
     <div id="helpList"></div>
-    <div class="hcta"><p><b>Non hai trovato la risposta?</b><br>Apri un ticket: la risposta la trovi in Profilo → I miei ticket.</p><button class="go" type="button" id="helpNew">Apri un ticket</button></div>
+    <div class="hcta"><p><b>Non hai trovato la risposta?</b><br>Apri un ticket: la risposta la trovi in Profilo → Assistenza.</p><button class="go" type="button" id="helpNew">Apri un ticket</button></div>
   </div>
   <div id="helpTk" hidden>
     <button class="go" type="button" id="tkNew" style="width:100%;margin-top:14px">Nuovo ticket</button>
@@ -2273,7 +2276,7 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
 <dialog id="fbDlg" class="fbdlg" aria-labelledby="fbTitle">
   <button class="dlgx" type="button" id="fbX" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="fbhead"><span class="fbic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/></svg></span>
-    <div><h3 id="fbTitle">Apri un ticket</h3><p>Arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → I miei ticket.</p></div></div>
+    <div><h3 id="fbTitle">Apri un ticket</h3><p>Arriva direttamente a chi sviluppa XXV Hub. Le risposte le trovi in Profilo → Assistenza.</p></div></div>
   <p class="fblab">Di cosa si tratta?</p>
   <div class="seg seg4" id="fbCat" role="group" aria-label="Tipo di messaggio"><button type="button" data-c="bug" aria-pressed="true">Problema</button><button type="button" data-c="idea" aria-pressed="false">Idea</button><button type="button" data-c="privacy" aria-pressed="false">Privacy</button><button type="button" data-c="altro" aria-pressed="false">Altro</button></div>
   <div class="fbfh"><label class="fblab" for="fbMsg">Messaggio</label><span class="fbcount" id="fbCount" aria-live="polite"></span></div>
@@ -2352,7 +2355,7 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
   <div class="sheetbody" id="evBody"></div>
 </div>
 
-<script src="/js/ask.js"></script><script src="/js/app.js"></script><script src="/js/discover.js"></script>
+<script src="/js/ask.js"></script><script src="/js/app.js"></script><script src="/js/native.js"></script><script src="/js/discover.js"></script>
 <div id="printSheet" aria-hidden="true"><img id="printImg" alt=""></div>
 </body>
 </html>

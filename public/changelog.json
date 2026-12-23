@@ -1,7 +1,23 @@
 {
- "current": "0.9.47",
+ "current": "0.9.48",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.48",
+   "d": "2026-12-23",
+   "t": "Stile nativo",
+   "items": [
+    "Nuovo aspetto come un'app fatta per iPhone e Mac: impegni, voti, medie, assenze e festività in elenchi raggruppati con righe sottili invece di tante schede separate",
+    "Ogni materia ha la sua tessera colorata con l'icona, come nell'orario, anche in Agenda, In arrivo e Voti",
+    "Profilo diviso in pagine come le Impostazioni: 12 voci con il valore accanto, si aprono da destra; sul computer elenco a sinistra e pagina a destra",
+    "Su telefono le finestre sono fogli che salgono dal basso e si chiudono trascinandoli giù; con la tastiera aperta si spostano sopra",
+    "Le pagine di materie e impegni entrano da destra ed escono dalla stessa parte; con l'app sulla Home si torna indietro trascinando dal bordo sinistro",
+    "Scorrendo, il titolo della sezione sale nella barra in alto; su iPhone si aggiorna tirando giù la pagina in Oggi, Agenda, Voti e Registro",
+    "Agenda e Registro → Compiti: pulsante «+» accanto a Filtra per aggiungere, senza scorrere fino in fondo",
+    "Selettori e avvisi come quelli di sistema, testi secondari più leggibili",
+    "Profilo → Aspetto → «Stile dell'app»: con «Classico» torna l'aspetto di prima, quando vuoi"
+   ]
+  },
   {
    "v": "0.9.47",
    "d": "2026-12-23",

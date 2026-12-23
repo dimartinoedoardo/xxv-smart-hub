@@ -1,0 +1,183 @@
+/* XXV Hub, stile nativo: elenchi raggruppati, fogli dal basso, barre di vetro, come un'app iOS.
+   Vale solo con <html class="nat"> (vedi js/boot.js); togliendo questo file e js/native.js torna lo stile classico. */
+
+/* ---------- superfici: pagina più scura, gruppi più chiari ---------- */
+html.nat{--bg:light-dark(#f2f0ea,#121015);--chip:light-dark(#fffefc,#211e23);--mute:light-dark(#716b60,#a6a095);
+  --hl:light-dark(rgb(32 28 22/.1),rgb(243 239 230/.1));--fill:light-dark(rgb(32 28 22/.07),rgb(243 239 230/.1));
+  --r:26px;--spring:cubic-bezier(.32,.72,0,1)}
+html.nat body{background:var(--bg)}
+html.nat h1{font-size:34px;letter-spacing:-.022em}
+html.nat h2{font-size:21px}
+html.nat .lbl{font-size:14.5px}
+html.nat .note{margin:8px 16px 0;line-height:1.4}
+
+/* ---------- elenchi raggruppati ---------- */
+html.nat :is(.up,.subj,.hollist,.daybox):has(>:is(.ev,.sr,.gr,.holrow,.nt)){display:grid;gap:0;border-radius:var(--r);overflow:hidden;background:var(--chip)}
+html.nat .daygrp{gap:8px;margin-top:22px}html.nat .daygrp:first-child{margin-top:0}
+html.nat #all:has(>.daygrp){background:none;overflow:visible;border-radius:0;gap:0}
+html.nat .daygrp-h{padding:0 16px}html.nat .daygrp-h b{font-size:14.5px;color:var(--mute);font-weight:600;text-transform:none}html.nat .daygrp-h b::first-letter{text-transform:uppercase}
+html.nat :is(.up,.subj,.hollist,.daybox)>:is(.ev,.sr,.gr,.holrow,.nt){--in:66px;position:relative;margin:0;border:0!important;border-radius:0;box-shadow:none;background-color:transparent;padding:11px 14px;transition:background-color .25s}
+html.nat :is(.up,.subj,.hollist,.daybox)>:is(.ev,.sr,.gr,.holrow,.nt):not(:last-child)::before{content:"";position:absolute;left:var(--in);right:0;bottom:0;height:1px;transform:scaleY(.6);transform-origin:bottom;background:var(--hl);pointer-events:none}
+html.nat :is(.ev,.sr,.holrow)[data-ev]:active,html.nat .sr:active,html.nat .holrow:active{background-color:var(--fill);transform:none}
+html.nat .ev{gap:12px;grid-template-columns:auto minmax(0,1fr)!important;grid-auto-flow:column;grid-auto-columns:auto}html.nat .ev>.star{margin-right:-4px}
+/* materia: tessera piena del suo colore, con la sua icona, come i blocchi dell'orario */
+html.nat .ev>.dot{align-self:center;height:auto;min-height:0;width:10px;height:10px;border-radius:50%;justify-self:center;margin:0 15px}
+html.nat .ev>.dot:has(.dico){display:grid;place-items:center;width:40px;height:40px;border-radius:12px;margin:0}
+html.nat .dot .dico{display:block;width:21px;height:21px;color:#16171b}
+html.nat .ev.starred{box-shadow:none}html.nat .ev.starred .star{color:#e09112;opacity:1}
+html.nat .ev strong{font-size:16px;font-weight:600;letter-spacing:-.005em}
+html.nat .ev span{font-size:14px;line-height:1.35}
+html.nat .ev .when{font-size:14px;font-weight:600}html.nat .ev .when small{font-size:12.5px}
+html.nat .star{opacity:.4}html.nat .ev .src{white-space:nowrap}
+/* medie per materia */
+html.nat .subj>.sr{grid-template-columns:minmax(0,1fr) auto 9px;gap:0 10px;padding:10px 14px 11px}
+html.nat .sr .srname{display:flex;align-items:center;font-size:16px;min-width:0}html.nat .sr .srname .src{margin-left:6px;white-space:nowrap}
+html.nat .sr .sicon.sm{box-sizing:border-box;flex:none;width:40px;height:40px;padding:9.5px;margin:0 12px 0 0;border-radius:12px;background:var(--sc);color:#16171b;opacity:1}
+html.nat .sr b.gtx{font-size:17px}
+html.nat .sr::after{content:"";width:8px;height:13px;background:var(--mute);opacity:.55;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;align-self:center;grid-column:3;grid-row:1}
+html.nat .sr .bar{height:4px;margin:7px 0 0 52px;background:var(--fill)}
+html.nat{--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 13' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5l5 5-5 5'/%3E%3C/svg%3E")}
+/* voti */
+html.nat .up>.gr{grid-template-columns:40px minmax(0,1fr) auto}
+html.nat .gr .gv{height:40px;padding:0;display:grid;place-items:center;border-radius:12px;font-size:18px}
+html.nat .gr strong{font-weight:600}
+/* compiti */
+html.nat .up>.nt{--in:44px;padding:12px 14px 12px 44px}
+html.nat .up>.nt::after{content:"";position:absolute;left:18px;top:17px;width:11px;height:11px;border-radius:50%;background:var(--sc)}
+html.nat .nt p{font-size:16px}
+/* festività */
+html.nat .holrow{--in:78px}html.nat .holrow.next{background-color:color-mix(in srgb,#f5b942 12%,transparent)}html.nat .holdate{background:var(--fill)}
+html.nat .holrow.next::before{opacity:1}
+
+/* ---------- controllo segmentato di sistema ---------- */
+html.nat .seg{background:var(--fill)}
+html.nat .seg .thumb{background:light-dark(#fff,#5c5662);box-shadow:0 2px 8px rgb(0 0 0/.1),0 0 0 .5px rgb(0 0 0/.04)}
+html.nat .seg button[aria-pressed=true]{color:var(--ink)}
+html.nat .seg button{font-weight:600}
+
+/* ---------- pulsanti, campi ---------- */
+html.nat .go{border-radius:26px;min-height:50px}
+html.nat .ghost{border:0;border-radius:26px;background:var(--fill)}
+html.nat .ghost.danger{color:var(--red)}
+html.nat .chip:not(.on,[aria-pressed=true]){border-color:transparent;background:var(--fill)}
+html.nat .fbtn{border:0;background:var(--chip);box-shadow:0 1px 5px rgb(0 0 0/.05)}
+html.nat .srch input{border:0;border-radius:22px;background:var(--fill);min-height:44px}
+html.nat :is(input,textarea,select,.customField):not([type=checkbox],[type=radio],[type=search]){border-color:transparent;background-color:var(--fill)}
+html.nat form:not(dialog form){border-radius:var(--r)}
+html.nat :is(.avg,.kv .card,.reglink,.pcard,.adv,.about,.icscard,.pag,.termbox>div,.nowbar,.alert,.cverr,.a2hs){border-radius:var(--r)}
+html.nat .reglink{margin-top:12px}
+html.nat .pcur{outline:0}html.nat .pcur b::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--accent);vertical-align:2px}
+html.nat .tabs button{border-radius:18px}
+
+/* ---------- barra in alto: scorrendo, il nome dell'app diventa il titolo ---------- */
+html.nat .top .brand b{transition:opacity .18s}
+html.nat .top .brand b.sw{opacity:0}
+html.nat .npback{display:none;align-items:center;gap:4px;height:40px;padding:0 16px 0 10px;border:0;border-radius:20px;color:var(--ink);font:600 15.5px Archivo,system-ui,sans-serif;cursor:pointer}
+html.nat .npback svg{width:20px;height:20px}
+@media (max-width:1023px){html.nat body.npsub .top .brand>:not(.npback){display:none}html.nat body.npsub .npback{display:inline-flex}}
+
+/* ---------- pulsante «+» ---------- */
+html.nat .nath{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.nat .natplus{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);cursor:pointer}
+html.nat .natplus svg{width:22px;height:22px}
+html.nat body.parent .natplus{display:none}
+
+/* ---------- Profilo come Impostazioni ---------- */
+html.nat #v-prof.natp>:is(.pcols,.pinfo){display:none!important}
+html.nat .nlist{list-style:none;margin:22px 0 0;padding:0;border-radius:var(--r);overflow:hidden;background:var(--chip)}
+html.nat .nrow{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:8px 16px 8px 14px;box-sizing:border-box;border:0;background:none;color:var(--ink);font:inherit;font-size:16.5px;text-align:left;cursor:pointer;transition:background-color .25s}
+html.nat .nrow:active,html.nat .nrow.on{background-color:var(--fill)}
+html.nat .nrow:not(.last)::after{content:"";position:absolute;left:59px;right:0;bottom:0;height:1px;transform:scaleY(.6);transform-origin:bottom;background:var(--hl)}
+html.nat .nrow[hidden]{display:none}
+html.nat .nrow i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--c)}html.nat .nrow i svg{width:19px;height:19px}
+html.nat .nrow span{flex:1;min-width:0}
+html.nat .nrow em{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:15px;color:var(--mute)}
+html.nat .nrow em.bdg{min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center}
+html.nat .nchev{flex:none;width:8px;height:13px;background:var(--mute);opacity:.55;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat}
+html.nat .natp .pcard{position:relative;cursor:pointer;padding-right:40px}
+html.nat .natp .pcard::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:13px;margin-top:-6px;background:var(--mute);opacity:.55;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat}
+html.nat .npage #accinfo{margin:6px 16px 0!important;font-size:14px;font-weight:400}
+/* pagine interne: titoli di gruppo, righe, note a piè di gruppo */
+html.nat .npage>h1{margin-bottom:4px}
+html.nat .npage .lbl{margin:26px 16px 8px!important;font-size:14.5px;font-weight:600}
+html.nat .npage>h1+.lbl{margin-top:18px!important}
+html.nat .npage .btns{display:block!important;margin:0!important;border-radius:var(--r);overflow:hidden;background:var(--chip)}
+html.nat .npage .btns+.btns,html.nat .npage .ghost+.btns,html.nat .npage .btns+.ghost,html.nat .npage .helpcard+.btns{margin-top:18px!important}
+html.nat .npage .ghost{position:relative;display:flex;align-items:center;flex-direction:row!important;justify-content:flex-start!important;gap:13px!important;width:100%!important;min-height:54px;margin:0!important;padding:8px 16px;border-radius:var(--r);background:var(--chip);font-size:16.5px;font-weight:500;text-align:left;white-space:normal!important}
+html.nat .npage .btns>.ghost{border-radius:0;background:none}
+html.nat .npage .btns>.ghost:not(:last-child):not(:has(+[hidden]:last-child))::after{content:"";position:absolute;left:51px;right:0;bottom:0;height:1px;transform:scaleY(.6);transform-origin:bottom;background:var(--hl)}
+html.nat .npage .ghost:active{background-color:var(--fill);transform:none}
+html.nat .npage .ghost:disabled{opacity:.6}
+html.nat .npage .seg{margin:0;width:100%}
+html.nat .npage details.cvupd{border-radius:var(--r);background:var(--chip);padding:0 16px;overflow:hidden}
+html.nat .npage details.cvupd summary{display:flex;align-items:center;min-height:54px;font-size:16.5px;font-weight:500;list-style:none;cursor:pointer}html.nat .npage details.cvupd summary::-webkit-details-marker{display:none}
+html.nat .npage details.cvupd summary::after{content:"";margin-left:auto;width:8px;height:13px;background:var(--mute);opacity:.55;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat;transition:rotate .3s var(--spring)}html.nat .npage details.cvupd[open] summary::after{rotate:90deg}
+html.nat .npage details.cvupd[open]{padding-bottom:16px}html.nat .npage details.cvupd .note{margin-inline:0}
+html.nat .npage details.cvupd .ghost{justify-content:center;background:var(--fill);font-weight:600}
+html.nat .npage>.btns:first-of-type:nth-child(2),html.nat .npage>.ghost:nth-child(2){margin-top:18px!important}
+html.nat .npage .acctcard{border-radius:var(--r);margin-top:18px}
+html.nat .npage .nprefs{border-radius:var(--r);margin-top:18px}
+html.nat .npage .about{margin-top:18px}
+
+/* ---------- da 1024 px: elenco a sinistra e pagina a destra, come Impostazioni di Sistema sul Mac ---------- */
+@media (min-width:1024px){
+  html.nat #v-prof.natp.on{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,640px);column-gap:clamp(32px,4vw,56px);align-items:start}
+  html.nat .natp>:is(h1,.pcard,.nroot){grid-column:1}
+  html.nat .natp>.npages{grid-column:2;grid-row:1/20;padding-top:6px}
+  html.nat .npage>h1{font-size:28px;margin-top:0}
+  html.nat .nrow{min-height:48px;font-size:15.5px}html.nat .nrow i{width:28px;height:28px;border-radius:8px}html.nat .nrow i svg{width:17px;height:17px}html.nat .nrow:not(.last)::after{left:55px}
+  html.nat .nchev{display:none}
+  html.nat .nrow[data-go] .nchev{display:block}
+}
+
+/* ---------- fogli dal basso (telefono) ---------- */
+@media (max-width:699px){
+  html.nat dialog:modal:not(.hask,.accdlg,.bcdlg,.tfx,.imgview,#cvLoginDlg){top:auto;bottom:calc(8px + var(--kb,0px));left:8px;right:8px;margin:0;width:auto;max-width:none;box-sizing:border-box;border-radius:36px;
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 24px - var(--kb,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px)*.6)}
+  html.nat dialog[open]:modal:not(.hask,.accdlg,.bcdlg,.tfx,.imgview,#cvLoginDlg){animation:natsheet .5s var(--spring) both}
+  @keyframes natsheet{from{transform:translateY(calc(100% + 24px))}}
+  html.nat dialog.natdrag{animation:none!important;transition:none!important}
+  html.nat .natgrab{position:sticky;top:-24px;z-index:8;display:block;height:0;pointer-events:none}
+  html.nat .natgrab::before{content:"";position:absolute;left:50%;top:-16px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--ink);opacity:.22}
+  html.nat .fbdlg .natgrab::before,html.nat .privdlg .natgrab::before{top:-16px}
+}
+/* avvisi: come quelli di sistema, testo a sinistra e pulsanti a capsula */
+html.nat dialog.hask{width:min(320px,calc(100vw - 48px));padding:22px 16px 16px;border-radius:34px;text-align:left}
+html.nat .hask .hkic{display:none}
+html.nat .hask :is(.hkt,.hkb){padding:0 8px}html.nat .hask .hkt{font-size:18px;font-weight:700}
+html.nat .hask .hkr button{border-radius:24px;font-weight:600;font-size:16px}
+html.nat .hask.dng .hkok{background:color-mix(in srgb,#e5484d 15%,transparent);color:light-dark(#c9272d,#ff7b7f)}
+
+/* ---------- pagine a comparsa (materia, impegno): entrano da destra ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html.nat .sheet:not([hidden]){animation:natpush .48s var(--spring) both}
+  @keyframes natpush{from{transform:translateX(100%);opacity:1}}
+  html.nat .sheet.natdrag{animation:none!important}
+  html.nat[data-vt]::view-transition-group(root){animation:none}
+  html.nat[data-vt]::view-transition-image-pair(root){isolation:auto}
+  html.nat[data-vt]::view-transition-old(root),html.nat[data-vt]::view-transition-new(root){mix-blend-mode:normal;animation:none;display:block}
+  html.nat[data-vt=push]::view-transition-old(root){animation:natoutl .48s var(--spring) both}
+  html.nat[data-vt=push]::view-transition-new(root){animation:natinr .48s var(--spring) both}
+  html.nat[data-vt=pop]::view-transition-old(root){z-index:2;animation:natoutr .42s var(--spring) both}
+  html.nat[data-vt=pop]::view-transition-new(root){z-index:1;animation:natinl .42s var(--spring) both}
+  @keyframes natinr{from{transform:translateX(100%)}}
+  @keyframes natoutl{to{transform:translateX(-28%);filter:brightness(.92)}}
+  @keyframes natoutr{to{transform:translateX(100%)}}
+  @keyframes natinl{from{transform:translateX(-28%);filter:brightness(.92)}}
+  html.nat[data-vt] nav.lg{view-transition-name:natnav;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--chip) 90%,transparent)!important}
+  html.nat[data-vt]::view-transition-group(natnav){z-index:9}
+}
+/* aggiorna trascinando (iPhone) */
+html.nat .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 66px);z-index:29;width:30px;height:30px;margin-left:-15px;color:var(--mute);opacity:0;pointer-events:none}
+html.nat .ptr svg{width:100%;height:100%}html.nat .ptr.go{opacity:1!important}html.nat .ptr.go svg{animation:natspin .9s steps(8) infinite}
+@keyframes natspin{to{transform:rotate(360deg)}}
+
+/* «Nuovo impegno» e «Nuovo compito» dentro il foglio */
+html.nat .natadd h2,html.nat .natadd .note{display:none}
+html.nat .natadd form{padding:0;background:none}html.nat .natadd h3{margin-bottom:14px!important}
+@media (min-width:1024px){html.nat .natplus{display:none}}
+/* lezioni: la materia è già nel titolo del gruppo, niente pallino ripetuto */
+html.nat .ev.lez:has(>.dot){--in:16px!important;grid-template-columns:minmax(0,1fr)!important;padding-left:16px!important}html.nat .ev.lez>.dot{display:none}
+html.nat .ev.lez strong{font-weight:500}
+html.nat .npage details.cvupd+.btns{margin-top:18px!important}
+html.nat #reg-compiti>.lbl{display:none}html.nat #reg-compiti>.lhd{margin-top:22px!important}

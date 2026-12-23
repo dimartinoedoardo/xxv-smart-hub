@@ -47,7 +47,7 @@ const FEAT=[
  ["agenda","Agenda","#3aa676",[
   ["Tutto in un posto","Verifiche, interrogazioni e compiti arrivano da soli da ClasseViva e, se lo colleghi, da Google Classroom; riconosce le verifiche anche dal testo del prof (verifica, compito in classe, interrogazione, prova...)."],
   ["Elenco o calendario","Selettore in alto: l'elenco dei prossimi impegni oppure il calendario del mese in stile Apple, dove {t} un giorno per vederne impegni e lezioni."],
-  ["Aggiungi i tuoi impegni",{m:"Sotto l'elenco: tipo (verifica, interrogazione, compito), materia, giorno e nota, con suggerimenti rapidi per la nota.",t:"Sotto l'elenco (in orizzontale nella colonna a destra): tipo, materia, giorno e nota, con suggerimenti rapidi.",d:"Nella colonna a destra: tipo, materia, giorno e nota, con suggerimenti rapidi per la nota."}],
+  ["Aggiungi i tuoi impegni",{m:"Il «+» accanto a Filtra apre un foglio: tipo (verifica, interrogazione, compito), materia, giorno e nota, con suggerimenti rapidi. Per i compiti dati a voce c'è lo stesso «+» in Registro → Compiti.",t:"Il «+» accanto a Filtra (in orizzontale la colonna a destra): tipo, materia, giorno e nota, con suggerimenti rapidi.",d:"Nella colonna a destra: tipo, materia, giorno e nota, con suggerimenti rapidi per la nota."}],
   ["Scelta della data","Calendario con giorni rotondi, oggi in rosso, scorciatoie (Oggi, Domani, Lunedì, +7 giorni) e pallini sui giorni che hanno già impegni."],
   ["Stellina e filtri","Stellina per tenere in evidenza gli impegni importanti; «Filtra» per materia e tipo, con l'ordine che preferisci e il numero di filtri attivi sul pulsante."],
   ["Testo del prof in evidenza","{T} un impegno: il testo scritto dal prof su ClasseViva o Classroom è in un riquadro grande colorato come la materia, ed è copiabile."],
@@ -81,7 +81,9 @@ const FEAT=[
  ["prof","Profilo e impostazioni","#5f6b7a",[
   ["Immagine del profilo",{m:"Un colore o una foto: la ritagli spostandola e ingrandendola con due dita o con il cursore.",t:"Un colore o una foto: la ritagli spostandola e ingrandendola con due dita o con il cursore.",d:"Un colore o una foto: la ritagli trascinandola e ingrandendola con la rotella del mouse o il cursore."}],
   ["Classe e orario sincronizzati","Scegli la classe con «Conferma»: l'orario si carica da solo e la scelta passa su tutti i tuoi dispositivi, come agenda, compiti, nome e immagine."],
-  ["Tema","Chiaro, scuro o automatico come il sistema."],
+  ["Diviso in pagine",{m:"Come le Impostazioni dell'iPhone: poche voci con il valore accanto (classe, tema, ora dell'ultimo aggiornamento, risposte ai ticket). Toccandone una la pagina entra da destra; si torna con il pulsante di vetro in alto, ritoccando Profilo o, con l'app sulla Home, trascinando dal bordo sinistro.",t:"Come le Impostazioni di iPad: poche voci con il valore accanto; toccandone una si apre la sua pagina e si torna con il pulsante di vetro in alto.",d:"Come le Impostazioni di Sistema del Mac: l'elenco a sinistra e la pagina scelta a destra."}],
+  ["Tema","Aspetto → Tema: chiaro, scuro o automatico come il sistema."],
+  ["Nativo o Classico",{m:"Aspetto → Stile dell'app: «Nativo» usa elenchi raggruppati, fogli che salgono dal basso e si chiudono trascinandoli giù, e il titolo che sale nella barra mentre scorri; «Classico» è l'aspetto di prima. Si cambia quando vuoi.",t:"Aspetto → Stile dell'app: «Nativo» usa elenchi raggruppati come le app di iPad, «Classico» è l'aspetto di prima.",d:"Aspetto → Stile dell'app: «Nativo» usa elenchi raggruppati e il Profilo a due colonne, «Classico» è l'aspetto di prima."}],
   ["Notifiche a scelta",{m:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte. Su iPhone funzionano con l'app aggiunta alla Home; se le avevi rifiutate c'è la guida per riattivarle.",t:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte. Su iPad funzionano con l'app aggiunta alla Home; c'è la guida per riattivarle.",d:"Verifiche e interrogazioni, compiti, nuovi voti, nuove circolari, vacanze, ognuna da attivare a parte, con la guida per riattivarle nel browser."}],
   ["Connessioni","Stato di ClasseViva e Classroom con l'ora dell'ultimo aggiornamento, «Aggiorna tutto ora» e i pulsanti per scollegarli."],
   ["Google Classroom","Lo colleghi con l'account della scuola dal pulsante in alto: compiti e scadenze entrano in Agenda, letti solo dal tuo dispositivo."],
@@ -100,8 +102,8 @@ const FEAT=[
   ["Credenziali ClasseViva cifrate","Servono solo per scaricare i tuoi dati, sono cifrate sul server e il gestore delle password del telefono non le salva per errore."],
   ["Recupero della password","La reimposti dimostrando di essere tu con le credenziali di ClasseViva; cambiare password o rivedere le credenziali chiede prima di confermare chi sei."],
   ["Sessioni che scadono","L'accesso scade dopo 60 giorni senza usare l'app (al massimo 180), «Esci» lo chiude anche sul server e cambiando password si esce dagli altri dispositivi."],
-  ["Dispositivi collegati","Profilo → Sicurezza → Dispositivi collegati: l'elenco dei posti dove hai fatto l'accesso, con tipo di dispositivo e ultimo uso; «Esci» ne chiude uno, «Esci da tutti gli altri» lascia collegato solo quello che hai in mano."],
-  ["Scarica i miei dati","Profilo → Privacy e cookie: un file leggibile con tutto quello che il server conserva sul tuo account, password escluse."],
+  ["Dispositivi collegati","Profilo → Account e sicurezza → Dispositivi collegati: l'elenco dei posti dove hai fatto l'accesso, con tipo di dispositivo e ultimo uso; «Esci» ne chiude uno, «Esci da tutti gli altri» lascia collegato solo quello che hai in mano."],
+  ["Scarica i miei dati","Profilo → Privacy e dati: un file leggibile con tutto quello che il server conserva sul tuo account, password escluse."],
   ["Protezione delle pagine","Ognuno vede solo i propri dati, salvati cifrati; le pagine eseguono solo il codice dell'app (Content Security Policy rigida)."],
   ["Accesso su invito","XXV Hub può essere aperta solo agli invitati: dopo la registrazione la richiesta resta in attesa finché non viene approvata, con una schermata che si sblocca da sola appena succede (controlla ogni 20 secondi, oppure con «Controlla di nuovo» sotto al pulsante «Esci»); mostra anche sospensioni (con la data di fine) e blocchi."],
   ["Uscita senza tracce","«Esci» cancella dal dispositivo tutto ciò che è tuo (dati di ClasseViva e Classroom, chat con Arco, commenti, foto, note, classe) e ricarica l'app da zero; prima dell'accesso, dietro la schermata sfocata, c'è solo l'orario pubblico di una classe a caso."],
@@ -228,13 +230,13 @@ const STEPS=[
  {v:"oggi",el:".dside",t:"In arrivo",d:"Le prossime verifiche, interrogazioni e compiti. {T}ne uno per aprirlo."},
  {v:"oggi",el:"#settBtn",t:"Settimana",d:"Qui c'è l'orario della settimana intera, con bollini su verifiche e compiti. Puoi anche stamparlo o salvarlo in PDF."},
  {v:"agenda",el:"#agSeg",t:"Agenda",d:"Elenco dei prossimi impegni o calendario del mese, con vacanze e festività. Dal calendario esporti tutto nel calendario del {dev}."},
- {v:"agenda",el:"#f",t:"Aggiungi un impegno",d:"Verifiche e compiti arrivano da soli da ClasseViva e Classroom; qui aggiungi i tuoi. Metti la stellina a quelli importanti."},
+ {v:"agenda",el:"#fPlus,#f",t:"Aggiungi un impegno",d:"Verifiche e compiti arrivano da soli da ClasseViva e Classroom; qui aggiungi i tuoi. Metti la stellina a quelli importanti."},
  {v:"voti",el:"#votiSeg",t:"Voti",d:"Andamento con medie e grafico, Consigli su cosa ripassare e una Pagella simulata. {T} il cerchio della media per vederlo animarsi."},
  {v:"reg",el:"#regSeg",t:"Registro",d:"Assenze, ritardi e uscite anticipate con la frequenza, gli argomenti delle lezioni, le note e i compiti, anche quelli dati a voce."},
  {v:"chat",el:"#cf",t:"Arco",d:{m:"L'assistente che conosce orario, voti, agenda e l'app stessa. La barra resta ferma, scorre solo la conversazione; le chat passate sono sotto l'icona dell'orologio.",t:"L'assistente che conosce orario, voti, agenda e l'app stessa. Chiedigli di organizzarti lo studio o di aiutarti se qualcosa non va.",d:"L'assistente che conosce orario, voti, agenda e l'app stessa. Le chat passate sono nella colonna Cronologia a destra; Invio per mandare."}},
- {v:"prof",el:"#classBtn",t:"Profilo",d:"Classe e orario, tema, notifiche a scelta, collegamenti con ClasseViva e Classroom, backup e sicurezza dell'account."},
- {v:"prof",el:"#helpOpen",t:"Guida e ticket",d:"Risposte alle domande più comuni e, se serve, un ticket all'assistenza: la risposta arriva qui in tempo reale."},
- {v:"prof",el:"#discOpen",t:"Scopri XXV Hub",d:"Qui ritrovi questo tour e l'elenco completo di tutte le funzioni, nella versione per telefono, tablet o computer."},
+ {v:"prof",el:".nroot .nlist,#classBtn",t:"Profilo",d:"Ogni voce si apre: classe e orario, tema, notifiche a scelta, collegamenti con ClasseViva e Classroom, backup e sicurezza dell'account."},
+ {v:"prof",el:'.nrow[data-p="guida"],#helpOpen',t:"Guida e ticket",d:"Risposte alle domande più comuni e, se serve, un ticket all'assistenza: la risposta arriva qui in tempo reale."},
+ {v:"prof",el:'.nrow[data-p="disc"],#discOpen',t:"Scopri XXV Hub",d:"Qui ritrovi questo tour e l'elenco completo di tutte le funzioni, nella versione per telefono, tablet o computer."},
  {t:"Tutto pronto",d:"Ora l'app è tua. Buono studio!",hero:2}
 ];
 const stx=v=>tx(v).replace("{dev}",{m:"telefono",t:"tablet",d:"computer"}[dev()]);
@@ -243,7 +245,8 @@ function visible(el){if(!el||el.hidden||el.closest("[hidden]"))return false;cons
 function goView(v){if(!v)return;const cur=document.querySelector(".view.on");if(cur&&cur.id==="v-"+v)return;
   if(v==="sett")$("settBtn").click();else{const b=document.querySelector(`nav button[data-v="${v}"]`);if(b&&!b.hidden)b.click()}}
 function stepOk(s){if(!s.el)return true;if(s.v&&s.v!=="sett"){const b=document.querySelector(`nav button[data-v="${s.v}"]`);if(!b||b.hidden)return false}
-  goView(s.v);return visible(document.querySelector(s.el))}
+  goView(s.v);return visible(pick(s.el))}
+function pick(q){const L=[...document.querySelectorAll(q)];return L.find(visible)||L[0]||null} // il primo visibile: lo stile nativo e il classico hanno elementi diversi
 function startTour(){
   if(T)return;devSel=null;document.querySelectorAll("dialog[open]:not(.tfx)").forEach(d=>{try{d.close()}catch(e){}});
   const root=document.createElement("div");root.id="tour";root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-label","Tour guidato");
@@ -267,7 +270,7 @@ function show(i,dir){
   card.classList.remove("in");
   const real=T.list.filter((x,j)=>j===0||j===T.list.length-1||stepOk2(x));
   setTimeout(()=>{
-    const el=s.el&&document.querySelector(s.el);
+    const el=s.el&&pick(s.el);
     if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-110)el.scrollIntoView({block:"center",behavior:"instant"})}
     R.querySelector(".thero").innerHTML=s.hero===1?`<img src="/icon-192.png" alt="">`:s.hero===2?`<span class="tdone">${svg("sec")}</span>`:"";
     R.querySelector(".thero").hidden=!s.hero;
@@ -282,7 +285,7 @@ function show(i,dir){
 }
 // come stepOk ma senza cambiare sezione: serve solo a contare le tappe per i puntini
 function stepOk2(s){if(!s.el)return true;if(s.v&&s.v!=="sett"){const b=document.querySelector(`nav button[data-v="${s.v}"]`);if(!b||b.hidden)return false}
-  const el=document.querySelector(s.el);return !!el&&!el.hidden&&!el.closest("[hidden]")}
+  return [...document.querySelectorAll(s.el)].some(el=>!el.hidden&&!el.closest("[hidden]"))}
 function place(){
   if(!T)return;const R=T.root,hole=R.querySelector(".thole"),card=R.querySelector(".tcard"),el=T.el;
   const W=innerWidth,H=innerHeight,narrow=W<700;

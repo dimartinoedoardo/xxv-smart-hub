@@ -1,3 +1,5 @@
+// Stile: «Nativo» (come un'app iOS, /native.css e /js/native.js) o «Classico». Si sceglie in Profilo → Aspetto.
+try{if(localStorage.getItem("ssh-stile")!=="classico")document.documentElement.classList.add("nat")}catch(e){}
 // Niente zoom (pinch) su iPad/iPhone: Safari ignora user-scalable=no, quindi lo blocchiamo qui.
 // Il ritaglio della foto profilo (#avStage) gestisce il pinch da solo.
 (function(){

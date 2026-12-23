@@ -540,7 +540,7 @@ function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViv
   // testo da Classroom/ClasseViva di solito la rende già chiara da sola, e
   // il pop-up/le scelte manuali restano solo per i voti (vedi gradeCard).
   const hasNote=!!(EV_NOTE[e.id]&&EV_NOTE[e.id].trim());
-  return `<div class="ev ${isTest(e.k)?"vf":""}${isStar(e.id)?" starred":""}" data-ev="${esc(e.id)}" role="button" tabindex="0"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||(ext?"":fmt(e.d)))}${hasNote?(e.n?" · 📝":"📝"):""}</span>${ext?`<span class="src">${e.n||hasNote?" · ":""}${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}${starBtn(e.id)}</div>`}
+  return `<div class="ev ${isTest(e.k)?"vf":""}${isStar(e.id)?" starred":""}" data-ev="${esc(e.id)}" role="button" tabindex="0"><i class="dot" style="background:${C[e.m]||"#999"}">${subjIcon(e.m,"dico")}</i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||(ext?"":fmt(e.d)))}${hasNote?(e.n?" · 📝":"📝"):""}</span>${ext?`<span class="src">${e.n||hasNote?" · ":""}${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}${starBtn(e.id)}</div>`}
 const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(b.d)||(isTest(a.k)?-1:1));
 
 // --- Dettaglio di un avviso/verifica/compito in agenda: apre un foglio con
@@ -730,7 +730,7 @@ function renderVoti(){
 </div></div>
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
-    return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b class="gtx" style="--gc:${gcol(a)}">${t?`<span class="trend ${t[1]}" title="${t[2]}" aria-label="${t[2]}">${t[0]}</span>`:""}${f(a)}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
+    return `<div class="sr" data-m="${esc(m)}" style="--sc:${C[m]||C[SHARED_SLOT[m]]||"#c8c8d0"};animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b class="gtx" style="--gc:${gcol(a)}">${t?`<span class="trend ${t[1]}" title="${t[2]}" aria-label="${t[2]}">${t[0]}</span>`:""}${f(a)}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
     </div>`}).join(""):emptyState("filter",fsCount("voti")?"Nessuna materia con questi filtri":"Nessuna materia trovata",votiQuery?"Controlla cosa hai scritto nella ricerca.":"",{sm:1,reset:fsCount("voti")?"voti":""})}</div>
   </div><div class="vside"><h2>${fsCount("voti")?`Voti filtrati <span class="src">· ${lastAll.length}</span>`:"Ultimi voti"}</h2><div class="up">${lastF.length?lastF.map((g,i)=>gradeCard(g,true,i)).join(""):emptyState("filter","Nessun voto trovato",fsCount("voti")?"Nessun voto corrisponde ai filtri scelti.":"",{sm:1,reset:fsCount("voti")?"voti":""})}</div></div></div>`;
   renderPagella();
@@ -816,8 +816,8 @@ function renderNotes(){
   if(!hwList.length&&!syncList.length){box.innerHTML=fsCount("comp")&&(HW.length||synced.length)?emptyState("filter","Nessun compito con questi filtri","",{sm:1,reset:"comp"}):emptyState("check","Tutto in pari","Nessun compito da fare. Quelli di Classroom e ClasseViva arrivano da soli; quelli dati a voce aggiungili qui sopra.",{sm:1});return}
   const due=(a,b)=>(a.d||"9999").localeCompare(b.d||"9999");
   const manual=[...hwList].sort((a,b)=>(a.done===b.done?0:a.done?1:-1)||(CF.sort==="due"?due(a,b):b.id.localeCompare(a.id)))
-    .map(n=>`<div class="nt${n.done?" done":""}" style="border-left:4px solid ${n.m&&C[n.m]?C[n.m]:"var(--line)"}"><button class="x" type="button" data-delnote="${esc(n.id)}" aria-label="Elimina">×</button><time>${n.d?fmt(n.d):"senza data"}${n.m?" · "+esc(n.m):""}</time><label style="display:flex;gap:10px;align-items:flex-start;margin-top:2px;cursor:pointer"><input type="checkbox" data-donehw="${esc(n.id)}" ${n.done?"checked":""} style="min-height:auto;width:20px;height:20px;margin-top:2px;flex-shrink:0"><p style="margin:0">${esc(n.b)}</p></label></div>`).join("");
-  const sync=syncList.map(e=>`<div class="nt" style="border-left:4px solid ${C[e.m]||"var(--line)"}"><time>${fmt(e.d)}${e.m?" · "+esc(e.m):""} · ${e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":e.src==="kid"?(e.via==="gc"?"Classroom":"aggiunto dallo studente"):"dal telefono"}</time><p>${esc(e.n||"Compito")}</p></div>`).join("");
+    .map(n=>`<div class="nt${n.done?" done":""}" style="--sc:${n.m&&C[n.m]?C[n.m]:"var(--mute)"};border-left:4px solid ${n.m&&C[n.m]?C[n.m]:"var(--line)"}"><button class="x" type="button" data-delnote="${esc(n.id)}" aria-label="Elimina">×</button><time>${n.d?fmt(n.d):"senza data"}${n.m?" · "+esc(n.m):""}</time><label style="display:flex;gap:10px;align-items:flex-start;margin-top:2px;cursor:pointer"><input type="checkbox" data-donehw="${esc(n.id)}" ${n.done?"checked":""} style="min-height:auto;width:20px;height:20px;margin-top:2px;flex-shrink:0"><p style="margin:0">${esc(n.b)}</p></label></div>`).join("");
+  const sync=syncList.map(e=>`<div class="nt" style="--sc:${C[e.m]||"var(--mute)"};border-left:4px solid ${C[e.m]||"var(--line)"}"><time>${fmt(e.d)}${e.m?" · "+esc(e.m):""} · ${e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViva":e.src==="kid"?(e.via==="gc"?"Classroom":"aggiunto dallo studente"):"dal telefono"}</time><p>${esc(e.n||"Compito")}</p></div>`).join("");
   box.innerHTML=manual+sync;
 }
 function toICS(events){
@@ -1210,7 +1210,7 @@ $("fbSend").addEventListener("click",async()=>{
     const j=await r.json().catch(()=>({}));
     if(r.ok&&j.ok){$("fbMsg").value="";fbAtt.clear();
       fbCount();
-      if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();fbSay("Ticket aperto! Trovi la risposta in Profilo → I miei ticket.","ok");
+      if(j.ticket){TICKETS.unshift(j.ticket);tkBadges();fbSay("Ticket aperto! Trovi la risposta in Profilo → Assistenza.","ok");
         setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close();if(!$("helpDlg").open)openHelp("tk");else helpTab("tk");openThread(j.ticket.id)},1100)}
       else{fbSay("Messaggio inviato, grazie! Ti risponderemo all'email indicata.","ok");setTimeout(()=>{if($("fbDlg").open)$("fbDlg").close()},1600)}
       return}
@@ -1225,23 +1225,23 @@ const HELP=[
  ["Per iniziare",[
   ["Voglio vedere tutto quello che fa l'app","<p>Vai in <b>Profilo → Scopri XXV Hub</b>: trovi il <b>tour guidato</b> delle sezioni e l'elenco completo di tutte le funzioni, con una ricerca.</p>"],
   ["Cos'è XXV Hub?","<p>È l'organizer scolastico del Liceo XXV Aprile: mette insieme <b>orario</b>, <b>agenda</b> (verifiche, interrogazioni, compiti), <b>voti</b>, <b>registro</b> (assenze, lezioni, note) e una <b>chat</b> con l'assistente Arco. I dati arrivano da ClasseViva e, se vuoi, da Google Classroom.</p>"],
-  ["Come creo l'account e collego ClasseViva?","<ol><li>Accedi con Google oppure crea un account con email e password.</li><li>Inserisci nome utente e password di ClasseViva: servono solo per scaricare i tuoi dati dal registro e sono salvati cifrati.</li><li>Dopo qualche secondo trovi voti, agenda e registro già compilati.</li></ol><p>Puoi cambiarle quando vuoi da <b>Profilo → ClasseViva collegato</b>.</p>"],
+  ["Come creo l'account e collego ClasseViva?","<ol><li>Accedi con Google oppure crea un account con email e password.</li><li>Inserisci nome utente e password di ClasseViva: servono solo per scaricare i tuoi dati dal registro e sono salvati cifrati.</li><li>Dopo qualche secondo trovi voti, agenda e registro già compilati.</li></ol><p>Puoi cambiarle quando vuoi da <b>Profilo → Connessioni</b>.</p>"],
   ["Come scelgo la mia classe e l'orario?","<p>Vai in <b>Profilo → Classe e orario → Scegli la tua classe</b>. L'orario di tutte le classi viene preso dal sito della scuola e si aggiorna da solo quando la scuola lo cambia. Lo vedi in <b>Settimana</b> (il pulsante accanto al logo in alto).</p>"],
   ["Come la metto sulla schermata Home come un'app?","<p><b>iPhone</b>: apri il sito in Safari, tocca Condividi e poi <b>Aggiungi alla schermata Home</b>.</p><p><b>Android</b>: in Chrome apri il menu ⋮ e tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p><p>Trovi la guida con le immagini in <b>Profilo → App sulla Home</b>.</p>"]]],
  ["Le sezioni",[
   ["Oggi","<p>Il riepilogo della giornata: le lezioni di oggi (o del prossimo giorno di scuola), cosa c'è in arrivo, le ultime novità e gli avvisi delle vacanze in arrivo. Tocca un impegno per aprirlo in Agenda.</p>"],
-  ["Agenda: elenco e calendario","<p>In alto scegli tra <b>Elenco</b> (i prossimi impegni, con <b>Filtra</b> per materia e tipo) e <b>Calendario</b> (il mese intero: tocca un giorno per vedere impegni e lezioni).</p><p>Per aggiungere una verifica, un'interrogazione o un compito usa <b>Aggiungi</b>: scegli tipo, materia e giorno. Tocca la stellina per tenere un impegno in evidenza.</p>"],
+  ["Agenda: elenco e calendario","<p>In alto scegli tra <b>Elenco</b> (i prossimi impegni, con <b>Filtra</b> per materia e tipo) e <b>Calendario</b> (il mese intero: tocca un giorno per vedere impegni e lezioni).</p><p>Per aggiungere una verifica, un'interrogazione o un compito tocca <b>+</b> accanto a Filtra (sul computer c'è <b>Aggiungi</b> a destra): scegli tipo, materia e giorno. Tocca la stellina per tenere un impegno in evidenza.</p>"],
   ["Voti: andamento, consigli e pagella","<p><b>Andamento</b>: medie per materia e voti uno per uno; scegli il periodo (trimestre o pentamestre). Tocca un cerchio per l'animazione e i dettagli.</p><p><b>Consigli</b>: analisi automatica di voti e agenda, calcolata sul telefono.</p><p><b>Pagella</b>: una simulazione con le medie arrotondate.</p>"],
-  ["Registro: assenze, lezioni, note e compiti","<p>Tutto quello che c'è su ClasseViva: assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti. In <b>Compiti</b> puoi aggiungere anche quelli dati a voce.</p>"],
+  ["Registro: assenze, lezioni, note e compiti","<p>Tutto quello che c'è su ClasseViva: assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti. In <b>Compiti</b>, con <b>+</b>, aggiungi anche quelli dati a voce.</p>"],
   ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
-  ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Avviso vacanze in Oggi</b> scegli quanto prima vederle annunciate.</p>"]]],
+  ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Classe e orario</b>, con <b>Avviso vacanze in Oggi</b>, scegli quanto prima vederle annunciate.</p>"]]],
  ["Impostazioni utili",[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere: verifiche e compiti, voti, avvisi, vacanze.</li></ol><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
   ["Collegare Google Classroom","<p>Tocca <b>Collega Classroom</b> in alto e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo scolleghi da <b>Profilo → Connessioni</b>.</p>"],
   ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
-  ["Tema, backup, account","<p>In <b>Profilo</b> scegli il tema chiaro o scuro, esporti o importi un backup dei tuoi dati (è un file), cambi password, vedi i <b>Dispositivi collegati</b> e scarichi una copia completa dei tuoi dati con <b>Scarica i miei dati</b>, oppure elimini l'account (cancella tutto in modo definitivo).</p>"]]],
+  ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro e lo stile <b>Nativo</b> o <b>Classico</b>.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
  ["Problemi comuni",[
-  ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → ClasseViva collegato</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
+  ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → Connessioni</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
   ["Sono senza connessione","<p>L'app si apre lo stesso e mostra gli ultimi dati scaricati: orario, voti, agenda e registro. Serve invece la rete per aggiornare ClasseViva, per la chat con Arco e per i ticket.</p>"],
   ["Le notifiche non arrivano","<p>Controlla che siano attive in <b>Profilo → Notifiche</b> e nelle impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
@@ -1537,10 +1537,10 @@ function gradeChartHTML(asc){
   const delta=last-prev;
   return `<div class="gcwrap">
     <div class="gcstats">
-      <div><span>Media</span><b style="color:${gcol(mean)}">${f(mean)}</b></div>
-      <div><span>Ultimo</span><b style="color:${gcol(last)}">${f(last)}<em class="${delta>0?"up":delta<0?"down":"flat"}">${delta>0?"▲":delta<0?"▼":"="} ${f(Math.abs(delta))}</em></b></div>
-      <div><span>Migliore</span><b style="color:${gcol(best)}">${f(best)}</b></div>
-      <div><span>Peggiore</span><b style="color:${gcol(worst)}">${f(worst)}</b></div>
+      <div><span>Media</span><b class="gtx" style="--gc:${gcol(mean)}">${f(mean)}</b></div>
+      <div><span>Ultimo</span><b class="gtx" style="--gc:${gcol(last)}">${f(last)}<em class="${delta>0?"up":delta<0?"down":"flat"}">${delta>0?"▲":delta<0?"▼":"="} ${f(Math.abs(delta))}</em></b></div>
+      <div><span>Migliore</span><b class="gtx" style="--gc:${gcol(best)}">${f(best)}</b></div>
+      <div><span>Peggiore</span><b class="gtx" style="--gc:${gcol(worst)}">${f(worst)}</b></div>
     </div>
     <div class="gchart" tabindex="0" role="img" aria-label="Andamento di ${data.length} voti, media ${f(mean)}" data-g='${esc(JSON.stringify(data))}'></div>
     <div class="gclegend"><span><i class="lg1"></i>Voti</span><span><i class="lg2"></i>Media progressiva</span><span><i class="lg3"></i>Sotto il 6</span></div>
@@ -1618,7 +1618,7 @@ function drawGradeChart(el,data,animate){
     guide.setAttribute("x1",p.x);guide.setAttribute("x2",p.x);guide.setAttribute("opacity","1");
     const wasHidden=focus.getAttribute("opacity")==="0";if(wasHidden)focus.style.transition="none";focus.setAttribute("cx",p.x);focus.setAttribute("cy",p.y);focus.style.stroke=gcol(p.v);focus.setAttribute("opacity","1");if(wasHidden){focus.getBoundingClientRect();focus.style.transition=""}
     const dd=new Date(p.d+"T12:00");
-    tip.innerHTML=`<b style="color:${gcol(p.v)}">${esc(String(p.s).replace(".",","))}</b><span>${esc(dd.getDate()+" "+MESI[dd.getMonth()])}${p.t?" · "+esc(p.t):""}</span>`;
+    tip.innerHTML=`<b class="gtx" style="--gc:${gcol(p.v)}">${esc(String(p.s).replace(".",","))}</b><span>${esc(dd.getDate()+" "+MESI[dd.getMonth()])}${p.t?" · "+esc(p.t):""}</span>`;
     tip.hidden=false;
     const tw=tip.offsetWidth,th=tip.offsetHeight;
     let tx=p.x-tw/2;tx=Math.max(4,Math.min(W-tw-4,tx));
@@ -1962,7 +1962,7 @@ $("cvRegOff").addEventListener("click",async()=>{
 // ClasseViva e Classroom, chat con Arco, commenti AI, foto, note, classe e orario, preferenze personali)
 // e restano solo le scelte del dispositivo (tema, cookie, tour già visto). Poi si ricarica da zero,
 // così anche la memoria della pagina è pulita e dietro l'accesso non si vede niente di nessuno.
-const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-consent-at","ssh-tour","ssh-fbcfg"]);
+const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-consent-at","ssh-stile","ssh-tour","ssh-fbcfg"]);
 function wipeUserData(){try{Object.keys(localStorage).filter(k=>k.startsWith("ssh-")&&!DEVICE_KEYS.has(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
 function signOutLocal(serverToo,msg){
   if(serverToo&&CV_TOK)fetch(CV_ACCT+"/logout",{method:"POST",keepalive:true,headers:{"x-hub-key":CV_TOK}}).catch(()=>{});
@@ -2413,7 +2413,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.47";
+var APP_VER="0.9.48";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2992,7 +2992,7 @@ function renderAgendaList(){
   if(F.sort==="date"){
     L.sort((a,b)=>byD(a,b)||(isStar(b.id)-isStar(a.id))||tst(a,b));
     const map=new Map();L.forEach(e=>{if(!map.has(e.d))map.set(e.d,[]);map.get(e.d).push(e)});
-    $("all").innerHTML=[...map].map(([d,es])=>`<div class="daygrp"><div class="daygrp-h"><b>${fmt(d)}</b><span>${(n=>n<7?rel(d):`tra ${n} giorni`)(Math.round((new Date(d+"T12:00")-new Date(todayIso+"T12:00"))/864e5))}</span></div>${es.map(e=>evRow(e,true)).join("")}</div>`).join("");
+    $("all").innerHTML=[...map].map(([d,es])=>`<div class="daygrp"><div class="daygrp-h"><b>${fmt(d)}</b><span>${(n=>n<7?rel(d):`tra ${n} giorni`)(Math.round((new Date(d+"T12:00")-new Date(todayIso+"T12:00"))/864e5))}</span></div><div class="daybox">${es.map(e=>evRow(e,true)).join("")}</div></div>`).join("");
     return;
   }
   const SO={star:(a,b)=>(isStar(b.id)-isStar(a.id))||byD(a,b),kind:(a,b)=>tst(a,b)||byD(a,b),subj:(a,b)=>String(a.m).localeCompare(String(b.m),"it")||byD(a,b)};
