@@ -39,6 +39,7 @@ const mqM=matchMedia("(max-width:1023px)");
 function placeTabs(){const t=$("tabs");if(mqM.matches){if(t.parentNode!==document.body)document.body.appendChild(t)}else if(t.parentNode!==$("bar"))$("bar").insertBefore(t,$("acts"));requestAnimationFrame(moveThumb)}
 mqM.addEventListener?mqM.addEventListener("change",placeTabs):mqM.addListener(placeTabs);placeTabs();
 function moveThumb(){const b=document.querySelector("#tabs button[aria-current]");if(!b)return;$("thumb").style.width=b.offsetWidth+"px";$("thumb").style.transform=`translateX(${b.offsetLeft}px)`}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>moveThumb());
 let rzT=0;window.addEventListener("resize",()=>{moveThumb();clearTimeout(rzT);rzT=setTimeout(()=>{if(USERS.length&&!$("vDash").hidden)renderDash()},200)});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab(b.dataset.t)});
 function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(x=>x.toggleAttribute("aria-current",x.dataset.t===t));moveThumb();show(t==="dash"?"vDash":t==="ver"?"vVer":t==="ai"?"vAi":t==="msg"?"vMsgs":"vUsers");if(t==="users")renderTable();if(t==="msg"){renderMsgs();loadBc()}if(t==="ver")renderVer();if(t==="ai")renderAi();window.scrollTo({top:0})}
@@ -113,7 +114,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".onlu");if(b){se
 
 $("chatOn").addEventListener("change",async e=>{const on=e.target.checked;e.target.disabled=true;
   try{const r=await post("/admin/chat",{on},tokH());if(!r.ok)throw 0;AIS=Object.assign(AIS||{},{chatOff:!on});renderAi()}
-  catch(x){e.target.checked=!on;alert("Non riesco a salvare: riprova.")}finally{e.target.disabled=false}});
+  catch(x){e.target.checked=!on;hubSay("Non riesco a salvare: riprova.")}finally{e.target.disabled=false}});
 
 // --- Messaggi "Scrivici" dall'app (cifrati sul server, solo admin) ---
 let MSGS=[],mFilt="all";
@@ -140,7 +141,7 @@ function mTyping(id){const card=document.querySelector(`#msgList .mcard.open[dat
 let mTypSent=0;
 $("msgList").addEventListener("input",e=>{const ta=e.target.closest("textarea");if(!ta||!pws||pws.readyState!==1||Date.now()-mTypSent<2500)return;
   const m=MSGS.find(x=>x.id===ta.closest(".mcard").dataset.id);if(!m||!m.from)return;mTypSent=Date.now();pws.send(JSON.stringify({t:"typing",h:m.from,id:m.id}))});
-function msgBadge(){const n=MSGS.filter(m=>!m.read).length,b=$("msgBadge");b.hidden=!n;b.textContent=n>99?"99+":n}
+function msgBadge(){try{renderTodo()}catch(e){}const n=MSGS.filter(m=>!m.read).length,b=$("msgBadge");b.hidden=!n;b.textContent=n>99?"99+":n}
 let mOpen=null;
 const MSTN={open:"Aperto",progress:"In lavorazione",done:"Risolto"};
 // spunte come su WhatsApp sulle tue risposte: una grigia inviata, due grigie arrivata nell'app, due blu letta
@@ -262,7 +263,7 @@ async function load(){
     if(r.status===401){ss.set("xxv-adm",null);return start()}
     if(!r.ok)throw 0;
     const d=await r.json();USERS=(d.users||[]).filter(u=>u.id!=="owner");AT=d.at||Date.now();AIS=d.ai||null;ACCCFG=d.access||null;FAMCFG=d.fam||null;renderAcc();if($("famAdmDlg").open)renderFamAdm();
-    loadMsgs();presenceConnect();fillClassFilter();renderDash();paintOnline();renderTable();
+    loadMsgs();loadLog();presenceConnect();fillClassFilter();renderDash();paintOnline();renderTable();
     if(location.hash&&!load._h){load._h=1;const t={"#msg":"msg","#ai":"ai","#users":"users"}[location.hash];if(t)tab=t}if(tab==="ai")renderAi();if(sel){const u=USERS.find(x=>x.id===sel);u?openUser(u.id,true):closeUser()}
     setTab(tab);
   }catch(e){offline()}
@@ -363,7 +364,45 @@ function renderDash(){
     card("s4","Browser","",hbars(Object.entries(brC).sort((a,b)=>b[1]-a[1])))+
     card("s8","Aperture per giorno della settimana","ultimi 90 giorni",bars(wdc,wd,{unit:" aperture",W:WW(cw<1000?12:8),H:180,hl:false}))+
     card("s12","Orari delle classi","controllati ogni mattina sul sito della scuola",orariCard());
-  $("dUpd").textContent=`${n} account · aggiornato alle ${hm(AT)}`;
+  $("charts").insertAdjacentHTML("beforeend",card("s12","Sicurezza e attività","cosa è stato fatto da questo pannello",`<div id="logBox"></div>`));renderLog();
+  $("dUpd").textContent=`${n} account · aggiornato alle ${hm(AT)}`;renderTodo();
+}
+
+// --- Da fare: solo le cose che aspettano una decisione, con il collegamento giusto ---
+const TODO_I={acc:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-5.5 6.5-5.5s6.5 1.9 6.5 5.5M19 8v6M16 11h6"/>',msg:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>',sync:'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>',fam:'<circle cx="8" cy="8" r="3.2"/><path d="M2.5 19c0-3.2 2.4-5 5.5-5s5.5 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.8 14.6c2.8-.4 5.7 1.1 5.7 4"/>',ora:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',ai:'<path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4.5M12 17h.01"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+function renderTodo(){const box=$("todo");if(!box)return;const L=[],pl=(k,a,b)=>k+" "+(k===1?a:b);
+  const pend=USERS.filter(u=>u.acc&&u.acc.st==="pending").length,unread=MSGS.filter(m=>!m.read).length,stale=USERS.filter(u=>{const st=syncState(u)[0];return (st==="ferma"||st==="mai")&&!(u.acc&&!u.acc.ok)}).length,fi=famIssues().length,of=ORST&&ORST.failed?ORST.failed.length:0;
+  const old=ORST&&ORST.checked&&Date.now()-Date.parse(ORST.checked)>3*D,ai=AIS&&AIS.dayAll&&AIS.today>=AIS.dayAll*.8;
+  if(pend)L.push(["acc","users",pl(pend,"persona aspetta","persone aspettano")+" l'approvazione","Account"]);
+  if(unread)L.push(["msg","msg",pl(unread,"ticket da leggere","ticket da leggere"),"Messaggi"]);
+  if(stale)L.push(["sync","nosync",pl(stale,"account con ClasseViva fermo","account con ClasseViva fermo"),"Spesso è una password cambiata"]);
+  if(fi)L.push(["fam","fam",pl(fi,"collegamento genitore da controllare","collegamenti genitore da controllare"),"Genitori e tutori"]);
+  if(of)L.push(["ora","",pl(of,"orario da controllare","orari da controllare"),"Vedi «Orari delle classi» qui sotto"]);
+  if(old)L.push(["ora","","Orari non controllati da più di 3 giorni","Il controllo automatico su GitHub potrebbe essere fermo"]);
+  if(ai)L.push(["ai","ai",`Arco ha usato ${Math.round(AIS.today/AIS.dayAll*100)}% dei messaggi di oggi`,"Assistente AI"]);
+  box.innerHTML=L.length?`<div class="ch"><h3>Da fare</h3><span>${pl(L.length,"cosa","cose")}</span></div><div class="tdl">${L.map(([i,go,t,sub])=>`<button type="button" class="tdi" data-go="${go}"${go?"":" disabled"}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TODO_I[i]}</svg></i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span>${go?'<svg class="tdc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>':""}</button>`).join("")}</div>`
+    :`<div class="tdok"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${TODO_I.ok}</svg></i><span><b>Tutto a posto</b><small>Nessuna richiesta, ticket o problema in sospeso.</small></span></div>`;
+}
+$("todo").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b||!b.dataset.go)return;const g=b.dataset.go;
+  if(g==="nosync"){setTab("users");const c=document.querySelector('#uf [data-f="nosync"]');if(c)c.click()}else if(g==="fam"){setTab("users");openFamAdm()}else setTab(g)});
+
+// --- Registro delle attività: chi ha accesso al pannello e cosa è stato fatto (180 giorni) ---
+let ALOG=null,logAll=false;
+const ALN={login:"Accesso al pannello",setpw:"Password del pannello cambiata",sessions:"Altre sessioni del pannello chiuse",access:"Accesso all'app",fam:"Impostazioni genitori e tutori",bcast:"Messaggio a tutto schermo inviato",bcdel:"Messaggio a tutto schermo ritirato",fbcfg:"Lunghezza dei ticket",tkdel:"Ticket eliminato",chat:"Chat con Arco",ailim:"Limiti di Arco",
+  "u:delete":"Account eliminato","u:fam":"Collegamento genitori","u:rename":"Nome corretto","u:ai":"Limiti di Arco dell'account","u:access":"Accesso dell'account","u:aichat":"Chat con Arco dell'account","u:aireset":"Messaggi di Arco azzerati","u:resync":"Sincronizzazione sbloccata","u:temppw":"Password temporanea creata"};
+const ALD=x=>{let d=x.d||"";if(x.a==="u:access")d=d.replace(/^ok$/,"approvato").replace(/^pending$/,"rimesso in attesa").replace(/^deny$/,"bloccato").replace(/^clear$/,"sbloccato").replace(/^ban/,"sospeso");
+  if(x.a==="u:fam")d={relink:"ricalcolato",role:"ruolo cambiato",unlink:"scollegato",delayoff:"voti con calma spento",unshare:"condivisione spenta",release:"voti consegnati"}[d]||d;
+  if(x.a==="u:ai")d={std:"standard",unl:"illimitato",custom:"personalizzato",off:"spento"}[d]||d;
+  if(x.a==="fam")d=d.replace(/\btrue\b/g,"sì").replace(/\bfalse\b/g,"no").replace("parents","registrazioni").replace("delay","voti con calma").replace("maxDays","ritardo massimo").replace("cap","tetto giorni").replace("autoAcc","accesso automatico").replace("maxPar","genitori per studente").replace("arco","Arco").replace("share","condivisione");return d};
+async function loadLog(){try{const r=await fetch(B+"/admin/log",{headers:tokH(),cache:"no-store"});if(!r.ok)throw 0;ALOG=await r.json()}catch(e){ALOG=ALOG||{err:1,log:[]}}renderLog()}
+function renderLog(){const box=$("logBox");if(!box)return;if(!ALOG){box.innerHTML='<p class="note">Caricamento…</p>';return}
+  const L=ALOG.log||[],n=ALOG.sessions||1,show=logAll?L:L.slice(0,6),un=h=>{const u=USERS.find(x=>x.id===h);return u?u.name||u.cvUid:"account non più presente"};
+  box.innerHTML=`<div class="sess"><div><b>${n} ${n===1?"accesso aperto":"accessi aperti"} al pannello</b><span>${n===1?"Solo questo dispositivo.":"Ogni accesso scade da solo dopo 14 giorni."}</span></div>${n>1?'<button class="btn" type="button" id="logOut">Chiudi gli altri</button>':""}</div>`+
+    (L.length?`<div class="logl">${show.map(x=>`<div class="logi"><time>${dm(x.at)}, ${hm(x.at)}</time><div><b>${esc(ALN[x.a]||x.a)}</b><span>${[x.u?`<a href="#" data-lu="${esc(x.u)}">${esc(un(x.u))}</a>`:"",esc(ALD(x))].filter(Boolean).join(" · ")}</span></div></div>`).join("")}</div>${L.length>6?`<button class="link" type="button" id="logMore">${logAll?"Mostra meno":`Vedi tutte le ${L.length} attività`}</button>`:""}`:`<p class="note">${ALOG.err?"Non riesco a caricare il registro.":"Le prossime azioni compaiono qui."}</p>`)+
+    `<p class="note">Si conserva per ${ALOG.days||180} giorni, cifrato e senza nomi, email o contenuti: solo il tipo di azione e il codice dell'account.</p>`;
+  const o=$("logOut");if(o)o.onclick=async()=>{if(!await hubAsk({t:"Chiudere gli altri accessi?",b:"Tutti gli altri dispositivi collegati al pannello devono rifare l'accesso. Qui resti dentro.",ok:"Chiudi"}))return;o.disabled=true;try{const r=await post("/admin/sessions",{},tokH());if(!r.ok)throw 0}catch(e){hubSay("Non riesco a farlo: riprova.")}loadLog()};
+  const m=$("logMore");if(m)m.onclick=()=>{logAll=!logAll;renderLog()};
+  box.querySelectorAll("[data-lu]").forEach(a=>a.onclick=e=>{e.preventDefault();if(USERS.some(u=>u.id===a.dataset.lu)){setTab("users");openUser(a.dataset.lu)}});
 }
 
 // --- orari automatici (public/orari-status.json, scritto da GitHub Actions) ---
@@ -435,7 +474,7 @@ function nameDrawerWire(u){
     const v=$("nmIn").value.trim().replace(/\s+/g," "),b=$("nmSave");
     if(v.split(" ").length<2){$("nmMsg").textContent="Servono almeno nome e cognome.";return}
     if(v===u.name){$("nmMsg").textContent="Il nome è già questo.";return}
-    if(!confirm(`Cambiare il nome di «${u.name||u.cvUid}» in «${v}»?`))return;
+    if(!await hubAsk({t:"Cambiare il nome?",b:`«${u.name||u.cvUid}» diventa «${v}». Il nome di prima resta nello storico.`,ok:"Cambia"}))return;
     b.disabled=true;
     try{const r=await post("/admin/user",{id:u.id,action:"rename",name:v},tokH());const d=await r.json().catch(()=>({}));
       if(r.ok){b.textContent="Salvato ✓";load()}else{$("nmMsg").textContent=d.error==="name"?"Scrivi nome e cognome (max 60 caratteri).":d.error==="no_account"?"Questo utente non ha un account XXV.":"Errore, riprova."}
@@ -469,7 +508,7 @@ function aiDrawerWire(u){
   $("aiUChat").onchange=async e=>{const on=e.target.checked;e.target.disabled=true;
     const ui=v=>{$("aiUSw").classList.toggle("off",!v);$("aiUSwTx").textContent=v?"Attiva per questo account.":"Spenta per questo account: la scheda Chat non compare."};ui(on);
     try{const r=await post("/admin/user",{id:u.id,action:"aichat",on},tokH());if(!r.ok)throw 0;u.ai=Object.assign(u.ai||{},{chat:on});if(u.ai.mode==="off")u.ai.mode="std";load()}
-    catch(x){e.target.checked=!on;ui(!on);alert("Non riesco a salvare: riprova.")}finally{e.target.disabled=false}};
+    catch(x){e.target.checked=!on;ui(!on);hubSay("Non riesco a salvare: riprova.")}finally{e.target.disabled=false}};
   $("aiModes").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;$("aiModes").querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));$("aiCus").hidden=mode!=="custom"};
   const done=(b,ok,txt,lbl)=>{b.textContent=ok?txt:"Errore, riprova";setTimeout(()=>{b.textContent=lbl;b.disabled=false},2000);if(ok)load()};
   $("aiUSave").onclick=async()=>{const b=$("aiUSave");b.disabled=true;try{const r=await post("/admin/user",{id:u.id,action:"ai",mode,max:$("aiUMax").value,words:$("aiUWords").value},tokH());done(b,r.ok,"Salvati ✓","Salva limiti AI")}catch(e){done(b,false,"","Salva limiti AI")}};
@@ -569,7 +608,7 @@ function openUser(id,quiet){
   $("dClose").onclick=closeUser;aiDrawerWire(u);nameDrawerWire(u);
   wireAcc(u);famDrawerWire(u);
   $("dTemp").onclick=async()=>{
-    if(!confirm(`Creare una password temporanea per ${nm}? Quella attuale smetterà di funzionare.`))return;
+    if(!await hubAsk({t:"Creare una password temporanea?",b:`Quella attuale di ${nm} smette di funzionare e l'utente esce da tutti i dispositivi.`,ok:"Crea"}))return;
     const b=$("dTemp");b.disabled=true;
     try{const r=await post("/admin/user",{id,action:"temppw"},tokH());const d=await r.json().catch(()=>({}));
       if(!r.ok||!d.temp){b.textContent=d.error==="no_account"?"Nessun account XXV":"Errore, riprova";setTimeout(()=>{b.textContent="Password temporanea";b.disabled=false},2200);return}
@@ -775,15 +814,15 @@ function renderAcc(){
   <p class="note">${nOk} con accesso · ${P.length} in attesa · ${nBl} sospesi o bloccati. Gli admin entrano sempre.</p>`;
   const b=$("accBadge");if(b){b.hidden=!P.length;b.textContent=P.length}
   $("accOpen").onchange=async e=>{const on=e.target.checked;
-    if(on&&!confirm("Aprire XXV Hub a tutti? Chiunque si registri entrerà subito, senza approvazione (sospesi e bloccati restano fuori)."))return e.target.checked=false;
-    if(!on&&!confirm("Tornare all'accesso solo su invito? Chi è già approvato resta dentro; i nuovi iscritti aspetteranno la tua approvazione."))return e.target.checked=true;
+    if(on&&!await hubAsk({t:"Aprire XXV Hub a tutti?",b:"Chiunque si registri entra subito, senza approvazione. Sospesi e bloccati restano fuori.",ok:"Apri a tutti"}))return renderAcc();
+    if(!on&&!await hubAsk({t:"Tornare all'accesso su invito?",b:"Chi è già approvato resta dentro. I nuovi iscritti aspettano la tua approvazione.",ok:"Solo su invito"}))return renderAcc();
     await accSave({mode:on?"open":"invite"})};
   $("accRulesBtn").onclick=openRules;$("accClsBtn").onclick=openCls;$("accFamBtn").onclick=openFamAdm;
   box.querySelectorAll("[data-aa]").forEach(x=>x.onclick=async ev=>{ev.stopPropagation();const id=x.closest("[data-au]").dataset.au;x.disabled=true;await accAct(id,{st:x.dataset.aa})});
   box.querySelectorAll(".accrow").forEach(r=>r.onclick=e=>{if(!e.target.closest("button"))openUser(r.dataset.au)});
 }
-async function accSave(part){try{const r=await post("/admin/access",part,tokH());if(!r.ok)throw 0;ACCCFG=(await r.json()).access;await load();return true}catch(e){alert("Non riesco a salvare: riprova.");load();return false}}
-async function accAct(id,body){try{const r=await post("/admin/user",Object.assign({id,action:"access"},body),tokH());if(!r.ok)throw 0;await load()}catch(e){alert("Non riesco a salvare: riprova.");load()}}
+async function accSave(part){try{const r=await post("/admin/access",part,tokH());if(!r.ok)throw 0;ACCCFG=(await r.json()).access;await load();return true}catch(e){hubSay("Non riesco a salvare: riprova.");load();return false}}
+async function accAct(id,body){try{const r=await post("/admin/user",Object.assign({id,action:"access"},body),tokH());if(!r.ok)throw 0;await load()}catch(e){hubSay("Non riesco a salvare: riprova.");load()}}
 function accDrawerHTML(u){const a=u.acc||{};if(a.admin)return `<div class="dsec"><p>Accesso all'app</p><p class="note" style="margin:0">Account admin: entra sempre.</p></div>`;
   return `<div class="dsec"><p>Accesso all'app</p><div class="kv"><div><span>Stato</span><b><em class="accst ${esc(a.st||"ok")}">${ACCN[a.st]||"Accesso"}</em></b></div>
     <div><span>${a.st==="ban"?"Fino al":"Dal"}</span><b>${a.st==="ban"?(a.until?accFmt(a.until):"per sempre"):(a.at?when(a.at):"—")}</b></div>${a.by?`<div><span>Come</span><b>${esc(a.by==="admin"?"deciso da te":a.by==="regola"?"whitelist":a.by)}</b></div>`:""}${a.reason?`<div><span>Motivo</span><b>${esc(a.reason)}</b></div>`:""}</div>
@@ -791,10 +830,10 @@ function accDrawerHTML(u){const a=u.acc||{};if(a.admin)return `<div class="dsec"
     <div class="dban"><select class="sort" id="dBanH" aria-label="Durata della sospensione"><option value="24">1 giorno</option><option value="72">3 giorni</option><option value="168" selected>7 giorni</option><option value="720">30 giorni</option><option value="0">Per sempre</option></select><input type="text" id="dBanR" placeholder="Motivo (lo vede l'utente)" maxlength="200"><button class="btn i-clock" type="button" id="dBan">Sospendi</button></div>
     <p class="note">Sospendere, bloccare o togliere l'accesso fa uscire subito l'utente da tutti i dispositivi. Alla fine di una sospensione torna com'era prima.</p></div>`}
 function wireAcc(u){const d=$("drawer");d.querySelectorAll("[data-da]").forEach(b=>b.onclick=async()=>{const st=b.dataset.da;
-    if(st==="deny"&&!confirm(`Bloccare ${u.name||"questo utente"}? Non potrà più usare l'app finché non lo sblocchi.`))return;
-    if(st==="pending"&&!confirm(`Togliere l'accesso a ${u.name||"questo utente"}? Tornerà in attesa di approvazione.`))return;
+    if(st==="deny"&&!await hubAsk({t:`Bloccare ${u.name||"questo utente"}?`,b:"Non può più usare l'app finché non lo sblocchi.",ok:"Blocca",danger:true}))return;
+    if(st==="pending"&&!await hubAsk({t:`Togliere l'accesso a ${u.name||"questo utente"}?`,b:"Torna in attesa di approvazione.",ok:"Togli"}))return;
     b.disabled=true;await accAct(u.id,{st,reason:st==="deny"&&$("dBanR")?$("dBanR").value:""})});
-  const bb=$("dBan");if(bb)bb.onclick=async()=>{const h=+$("dBanH").value;if(!confirm(`Sospendere ${u.name||"questo utente"} ${h?"per "+$("dBanH").selectedOptions[0].textContent:"per sempre"}?`))return;bb.disabled=true;await accAct(u.id,{st:"ban",hours:h,reason:$("dBanR").value||""})}}
+  const bb=$("dBan");if(bb)bb.onclick=async()=>{const h=+$("dBanH").value;if(!await hubAsk({t:`Sospendere ${u.name||"questo utente"}?`,b:`Durata: ${h?$("dBanH").selectedOptions[0].textContent:"per sempre"}. Esce subito da tutti i dispositivi.`,ok:"Sospendi",danger:true}))return;bb.disabled=true;await accAct(u.id,{st:"ban",hours:h,reason:$("dBanR").value||""})}}
 // whitelist e blacklist
 let arKind="allow";
 const nrm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z\s]/g,"").replace(/\s+/g," ").trim();
@@ -804,7 +843,7 @@ function renderRules(){const R=ACCCFG.rules,now=Date.now(),row=r=>{const m=ruleM
     return `<div class="arit"><div><b>${esc(ruleWho(r))}</b><span>${r.email?"email":"nome e cognome"}${r.until?(exp?" · scaduta":" · fino al "+accFmt(r.until)):""}${r.note?" · "+esc(r.note):""}${m.length?" · "+m.map(u=>esc(u.name||u.email)).join(", "):" · nessun account ancora"}</span></div><button type="button" data-rid="${esc(r.id)}" aria-label="Rimuovi">×</button></div>`};
   const A=R.filter(r=>r.kind==="allow"),B=R.filter(r=>r.kind==="deny");
   $("arList").innerHTML=`<p class="argrp">Whitelist · ${A.length}</p>${A.map(row).join("")||'<p class="note">Vuota.</p>'}<p class="argrp">Blacklist · ${B.length}</p>${B.map(row).join("")||'<p class="note">Vuota.</p>'}`;
-  $("arList").querySelectorAll("[data-rid]").forEach(b=>b.onclick=async()=>{const r=R.find(x=>x.id===b.dataset.rid);if(!r||!confirm(`Togliere ${ruleWho(r)} dalla ${r.kind==="allow"?"whitelist":"blacklist"}?`))return;
+  $("arList").querySelectorAll("[data-rid]").forEach(b=>b.onclick=async()=>{const r=R.find(x=>x.id===b.dataset.rid);if(!r||!await hubAsk({t:`Togliere dalla ${r.kind==="allow"?"whitelist":"blacklist"}?`,b:ruleWho(r),ok:"Togli"}))return;
     if(await accSave({rules:R.filter(x=>x!==r)}))renderRules()})}
 function arPreview(){const t=$("arTxt").value.trim();if(!t){$("arMatch").textContent="";return}const m=ruleMatches(/@/.test(t)?{email:t}:{name:t});
   $("arMatch").textContent=m.length?"Corrisponde a: "+m.map(u=>(u.name||u.email)+(u.acc&&u.acc.st!=="ok"?" ("+(ACCN[u.acc.st]||u.acc.st).toLowerCase()+")":"")).join(", "):"Nessun account ancora: varrà appena si registra."}
@@ -848,8 +887,8 @@ function renderBc(){const box=$("bcBox");if(!box)return;const now=Date.now(),L=(
     <button class="btn i-plus" type="button" id="bcNew">Nuovo messaggio</button></div>
   ${BCL===null?'<p class="note">Caricamento…</p>':L.length?`<div class="bclist">${L.map(m=>{const old=m.until&&m.until<now;return `<div class="bcit${old?" old":""}" style="--tn:${BC_TN[m.tone]||BC_TN.ink}"><i></i><div><b>${esc(m.title)}</b><p>${esc(m.body)}</p><span>${esc(bcDesc(m.tgt))} · ${ago(m.at)} · visto da ${m.seen||0} · ${old?"scaduto":"attivo fino al "+accFmt(m.until)}</span></div><button type="button" data-bd="${esc(m.id)}" aria-label="Ritira">×</button></div>`}).join("")}</div>`:'<p class="note">Nessun messaggio inviato.</p>'}`;
   $("bcNew").onclick=openBc;
-  box.querySelectorAll("[data-bd]").forEach(b=>b.onclick=async()=>{const m=BCL.find(x=>x.id===b.dataset.bd);if(!m||!confirm(`Ritirare «${m.title}»? Chi non l'ha ancora visto non lo vedrà più.`))return;
-    b.disabled=true;try{const r=await post("/admin/bcast",{del:m.id},tokH());if(!r.ok)throw 0}catch(e){alert("Non riesco a ritirarlo: riprova.")}loadBc()})}
+  box.querySelectorAll("[data-bd]").forEach(b=>b.onclick=async()=>{const m=BCL.find(x=>x.id===b.dataset.bd);if(!m||!await hubAsk({t:"Ritirare il messaggio?",b:`«${m.title}»: chi non l'ha ancora visto non lo vedrà più.`,ok:"Ritira"}))return;
+    b.disabled=true;try{const r=await post("/admin/bcast",{del:m.id},tokH());if(!r.ok)throw 0}catch(e){hubSay("Non riesco a ritirarlo: riprova.")}loadBc()})}
 const chipsHTML=(arr,sel,lab)=>arr.map(k=>`<button type="button" data-k="${esc(k)}" aria-pressed="${sel.includes(k)}">${esc(lab?lab(k):k)}</button>`).join("");
 function bcPanes(){
   $("bcYears").innerHTML=chipsHTML(["1","2","3","4","5"],bcT.years,k=>k+"ª");
@@ -885,7 +924,7 @@ $("bcCancel").onclick=()=>$("bcNewDlg").close();
 $("bcSend").onclick=async()=>{const title=$("bcT").value.trim(),body=$("bcB").value.trim(),tgt=bcTarget();
   if(!title||!body){msg("bcMsg","Scrivi titolo e testo.");return}
   if(bcEmpty(tgt)){msg("bcMsg",$("bcWho").textContent);return}
-  const n=bcWho();if(!confirm(`Inviare «${title}» a: ${bcDesc(tgt)}?${tgt.all?"":" Oggi lo vedrebbero "+n+" account."}`))return;
+  const n=bcWho();if(!await hubAsk({t:"Inviare il messaggio?",b:`«${title}» a: ${bcDesc(tgt)}.${tgt.all?"":" Oggi lo vedrebbero "+n+" account."}`,ok:"Invia"}))return;
   $("bcSend").disabled=true;
   try{const r=await post("/admin/bcast",{title,body,tone:bcTone,tgt,days:+$("bcDays").value},tokH());if(!r.ok)throw 0;$("bcNewDlg").close();loadBc()}
   catch(e){msg("bcMsg","Non riesco a inviarlo: riprova.")}
@@ -916,12 +955,12 @@ function famDrawerWire(u){const d=$("drawer");
   d.querySelectorAll("[data-fopen]").forEach(b=>b.onclick=()=>openUser(b.dataset.fopen));
   d.querySelectorAll("[data-fop]").forEach(b=>b.onclick=async()=>{const op=b.dataset.fop,nm=famName(u);
     const Q={unlink:`Scollegare ${nm} dalla sua famiglia su XXV Hub?`,role:`Cambiare il ruolo di ${nm} in ${b.dataset.to==="parent"?"genitore o tutore":"studente"}?`,delayoff:`Spegnere «Voti con calma» per ${nm}? I genitori vedranno subito tutti i voti.`,release:`Consegnare subito ai genitori i voti trattenuti di ${nm}?`,unshare:`Smettere di mostrare ai genitori quello che ${nm} aggiunge a mano?`};
-    if(Q[op]&&!confirm(Q[op]))return;b.disabled=true;
+    if(Q[op]&&!await hubAsk({t:Q[op],ok:"Conferma"}))return;b.disabled=true;
     try{const r=await post("/admin/user",{id:u.id,action:"fam",op,to:b.dataset.to},tokH());const j=await r.json().catch(()=>({}));
-      if(!r.ok){alert(j.error==="role_mismatch"?"Le credenziali non sono del tipo giusto.":j.error==="cv_login"?"ClasseViva non risponde o le credenziali non sono più valide.":j.error==="no_creds"?"Nessuna credenziale ClasseViva salvata.":"Non riesco: riprova.")}
-      else if((op==="role"||op==="relink")&&j.kind&&j.kind!==j.role)alert(`Fatto, ma attenzione: le credenziali ClasseViva di ${nm} sono da ${j.kind==="parent"?"genitore":"studente"}.`);
-      else if(op==="release")alert(`Fatto: ${j.n||0} voti consegnati.`)}
-    catch(e){alert("Non riesco: riprova.")}
+      if(!r.ok){hubSay(j.error==="role_mismatch"?"Le credenziali non sono del tipo giusto.":j.error==="cv_login"?"ClasseViva non risponde o le credenziali non sono più valide.":j.error==="no_creds"?"Nessuna credenziale ClasseViva salvata.":"Non riesco: riprova.")}
+      else if((op==="role"||op==="relink")&&j.kind&&j.kind!==j.role)hubSay(`Fatto, ma attenzione: le credenziali ClasseViva di ${nm} sono da ${j.kind==="parent"?"genitore":"studente"}.`);
+      else if(op==="release")hubSay(`Fatto: ${j.n||0} voti consegnati.`)}
+    catch(e){hubSay("Non riesco: riprova.")}
     await load();if(sel)openUser(sel)})}
 function openFamAdm(){renderFamAdm();try{$("famAdmDlg").showModal()}catch(e){}}
 function renderFamAdm(){const c=FAMCFG||{parents:true,delay:true,maxDays:7,cap:10,autoAcc:true,maxPar:4,arco:false,share:true};
@@ -939,10 +978,10 @@ function renderFamAdm(){const c=FAMCFG||{parents:true,delay:true,maxDays:7,cap:1
   $("faIssues").querySelectorAll("[data-frl]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await post("/admin/user",{id:b.dataset.frl,action:"fam",op:"relink"},tokH())}catch(e){}await load()});
 }
 async function famSave(part){$("faMsg").textContent="";try{const r=await post("/admin/fam",part,tokH());if(!r.ok)throw 0;FAMCFG=(await r.json()).fam;renderFamAdm();renderAcc()}catch(e){$("faMsg").textContent="Non riesco a salvare: riprova.";renderFamAdm()}}
-$("famAdmDlg").addEventListener("change",e=>{const t=e.target;
+$("famAdmDlg").addEventListener("change",async e=>{const t=e.target;
   if(t.dataset.fk){const k=t.dataset.fk;
-    if(k==="parents"&&!t.checked&&!confirm("Bloccare le nuove registrazioni da genitore? Chi è già registrato continua a entrare."))return t.checked=true;
-    if(k==="delay"&&!t.checked&&!confirm("Spegnere «Voti con calma» per tutti? I genitori vedranno subito tutti i voti; le scelte degli studenti restano salvate e tornano se lo riaccendi."))return t.checked=true;
+    if(k==="parents"&&!t.checked&&!await hubAsk({t:"Bloccare le nuove registrazioni da genitore?",b:"Chi è già registrato continua a entrare.",ok:"Blocca"}))return t.checked=true;
+    if(k==="delay"&&!t.checked&&!await hubAsk({t:"Spegnere «Voti con calma» per tutti?",b:"I genitori vedono subito tutti i voti. Le scelte degli studenti restano salvate e tornano se lo riaccendi.",ok:"Spegni"}))return t.checked=true;
     famSave({[k]:t.checked})}
   if(t.dataset.fn)famSave({[t.dataset.fn]:+t.value})});
 $("faClose").onclick=()=>$("famAdmDlg").close();

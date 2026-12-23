@@ -325,10 +325,12 @@ function renderHolList(){
   const el=$("holList");if(!el)return;const t=todayIso,W=termWindows(),f=d=>{const x=new Date(d+"T12:00");return x.getDate()+" "+MESI[x.getMonth()]};
   $("holSub").textContent=`Anno ${SCHOOL_CAL.year} · lezioni dal ${f(SCHOOL_CAL.start)} all'${f(SCHOOL_CAL.end)} · trimestre fino al ${f(W.T.end)}, pentamestre dal ${f(W.P.start)}`;
   const nx=nextHolidays(1)[0];
-  el.innerHTML=SCHOOL_CAL.off.map(([a,b,n])=>{const past=b<t,now=a<=t&&b>=t,dw=new Date(a+"T12:00").getDay(),sun=a===b&&dw===0;
+  const row=([a,b,n])=>{const past=b<t,now=a<=t&&b>=t,dw=new Date(a+"T12:00").getDay(),sun=a===b&&dw===0;
     const k=Math.round((new Date(a+"T12:00")-new Date(t+"T12:00"))/864e5),nd=holDays(a,b);
     const when=past?"passata":now?"in corso":k===1?"domani":`tra ${k} giorni`;
-    return `<button type="button" class="holrow${past?" past":""}${nx&&nx[0]===a?" next":""}" data-hd="${a}"><span class="holdate"><b>${new Date(a+"T12:00").getDate()}</b><i>${MESI[new Date(a+"T12:00").getMonth()]}</i></span><span class="holtxt"><b><span class="holbadge${holCls(n)}">${holIcon(n)}</span>${esc(n)}</b><em>${holRange(a,b)}${nd>1?` · ${nd} giorni`:""}${sun?" · cade di domenica":""}</em></span><span class="holwhen">${when}</span></button>`}).join("")+
+    return `<button type="button" class="holrow${past?" past":""}${nx&&nx[0]===a?" next":""}" data-hd="${a}"><span class="holdate"><b>${new Date(a+"T12:00").getDate()}</b><i>${MESI[new Date(a+"T12:00").getMonth()]}</i></span><span class="holtxt"><span class="holbadge${holCls(n)}">${holIcon(n)}</span><b>${esc(n)}</b><em>${holRange(a,b)}${nd>1?` · ${nd} giorni`:""}${sun?" · cade di domenica":""}</em></span><span class="holwhen">${when}</span></button>`},gone=SCHOOL_CAL.off.filter(h=>h[1]<t);
+  el.innerHTML=SCHOOL_CAL.off.filter(h=>h[1]>=t).map(row).join("")+
+    (gone.length?`<details class="holgone"><summary>Già passate <b>${gone.length}</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="hollist">${gone.map(row).join("")}</div></details>`:"")+
     `<p class="note" style="margin-top:10px">Dal calendario ufficiale del Liceo XXV Aprile. Le domeniche non c'è mai scuola.</p>`;
 }
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest(".holrow[data-hd]");if(!r)return;const d=new Date(r.dataset.hd+"T12:00");calMonth=new Date(d.getFullYear(),d.getMonth(),1,12);calSel=r.dataset.hd;calRender(0);window.scrollTo({top:0,behavior:reduced()?"auto":"smooth"})});
@@ -514,7 +516,7 @@ async function sync(force){
   if(tok()&&(!GC.updated||Date.now()-Date.parse(GC.updated)>10*60e3))return gcSync(false);
   paintSync();
 }
-function paintSync(){const b=$("sync"),t=$("synct");b.className="sync lg "+syncState;
+function paintSync(){const go=$("gcoff");if(go)go.hidden=syncState==="off"&&!GC.updated&&!tok();const b=$("sync"),t=$("synct");b.className="sync lg "+syncState;
   const u=GC.updated?new Date(GC.updated):null,hm=u?`${u.getHours()}.${String(u.getMinutes()).padStart(2,"0")}`:"";
   t.textContent=syncState==="off"?"Collega Classroom":syncState==="load"?"Aggiorno…":syncState==="err"?"Errore Classroom":`Classroom ${hm}`;
   const ce=$("cverr");ce.hidden=syncState!=="err";if(syncState==="err")ce.innerHTML=`<b>Classroom non risponde.</b> ${esc(syncMsg)}`}
@@ -538,7 +540,7 @@ function evRow(e,del){const tag=e.src==="gc"?"Classroom":e.src==="cv"?"ClasseViv
   // testo da Classroom/ClasseViva di solito la rende già chiara da sola, e
   // il pop-up/le scelte manuali restano solo per i voti (vedi gradeCard).
   const hasNote=!!(EV_NOTE[e.id]&&EV_NOTE[e.id].trim());
-  return `<div class="ev ${isTest(e.k)?"vf":""}${isStar(e.id)?" starred":""}" data-ev="${esc(e.id)}" role="button" tabindex="0"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||fmt(e.d))}${hasNote?" · 📝":""}</span>${ext?`<span class="src"> · ${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}${starBtn(e.id)}</div>`}
+  return `<div class="ev ${isTest(e.k)?"vf":""}${isStar(e.id)?" starred":""}" data-ev="${esc(e.id)}" role="button" tabindex="0"><i class="dot" style="background:${C[e.m]||"#999"}"></i><div><strong>${KN[e.k]||""}${esc(e.m)}</strong><span>${esc(e.n||(ext?"":fmt(e.d)))}${hasNote?(e.n?" · 📝":"📝"):""}</span>${ext?`<span class="src">${e.n||hasNote?" · ":""}${e.url?`<a href="${esc(e.url)}" style="color:inherit">apri in ${tag}</a>`:tag}</span>`:""}</div>${del?(ext?"<span></span>":`<button class="x" type="button" data-del="${esc(e.id)}" aria-label="Elimina">×</button>`):`<div class="when">${rel(e.d)}<small>${fmt(e.d)}</small></div>`}${starBtn(e.id)}</div>`}
 const upcoming=()=>ALL().filter(e=>e.d>=todayIso).sort((a,b)=>a.d.localeCompare(b.d)||(isTest(a.k)?-1:1));
 
 // --- Dettaglio di un avviso/verifica/compito in agenda: apre un foglio con
@@ -728,7 +730,7 @@ function renderVoti(){
 </div></div>
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
-    return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b style="color:${gcol(a)}">${f(a)}${t?` <span class="trend ${t[1]}" title="${t[2]}">${t[0]}</span>`:""}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
+    return `<div class="sr" data-m="${esc(m)}" style="animation-delay:${i*35}ms"><span class="srname">${subjIcon(m,"sicon sm")}${esc(m)} <span class="src">· ${n} vot${n>1?"i":"o"}</span></span><b class="gtx" style="--gc:${gcol(a)}">${t?`<span class="trend ${t[1]}" title="${t[2]}" aria-label="${t[2]}">${t[0]}</span>`:""}${f(a)}</b><div class="bar"><i data-w="${Math.min(100,a*10)}" style="background:${gcol(a)}"></i></div>
     </div>`}).join(""):emptyState("filter",fsCount("voti")?"Nessuna materia con questi filtri":"Nessuna materia trovata",votiQuery?"Controlla cosa hai scritto nella ricerca.":"",{sm:1,reset:fsCount("voti")?"voti":""})}</div>
   </div><div class="vside"><h2>${fsCount("voti")?`Voti filtrati <span class="src">· ${lastAll.length}</span>`:"Ultimi voti"}</h2><div class="up">${lastF.length?lastF.map((g,i)=>gradeCard(g,true,i)).join(""):emptyState("filter","Nessun voto trovato",fsCount("voti")?"Nessun voto corrisponde ai filtri scelti.":"",{sm:1,reset:fsCount("voti")?"voti":""})}</div></div></div>`;
   renderPagella();
@@ -789,7 +791,7 @@ function renderProfilo(){
   $("acctName").textContent=ls("ssh-acctname")||"—";
   $("acctMail").textContent=ls("ssh-acctemail")||"";
   $("acctCv").textContent=ls("ssh-cvuname")?`Utente ClasseViva: ${ls("ssh-cvuname")}`:"";
-  {const c=consentOf(),set=!!ls("ssh-consent");$("ckStatus").textContent=!set?"Non hai ancora scelto: per ora nessun cookie statistico.":`Statistiche anonime (Google Analytics): ${c.ga?"consentite":"rifiutate"} · Uso delle sezioni: ${c.pv?"consentito":"rifiutato"}.`}
+  {const c=consentOf(),set=!!ls("ssh-consent");$("ckStatus").textContent=!set?"Non hai ancora scelto: per ora nessun cookie statistico.":`Google Analytics: ${c.ga?"consentito":"rifiutato"} · Uso delle sezioni: ${c.pv?"consentito":"rifiutato"}.${+ls("ssh-consent-at")?` Scelta del ${new Date(+ls("ssh-consent-at")).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})}, vale 12 mesi.`:""}`}
   const accinfo=[];
   accinfo.push(tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
@@ -837,7 +839,7 @@ function toICS(events){
 function exportICS(withHol){
   const events=ALL().filter(e=>e.k!=="avviso");
   if(withHol===true)SCHOOL_CAL.off.forEach(([a,b,n])=>{if(new Date(a+"T12:00").getDay()!==0||a!==b)events.push({id:"hol-"+a,d:a,end:b,title:`Niente scuola: ${n}`})});
-  if(!events.length){alert("Nessun evento in agenda da esportare.");return}
+  if(!events.length){hubSay("Nessun evento in agenda da esportare.");return}
   const blob=new Blob([toICS(events)],{type:"text/calendar;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download="xxv-hub-agenda.ics";document.body.appendChild(a);a.click();a.remove();
@@ -1237,10 +1239,11 @@ const HELP=[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere: verifiche e compiti, voti, avvisi, vacanze.</li></ol><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
   ["Collegare Google Classroom","<p>Tocca <b>Collega Classroom</b> in alto e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo scolleghi da <b>Profilo → Connessioni</b>.</p>"],
   ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
-  ["Tema, backup, account","<p>In <b>Profilo</b> scegli il tema chiaro o scuro, esporti o importi un backup dei tuoi dati, cambi password o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
+  ["Tema, backup, account","<p>In <b>Profilo</b> scegli il tema chiaro o scuro, esporti o importi un backup dei tuoi dati (è un file), cambi password, vedi i <b>Dispositivi collegati</b> e scarichi una copia completa dei tuoi dati con <b>Scarica i miei dati</b>, oppure elimini l'account (cancella tutto in modo definitivo).</p>"]]],
  ["Problemi comuni",[
   ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → ClasseViva collegato</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
+  ["Sono senza connessione","<p>L'app si apre lo stesso e mostra gli ultimi dati scaricati: orario, voti, agenda e registro. Serve invece la rete per aggiornare ClasseViva, per la chat con Arco e per i ticket.</p>"],
   ["Le notifiche non arrivano","<p>Controlla che siano attive in <b>Profilo → Notifiche</b> e nelle impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
   ["L'orario è sbagliato o manca","<p>Controlla di aver scelto la classe giusta in <b>Profilo → Classe e orario</b>. Se la scuola ha appena cambiato l'orario, l'app lo aggiorna entro un giorno. Se è ancora sbagliato, apri un ticket.</p>"],
   ["Mi segna assente ma sono a scuola","<p>ClasseViva segna assente chiunque finché non passa il badge all'ingresso (entro le 8:10). Per questo l'app <b>mostra l'assenza di oggi solo dalle 9:30</b>, e mai se oggi risulta già un ritardo o un'uscita anticipata: se passi il badge diventa un ritardo o sparisce, se manchi davvero compare alle 9:30.</p><p>Se dopo le 9:30 risulti ancora assente ma eri a scuola, parlane con la segreteria: l'app mostra quello che c'è su ClasseViva.</p>"],
@@ -1452,7 +1455,7 @@ $("chatHistClose").addEventListener("click",()=>$("chatHistDlg").close());
 function chatHistClick(e){
   const del=e.target.closest("[data-delchat]");
   if(del){
-    if(CHATS.length<=1){alert("Non puoi eliminare l'unica chat.");return}
+    if(CHATS.length<=1){hubSay("Non puoi eliminare l'unica chat.");return}
     CHATS=CHATS.filter(c=>c.id!==del.dataset.delchat);
     if(activeChatId===del.dataset.delchat){activeChatId=CHATS[0].id;CHAT=curChat().msgs;renderChat()}
     saveChats();renderChatHistList();return;
@@ -1719,6 +1722,8 @@ function schoolYearMonths(){
   while(cur<=cap){months.push(new Date(cur));cur=new Date(cur.getFullYear(),cur.getMonth()+1,1)}
   return months;
 }
+// Giorno di lezione vero: dentro l'anno scolastico, non festivo e con almeno un'ora nell'orario della classe.
+function isLessonDay(ds){if(noSchool(ds))return false;const i=(new Date(ds+"T12:00").getDay()+6)%7,any=D.some(x=>x&&x.length);return any?!!(D[i]&&D[i].length):i<5}
 function absByDate(){const m={};ABS().forEach(a=>{if(!m[a.d])m[a.d]=a});return m}
 function calMonthHTML(monthDate,absMap,todayIsoStr){
   const y=monthDate.getFullYear(),mo=monthDate.getMonth();
@@ -1730,10 +1735,12 @@ function calMonthHTML(monthDate,absMap,todayIsoStr){
     const ds=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     const dow=new Date(y,mo,d).getDay();
     let cls="calday",rec=null;
-    if(dow===0||dow===6)cls+=" weekend";
+    if(ds<=todayIsoStr)rec=absMap[ds]||null;
+    const off=!rec&&noSchool(ds);
+    if(!rec&&!isLessonDay(ds))cls+=off&&off!=="Domenica"&&dow&&(dow!==6||(D[5]&&D[5].length))?" weekend hol":" weekend";
     else if(ds>todayIsoStr)cls+=" future";
-    else{rec=absMap[ds]||null;cls+=rec?(absType(rec)==="ass"?" red":" orange"):" green"}
-    cells+=`<div class="${cls}"${rec?` data-absid="${esc(rec.id)}" role="button" tabindex="0"`:""}>${d}</div>`;
+    else{cls+=rec?(absType(rec)==="ass"?" red":" orange"):" green"}
+    cells+=`<div class="${cls}"${off&&cls.includes("hol")?` title="${esc(off)}"`:""}${rec?` data-absid="${esc(rec.id)}" role="button" tabindex="0"`:""}>${d}</div>`;
   }
   return `<div class="calmonth"><h3>${esc(MESI_FULL[mo])} ${y}</h3><div class="calwk"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="calgrid">${cells}</div></div>`;
 }
@@ -1745,9 +1752,7 @@ function attendanceStats(){
     for(let d=1;d<=dim;d++){
       const ds=`${y}-${String(mo+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
       if(ds>todayIsoStr)continue;
-      const dow=new Date(y,mo,d).getDay();
-      if(dow===0||dow===6)continue;
-      schoolDays++;
+      if(isLessonDay(ds))schoolDays++;
     }
   });
   const assDays=ABS().filter(a=>absType(a)==="ass").length;
@@ -1765,7 +1770,7 @@ function renderRegAss(){
   const inTerm=votiTerm==="ALL"?all:all.filter(a=>termOf(a.d)===votiTerm);
   const nAss=inTerm.filter(a=>absType(a)==="ass").length;
   const nRit=inTerm.filter(a=>absType(a)!=="ass").length;
-  const nWarn=inTerm.filter(a=>!a.just).length;
+  const nWarn=all.filter(a=>!a.just).length; // da giustificare: conta tutto l'anno, anche se si guarda un solo periodo
   const AF=fsGet("ass"),mot=a=>(a.n||"").trim()||"Senza motivo";
   const filtered=inTerm.filter(a=>(!AF.tipo.length||AF.tipo.includes(absType(a)))&&(AF.stato==="any"||(AF.stato==="warn")===!a.just)&&(!AF.mot.length||AF.mot.includes(mot(a))));
   if(AF.sort==="old")filtered.reverse();
@@ -1773,7 +1778,7 @@ function renderRegAss(){
   if(!all.length)advice="Non ci sono ancora assenze registrate: appena arrivano da ClasseViva, qui trovi un riepilogo.";
   else if(pct<0.667)advice="La frequenza si avvicina al limite di un terzo di assenze: vale la pena parlarne con i tuoi insegnanti prima che diventi un problema.";
   else if(pct<0.75)advice="La frequenza è un po' bassa: tienila d'occhio, ma sei ancora lontano dal limite di un terzo di assenze.";
-  else if(nWarn>0)advice=`Hai ancora ${warnText(inTerm.filter(a=>!a.just))} da giustificare: ricordati di farlo su ClasseViva prima che scada il tempo utile.`;
+  else if(nWarn>0)advice=`Hai ancora ${warnText(all.filter(a=>!a.just))} da giustificare: ricordati di farlo su ClasseViva prima che scada il tempo utile.`;
   else advice="Frequenza regolare e tutto giustificato: continua così.";
   const curNow=termOf(iso(new Date())),w=termWindows();
   box.innerHTML=`<div class="amain">
@@ -1792,7 +1797,7 @@ function renderRegAss(){
     <div class="up">${filtered.length?filtered.map(a=>absRow(a)).join(""):(fsCount("ass")?emptyState("filter","Nessuna assenza con questi filtri","",{sm:1,reset:"ass"}):emptyState("shield","Nessuna assenza in questo periodo","Presenza perfetta.",{sm:1,good:1}))}</div>
     </div><div class="aside">
     <h2 style="margin-top:22px">Calendario</h2>
-    <div class="calkey"><span><i style="background:#30a46c"></i>presente</span><span><i style="background:var(--red)"></i>assenza</span><span><i style="background:#f5a623"></i>ritardo/uscita</span></div>
+    <div class="calkey"><span><i style="background:#30a46c"></i>presente</span><span><i style="background:var(--red)"></i>assenza</span><span><i style="background:#f5a623"></i>ritardo/uscita</span><span><i class="kh"></i>vacanza</span></div>
     ${schoolYearMonths().map(m=>calMonthHTML(m,absByDate(),iso(new Date()))).join("")}</div>`;
 }
 function renderRegCirc(){
@@ -1928,28 +1933,28 @@ $("votiSearch").addEventListener("input",e=>{votiQuery=e.target.value;renderVoti
 $("themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   theme=b.dataset.t;ls("ssh-theme",theme);applyTheme();udPush();
   document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-$("gcoff").addEventListener("click",()=>{if(!confirm("Disconnettere Google Classroom da questo telefono?"))return;
+$("gcoff").addEventListener("click",async()=>{if(!await hubAsk({t:"Disconnettere Classroom?",b:"Corsi e compiti di Google Classroom spariscono da questo dispositivo. Puoi ricollegarlo quando vuoi.",ok:"Disconnetti"}))return;
   ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render()});
-$("cvoff").addEventListener("click",()=>{if(!confirm("Dimenticare i dati ClasseViva già sincronizzati? Verranno riscaricati alla prossima sincronizzazione."))return;
+$("cvoff").addEventListener("click",async()=>{if(!await hubAsk({t:"Dimenticare i dati ClasseViva?",b:"Voti, assenze e agenda scaricati su questo dispositivo vengono cancellati e riscaricati alla prossima sincronizzazione.",ok:"Dimentica"}))return;
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);render()});
 $("cvRegGo").addEventListener("click",async()=>{
   const cvUid=$("cvRegUid").value.trim(),cvPass=$("cvRegPass").value;
-  if(!cvUid||!cvPass){alert("Inserisci nome utente e password di ClasseViva.");return}
+  if(!cvUid||!cvPass){hubSay("Inserisci nome utente e password di ClasseViva.");return}
   const btn=$("cvRegGo");btn.disabled=true;btn.textContent="Verifica…";
   try{
     const r=await fetch(CV_ACCT+"/cv",{method:"POST",headers:{"Content-Type":"application/json","x-hub-key":HK()},body:JSON.stringify({cvUid,cvPass})});
     const d=await r.json().catch(()=>({}));
-    if(r.status===401&&d.error==="bad_credentials"){alert("Nome utente o password di ClasseViva non corretti.");return}
-    if(r.status===409){alert("Questo ClasseViva è già collegato a un altro account XXV Hub.");return}
-    if(r.status===429){alert("Troppi tentativi. Riprova più tardi.");return}
+    if(r.status===401&&d.error==="bad_credentials"){hubSay("Nome utente o password di ClasseViva non corretti.");return}
+    if(r.status===409){hubSay("Questo ClasseViva è già collegato a un altro account XXV Hub.");return}
+    if(r.status===429){hubSay("Troppi tentativi. Riprova più tardi.");return}
     if(!r.ok)throw new Error();
     ls("ssh-cvuname",cvUid);$("cvRegUid").value="";$("cvRegPass").value="";$("cvRegGo").closest("details").open=false;
-    renderProfilo();cvWokenAt=0;cvWake();alert("Credenziali ClasseViva aggiornate.");
-  }catch(e){alert("Non riesco a raggiungere il server in questo momento. Riprova.")}
+    renderProfilo();cvWokenAt=0;cvWake();hubSay("Credenziali ClasseViva aggiornate.");
+  }catch(e){hubSay("Non riesco a raggiungere il server in questo momento. Riprova.")}
   finally{btn.disabled=false;btn.textContent="Salva credenziali"}
 });
-$("cvRegOff").addEventListener("click",()=>{
-  if(!confirm("Uscire dall'account su questo dispositivo? Agenda, compiti e profilo restano salvati sul tuo account."))return;
+$("cvRegOff").addEventListener("click",async()=>{
+  if(!await hubAsk({t:"Uscire dall'account?",b:"Agenda, compiti e profilo restano salvati: li ritrovi al prossimo accesso.",ok:"Esci"}))return;
   signOutLocal(true);
 });
 // Esce da questo dispositivo: la sessione viene chiusa anche sul server (se c'è rete).
@@ -1957,7 +1962,7 @@ $("cvRegOff").addEventListener("click",()=>{
 // ClasseViva e Classroom, chat con Arco, commenti AI, foto, note, classe e orario, preferenze personali)
 // e restano solo le scelte del dispositivo (tema, cookie, tour già visto). Poi si ricarica da zero,
 // così anche la memoria della pagina è pulita e dietro l'accesso non si vede niente di nessuno.
-const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-tour","ssh-fbcfg"]);
+const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-consent-at","ssh-tour","ssh-fbcfg"]);
 function wipeUserData(){try{Object.keys(localStorage).filter(k=>k.startsWith("ssh-")&&!DEVICE_KEYS.has(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
 function signOutLocal(serverToo,msg){
   if(serverToo&&CV_TOK)fetch(CV_ACCT+"/logout",{method:"POST",keepalive:true,headers:{"x-hub-key":CV_TOK}}).catch(()=>{});
@@ -1965,7 +1970,7 @@ function signOutLocal(serverToo,msg){
   try{if(msg)sessionStorage.setItem("xh-msg",msg)}catch(e){}
   setTimeout(()=>location.reload(),serverToo?150:0);
 }
-try{const m=sessionStorage.getItem("xh-msg");if(m){sessionStorage.removeItem("xh-msg");setTimeout(()=>alert(m),600)}}catch(e){}
+try{const m=sessionStorage.getItem("xh-msg");if(m){sessionStorage.removeItem("xh-msg");setTimeout(()=>hubSay(m),600)}}catch(e){}
 // Sessione scaduta o chiusa da un altro dispositivo (cambio password, account eliminato):
 // si esce da qui e si chiede di accedere di nuovo.
 let sessEndedShown=false;
@@ -2094,23 +2099,55 @@ function icsHelpRender(p){document.querySelectorAll("#icsSeg button").forEach(b=
 $("icsHelp").addEventListener("click",()=>{const ua=navigator.userAgent;icsHelpRender(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(ua)?"android":"pc");try{$("icsDlg").showModal()}catch(e){$("icsDlg").setAttribute("open","")}});
 $("icsSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)icsHelpRender(b.dataset.p)});
 $("icsClose").addEventListener("click",()=>$("icsDlg").close());
-$("expBtn").addEventListener("click",()=>{
-  $("ex").value=JSON.stringify({agenda:E,compiti:HW,profile:PROFILE,theme},null,0);
-  $("expBox").hidden=false;$("impBox").hidden=true});
-$("exClose").addEventListener("click",()=>$("expBox").hidden=true);
-$("exCopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("ex").value);$("exCopy").textContent="Copiato ✓";setTimeout(()=>$("exCopy").textContent="Copia",1500)}catch(e){$("ex").select();document.execCommand("copy")}});
-$("impBtn").addEventListener("click",()=>{$("impBox").hidden=false;$("expBox").hidden=true});
-$("imClose").addEventListener("click",()=>$("impBox").hidden=true);
-$("imGo").addEventListener("click",()=>{
-  let d;try{d=JSON.parse($("im").value)}catch(e){alert("Testo non valido: controlla di aver incollato tutto il backup.");return}
-  if(!confirm("Questo sostituisce agenda, note e profilo salvati qui con quelli del backup. Continuare?"))return;
-  if(Array.isArray(d.agenda)){E=d.agenda;save()}
-  if(Array.isArray(d.compiti)){HW=d.compiti;saveHW()}
-  else if(Array.isArray(d.notes)){HW=d.notes.map(n=>({id:n.id,m:n.m,d:"",b:n.b,done:false}));saveHW()}
-  if(d.profile){PROFILE={...PROFILE,...d.profile};ls("ssh-profile",JSON.stringify(PROFILE));if(typeof classFromProfile==="function")classFromProfile()}
-  if(d.theme){theme=d.theme;ls("ssh-theme",theme);applyTheme();document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===theme))}
-  $("impBox").hidden=true;render()});
-$("wipeBtn").addEventListener("click",()=>{if(!confirm("Cancellare tutta l'agenda e i compiti salvati su questo telefono? Non si può annullare."))return;
+// Backup: un file da tenere (o da condividere, sul telefono) e da ricaricare qui.
+async function saveFile(name,text,type){
+  const blob=new Blob([text],{type:type||"application/json"});let file=null;try{file=new File([blob],name,{type:blob.type})}catch(e){}
+  if(file&&/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e&&e.name==="AbortError")return false}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);return true}
+$("expBtn").addEventListener("click",()=>saveFile(`xxv-hub-backup-${iso(new Date())}.json`,JSON.stringify({app:"XXV Hub",v:APP_VER,d:new Date().toISOString(),agenda:E,compiti:HW,profile:PROFILE,theme,star:STAR,evnote:EV_NOTE,subjov:SUBJ_OVERRIDE},null,1)));
+$("impBtn").addEventListener("click",()=>$("impFile").click());
+$("impFile").addEventListener("change",async()=>{
+  const f=$("impFile").files[0];$("impFile").value="";if(!f)return;
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  let d=null;try{if(f.size<4e6)d=JSON.parse(await f.text())}catch(e){}
+  if(!obj(d)||!(Array.isArray(d.agenda)||Array.isArray(d.compiti)||obj(d.profile))){hubSay("File non valido","Scegli il file «xxv-hub-backup» creato con Esporta backup.");return}
+  const n=(d.agenda||[]).length,m=(d.compiti||[]).length;
+  if(!await hubAsk({t:"Ripristinare questo backup?",b:`Contiene ${n} ${n===1?"impegno":"impegni"} e ${m} ${m===1?"compito":"compiti"}${d.d?", salvati il "+new Date(d.d).toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"}):""}. Sostituisce quello che hai aggiunto a mano.`,ok:"Ripristina"}))return;
+  if(Array.isArray(d.agenda)){E=d.agenda.filter(e=>obj(e)&&e.id&&/^\d{4}-\d\d-\d\d$/.test(e.d));save()}
+  if(Array.isArray(d.compiti)){HW=d.compiti.filter(e=>obj(e)&&e.id);saveHW()}
+  if(obj(d.star)){STAR=d.star;saveStar()}
+  if(obj(d.evnote)){EV_NOTE=d.evnote;saveEvNote()}
+  if(obj(d.subjov)){SUBJ_OVERRIDE=d.subjov;saveSubjOverride();reconcileSubj(GC);reconcileSubj(CV)}
+  if(obj(d.profile)){const keep=isParent()?PROFILE.classe:null;PROFILE={...PROFILE,...d.profile};if(keep!=null)PROFILE.classe=keep;ls("ssh-profile",JSON.stringify(PROFILE));if(typeof classFromProfile==="function")classFromProfile()}
+  if(["light","dark","auto"].includes(d.theme)){theme=d.theme;ls("ssh-theme",theme);applyTheme();document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===theme))}
+  render();hubToast("Backup ripristinato")});
+// Copia completa dei dati conservati sul server (diritto di accesso e portabilità).
+$("dataBtn").addEventListener("click",async()=>{
+  const b=$("dataBtn"),tx=b.querySelector("span")||b,old=tx.textContent;b.disabled=true;tx.textContent="Preparo il file…";
+  try{const r=await fetch(CV_ACCT+"/export",{headers:{"x-hub-key":HK()},cache:"no-store"});
+    if(r.status===429){hubSay("Hai già scaricato i dati più volte","Riprova tra un'ora.");return}
+    if(!r.ok)throw 0;
+    const t=JSON.stringify(await r.json(),null,1);
+    // il foglio di condivisione dell'iPhone vuole un tocco «fresco»: se il file ci ha messo troppo, lo si chiede di nuovo
+    if(navigator.userActivation&&!navigator.userActivation.isActive&&!await hubAsk({t:"I tuoi dati sono pronti",b:"È un file di testo leggibile (JSON) con tutto quello che il server conserva sul tuo account.",ok:"Salva il file",no:"Annulla"}))return;
+    await saveFile(`xxv-hub-i-miei-dati-${iso(new Date())}.json`,t);
+  }catch(e){hubSay("Non riesco a scaricare i dati","Controlla la connessione e riprova.")}
+  finally{b.disabled=false;tx.textContent=old}});
+// Dispositivi collegati: le sessioni aperte del proprio account, da chiudere una per una o tutte insieme.
+async function sessLoad(){
+  const L=$("sessList");L.innerHTML='<p class="note">Caricamento…</p>';$("sessAll").hidden=true;
+  try{const r=await fetch(CV_ACCT+"/sessions",{headers:{"x-hub-key":HK()},cache:"no-store"});if(!r.ok)throw 0;
+    const S=(await r.json()).sessions||[],PH='<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',PC='<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M8 20h8M12 16v4"/>',TB='<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M11 18h2"/>';
+    const d=t=>{const n=Math.round((new Date(todayIso+"T12:00")-new Date(iso(new Date(t))+"T12:00"))/864e5);return n<=0?"oggi":n===1?"ieri":n<7?`${n} giorni fa`:new Date(t).toLocaleDateString("it-IT",{day:"numeric",month:"short"})};
+    L.innerHTML=S.length?S.map(x=>`<div class="sessit"><span class="sessic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${/iPad/.test(x.dev)?TB:/iPhone|Android/.test(x.dev)?PH:PC}</svg></span><div><b>${x.dev==="altro"?"Altro dispositivo":esc(x.dev)}</b><span>${x.me?"Questo dispositivo":`Usato ${d(x.last)}`} · accesso del ${new Date(x.at).toLocaleDateString("it-IT",{day:"numeric",month:"short"})}</span></div>${x.me?'<em class="sessme">Attivo</em>':`<button type="button" class="ghost" data-sess="${esc(x.id)}">Esci</button>`}</div>`).join(""):'<p class="note">Nessun dispositivo trovato.</p>';
+    $("sessAll").hidden=S.filter(x=>!x.me).length<2;
+  }catch(e){L.innerHTML='<p class="note">Non riesco a caricare l\'elenco: controlla la connessione.</p>'}}
+async function sessEnd(body){try{const r=await fetch(CV_ACCT+"/sessions",{method:"POST",headers:{"x-hub-key":HK(),"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw 0}catch(e){hubSay("Non riesco a farlo ora","Controlla la connessione e riprova.")}sessLoad()}
+$("sessBtn").addEventListener("click",()=>{try{$("sessDlg").showModal()}catch(e){$("sessDlg").setAttribute("open","")}sessLoad()});
+$("sessClose").addEventListener("click",()=>$("sessDlg").close());
+$("sessList").addEventListener("click",e=>{const b=e.target.closest("[data-sess]");if(b){b.disabled=true;sessEnd({id:b.dataset.sess})}});
+$("sessAll").addEventListener("click",async()=>{if(await hubAsk({t:"Uscire dagli altri dispositivi?",b:"Resti collegato solo su questo. Sugli altri bisognerà rifare l'accesso.",ok:"Esci dagli altri"}))sessEnd({others:true})});
+$("wipeBtn").addEventListener("click",async()=>{if(!await hubAsk({t:"Cancellare le tue aggiunte?",b:"Verifiche, impegni e compiti aggiunti a mano spariscono da tutti i tuoi dispositivi. Quelli di ClasseViva e Classroom restano. Non si può annullare.",ok:"Cancella",danger:true}))return;
   E=[];HW=[];save();saveHW();render()});
 $("kf").addEventListener("submit",e=>{const v=$("gcid").value.trim();if(!/apps\.googleusercontent\.com$/.test(v)){e.preventDefault();$("gcid").setCustomValidity("Deve finire con apps.googleusercontent.com");$("gcid").reportValidity();return}$("gcid").setCustomValidity("");ls("ssh-gcid",v);setTimeout(gcAuth,50)});
 // --- immagine del profilo: colore a scelta oppure foto ---------------------
@@ -2118,7 +2155,7 @@ $("kf").addEventListener("submit",e=>{const v=$("gcid").value.trim();if(!/apps\.
 // ritagliata al centro e ridotta a 256px, così occupa pochi KB.
 var AV_COLORS=["#201c16","#9a5b36","#1f8a4c","#3a6ea5","#7b5ea7","#c2416b","#e5484d","#f5a623","#2a9d8f","#6b7280"];
 var AVATAR=AVATAR||null;if(!AVATAR){AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}}
-function saveAvatar(){try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){alert("Immagine troppo grande per essere salvata su questo dispositivo.")}udPush()}
+function saveAvatar(){try{ls("ssh-avatar",JSON.stringify(AVATAR))}catch(e){hubSay("Immagine troppo grande per essere salvata su questo dispositivo.")}udPush()}
 function inkOn(hex){const h=hex.replace("#","");const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return (r*299+g*587+b*114)/1000>150?"#201c16":"#fff"}
 function paintAvatar(el,txt){
   if(!AVATAR){AVATAR={color:"",img:""};try{AVATAR=Object.assign(AVATAR,JSON.parse(ls("ssh-avatar")||"{}"))}catch(e){}}
@@ -2160,7 +2197,7 @@ $("avFile").addEventListener("change",()=>{
     $("avMain").hidden=true;$("avCrop").hidden=false;
     avC.V=$("avStage").clientWidth||260;avC.bs=Math.max(avC.V/im.naturalWidth,avC.V/im.naturalHeight);avC.z=1;avC.ox=avC.oy=0;avCropLayout();
   };
-  im.onerror=()=>{URL.revokeObjectURL(url);$("avFile").value="";alert("Non riesco ad aprire questa immagine. Prova con una foto JPG o PNG.")};
+  im.onerror=()=>{URL.revokeObjectURL(url);$("avFile").value="";hubSay("Non riesco ad aprire questa immagine. Prova con una foto JPG o PNG.")};
   im.src=url;
 });
 $("avZoom").addEventListener("input",e=>avSetZoom(+e.target.value));
@@ -2305,11 +2342,11 @@ async function udPull(isLogin){
 }
 $("acctDel").addEventListener("click",async()=>{
   if(!CV_USER_ID)return;
-  if(!confirm("Eliminare definitivamente il tuo account XXV Hub? Verranno cancellati dal server credenziali, dati scolastici, agenda, compiti e profilo. L'operazione non si può annullare."))return;
+  if(!await hubAsk({t:"Eliminare l'account?",b:"Dal server vengono cancellati per sempre credenziali, dati scolastici, agenda, compiti, profilo e ticket. Non si può annullare.",ok:"Elimina",danger:true}))return;
   try{
     const r=await fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID)+"&del=1",{method:"POST",headers:{"x-hub-key":HK()}});
     if(!r.ok)throw new Error();
-  }catch(e){alert("Non sono riuscito a eliminare l'account. Riprova tra poco.");return}
+  }catch(e){hubSay("Non sono riuscito a eliminare l'account. Riprova tra poco.");return}
   wipeUserData();
   location.reload();
 });
@@ -2339,11 +2376,13 @@ function consentOf(){let o=null;try{o=JSON.parse(ls("ssh-consent-cat")||"null")}
   if(o&&typeof o==="object")return{ga:!!o.ga,pv:!!o.pv};return{ga:c==="yes",pv:c==="yes"}}
 // Versione delle condizioni: quando cambia, a tutti viene richiesto di confermare le scelte.
 const CONSENT_VER="2026-12-15";
-const consentCurrent=()=>!!ls("ssh-consent")&&ls("ssh-consent-v")===CONSENT_VER;
+// La scelta (anche il rifiuto) vale 12 mesi: prima non la si richiede, dopo sì.
+const consentCurrent=()=>!!ls("ssh-consent")&&ls("ssh-consent-v")===CONSENT_VER&&!(+ls("ssh-consent-at")&&Date.now()-ls("ssh-consent-at")>365*864e5);
+if(ls("ssh-consent")&&!ls("ssh-consent-at"))ls("ssh-consent-at",String(Date.now()));
 function consentFor(k){return !!ls("ssh-consent")&&consentOf()[k]}
 function setConsent(ga,pv){
   const was=consentOf().ga;
-  ls("ssh-consent-cat",JSON.stringify({ga:!!ga,pv:!!pv}));ls("ssh-consent",ga&&pv?"yes":!ga&&!pv?"no":"some");ls("ssh-consent-v",CONSENT_VER);
+  ls("ssh-consent-cat",JSON.stringify({ga:!!ga,pv:!!pv}));ls("ssh-consent",ga&&pv?"yes":!ga&&!pv?"no":"some");ls("ssh-consent-v",CONSENT_VER);ls("ssh-consent-at",String(Date.now()));
   if(!pv)ls("ssh-pv",null);
   try{$("cookieDlg").close()}catch(e){$("cookieDlg").removeAttribute("open")}
   if(ga)loadGA();else if(gaLoaded||was){clearGACookies();if(gaLoaded){location.reload();return}}
@@ -2361,8 +2400,9 @@ $("ckNo2").addEventListener("click",()=>setConsent(false,false));
 $("ckCustom").addEventListener("click",()=>ckLayer(true));
 $("ckBack").addEventListener("click",()=>ckLayer(false));
 $("ckSave").addEventListener("click",()=>setConsent($("ckGa").checked,$("ckPv").checked));
+$("ckX").addEventListener("click",()=>{if(consentCurrent()){$("cookieDlg").close();return}setConsent(false,false)}); // chiudere con la X = nessun cookie statistico
 $("cookieDlg").addEventListener("cancel",e=>{e.preventDefault();if(consentCurrent())$("cookieDlg").close()});
-$("ckManage").addEventListener("click",()=>{if(!GA_ID){alert("Al momento XXV Hub non usa cookie di analisi: c'è solo la memoria del browser strettamente necessaria all'accesso.");return}openCookieDlg(true)});
+$("ckManage").addEventListener("click",()=>{if(!GA_ID){hubSay("Al momento XXV Hub non usa cookie di analisi: c'è solo la memoria del browser strettamente necessaria all'accesso.");return}openCookieDlg(true)});
 function consentThenLogin(){
   if(!consentCurrent()){openCookieDlg();return} // prima volta o condizioni aggiornate
   if(consentFor("ga"))loadGA();
@@ -2537,8 +2577,8 @@ function renderWeek(){
   const cols=D.map((day,i)=>{const dd=new Date(mon);dd.setDate(mon.getDate()+i);const off=noSchool(iso(dd));if(off)return `<div class="wkday${i===dow?" today":""} wkoff"><span class="wkofft">${esc(off)}</span></div>`;return `<div class="wkday${i===dow?" today":""}">${day.map(([a,b,m,t])=>{
     const live=i===dow&&nm>=mins(a)&&nm<mins(b);
     return `<button type="button" class="cell${live?" live":""}${wkFocus&&wkFocus!==m?" dim":""}" data-m="${esc(m)}" style="--c:${C[m]||"#ddd"};top:${pct(mins(a))};height:calc(${((mins(b)-mins(a))/span*100).toFixed(3)}% - 4px)" title="${esc(m)} · ${a}–${b} · ${esc(t)}">
-      <span class="cn">${live?'<i class="cdot" aria-hidden="true"></i>':""}${subjIcon(m,"cii")}<span class="full">${esc(m)}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
-      <span class="ct">${a}–${b}<span class="cwi"> · ${esc(String(t).split(" · ")[0])}</span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive" data-live data-a="${a}" data-b="${b}"><i></i></span>`:""}</button>`}).join("")}</div>`}).join("");
+      <span class="cn">${live?'<i class="cdot" aria-hidden="true"></i>':""}${subjIcon(m,"cii")}<span class="full">${esc(m).replace(/\//g,"/<wbr>")}</span><span class="short">${esc(AB[m]||m)}</span><span class="mini">${esc(AB3[m]||m.slice(0,3))}</span></span>
+      <span class="ct">${a}–${b}<span class="cwi"> · <i>${esc(String(t).split(" · ")[0])}</i></span></span><span class="cw">${esc(String(t).split(" · ")[0])}</span>${subjIcon(m,"ci")}${wkBadge(i,m,mon)}${live?`<span class="clive" data-live data-a="${a}" data-b="${b}"><i></i></span>`:""}</button>`}).join("")}</div>`}).join("");
   g.innerHTML=`<div class="wkcorner"></div>${head}<div class="wkaxis">${hours}</div><div class="wkbody"><div class="wklines">${lines}</div>${cols}</div>`;
   const tot=Object.values(WEEKMIN).reduce((a,b)=>a+b,0);
   const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+" h"+(r?" "+r+"′":"")};
@@ -2741,7 +2781,7 @@ function renderPagella(){
   const yr=(()=>{const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+"/"+String(y+1).slice(2)})();
   box.innerHTML=termSegHTML()+`<div class="pagcard">
     <div class="paghd"><div><span class="pagk">Pagella simulata</span><b>${esc(who)}</b><span>${esc([PROFILE.classe,PROFILE.scuola].filter(Boolean).join(" · "))}${PROFILE.classe||PROFILE.scuola?" · ":""}A.S. ${yr}</span></div>
-      <div class="pagavg"><span>Media in pagella</span><b style="color:${gcol(mp)}">${f(mp)}</b><small>media reale ${f(mg)}</small></div></div>
+      <div class="pagavg"><span>Media in pagella</span><b class="gtx" style="--gc:${gcol(mp)}">${f(mp)}</b><small>media reale ${f(mg)}</small></div></div>
     <div class="pagterm">${term}</div>
     <div class="pagrows">${rows.map((x,i)=>`<div class="pagrow" data-m="${esc(x.m)}" style="animation-delay:${i*30}ms">${subjIcon(x.m,"sicon sm")}<span class="pagm">${esc(x.m)}<small>media ${f(x.v)} · ${x.n} vot${x.n>1?"i":"o"}</small></span><span class="pagw">${PAG_W[x.r]}</span><b class="pagv" style="background:${gscale(x.r).c};color:${gscale(x.r).fg}">${x.r}</b></div>`).join("")}</div>
     <div class="pagft"><span>${rows.length} materie${ins?` · <b style="color:var(--red)">${ins} insufficient${ins>1?"i":"e"}</b>`:" · nessuna insufficienza"}</span><span>Ogni media è arrotondata all'intero più vicino (da ,50 in su si arrotonda per eccesso).</span></div>
@@ -2766,6 +2806,8 @@ document.addEventListener("click",e=>{
     notifOn:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
     icsBtn:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
     expBtn:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    dataBtn:'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M12 8.5v6M9.5 12l2.5 2.5 2.5-2.5"/>',
+    sessBtn:'<rect x="3" y="5" width="13" height="10" rx="2"/><path d="M7 19h6"/><rect x="15" y="10" width="6" height="10" rx="1.6"/>',
     impBtn:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
     exCopy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     classBtn:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5M21.5 9.5V15"/>',
@@ -2950,7 +2992,7 @@ function renderAgendaList(){
   if(F.sort==="date"){
     L.sort((a,b)=>byD(a,b)||(isStar(b.id)-isStar(a.id))||tst(a,b));
     const map=new Map();L.forEach(e=>{if(!map.has(e.d))map.set(e.d,[]);map.get(e.d).push(e)});
-    $("all").innerHTML=[...map].map(([d,es])=>`<div class="daygrp"><div class="daygrp-h"><b>${fmt(d)}</b><span>${rel(d)}</span></div>${es.map(e=>evRow(e,true)).join("")}</div>`).join("");
+    $("all").innerHTML=[...map].map(([d,es])=>`<div class="daygrp"><div class="daygrp-h"><b>${fmt(d)}</b><span>${(n=>n<7?rel(d):`tra ${n} giorni`)(Math.round((new Date(d+"T12:00")-new Date(todayIso+"T12:00"))/864e5))}</span></div>${es.map(e=>evRow(e,true)).join("")}</div>`).join("");
     return;
   }
   const SO={star:(a,b)=>(isStar(b.id)-isStar(a.id))||byD(a,b),kind:(a,b)=>tst(a,b)||byD(a,b),subj:(a,b)=>String(a.m).localeCompare(String(b.m),"it")||byD(a,b)};
@@ -3075,13 +3117,13 @@ function pnSave(){ls("ssh-pnotes",JSON.stringify(PN));udPush()}
 function pnRender(){const L=$("pnList");if(!L)return;
   const fd=d=>{const x=new Date(d+"T12:00");return ["dom","lun","mar","mer","gio","ven","sab"][x.getDay()]+" "+x.getDate()+" "+MESI[x.getMonth()]};
   const items=PN.slice().sort((a,b)=>(a.d||"9999")<(b.d||"9999")?-1:(a.d||"9999")>(b.d||"9999")?1:b.at-a.at);
-  L.innerHTML=items.length?items.map(n=>`<div class="pnit" style="--pc:${n.m&&C[n.m]?C[n.m]:"#7c5cff"}"><p>${esc(n.t)}</p><span>${[n.d?fd(n.d):"",n.m?esc(n.m):"","scritta "+fd(new Date(n.at).toISOString().slice(0,10))].filter(Boolean).join(" · ")}</span><button type="button" data-pn="${esc(n.id)}" aria-label="Elimina annotazione">×</button></div>`).join(""):`<p class="pnempty">Nessuna annotazione per ora.</p>`}
+  L.innerHTML=items.length?items.map(n=>`<div class="pnit" style="--pc:${n.m&&C[n.m]?C[n.m]:"#9a5b36"}"><p>${esc(n.t)}</p><span>${[n.d?fd(n.d):"",n.m?esc(n.m):"","scritta "+fd(new Date(n.at).toISOString().slice(0,10))].filter(Boolean).join(" · ")}</span><button type="button" data-pn="${esc(n.id)}" aria-label="Elimina annotazione">×</button></div>`).join(""):`<p class="pnempty">Nessuna annotazione per ora.</p>`}
 $("pnDBtn").addEventListener("click",()=>openDatePicker("pnDBtn","pnD",true));
 $("pnMBtn").addEventListener("click",()=>openSubjPicker("pnMBtn","pnM",true));
 $("pnf").addEventListener("submit",e=>{e.preventDefault();const t=$("pnT").value.trim();if(!t)return;
   PN.push({id:"pn"+Date.now().toString(36),t:t.slice(0,600),d:$("pnD").value||"",m:$("pnM").value||"",at:Date.now()});PN=PN.slice(-200);pnSave();
   $("pnT").value="";$("pnD").value="";$("pnDBtn").textContent="—";$("pnDBtn").classList.add("placeholder");$("pnM").value="";$("pnMBtn").textContent="—";$("pnMBtn").classList.add("placeholder");pnRender()});
-$("pnList").addEventListener("click",e=>{const b=e.target.closest("[data-pn]");if(!b)return;if(!confirm("Eliminare questa annotazione?"))return;PN=PN.filter(n=>n.id!==b.dataset.pn);pnSave();pnRender()});
+$("pnList").addEventListener("click",async e=>{const b=e.target.closest("[data-pn]");if(!b)return;if(!await hubAsk({t:"Eliminare questa annotazione?",ok:"Elimina",danger:true}))return;PN=PN.filter(n=>n.id!==b.dataset.pn);pnSave();pnRender()});
 // scelta del ruolo nella registrazione
 let SU_ROLE="student";
 function suRole(r){SU_ROLE=r;document.querySelectorAll(".rolepick button").forEach(b=>b.setAttribute("aria-checked",b.dataset.role===r));
@@ -3098,7 +3140,7 @@ async function famLoad(force){if(!CV_USER_ID||(ACC&&!ACC.ok))return;if(!force&&D
         if(j.role==="parent"&&j.sov&&JSON.stringify(j.sov)!==JSON.stringify(KID_SOV)){KID_SOV=j.sov;reconcileSubj(CV);reconcileSubj(GC);if(CV.updated)ls("ssh-cv",JSON.stringify(CV));try{render();renderVoti&&renderVoti()}catch(e){}}
         if(j.role==="parent"){const nk=kidItems(j.shared);if(JSON.stringify(nk)!==JSON.stringify(KIDX)){KIDX=nk;try{render();renderAgendaList();renderNotes()}catch(e){}}}
     famRender();if(j.role==="student"&&j.linked)famPushSoon()}catch(e){}}
-const FAM_PC=["#7c5cff","#ec4899","#0ea5e9","#22a06b","#e8892b","#e5484d"];
+const FAM_PC=["#9a5b36","#ec4899","#0ea5e9","#22a06b","#e8892b","#e5484d"];
 const ini=n=>String(n||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
 const FAM_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/></svg>';
 function famBlock(cfg){const out=new Set(),add=(d,eve)=>{out.add(d);if(eve){const x=new Date(d+"T12:00");x.setDate(x.getDate()-1);out.add(iso(x))}};
@@ -3264,7 +3306,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice", "accDlg", "bcDlg"]);
-  const CLOSER={"a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "famDlg": "famClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
+  const CLOSER={"sessDlg": "sessClose", "a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "famDlg": "famClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -3462,3 +3504,11 @@ document.addEventListener("touchstart",()=>{},{passive:true});
   if(window.ResizeObserver){const ro=new ResizeObserver(es=>es.forEach(e=>build(e.target)));document.querySelectorAll(".lg").forEach(el=>ro.observe(el))}
   all();
 })();
+// Scorciatoie dell'icona (tieni premuto sull'icona, su Android): aprono direttamente una sezione.
+(function(){const go=()=>{const h=location.hash.slice(1);if(!/^(agenda|voti|reg|chat|prof|sett)$/.test(h))return;history.replaceState(null,"",location.pathname);
+  setTimeout(()=>{const b=h==="sett"?$("settBtn"):document.querySelector(`nav button[data-v="${h}"]`);if(b&&!b.hidden)b.click()},60)};go();addEventListener("hashchange",go)})();
+// Copia dei file dell'app sul dispositivo: si apre anche senza rete (vedi /sw.js). Nessun dato personale.
+if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})});
+// Senza rete: un avviso discreto, i dati già scaricati restano consultabili.
+(function(){const p=document.createElement("div");p.className="offpill";p.setAttribute("role","status");p.hidden=true;p.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-3.3-2.2M2 9.3a15 15 0 0 1 4.6-2.9M22 9.3A15 15 0 0 0 11 5.1M12 20h.01"/></svg><span>Sei offline: vedi gli ultimi dati salvati</span>';document.body.appendChild(p);
+  const up=()=>{p.hidden=navigator.onLine!==false};addEventListener("online",()=>{up();if(typeof cvWake==="function"){cvWokenAt=0;cvWake()}});addEventListener("offline",up);up()})();

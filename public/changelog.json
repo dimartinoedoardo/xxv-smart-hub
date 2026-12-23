@@ -7,7 +7,22 @@
    "d": "2026-12-23",
    "t": "Rifinitura completa",
    "items": [
-    "Il trimestre arriva fino al 31 dicembre: i voti presi negli ultimi giorni prima di Natale non finiscono più nel pentamestre, che parte dal 1 gennaio (medie, pagella, consigli, assenze e Arco compresi)"
+    "Il trimestre arriva fino al 31 dicembre: i voti presi negli ultimi giorni prima di Natale non finiscono più nel pentamestre, che parte dal 1 gennaio (medie, pagella, consigli, assenze e Arco compresi)",
+    "L'app si apre anche senza rete: orario, voti, agenda e registro restano consultabili con gli ultimi dati scaricati, e un avviso dice quando sei offline",
+    "Profilo → Sicurezza → «Dispositivi collegati»: vedi dove hai fatto l'accesso e fai uscire un dispositivo solo o tutti gli altri",
+    "Profilo → Privacy e cookie → «Scarica i miei dati»: un file con tutto quello che il server conserva sul tuo account (password escluse)",
+    "Backup come file: «Esporta backup» lo salva o lo condivide, «Importa backup» lo rilegge e ti dice cosa contiene prima di ripristinarlo; ora include anche note e elementi in evidenza",
+    "Privacy: il carattere Archivo è servito dal nostro sito e non più da Google Fonts, quindi aprire l'app non manda più l'indirizzo IP a Google; informativa aggiornata",
+    "Cookie: «Accetta tutti» e «Rifiuta tutti» hanno lo stesso aspetto, c'è la X per chiudere tenendo solo i necessari, la scelta vale 12 mesi e in Profilo si vede quando l'hai fatta",
+    "Avvisi e conferme con la grafica di XXV Hub al posto delle finestre grigie del browser, nell'app e nel pannello admin",
+    "Registro, Assenze: la frequenza conta solo i giorni di scuola veri (prima includeva vacanze, festività e i giorni prima dell'inizio delle lezioni, e saltava i sabati); nel calendario le vacanze hanno il loro colore",
+    "Voti: medie colorate più leggibili, con la freccia della tendenza accanto al numero",
+    "Settimana su tablet: nomi delle materie, orari e professori si leggono interi",
+    "Agenda: niente più data ripetuta quando un impegno non ha testo; in Vacanze e festività quelle già passate sono raccolte in fondo",
+    "Spaziature uguali in tutte le sezioni, pulsante di stampa accanto al titolo di Settimana, finestre con titoli allineati e colori di XXV Hub anche in «Genitori e tutori»",
+    "Profilo → Zona pericolosa: «Cancella le mie aggiunte» spiega cosa cancella davvero",
+    "Pannello admin, Panoramica: riquadro «Da fare» con richieste, ticket, sincronizzazioni ferme, collegamenti e orari da controllare, un tocco e si apre la sezione giusta",
+    "Pannello admin, «Sicurezza e attività»: registro cifrato di quello che è stato fatto dal pannello (180 giorni, senza nomi né contenuti) e pulsante per chiudere gli altri accessi"
    ]
   },
   {

@@ -1,1 +1,42 @@
-{"name": "XXV Hub", "short_name": "XXV Hub", "start_url": "./", "display": "standalone", "background_color": "#faf9f6", "theme_color": "#17151c", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}], "description": "L'organizer scolastico del Liceo XXV Aprile. Da studenti, per studenti."}
+{
+ "name": "XXV Hub",
+ "short_name": "XXV Hub",
+ "id": "/",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#faf9f6",
+ "theme_color": "#17151c",
+ "description": "L'organizer scolastico del Liceo XXV Aprile. Da studenti, per studenti.",
+ "categories": [
+  "education",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Agenda",
+   "url": "/#agenda"
+  },
+  {
+   "name": "Voti",
+   "url": "/#voti"
+  },
+  {
+   "name": "Settimana",
+   "url": "/#sett"
+  }
+ ]
+}

@@ -15,8 +15,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-64.png">
 <title>XXV Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="/fonts/archivo.css" rel="stylesheet">
 <style>
 :root{--navtop:16px;color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--accent:#9a5b36;--red:#e5484d;--green:#30a46c;--orange:#f5a623;--lg-tint:light-dark(rgba(255,255,255,.5),rgba(44,40,46,.46));--lg-rim:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.42));--lg-shade:light-dark(rgba(32,28,22,.15),rgba(0,0,0,.55));--thumb-nav:light-dark(rgba(32,28,22,.07),rgba(243,239,230,.11))}
 *{box-sizing:border-box;min-width:0}
@@ -748,14 +748,14 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .famdlg .famsec{background:none;padding:2px 0 0;border-radius:0;overflow:visible}.famdlg .famsec::before{display:none}
 .famdlg .famhd{align-items:flex-start}
 .famsec .famhd h2{font-size:18px}
-.famsec::before{content:"";position:absolute;inset:-40% -20% auto auto;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#7c5cff 22%,transparent),transparent 70%);z-index:-1;animation:famglow 9s ease-in-out infinite alternate}
+.famsec::before{content:"";position:absolute;inset:-40% -20% auto auto;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,#9a5b36 22%,transparent),transparent 70%);z-index:-1;animation:famglow 9s ease-in-out infinite alternate}
 @keyframes famglow{to{transform:translate(-40px,30px) scale(1.15)}}
 .famhd{display:flex;align-items:center;gap:14px}
-.famic{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(140deg,#7c5cff,#c084fc);color:#fff;box-shadow:0 10px 24px -10px #7c5cff}.famic svg{width:26px;height:26px}
+.famic{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(140deg,#9a5b36,#e0a57e);color:#fff;box-shadow:0 10px 24px -10px #9a5b36}.famic svg{width:26px;height:26px}
 .famhd h2{margin:0;font-size:20px;letter-spacing:-.015em}.famhd p{margin:2px 0 0;font-size:13.5px;color:var(--mute);line-height:1.35}
 .fampeople{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .fampp{display:inline-flex;align-items:center;gap:9px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;font-weight:700;animation:fampop .5s cubic-bezier(.2,.8,.2,1) both}
-.fampp i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--pc,#7c5cff)}
+.fampp i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--pc,#9a5b36)}
 .fampp small{font-weight:600;color:var(--mute);font-size:12.5px}
 @keyframes fampop{from{opacity:0;transform:scale(.85)}}
 .famempty{margin:14px 0 0;padding:14px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;line-height:1.45}
@@ -773,10 +773,10 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .famstrip span b{font-size:14px;color:var(--ink)}
 .famstrip span.blk{background:repeating-linear-gradient(-45deg,var(--chip) 0 4px,var(--bg) 4px 8px);opacity:.75}
 .famstrip span.today{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.famstrip span.hit{background:linear-gradient(150deg,#7c5cff,#c084fc);color:#fff;box-shadow:0 8px 18px -8px #7c5cff;transform:translateY(-3px)}
+.famstrip span.hit{background:linear-gradient(150deg,#9a5b36,#cf8a5c);color:#fff;box-shadow:0 8px 18px -8px #9a5b36;transform:translateY(-3px)}
 .famstrip span.hit b{color:#fff}
-.famstrip span.hit::after{content:"";position:absolute;bottom:-9px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#7c5cff;animation:livepulse 1.6s ease-in-out infinite}
-.famsum{margin:10px 0 0;font-size:14.5px;line-height:1.4}.famsum b{color:#7c5cff}
+.famstrip span.hit::after{content:"";position:absolute;bottom:-9px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#9a5b36;animation:livepulse 1.6s ease-in-out infinite}
+.famsum{margin:10px 0 0;font-size:14.5px;line-height:1.4}.famsum b{color:light-dark(#9a5b36,#e0a57e)}
 :root[data-theme=dark] .famsum b{color:#b9a4ff}
 .famsp{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .famsp div{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
@@ -787,7 +787,7 @@ nav button .ndot{position:absolute;top:6px;right:calc(50% - 16px);width:9px;heig
 .famadd input{min-height:42px}.famadd .customField{min-height:42px;white-space:nowrap}.famadd .go{min-height:42px;padding:0 16px}
 .famnote{margin:12px 0 0;font-size:12.5px;color:var(--mute);line-height:1.45}
 .famchild{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:20px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-.famchild i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(140deg,#7c5cff,#c084fc)}
+.famchild i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(140deg,#9a5b36,#e0a57e)}
 .famchild b{display:block;font-size:16px}.famchild span{font-size:13px;color:var(--mute)}
 
 /* genitori: niente pulsante Classroom in alto, al suo posto «Settimana» più grande a destra */
@@ -805,7 +805,7 @@ body.parent #sync,body.parent #gcoff,body.parent .addbox,body.parent #reg-compit
 #pnf{display:grid;gap:10px}
 #pnf textarea{min-height:90px}
 .pnlist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.pnit{position:relative;padding:12px 40px 12px 14px;border-radius:18px;background:var(--chip);border-left:4px solid var(--pc,#7c5cff);animation:fampop .4s cubic-bezier(.2,.8,.2,1) both}
+.pnit{position:relative;padding:12px 40px 12px 14px;border-radius:18px;background:var(--chip);border-left:4px solid var(--pc,#9a5b36);animation:fampop .4s cubic-bezier(.2,.8,.2,1) both}
 .pnit p{margin:0;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .pnit span{display:block;margin-top:5px;font-size:12.5px;color:var(--mute);font-weight:600}
 .pnit button{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;font-size:17px}
@@ -1675,6 +1675,66 @@ dialog:focus,dialog:focus-visible{outline:none}
 /* niente attesa del doppio tocco: i pulsanti reagiscono subito */
 button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 .seg{touch-action:pan-y}
+/* ---------- rifinitura 0.9.47 ---------- */
+/* titolo della pagina e primo blocco: stesso respiro in tutte le sezioni */
+@media (max-width:1023px){#v-oggi.on>h1,#v-agenda.on>h1{margin-bottom:16px}#agSeg{margin-top:0}}
+#pagella>.seg{margin:14px 0 18px}
+@media (min-width:1024px){#pagella>.seg{margin:14px 0 18px auto}}
+@media (max-width:699px){.wkhd{flex-wrap:nowrap}.wkacts{flex:none}}
+/* numeri colorati dei voti: la barra tiene il colore pieno, il testo una versione che si legge */
+.gtx{color:light-dark(color-mix(in oklab,var(--gc) 64%,#0d1a10),color-mix(in oklab,var(--gc) 76%,#fff))}
+.sr{grid-template-columns:minmax(0,1fr) auto}.sr b.gtx{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;white-space:nowrap}
+.sr .trend{font-size:11px;line-height:1}
+.trend.up{color:light-dark(#1f7a4d,#45c486)}.trend.down{color:light-dark(#cf3a40,#ff7b7f)}
+/* vacanze: icona a sinistra, testo allineato anche su due righe */
+.holtxt{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:9px;align-items:center}.holtxt .holbadge{margin:0;grid-row:1}.holtxt b{line-height:1.25}.holtxt em{grid-column:1/-1;margin-top:4px}
+.holgone{margin-top:2px}.holgone summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;font-size:14.5px;font-weight:600;color:var(--mute);cursor:pointer;list-style:none}.holgone summary::-webkit-details-marker{display:none}
+.holgone summary b{min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:var(--chip);color:var(--ink);font-size:12px;line-height:22px;text-align:center}
+.holgone summary svg{width:18px;height:18px;margin-left:auto;transition:transform .3s cubic-bezier(.2,.8,.2,1)}.holgone[open] summary svg{transform:rotate(180deg)}
+.holrow.past{opacity:.72}
+.icsbtns button{font-size:14.5px;padding:0 6px;gap:7px}
+html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
+/* presenze: i giorni senza scuola non sono «presente» */
+.calday.hol{background:color-mix(in srgb,#f5b942 16%,transparent);color:light-dark(#9a5a06,#f0c36a);font-weight:600}
+.calkey i.kh{background:color-mix(in srgb,#f5b942 38%,var(--bg))}
+.calday.orange{color:#201c16}
+/* etichette */
+@media (max-width:699px){.cbadge{top:auto;right:auto;left:4px;bottom:4px}}
+@media (max-width:1023px){#pnBox{margin-top:30px}}
+.a2hssteps .k{font-size:13.5px;padding:1px 7px}
+.ev .tag{background:var(--ink);color:var(--bg)}
+.helpdlg .go{padding-inline:20px}
+#gcoff[hidden]+#cvoff{grid-column:1/-1}
+/* finestre: la fascia del titolo compare solo quando il contenuto ci scorre sotto */
+@supports (animation-timeline:scroll()){
+  dialog>h3:first-child,dialog>.hdhead{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;animation:hdband linear both;animation-timeline:scroll(nearest);animation-range:0 26px}
+  @keyframes hdband{to{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 10px 18px -16px rgba(0,0,0,.35)}}
+}
+/* cookie: i due pulsanti hanno davvero lo stesso peso */
+.ckhead .ckx{margin-left:auto}
+/* dispositivi collegati */
+.sesslist{display:grid;gap:8px;margin:4px 0 14px}
+.sessit{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--chip)}
+.sessit>div{flex:1;min-width:0}.sessit b{display:block;font-size:15px}.sessit span:not(.sessic){display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.sessic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--bg);color:var(--ink)}.sessic svg{width:20px;height:20px}
+.sessit .ghost{flex:none;width:auto;min-height:36px;margin:0;padding:0 14px;font-size:14px;background:var(--bg)}
+.sessme{flex:none;font-style:normal;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:12px;background:color-mix(in srgb,#30a46c 18%,transparent);color:light-dark(#1f7a4d,#5fd39a)}
+/* senza rete */
+.offpill{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);box-sizing:border-box;padding:9px 15px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 10px 26px -8px rgba(0,0,0,.4);animation:fampop .4s cubic-bezier(.2,.8,.2,1) both}
+.offpill svg{flex:none;width:17px;height:17px}
+@media (min-width:1024px){.offpill{bottom:24px}}
+/* Settimana su tablet: nome e orario interi, il bollino scende in basso */
+@media (min-width:700px) and (max-width:1100px){
+  .wk{column-gap:6px}.wkbody{column-gap:6px}
+  .wk .cell{padding:8px 8px;left:2px;right:2px}
+  .wk .cell .cn{font-size:12.5px;line-height:1.15;white-space:normal;overflow:visible;overflow-wrap:break-word;letter-spacing:-.02em}
+  .wk .cell .ct{white-space:normal;overflow:visible;font-size:10px;line-height:1.25;margin-top:2px}
+  .wk .cell .cwi{display:block;font-size:0}.wk .cell .cwi>i{font-style:normal;font-size:10px}
+  .wk .cell:has(.cbadge) .cn{padding-right:0}
+  .cbadge{top:auto;right:auto;left:7px;bottom:7px}
+}
+/* chi chiede più contrasto lo trova anche nei testi secondari */
+@media (prefers-contrast:more){:root{--mute:light-dark(#5b564c,#c9c3b8)}}
 </style>
 </head>
 <body>
@@ -1794,8 +1854,8 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     </div>
   </section>
 <dialog id="a2hsDlg" class="authdlg">
-  <h3 style="text-align:center">Aggiungi XXV Hub alla Home</h3>
-  <p style="text-align:center">Così si apre a tutto schermo come una vera app.</p>
+  <h3>Aggiungi XXV Hub alla Home</h3>
+  <p>Così si apre a tutto schermo come una vera app.</p>
   <div class="seg seg3" id="a2hsSeg" role="group" aria-label="Dispositivo" style="margin:10px 0 4px">
     <button type="button" data-p="ios" aria-pressed="true">iPhone / iPad</button>
     <button type="button" data-p="android" aria-pressed="false">Android</button>
@@ -1813,8 +1873,8 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 <div class="prprev"><img id="prImg" alt="Anteprima dell'orario da stampare"></div>
 <div class="btns"><button class="ghost" type="button" id="prPrint">Stampa</button><button class="go" type="button" id="prPdf">Scarica PDF</button><button class="ghost" type="button" id="prClose" style="grid-column:1/-1">Annulla</button></div></dialog>
 <dialog id="icsDlg" class="authdlg">
-  <h3 style="text-align:center">Importare nel calendario</h3>
-  <p style="text-align:center">Il file .ics funziona con tutti i calendari.</p>
+  <h3>Importare nel calendario</h3>
+  <p>Il file .ics funziona con tutti i calendari.</p>
   <div class="seg seg3" id="icsSeg" role="group" aria-label="Dispositivo" style="margin:10px 0 4px">
     <button type="button" data-p="ios" aria-pressed="true">iPhone / iPad</button>
     <button type="button" data-p="android" aria-pressed="false">Android</button>
@@ -1825,8 +1885,8 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="btns"><button class="go" type="button" id="icsClose" style="grid-column:1/-1">Fatto</button></div>
 </dialog>
 <dialog id="notifDlg" class="authdlg">
-  <h3 style="text-align:center">Riattivare le notifiche</h3>
-  <p style="text-align:center">Se le hai rifiutate, si riattivano solo dalle impostazioni.</p>
+  <h3>Riattivare le notifiche</h3>
+  <p>Se le hai rifiutate, si riattivano solo dalle impostazioni.</p>
   <div class="seg seg3" id="notifSeg" role="group" aria-label="Dispositivo" style="margin:10px 0 4px">
     <button type="button" data-p="ios" aria-pressed="true">iPhone / iPad</button>
     <button type="button" data-p="android" aria-pressed="false">Android</button>
@@ -1836,7 +1896,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <p class="note" id="notifNote"></p>
   <div class="btns"><button class="go" type="button" id="notifClose" style="grid-column:1/-1">Fatto</button></div>
 </dialog>
-<dialog id="classDlg" class="authdlg classdlg"><h3>Qual è la tua classe?</h3><p>Serve per mostrarti l'orario giusto. Puoi cambiarla quando vuoi dal Profilo.</p><div id="classGrid" class="classgrid"><p class="note">Caricamento…</p></div><p class="note classleg">c classico · s scientifico · sa scienze applicate · m musicale</p><div class="btns"><button class="go" type="button" id="classClose">Più tardi</button><button class="go" type="button" id="classOk" disabled>Conferma</button></div></dialog>
+<dialog id="classDlg" class="authdlg classdlg"><h3>Qual è la tua classe?</h3><p>Serve per mostrarti l'orario giusto. Puoi cambiarla quando vuoi dal Profilo.</p><div id="classGrid" class="classgrid"><p class="note">Caricamento…</p></div><p class="note classleg">c classico · s scientifico · sa scienze applicate · m musicale</p><div class="btns"><button class="ghost" type="button" id="classClose">Più tardi</button><button class="go" type="button" id="classOk" disabled>Conferma</button></div></dialog>
 <dialog id="dayDlg" class="authdlg"><h3 id="dayTitle"></h3><div class="up" id="dayList"></div><div class="btns"><button class="ghost" type="button" id="dayClose" style="grid-column:1/-1">Chiudi</button></div></dialog>
 
   <section class="view" id="v-reg">
@@ -1942,6 +2002,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <div class="btns">
       <button class="ghost" type="button" id="secPw">Cambia password</button>
       <button class="ghost" type="button" id="secReveal">Credenziali ClasseViva</button>
+      <button class="ghost" type="button" id="sessBtn" style="grid-column:1/-1">Dispositivi collegati</button>
     </div>
     <div class="btns">
       <button class="ghost" type="button" id="cvRegOff">Esci</button>
@@ -1998,29 +2059,27 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
       <button class="ghost" type="button" id="expBtn">Esporta backup</button>
       <button class="ghost" type="button" id="impBtn">Importa backup</button>
     </div>
-    <div id="expBox" hidden style="margin-top:10px"><textarea id="ex" readonly></textarea><div class="btns"><button class="ghost" type="button" id="exCopy">Copia</button><button class="ghost" type="button" id="exClose">Chiudi</button></div></div>
-    <div id="impBox" hidden style="margin-top:10px"><textarea id="im" placeholder="Incolla qui il backup esportato in precedenza"></textarea><div class="btns"><button class="go" type="button" id="imGo">Importa</button><button class="ghost" type="button" id="imClose">Annulla</button></div></div>
-
-    
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <p class="note">Il backup è un file con agenda, compiti, note, elementi in evidenza e profilo.</p>
     </div>
     <div class="pblk"><p class="lbl" style="margin-top:18px">Privacy e cookie</p>
-    <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button></div>
+    <div class="btns"><button class="ghost" type="button" id="ckManage">Gestisci cookie</button><button class="ghost" type="button" id="privOpen">Informativa completa</button><button class="ghost" type="button" id="dataBtn" style="grid-column:1/-1">Scarica i miei dati</button></div>
     <p class="note" id="ckStatus"></p>
     </div>
     <div class="pblk"><p class="lbl" style="margin-top:18px">Zona pericolosa</p>
-    <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella agenda e compiti locali</button>
-    <p class="note">Cancella solo quello che è salvato su questo dispositivo: i dati del tuo account restano.</p>
+    <button class="ghost danger" type="button" id="wipeBtn" style="width:100%">Cancella le mie aggiunte</button>
+    <p class="note">Toglie verifiche, impegni e compiti aggiunti a mano da tutti i tuoi dispositivi. Quelli di ClasseViva e Classroom restano.</p>
     </div>
     </div>
     <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
     <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.47</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
-    <p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p>
+    <p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p>
 
     </div>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.47</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità. Per l'accesso vengono conservati sul server, cifrati, nome, email e le credenziali di ClasseViva (usate solo per scaricare i tuoi dati scolastici); se accedi con Google viene salvato solo un codice anonimo che collega il tuo account Google. Insieme a questi vengono salvati agenda, compiti e profilo. Per la sicurezza e il funzionamento del servizio vengono registrati anche data e numero degli accessi, metodo di accesso, tipo di dispositivo e browser, se l'app è installata sulla Home, il Paese di connessione e la versione dell'app. L'amministratore vede questi dati, l'immagine del profilo e quanti elementi sono stati sincronizzati, mai le password, i voti o il contenuto di agenda e compiti. Solo se accetti i cookie statistici vengono contate anche le sezioni che apri (in forma numerica) e attivato Google Analytics in forma anonima. Puoi eliminare il tuo account e tutti i dati in qualsiasi momento.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.47</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p></div></div></div>
   </section>
 </div>
 
@@ -2127,12 +2186,12 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 </dialog>
 <dialog id="cookieDlg" class="ckdlg">
   <div id="ckMain">
-    <div class="ckhead"><span class="ckic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><path d="M8.5 10.5h.01M9.5 15h.01M14 14h.01"/></svg></span><h3>Cookie</h3></div>
+    <div class="ckhead"><span class="ckic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3z"/><path d="M8.5 10.5h.01M9.5 15h.01M14 14h.01"/></svg></span><h3>Cookie</h3><button class="hdx ckx" type="button" id="ckX" aria-label="Chiudi senza cookie statistici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <p class="cknew" id="ckNew" hidden><b>Abbiamo aggiornato l'informativa</b> (15 dicembre 2026): conferma le tue scelte per continuare.</p>
-    <p class="cktx">Usiamo cookie necessari al funzionamento dell'app e, solo con il tuo consenso, strumenti di statistica anonima. Puoi accettare, rifiutare o scegliere tu, e cambiare idea quando vuoi da Profilo. <button type="button" class="linkbtn privlink">Informativa privacy e cookie</button></p>
+    <p class="cktx">Usiamo cookie necessari al funzionamento dell'app e, solo con il tuo consenso, strumenti di statistica (Google Analytics e conteggio delle sezioni aperte). Puoi accettare, rifiutare o scegliere tu, e cambiare idea quando vuoi da Profilo. Chiudendo con la X restano solo quelli necessari. <button type="button" class="linkbtn privlink">Informativa privacy e cookie</button></p>
     <div class="btns ckbtns">
       <button class="go" type="button" id="ckYes">Accetta tutti</button>
-      <button class="go ckout" type="button" id="ckNo">Rifiuta tutti</button>
+      <button class="go" type="button" id="ckNo">Rifiuta tutti</button>
       <button class="ghost" type="button" id="ckCustom" style="grid-column:1/-1">Personalizza</button>
     </div>
   </div>
@@ -2141,7 +2200,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
     <p class="cktx">Scegli quali categorie consentire. I cookie necessari non si possono disattivare perché senza di loro l'app non funziona. <button type="button" class="linkbtn privlink">Leggi l'informativa completa</button></p>
     <div class="ckcats">
       <label><span>Necessari<small>Ti tengono connesso, ricordano le impostazioni e segnalano quando sei online, per l'assistenza e la sicurezza. Sempre attivi.</small></span><input type="checkbox" checked disabled aria-label="Necessari (sempre attivi)"></label>
-      <label><span>Statistiche anonime<small>Google Analytics, senza pubblicità né profilazione.</small></span><input type="checkbox" id="ckGa" aria-label="Statistiche anonime (Google Analytics)"></label>
+      <label><span>Statistiche<small>Google Analytics: quante persone usano l'app e come, senza pubblicità né profilazione.</small></span><input type="checkbox" id="ckGa" aria-label="Statistiche (Google Analytics)"></label>
       <label><span>Uso delle sezioni<small>Conta quali sezioni apri e, mentre sei online, mostra all'amministratore quale stai usando.</small></span><input type="checkbox" id="ckPv" aria-label="Uso delle sezioni"></label>
     </div>
     <div class="btns ckbtns">
@@ -2226,6 +2285,12 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <p class="fbfine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>Con il ticket inviamo nome ed email dell'account, versione dell'app e tipo di dispositivo, solo per risolvere il problema. Le foto si cancellano da sole dopo 30 giorni (7 dopo che il ticket è risolto). Oppure scrivi a <a class="cmail" href="#"></a></span></p>
 </dialog>
 
+<dialog id="sessDlg" class="authdlg">
+  <h3>Dispositivi collegati</h3>
+  <p>Dove hai fatto l'accesso con il tuo account. Se non ne riconosci uno, fallo uscire e cambia la password.</p>
+  <div id="sessList" class="sesslist"></div>
+  <div class="btns"><button class="ghost" type="button" id="sessAll" style="grid-column:1/-1" hidden>Esci da tutti gli altri</button><button class="go" type="button" id="sessClose" style="grid-column:1/-1">Fatto</button></div>
+</dialog>
 <dialog id="editNameDlg">
   <h3>Il tuo nome</h3>
   <label>Nome<input id="editNameInput" maxlength="30" placeholder="Il tuo nome" autocomplete="off"></label>
@@ -2233,7 +2298,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 </dialog>
 
 <dialog id="avatarDlg">
-  <h3 style="text-align:center">Immagine del profilo</h3>
+  <h3>Immagine del profilo</h3>
   <div id="avMain">
   <div class="avprev"><div class="avatar big" id="avPrev"><span id="avPrevTxt">S</span></div></div>
   <p class="lbl" style="margin:14px 0 8px;text-align:center">Colore</p>
@@ -2286,7 +2351,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   <div class="sheetbody" id="evBody"></div>
 </div>
 
-<script src="/js/app.js"></script><script src="/js/discover.js"></script>
+<script src="/js/ask.js"></script><script src="/js/app.js"></script><script src="/js/discover.js"></script>
 <div id="printSheet" aria-hidden="true"><img id="printImg" alt=""></div>
 </body>
 </html>
