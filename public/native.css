@@ -116,7 +116,7 @@ html.nat .hnat{padding:16px;border-radius:var(--r);background:var(--chip);color:
 html.nat .hnh{display:flex;align-items:center;gap:14px}html.nat .hnh b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}html.nat .hnh div>span{display:block;margin-top:1px;font-size:14px;color:var(--mute)}
 html.nat .hnbig{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:22px 0 0}html.nat .hnbig b{font-size:60px;line-height:.95;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums}html.nat .hnbig span{font-size:17px;font-weight:600;color:var(--mute)}
 html.nat .hnseg{display:flex;gap:3px;margin-top:16px}html.nat .hnseg i{flex:1;height:8px;border-radius:3px;background:var(--fill)}html.nat .hnseg i:first-child{border-radius:4px 3px 3px 4px}html.nat .hnseg i:last-child{border-radius:3px 4px 4px 3px}
-html.nat .hnseg i.p{background:color-mix(in srgb,var(--hc) 45%,var(--chip))}html.nat .hnseg i.t{background:var(--hc)}
+html.nat .hnseg i.hnp{background:color-mix(in srgb,var(--hc) 45%,var(--chip))}html.nat .hnseg i.hnt{background:var(--hc)}
 html.nat .hnrows{margin:18px 0 -4px}html.nat .hnrows div{position:relative;display:flex;justify-content:space-between;gap:16px;padding:11px 0;font-size:15.5px}html.nat .hnrows div::before{content:"";position:absolute;left:0;right:-16px;top:0;height:1px;transform:scaleY(.6);background:var(--hl)}
 html.nat .hnrows dt{color:var(--mute);flex:none}html.nat .hnrows dd{margin:0;font-weight:600;text-align:right}
 html.nat .tabs button.hol{background:var(--chip);color:var(--mute);opacity:.62}html.nat .tabs button.hol[aria-pressed=true]{background:var(--ink);color:var(--bg);opacity:1}
