@@ -253,10 +253,11 @@ html.nat .nfaq .ha{padding:0 16px 14px;font-size:15px;line-height:1.5;color:var(
 /* il colore di fondo resta su <html>, così la neve sta tra lo sfondo e le schede */
 html.nat.xmas body{background:none}
 .xsnow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.xslot{position:relative;height:210px;overflow:hidden;background:light-dark(#b9c4d6,#1b2338)}
+.xslot{position:relative;height:210px;overflow:hidden}
 .xs{position:absolute;inset:0;background-size:cover;background-position:50% 52%;touch-action:pan-y;cursor:pointer}
 .xs canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.xs canvas.on{opacity:1}
-.xslot::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:-1px;height:34%;pointer-events:none;background:linear-gradient(to top,var(--chip) 2%,color-mix(in srgb,var(--chip) 72%,transparent) 30%,color-mix(in srgb,var(--chip) 25%,transparent) 65%,transparent)}
+/* in basso sfuma nella scheda: con la maschera il bordo è davvero trasparente, senza righe */
+.xs{-webkit-mask:linear-gradient(to top,transparent 1%,rgb(0 0 0/.28) 10%,rgb(0 0 0/.75) 22%,#000 34%);mask:linear-gradient(to top,transparent 1%,rgb(0 0 0/.28) 10%,rgb(0 0 0/.75) 22%,#000 34%)}
 html.nat .hnat.xs1{overflow:hidden}html.nat .hnat.xs1 .xslot{margin:-16px -16px 6px;height:232px}
 html.nat .holnext.xs1{flex-wrap:wrap}html.nat .holnext.xs1 .xslot{flex:none;width:calc(100% + 32px);height:176px;margin:-14px -16px 0}
 html.nat .holnext.xs1>div:not(.xslot){flex:1}
