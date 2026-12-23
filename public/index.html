@@ -1059,9 +1059,9 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .gcwrap{display:flex;flex-direction:column;gap:12px}
 .gcstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .gcstats div{display:flex;flex-direction:column;gap:2px;padding:2px 4px}
-.gcstats span{font-size:12px;color:var(--mute);font-weight:600}
+.gcstats span{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
 .gcstats b{font-size:22px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.gcstats em{font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
+.gcstats em{display:inline;font-style:normal;font-size:12px;font-weight:700;color:var(--mute)}
 .gcstats em.up{color:var(--green)}.gcstats em.down{color:var(--red)}
 .gchart{position:relative;width:100%;touch-action:pan-y;outline:none;border-radius:14px}
 .gchart:focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 30%,transparent)}
@@ -1069,29 +1069,30 @@ dialog::-webkit-scrollbar-track{margin:26px 0}
 .gcgrid{stroke:color-mix(in srgb,var(--ink) 9%,transparent);stroke-width:1}
 .gcy,.gcx{font:600 11px Archivo,system-ui,sans-serif;fill:var(--mute)}
 .gcy{text-anchor:end}.gcx{text-anchor:middle}
-.gcfail{fill:color-mix(in srgb,var(--red) 7%,transparent)}
-.gcsix{stroke:color-mix(in srgb,var(--red) 55%,transparent);stroke-width:1.2;stroke-dasharray:4 4}
+.gcy.gc6{fill:var(--ink);font-weight:800}
+.gcv{stroke:color-mix(in srgb,var(--ink) 9%,transparent);stroke-width:1;stroke-dasharray:2 3}
+.gcbase{stroke:color-mix(in srgb,var(--ink) 22%,transparent)}
+.gcsix{stroke:light-dark(#d9822b,#f0a94e);stroke-width:1.4;stroke-dasharray:5 4}
+.ring6{fill:none;stroke:var(--chip);stroke-width:2.5;opacity:0}
 .gcline{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .gcrun{fill:none;stroke:color-mix(in srgb,var(--ink) 38%,transparent);stroke-width:1.6;stroke-dasharray:2 5;stroke-linecap:round}
 .gcguide{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1;transition:opacity .2s}
 .gcdot circle{stroke:var(--chip);stroke-width:2.5}
 .gcfocus{fill:none;stroke-width:2.5;pointer-events:none;transition:cx .25s cubic-bezier(.2,.8,.2,1),cy .25s cubic-bezier(.2,.8,.2,1)}
-.gctip{position:absolute;left:0;top:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 11px;border-radius:12px;
+.gctip{position:absolute;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:9px;padding:6px 11px;border-radius:12px;
   background:var(--bg);box-shadow:0 6px 20px rgba(0,0,0,.14),0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);white-space:nowrap;
   transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.gctip b{font-size:18px;font-weight:800;line-height:1.1}.gctip span{font-size:12px;color:var(--mute)}
+.gctip[hidden]{display:none}.gctip b{font-size:20px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.gctip span{font-size:11.5px;line-height:1.3;color:var(--mute)}
 .gclegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);justify-content:center}
 .gclegend span{display:inline-flex;align-items:center;gap:6px}
 .gclegend i{display:inline-block;width:16px;height:0;border-top:2.6px solid var(--ink);border-radius:2px}
 .gclegend .lg2{border-top:2px dotted color-mix(in srgb,var(--ink) 45%,transparent)}
-.gclegend .lg3{height:10px;border:0;background:color-mix(in srgb,var(--red) 14%,transparent);border-radius:3px}
+.gclegend .lg3{border-top:1.6px dashed light-dark(#d9822b,#f0a94e);border-radius:0}
 @media (prefers-reduced-motion:no-preference){
-  .gcanim .gcline{stroke-dasharray:1;stroke-dashoffset:1;animation:gcDraw 1.1s cubic-bezier(.6,.05,.2,1) .15s forwards}
-  .gcanim .gcarea{opacity:0;animation:gcFade .8s ease .6s forwards}
-  .gcanim .gcrun{opacity:0;animation:gcFade .6s ease 1s forwards}
+  .gcanim .gcrev{transform-origin:0 50%;animation:gcDraw .9s cubic-bezier(.4,0,.2,1) both}
   .gcanim .gcdot{opacity:0;transform-box:fill-box;transform-origin:center;animation:gcPop .45s cubic-bezier(.3,1.6,.5,1) var(--d) forwards}
 }
-@keyframes gcDraw{to{stroke-dashoffset:0}}
+@keyframes gcDraw{from{transform:scaleX(0)}}
 @keyframes gcFade{to{opacity:1}}
 @keyframes gcPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 @media (max-width:420px){.gcstats b{font-size:19px}.gccard{padding:14px 10px 12px}}
@@ -2080,13 +2081,13 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
     </div>
     <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.49</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.50</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p>
 
     </div>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.49</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.50</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p></div></div></div>
   </section>
 </div>
 

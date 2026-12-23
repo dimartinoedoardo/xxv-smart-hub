@@ -259,9 +259,16 @@ const HOL_TH={
   estate:{fx:"none",i:'<g class="hi-tw"><path d="M12 2.2v2.6M4.4 5.6l1.8 1.8M19.6 5.6l-1.8 1.8M1.8 12.4h2.6M19.6 12.4h2.6" stroke="#ffd35c" stroke-width="2" stroke-linecap="round"/></g><path d="M5.8 13.6a6.2 6.2 0 0 1 12.4 0Z" fill="#ffd35c"/><path class="hi-wave" d="M2.5 16.4c1.6-1.1 3.2-1.1 4.8 0s3.2 1.1 4.7 0 3.2-1.1 4.8 0 3.1 1.1 4.7 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M5 20.2c1.4-.9 2.8-.9 4.2 0s2.8.9 4.2 0 2.8-.9 4.2 0" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/>'},
   patrono:{fx:"spark",i:'<g class="hi-bell"><path d="M12 3.2c-3.6 0-6 2.8-6 6.6v4.4L4.2 17h15.6L18 14.2V9.8c0-3.8-2.4-6.6-6-6.6Z" fill="#ffd35c"/><circle cx="12" cy="19.4" r="2" fill="#ffd35c"/><path d="M12 1.6v1.8" stroke="#ffd35c" stroke-width="2" stroke-linecap="round"/></g>'},
   autunno:{fx:"leaves",i:'<g class="hi-wob"><path d="M5 19c0-9 5-14.5 15-15-.4 10-6 15-15 15Z" fill="#f59e3a"/><path d="M5 19c3-4 6.5-7.5 11-10.5" stroke="#9a4a12" stroke-width="1.5" stroke-linecap="round" fill="none"/></g>'}};
-function holIcon(n){const t=HOL_TH[holKey(n)]||HOL_TH.sole;return `<svg class="holico" viewBox="0 0 24 24" aria-hidden="true">${t.i}</svg>`}
+// Stile nativo: icone a tratto e un solo colore per festa, niente decorazioni. Lo stile classico tiene le cartoline.
+const NATIVO=document.documentElement.classList.contains("nat");
+const HOL_LN={natale:'<path d="M12 3 7.5 9H10l-4 5h3l-4 5h14l-4-5h3l-4-5h2.5z"/><path d="M12 19v2.5"/>',inverno:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',epifania:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.500 9.700l5.900-.9z"/>',
+  carnevale:'<path d="M3 8c3-1.800 6-1.600 9 0 3-1.600 6-1.800 9 0 0 5-2.300 8.500-5.500 8.500-1.800 0-2.800-1.500-3.500-2.700-.700 1.200-1.700 2.700-3.500 2.700C5.300 16.500 3 13 3 8z"/><path d="M7 11h2M15 11h2"/>',pasqua:'<path d="M12 3c3.600 0 6.500 5.300 6.500 10a6.500 6.500 0 0 1-13 0C5.500 8.300 8.400 3 12 3z"/><path d="m6 11 3 2 3-2 3 2 3-2"/>',italia:'<path d="M5 21V4M5 4.500h13l-2.500 4 2.500 4H5"/>',lavoro:'<rect x="3" y="7.500" width="18" height="12" rx="2.500"/><path d="M9 7.500V5.500a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 5.500v2M3 12.500h18"/>',
+  patrono:'<path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15z"/><path d="M12 5V3M10.300 21.500h3.400"/>',autunno:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-13 14"/><path d="M5 20.500C7 15 10 12 14 10"/>',estate:'<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>'};
+HOL_LN.sole=HOL_LN.estate;
+function holIcon(n){if(NATIVO)return `<svg class="holico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HOL_LN[holKey(n)]||HOL_LN.sole}</svg>`;
+  const t=HOL_TH[holKey(n)]||HOL_TH.sole;return `<svg class="holico" viewBox="0 0 24 24" aria-hidden="true">${t.i}</svg>`}
 // Decorazioni che si muovono nello sfondo del riquadro (neve, coriandoli, foglie, scintille).
-function holFx(n){const fx=(HOL_TH[holKey(n)]||{}).fx;if(!fx||fx==="none")return "";let h="";
+function holFx(n){if(NATIVO)return "";const fx=(HOL_TH[holKey(n)]||{}).fx;if(!fx||fx==="none")return "";let h="";
   for(let k=0;k<14;k++){const x=(k*37+11)%100,d=(k*53%40)/10,s=0.6+(k*29%10)/14,dur=5+(k*17%50)/10;h+=`<i style="--x:${x}%;--d:-${d}s;--s:${s.toFixed(2)};--t:${dur}s;--h:${(k*47)%360}"></i>`}
   return `<span class="holfx fx-${fx}" aria-hidden="true">${h}</span>`}
 function holCls(n){return " th-"+holKey(n)}
@@ -270,7 +277,19 @@ function holCls(n){return " th-"+holKey(n)}
 // coriandoli o foglie a seconda della festa; col mouse (solo computer) la luce segue il puntatore e gli strati si muovono.
 function holSpan(d){for(const[a,b]of SCHOOL_CAL.off)if(d>=a&&d<=b)return[a,b];
   if(d>SCHOOL_CAL.end){const x=new Date(SCHOOL_CAL.end+"T12:00");x.setDate(x.getDate()+1);return[iso(x),null]}return[d,d]}
+// Giorno senza scuola, stile nativo: quanto manca al rientro, a che punto è la pausa e cosa c'è il primo giorno.
+function holDayNat(off,d){
+  const [a,b0]=holSpan(d),before=d<SCHOOL_CAL.start,summer=!b0||before,b=before?d:b0||d,N=summer?0:holDays(a,b),nx=nextSchoolDay(b),t=todayIso,inside=t>=a&&(summer||t<=b);
+  const DN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],x=y=>new Date(y+"T12:00"),long=y=>`${DN[x(y).getDay()]} ${x(y).getDate()} ${MESI_FULL[x(y).getMonth()].toLowerCase()}`,gap=(p,q)=>Math.round((x(q)-x(p))/864e5);
+  const left=nx?gap(t,nx):0,big=summer&&!nx?["Estate","si torna a settembre"]:inside&&nx?(left===1?["Domani","si torna a scuola"]:[left,"giorni al rientro"]):[N,N===1?"giorno libero":"giorni di pausa"];
+  const i=holDays(a,d);let seg="";if(inside&&N>1&&N<=21)for(let k=1;k<=N;k++){const o=new Date(x(a));o.setDate(o.getDate()+k-1);const q=iso(o);seg+=`<i class="${q<t?"p":q===t?"t":""}${k===i?" s":""}"></i>`}
+  const rows=[];if(nx){const L=D[(x(nx).getDay()+6)%7]||[],w=new Date(x(nx));w.setDate(w.getDate()+6);const T=ALL().filter(e=>isTest(e.k)&&e.d>=nx&&e.d<=iso(w)).length;
+    rows.push(["Rientro",long(nx)]);if(L.length)rows.push(["Prima ora",`${L[0][2]}, ${hh(L[0][0])}`]);if(T)rows.push(["Prima settimana",T===1?"1 verifica o orale":`${T} tra verifiche e orali`])}
+  return `<li class="holday"><div class="hnat${holCls(off)}"><div class="hnh"><span class="hnic">${holIcon(off)}</span><div><b>${esc(off)}</b><span>${before?`fino a ${long(iso(new Date(+x(SCHOOL_CAL.start)-864e5)))}`:summer?`dal ${x(a).getDate()} ${MESI_FULL[x(a).getMonth()].toLowerCase()}`:esc(holRange(a,b))+(N>1?` · ${N} giorni`:"")}</span></div></div>
+    <p class="hnbig"><b>${big[0]}</b><span>${big[1]}</span></p>${seg?`<div class="hnseg" role="img" aria-label="Giorno ${i} di ${N}">${seg}</div>`:""}
+    ${rows.length?`<dl class="hnrows">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:""}</div></li>`}
 function holDayHTML(off,d){
+  if(NATIVO)return holDayNat(off,d);
   const k=holKey(off),[a,b0]=holSpan(d),summer=!b0,b=b0||d,N=summer?1:holDays(a,b),i=holDays(a,d),nx=nextSchoolDay(d),C=2*Math.PI*54,pr=Math.min(1,i/N);
   const night=["natale","inverno","epifania","patrono"].includes(k),snow=["natale","inverno","epifania"].includes(k);
   const DN=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],dm=x=>{const y=new Date(x+"T12:00");return y.getDate()+" "+MESI[y.getMonth()]},wdn=x=>DN[new Date(x+"T12:00").getDay()];
@@ -344,8 +363,8 @@ function renderHolNext(){
   const el=$("holNext");if(!el)return;const h=nextHolidays(1)[0];
   if(!h||noSchool(todayIso)&&h[0]<=todayIso){el.hidden=true;return}
   const n=Math.round((new Date(h[0]+"T12:00")-new Date(todayIso+"T12:00"))/864e5);
-  const lim=holWarnDays();if(!lim||n>lim){el.hidden=true;return}
-  el.hidden=false;el.className="holnext"+holCls(h[2]);el.innerHTML=`${holFx(h[2])}${holIcon(h[2])}<div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
+  const lim=holWarnDays();if(!lim||n>lim||(NATIVO&&noSchool(dateOf(sel))===h[2])){el.hidden=true;return}
+  el.hidden=false;el.className="holnext"+holCls(h[2]);el.innerHTML=`${holFx(h[2])}${NATIVO?`<span class="hnic">${holIcon(h[2])}</span>`:holIcon(h[2])}<div><b>${esc(h[2])}</b><span>${n===0?"Oggi":n===1?"Da domani":`Tra ${n} giorni`} · ${holRange(h[0],h[1])}</span></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>`;
 }
 // Trimestre fino al 31 dicembre compreso, pentamestre dal 1 gennaio: regola fissa della scuola.
 // Il confine NON si prende da ClasseViva, che chiude il primo periodo qualche giorno prima: i voti
@@ -732,7 +751,7 @@ function renderVoti(){
   const pct=Math.max(0,Math.min(1,all/10)),target=RINGC*(1-pct);
   const start=lastAvgOffset==null||reduced()?target:lastAvgOffset;
   const ringColor=gscale(all).c;
-  $("voti").innerHTML=termSegHTML()+`<div class="vcols"><div class="vmain"><div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="avgbrief" id="avgBrief" data-k="${all.toFixed(1)}|${rows.length}|${votiTerm}">${esc(avgBrief(all,rows))}</div>
+  $("voti").innerHTML=termSegHTML()+`<div class="vcols"><div class="vmain"><div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${start}" transform="rotate(-90 60 60)"/><path class="ring6" d="M60 1.5v13" transform="rotate(216 60 60)"/></svg><div class="ring-num" id="ringNum">${f(lastAvgVal==null||reduced()?all:lastAvgVal)}</div></div><div><div class="avglbl">Media generale</div><div class="avgbrief" id="avgBrief" data-k="${all.toFixed(1)}|${rows.length}|${votiTerm}">${esc(avgBrief(all,rows))}</div>
 </div></div>
   <h2>Per materia <span class="src">· tocca per aprire</span></h2><div class="subj">${rowsF.length?rowsF.map(([m,a,n,tr],i)=>{
     const t=tr&&TR[tr];
@@ -1532,7 +1551,7 @@ function hubToast(msg,near){let t=$("hubToast");if(!t){t=document.createElement(
   t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2800)}
 // --- Grafico andamento voti -------------------------------------------------
 // Disegnato in pixel reali (niente deformazioni su schermi larghi), asse del
-// tempo vero (voti distanziati per data), curva morbida, fascia dell'insufficienza,
+// tempo vero (voti distanziati per data), curva che passa esattamente dai voti, linea del 6,
 // linea della media progressiva, animazione d'ingresso e tooltip che segue il dito.
 function gradeChartHTML(asc){
   if(asc.length<2)return "";
@@ -1544,12 +1563,12 @@ function gradeChartHTML(asc){
   return `<div class="gcwrap">
     <div class="gcstats">
       <div><span>Media</span><b class="gtx" style="--gc:${gcol(mean)}">${f(mean)}</b></div>
-      <div><span>Ultimo</span><b class="gtx" style="--gc:${gcol(last)}">${f(last)}<em class="${delta>0?"up":delta<0?"down":"flat"}">${delta>0?"▲":delta<0?"▼":"="} ${f(Math.abs(delta))}</em></b></div>
+      <div><span>Ultimo <em class="${delta>0?"up":delta<0?"down":"flat"}">${delta>0?"▲":delta<0?"▼":"="}${delta?" "+f(Math.abs(delta)):""}</em></span><b class="gtx" style="--gc:${gcol(last)}">${f(last)}</b></div>
       <div><span>Migliore</span><b class="gtx" style="--gc:${gcol(best)}">${f(best)}</b></div>
       <div><span>Peggiore</span><b class="gtx" style="--gc:${gcol(worst)}">${f(worst)}</b></div>
     </div>
     <div class="gchart" tabindex="0" role="img" aria-label="Andamento di ${data.length} voti, media ${f(mean)}" data-g='${esc(JSON.stringify(data))}'></div>
-    <div class="gclegend"><span><i class="lg1"></i>Voti</span><span><i class="lg2"></i>Media progressiva</span><span><i class="lg3"></i>Sotto il 6</span></div>
+    <div class="gclegend"><span><i class="lg1"></i>Voti</span><span><i class="lg2"></i>Media progressiva</span><span><i class="lg3"></i>Sufficienza</span></div>
   </div>`;
 }
 function initGradeCharts(root){
@@ -1563,78 +1582,63 @@ function initGradeCharts(root){
   });
 }
 function drawGradeChart(el,data,animate){
-  const W=el.clientWidth,H=W<520?210:250;
-  const L=30,R=16,T=18,B=30,iw=W-L-R,ih=H-T-B;
-  const t0=Date.parse(data[0].d+"T12:00"),t1=Date.parse(data[data.length-1].d+"T12:00");
-  const span=Math.max(1,t1-t0);
-  const minV=Math.max(0,Math.min(4,Math.floor(Math.min(...data.map(d=>d.v))-1))),maxV=10;
-  const X=d=>L+iw*((Date.parse(d+"T12:00")-t0)/span);
-  const Y=v=>T+ih*(1-(v-minV)/(maxV-minV));
-  // punti: date uguali vengono leggermente separate
-  const pts=data.map((d,i)=>({...d,x:X(d.d),y:Y(d.v),i}));
-  for(let k=1;k<pts.length;k++)if(pts[k].x-pts[k-1].x<10)pts[k].x=Math.min(L+iw,pts[k-1].x+10);
-  // media progressiva
-  let sum=0;const run=pts.map((p,k)=>{sum+=p.v;return{x:p.x,y:Y(sum/(k+1))}});
-  // curva monotona (Fritsch–Carlson): morbida ma senza "rimbalzi" oltre i voti reali
+  const W=el.clientWidth,H=W<520?224:268,L=4,R=26,T=30,B=26,iw=W-L-R,ih=H-T-B,pad=12; // pad: aria ai lati, così il primo e l'ultimo punto non toccano i bordi
+  const ms=d=>Date.parse(d+"T12:00"),t0=ms(data[0].d),t1=ms(data[data.length-1].d),span=Math.max(864e5,t1-t0),day=span/864e5;
+  // scala verticale: solo la parte che serve, sempre con il 6 dentro e numeri interi
+  const vs=data.map(d=>d.v);let lo=Math.max(0,Math.min(5,Math.floor(Math.min(...vs)-.4))),hi=Math.min(10,Math.max(8,Math.ceil(Math.max(...vs)+.2)));
+  const stepV=hi-lo>5?2:1;if(stepV===2&&(hi-lo)%2)lo>0?lo--:hi++;hi=Math.min(10,hi);
+  const X=t=>L+pad+(iw-2*pad)*((t-t0)/span),Y=v=>T+ih*(1-(v-lo)/(hi-lo)),n1=x=>x.toFixed(1),px=y=>Math.round(y)+.5;
+  const pts=data.map((d,i)=>({...d,x:X(ms(d.d)),y:Y(d.v),i}));
+  for(let k=1;k<pts.length;k++)if(pts[k].x-pts[k-1].x<9)pts[k].x=pts[k-1].x+9; // voti dello stesso giorno affiancati
+  const over=pts[pts.length-1].x-(L+iw-pad);if(over>0)pts.forEach((p,k)=>{p.x-=over*k/(pts.length-1)});
+  let sum=0;const run=pts.map((p,k)=>{sum+=p.v;return{x:p.x,y:Y(sum/(k+1)),v:sum/(k+1)}});
+  // curva monotona (Fritsch–Carlson): passa esattamente dai voti, senza rimbalzi oltre i valori veri
   const smooth=P=>{
-    if(P.length<3)return "M"+P.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join("L");
-    const n=P.length,dx=[],dy=[],m=[],tg=[];
-    for(let k=0;k<n-1;k++){dx[k]=P[k+1].x-P[k].x||1e-6;dy[k]=P[k+1].y-P[k].y;m[k]=dy[k]/dx[k]}
+    if(P.length<3)return "M"+P.map(p=>n1(p.x)+","+n1(p.y)).join("L");
+    const n=P.length,dx=[],m=[],tg=[];
+    for(let k=0;k<n-1;k++){dx[k]=P[k+1].x-P[k].x||1e-6;m[k]=(P[k+1].y-P[k].y)/dx[k]}
     tg[0]=m[0];tg[n-1]=m[n-2];
     for(let k=1;k<n-1;k++)tg[k]=m[k-1]*m[k]<=0?0:(3*(dx[k-1]+dx[k]))/((2*dx[k]+dx[k-1])/m[k-1]+(dx[k]+2*dx[k-1])/m[k]);
-    let d="M"+P[0].x.toFixed(1)+","+P[0].y.toFixed(1);
-    for(let k=0;k<n-1;k++){const h=dx[k]/3;d+=`C${(P[k].x+h).toFixed(1)},${(P[k].y+tg[k]*h).toFixed(1)} ${(P[k+1].x-h).toFixed(1)},${(P[k+1].y-tg[k+1]*h).toFixed(1)} ${P[k+1].x.toFixed(1)},${P[k+1].y.toFixed(1)}`}
-    return d;
-  };
-  const line=smooth(pts),runLine=smooth(run);
-  const area=line+`L${pts[pts.length-1].x.toFixed(1)},${(T+ih).toFixed(1)}L${pts[0].x.toFixed(1)},${(T+ih).toFixed(1)}Z`;
-  const ticks=[];for(let v=Math.ceil(minV/2)*2;v<=10;v+=2)ticks.push(v);
-  const grid=ticks.map(v=>`<line x1="${L}" x2="${L+iw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="gcgrid"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" class="gcy">${v}</text>`).join("");
-  // etichette mesi sull'asse x
-  const minGap=W<520?34:44;const xl=[];
-  let c=new Date(new Date(t0).getFullYear(),new Date(t0).getMonth()+1,1);
-  while(c.getTime()<=t1){const x=L+iw*((c.getTime()-t0)/span);if(!xl.length||x-xl[xl.length-1].x>=minGap)xl.push({x,l:MESI[c.getMonth()],a:"middle"});c=new Date(c.getFullYear(),c.getMonth()+1,1)}
-  if(!xl.length||xl[0].x-L>=minGap)xl.unshift({x:L,l:MESI[new Date(t0).getMonth()],a:"start"});
-  const xlab=xl.map(mm=>`<text x="${Math.min(L+iw-10,mm.x).toFixed(1)}" y="${H-8}" class="gcx" style="text-anchor:${mm.a}">${mm.l}</text>`).join("");
-  const y6=Y(6);
-  const uid="gc"+Math.random().toString(36).slice(2,7);
-  const dots=pts.map(p=>`<g class="gcdot" style="--d:${(0.55+p.i*0.06).toFixed(2)}s"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${gcol(p.v)}"/></g>`).join("");
+    let d="M"+n1(P[0].x)+","+n1(P[0].y);
+    for(let k=0;k<n-1;k++){const h=dx[k]/3;d+=`C${n1(P[k].x+h)},${n1(P[k].y+tg[k]*h)} ${n1(P[k+1].x-h)},${n1(P[k+1].y-tg[k+1]*h)} ${n1(P[k+1].x)},${n1(P[k+1].y)}`}
+    return d};
+  const line=smooth(pts),base=n1(T+ih),area=line+`L${n1(pts[pts.length-1].x)},${base}L${n1(pts[0].x)},${base}Z`;
+  let grid="";for(let v=lo;v<=hi;v+=stepV)grid+=`<line x1="${L}" x2="${L+iw}" y1="${px(Y(v))}" y2="${px(Y(v))}" class="gcgrid${v===lo?" gcbase":""}"/><text x="${W-2}" y="${n1(Y(v)+4)}" class="gcy${v===6?" gc6":""}">${v}</text>`;
+  if(stepV===2&&lo%2)grid+=`<text x="${W-2}" y="${n1(Y(6)+4)}" class="gcy gc6">6</text>`;
+  // asse del tempo: mesi interi, oppure date precise quando i voti sono vicini
+  const xl=[],gapX=W<520?40:52;
+  if(day>45){let c=new Date(new Date(t0).getFullYear(),new Date(t0).getMonth()+1,1);while(+c<=t1){const x=X(+c);if(x>L+pad+18&&(!xl.length||x-xl[xl.length-1].x>=gapX)&&x<L+iw-16)xl.push({x,l:MESI[c.getMonth()],g:1});c=new Date(c.getFullYear(),c.getMonth()+1,1)}
+    if(!xl.length||xl[0].x-L>=gapX+6)xl.unshift({x:L,l:MESI[new Date(t0).getMonth()]})}
+  else{const k=Math.max(2,Math.min(4,Math.floor(iw/84),Math.floor(day)+1));for(let q=0;q<k;q++){const t=t0+span*q/(k-1),d=new Date(t);xl.push({x:X(+t),l:d.getDate()+" "+MESI[d.getMonth()],a:q===0?"start":q===k-1?"end":"middle",g:q>0&&q<k-1})}}
+  const xlab=xl.map(m=>`${m.g?`<line x1="${px(m.x)}" x2="${px(m.x)}" y1="${T}" y2="${T+ih+5}" class="gcv"/>`:""}<text x="${n1(m.g&&!m.a?m.x+5:m.a==="start"?L:m.x)}" y="${H-6}" class="gcx" style="text-anchor:${m.a||"start"}">${m.l}</text>`).join("");
+  const y6=px(Y(6)),uid="gc"+Math.random().toString(36).slice(2,7),last=pts[pts.length-1];
+  const dots=pts.map(p=>`<g class="gcdot" style="--d:${(.35+.5*(p.x-L)/iw).toFixed(2)}s"><circle cx="${n1(p.x)}" cy="${n1(p.y)}" r="${p===last?5.5:4.5}" fill="${gcol(p.v)}"/></g>`).join("");
   el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="${animate&&!reduced()?"gcanim":""}">
-    <defs>
-      <linearGradient id="${uid}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ink)" stop-opacity=".16"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0"/></linearGradient>
-      <clipPath id="${uid}c"><rect x="${L}" y="${T-8}" width="${iw}" height="${ih+8}"/></clipPath>
-    </defs>
-    ${y6<T+ih?`<rect x="${L}" y="${y6.toFixed(1)}" width="${iw}" height="${(T+ih-y6).toFixed(1)}" class="gcfail"/>`:""}
-    ${grid}
-    <line x1="${L}" x2="${L+iw}" y1="${y6.toFixed(1)}" y2="${y6.toFixed(1)}" class="gcsix"/>
-    <g clip-path="url(#${uid}c)">
-      <path d="${area}" fill="url(#${uid}a)" class="gcarea"/>
-      <path d="${runLine}" class="gcrun"/>
-      <path d="${line}" class="gcline" pathLength="1"/>
-    </g>
-    ${xlab}
-    <line class="gcguide" x1="0" x2="0" y1="${T}" y2="${T+ih}" opacity="0"/>
-    ${dots}
-    <circle class="gcfocus" r="9" cx="0" cy="0" opacity="0"/>
+    <defs><linearGradient id="${uid}a" gradientUnits="userSpaceOnUse" x1="0" y1="${T}" x2="0" y2="${T+ih}"><stop offset="0" stop-color="var(--ink)" stop-opacity=".13"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0"/></linearGradient>
+      <clipPath id="${uid}c"><rect class="gcrev" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>
+    ${grid}${xlab}
+    <line x1="${L}" x2="${L+iw}" y1="${y6}" y2="${y6}" class="gcsix"/>
+    <g clip-path="url(#${uid}c)"><path d="${area}" fill="url(#${uid}a)"/><path d="${smooth(run)}" class="gcrun"/><path d="${line}" class="gcline"/></g>
+    <line class="gcguide" x1="0" x2="0" y1="${T-6}" y2="${T+ih}" opacity="0"/>
+    ${dots}<circle class="gcfocus" r="8.5" cx="0" cy="0" opacity="0"/>
   </svg><div class="gctip" hidden></div>`;
   const svg=el.querySelector("svg"),tip=el.querySelector(".gctip"),guide=el.querySelector(".gcguide"),focus=el.querySelector(".gcfocus");
-  let cur=-1;
+  let cur=-1,off=0;
   const show=k=>{
-    if(k<0||k>=pts.length)return;cur=k;const p=pts[k];
-    guide.setAttribute("x1",p.x);guide.setAttribute("x2",p.x);guide.setAttribute("opacity","1");
-    const wasHidden=focus.getAttribute("opacity")==="0";if(wasHidden)focus.style.transition="none";focus.setAttribute("cx",p.x);focus.setAttribute("cy",p.y);focus.style.stroke=gcol(p.v);focus.setAttribute("opacity","1");if(wasHidden){focus.getBoundingClientRect();focus.style.transition=""}
+    if(k<0||k>=pts.length)return;clearTimeout(off);if(k===cur&&!tip.hidden)return;cur=k;const p=pts[k],first=tip.hidden;
+    guide.setAttribute("x1",px(p.x));guide.setAttribute("x2",px(p.x));guide.setAttribute("opacity","1");
+    focus.setAttribute("cx",p.x);focus.setAttribute("cy",p.y);focus.style.stroke=gcol(p.v);focus.setAttribute("opacity","1");
     const dd=new Date(p.d+"T12:00");
-    tip.innerHTML=`<b class="gtx" style="--gc:${gcol(p.v)}">${esc(String(p.s).replace(".",","))}</b><span>${esc(dd.getDate()+" "+MESI[dd.getMonth()])}${p.t?" · "+esc(p.t):""}</span>`;
-    tip.hidden=false;
-    const tw=tip.offsetWidth,th=tip.offsetHeight;
-    let tx=p.x-tw/2;tx=Math.max(4,Math.min(W-tw-4,tx));
-    let ty=p.y-th-14;if(ty<2)ty=p.y+14;
-    tip.style.transform=`translate(${tx}px,${ty}px)`;
+    tip.innerHTML=`<b class="gtx" style="--gc:${gcol(p.v)}">${esc(String(p.s).replace(".",","))}</b><span>${esc(dd.getDate()+" "+MESI[dd.getMonth()])}${p.t?" · "+esc(p.t):""}<br>media ${run[k].v.toFixed(2).replace(".",",")}</span>`;
+    // il riquadro sta sempre in alto: il dito non lo copre
+    tip.hidden=false;if(first){tip.style.transition="none"}
+    const tw=tip.offsetWidth;tip.style.transform=`translate(${Math.max(0,Math.min(W-tw,p.x-tw/2)).toFixed(1)}px,-12px)`;if(first){tip.offsetWidth;tip.style.transition=""}
   };
   const hide=()=>{cur=-1;tip.hidden=true;guide.setAttribute("opacity","0");focus.setAttribute("opacity","0")};
   const nearest=e=>{const r=svg.getBoundingClientRect(),x=e.clientX-r.left;let bi=0,bd=1e9;pts.forEach((p,k)=>{const d=Math.abs(p.x-x);if(d<bd){bd=d;bi=k}});return bi};
-  svg.addEventListener("pointermove",e=>show(nearest(e)));
+  svg.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)show(nearest(e))});
   svg.addEventListener("pointerdown",e=>show(nearest(e)));
+  ["pointerup","pointercancel"].forEach(t=>svg.addEventListener(t,e=>{if(e.pointerType!=="mouse"){clearTimeout(off);off=setTimeout(hide,1800)}}));
   svg.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hide()});
   el.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();show(Math.max(0,Math.min(pts.length-1,(cur<0?pts.length-1:cur+(e.key==="ArrowRight"?1:-1)))))}};
   el.onblur=hide;
@@ -1663,7 +1667,7 @@ function openSubjectPage(m){
   $("subjBody").innerHTML=`
     <div class="subjhead"><div class="subjdot" style="background:${C[m]}">${subjIcon(m)}</div><div><h1>${esc(m)}</h1><span>${esc(TEACH[m]||"")}${TEACH[m]?" · ":""}${SIBLING[m]?`stesso slot di ${esc(SIBLING[m])}`:(m==="Educazione civica"?"insegnamento trasversale":`${ore} ore/sett.`)}</span></div></div>
     ${termSegHTML()}
-    <div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/></svg><div class="ring-num">${list.length?a.toFixed(2).replace(".",","):"—"}</div></div><div><div class="avglbl">Media di ${esc(m)}</div><div class="src">${list.length?`${list.length} vot${list.length>1?"i":"o"}`:"nessun voto"}${t?` · ${t[2]} ${t[0]}`:""}</div></div></div>
+    <div class="avg"><div class="ring-wrap"><svg viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52" stroke-width="12" fill="none"/><circle class="ring-fg" cx="60" cy="60" r="52" stroke-width="12" fill="none" stroke="${ringColor}" stroke-dasharray="${RINGC}" stroke-dashoffset="${ringOff}" transform="rotate(-90 60 60)"/><path class="ring6" d="M60 1.5v13" transform="rotate(216 60 60)"/></svg><div class="ring-num">${list.length?a.toFixed(2).replace(".",","):"—"}</div></div><div><div class="avglbl">Media di ${esc(m)}</div><div class="src">${list.length?`${list.length} vot${list.length>1?"i":"o"}`:"nessun voto"}${t?` · ${t[2]} ${t[0]}`:""}</div></div></div>
     <div class="kv">
       <div class="card"><b style="font-size:16px">${esc(nlTxt)}</b><span>Prossima lezione</span></div>
       <div class="card"><b${shared?' style="font-size:16px"':""}>${ore}</b><span>Ore a settimana${shared?" (decise di volta in volta)":""}</span></div>
@@ -2420,7 +2424,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.49";
+var APP_VER="0.9.50";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();

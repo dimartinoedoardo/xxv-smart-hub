@@ -30,7 +30,7 @@ const SETS={
   home:["App sulla Home",[$("a2hsState"),$("a2hsHow")]],
   info:["Informazioni",[...P.querySelector(".pblk.monly").children]]
 };
-const I={classe:["#3a6ea5",'<path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12v4.5c2.8 2 7.2 2 10 0V12"/>'],conn:["#1f8a4c",'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>'],notif:["#e5484d",'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>'],aspetto:["#201c16",'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'],
+const I={classe:["#3a6ea5",'<path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12v4.5c2.8 2 7.2 2 10 0V12"/>'],conn:["#1f8a4c",'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>'],notif:["#e5484d",'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>'],aspetto:["#5d5863",'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'],
   account:["#6b7280",'<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>'],fam:["#9a5b36",'<circle cx="8.5" cy="7" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M2.5 19.5c0-3.4 2.7-5.6 6-5.6s6 2.2 6 5.6M14.6 19.5c.2-2.6 1.4-4.1 3.3-4.1 1.9 0 3.4 1.5 3.6 4.1"/>'],dati:["#2a8a7e",'<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/>'],
   disc:["#c4622d",'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'],guida:["#d18a12",'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/>'],aiuto:["#3b82c4",'<path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/>'],home:["#4a443b",'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>'],info:["#868074",'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/>']};
 const GO={fam:["Genitori e tutori","famOpen"],disc:["Scopri XXV Hub","discOpen"],guida:["Guida","helpOpen"]};
@@ -79,12 +79,18 @@ if(wide())paint("classe");else paint(null);
 window.natOpen=(k,q)=>open(k,q!==false);
 
 // --- titolo grande che sale nella barra ---
-const bt=document.querySelector(".top .brand>b"),NAME=bt.textContent;let shown=NAME,tm=0;
-function bar(){const v=document.querySelector(".view.on"),pg=cur&&!wide()&&v===P?pages[cur]:v,h=pg&&pg.querySelector("h1"),top=document.querySelector(".top").getBoundingClientRect().bottom-14;
-  const want=h&&h.getBoundingClientRect().height&&h.getBoundingClientRect().bottom<top&&scrollY>8?(h.id==="title"?h.textContent.split(",")[0]:h.textContent):NAME;
-  const lab=backB.querySelector("span"),bw=cur&&want!==NAME?want:"Profilo";if(lab.textContent!==bw)lab.textContent=bw;
-  if(want===shown)return;shown=want;clearTimeout(tm);bt.classList.add("sw");tm=setTimeout(()=>{bt.textContent=shown;bt.classList.remove("sw")},calm()?0:150)}
-addEventListener("scroll",bar,{passive:true});
+// Nessun calcolo durante lo scorrimento: è il browser ad avvisare quando il titolo passa sotto la barra.
+const top=document.querySelector(".top"),b1=top.querySelector(".brand>b"),brt=mk('<span class="brt"></span>'),t2=mk('<b class="t2" aria-hidden="true"></b>'),nct=mk('<div class="nct" aria-hidden="true"></div>');
+b1.classList.add("t1");b1.before(brt);brt.append(b1,t2);top.appendChild(nct);
+let io=null,seenH=null;
+function bar(){const v=document.querySelector(".view.on"),pg=cur&&!wide()&&v===P?pages[cur]:v,h=pg&&pg.querySelector("h1");
+  if(!h){top.classList.remove("tt");return}
+  const tx=h.id==="title"?h.textContent.split(",")[0]:h.textContent;
+  // la scritta cambia solo mentre è nascosta o è davvero un'altra pagina
+  if(t2.textContent!==tx)t2.textContent=tx;if(nct.textContent!==tx)nct.textContent=tx;
+  if(h===seenH)return;seenH=h;if(io)io.disconnect();top.classList.remove("tt");
+  io=new IntersectionObserver(e=>{const x=e[e.length-1];top.classList.toggle("tt",!x.isIntersecting&&x.boundingClientRect.height>0&&x.boundingClientRect.top<120)},{rootMargin:`-${Math.max(40,Math.round(top.offsetHeight-18))}px 0px 0px 0px`,threshold:0});io.observe(h)}
+new MutationObserver(bar).observe($("title"),{childList:true,characterData:true,subtree:true});
 
 // --- «+»: aggiungere un impegno o un compito in un foglio ---
 function adder(form,h,title,btn,where){
@@ -144,9 +150,9 @@ if(/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgen
   const p=mk(`<div class="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${[...Array(8)].map((_,i)=>`<path d="M12 3v4" transform="rotate(${i*45} 12 12)" opacity="${(.25+i*.1).toFixed(2)}"/>`).join("")}</svg></div>`);document.body.appendChild(p);
   let busy=0,arm=false;const ok=()=>{const v=document.querySelector(".view.on");return v&&/^v-(oggi|agenda|voti|reg)$/.test(v.id)&&!document.querySelector("dialog[open],.sheet:not([hidden])")};
   addEventListener("scroll",()=>{if(busy)return;const o=-scrollY;if(o<=0||!ok()){p.style.opacity=0;arm=false;return}p.style.opacity=Math.min(1,o/70);p.firstChild.style.transform=`rotate(${Math.min(180,o*2)}deg)`;arm=o>72},{passive:true});
-  document.addEventListener("touchend",()=>{if(!arm||busy)return;arm=false;busy=1;p.classList.add("go");p.firstChild.style.transform="";
+  document.addEventListener("touchend",()=>{if(!arm||busy)return;arm=false;busy=1;p.classList.add("spin");p.firstChild.style.transform="";
     try{if(typeof cvSync==="function")cvSync()}catch(e){}try{if(typeof cvWake==="function")cvWake()}catch(e){}
-    setTimeout(()=>{p.classList.remove("go");p.style.opacity=0;busy=0;if(navigator.onLine===false&&typeof hubToast==="function")hubToast("Sei offline")},1500)})}
+    setTimeout(()=>{p.classList.remove("spin");p.style.opacity=0;busy=0;if(navigator.onLine===false&&typeof hubToast==="function")hubToast("Sei offline")},1500)})}
 
 // barra di stato dello stesso colore della pagina
 document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=/dark/.test(m.media)?"#121015":"#f2f0ea"});

@@ -1,7 +1,21 @@
 {
- "current": "0.9.49",
+ "current": "0.9.50",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.50",
+   "d": "2026-12-23",
+   "t": "Più fluida e più sobria",
+   "items": [
+    "Scorrendo, il titolo in alto cambia senza scatti e il pulsante «Settimana» resta fermo, anche in Profilo",
+    "Tirando giù per aggiornare non compare più la pillola bianca, solo la rotellina",
+    "Vetro rifatto, soprattutto nel tema scuro: meno riflessi, bordo sottile, colori più puliti",
+    "Vacanze: via le cartoline, ora vedi i giorni che mancano al rientro, a che punto è la pausa, la prima ora e le verifiche della prima settimana (con lo stile Classico restano com'erano)",
+    "Grafici dei voti ridisegnati: scala più precisa, mesi sull'asse, curva che passa esattamente dai voti, linea del 6 e dettagli sopra il dito",
+    "Il cerchio della media e le barre delle materie hanno una tacca sul 6",
+    "Assistente: corretta la doppia pillola nella barra dove scrivi"
+   ]
+  },
   {
    "v": "0.9.49",
    "d": "2026-12-23",
