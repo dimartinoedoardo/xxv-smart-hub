@@ -1,7 +1,20 @@
 {
- "current": "0.9.53",
+ "current": "0.9.54",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.54",
+   "d": "2026-12-26",
+   "t": "Arriva Lem",
+   "items": [
+    "L'assistente cambia nome e aspetto: ora è Lem, dal Lemene, il fiume di Portogruaro, ed è una gru di carta come quelle dello stemma della città",
+    "La gru è in 3D dal vivo: si piega partendo da un foglio, segue il dito, abbassa il becco mentre scrivi e, se la tocchi, fa una capriola",
+    "Quando mandi la prima domanda vola fino al posto della risposta, e resta in volo finché pensa",
+    "Pannello admin: l'icona sulla Home ha un bollino con lo scudo, per distinguerla da quella dell'app",
+    "Corretto: tenendo premuto e muovendo il dito sulla scena 3D di Oggi, in certi casi diventava tutta nera",
+    "Scorrendo, il titolo della pagina non passa più dietro a «XXV Hub» nella barra in alto"
+   ]
+  },
   {
    "v": "0.9.53",
    "d": "2026-12-26",

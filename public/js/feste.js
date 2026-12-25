@@ -96,7 +96,7 @@ void main(){
   c=c*(1.-a)+(g22(texture(P0,b).rgb)*amb+(lg(texture(P1,b).rgb)*w1+lg(texture(P2,b).rgb)*w2)*lk)*in_;
   neve(c,g,sc,0,3);
   c*=1.-.28*dot(v-.5,v-.5)*N;
-  c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
+  c=max(c,vec3(0.));c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
   o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+(h1(gl_FragCoord.xy+fract(t))-.5)/255.,1.);
 }`;
 let SC=null; // la scena è una sola e si sposta dove serve; ogni tema carica le sue immagini la prima volta
@@ -128,9 +128,11 @@ function scene(){
     gl.drawArrays(gl.TRIANGLES,0,3);if(!cv.classList.contains("on"))cv.classList.add("on")}
   function tick(ms){
     raf=0;if(!vis||document.hidden||!ready)return;
-    const dt=Math.min(.05,(ms-(last||ms))/1000);last=ms;t+=dt;
+    const dt=Math.max(0,Math.min(.05,(ms-(last||ms))/1000));last=ms;t+=dt;
+    // un valore non valido resterebbe per sempre e farebbe diventare nera la scena: si riparte dalla posa di riposo
+    if(![px,py,tx,ty,G,Gv,gx,gy,W,V,N,flash,lx,ly].every(Number.isFinite)){px=py=tx=ty=G=Gv=gx=gy=W=V=flash=lx=0;ly=scrollY;N=dark()?1:0}
     if(frames++>30&&dt>.045){if(++slow>30&&q>.65){q-=.15;slow=0}}else if(slow>0)slow-=.5; // telefono lento (sotto i 22 al secondo): meno pixel. A 30, come in risparmio energetico, resta nitida
-    const r=size(),mid=(r.top+r.height/2)/innerHeight-.5;
+    const r=size();if(r.width<2){raf=requestAnimationFrame(tick);return}const mid=(r.top+r.height/2)/innerHeight-.5;
     const f=1-Math.pow(.0025,dt);
     const ax=tx+.014*Math.sin(t*.31),ay=ty+.007*Math.sin(t*.43)-mid*.045;px+=(ax-px)*f;py+=(ay-py)*f;
     // pendolo: la spinta arriva da dito, scorrimento della pagina e folate
@@ -143,7 +145,8 @@ function scene(){
   new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;go()}).observe(el);
   document.addEventListener("visibilitychange",go);
   // dito o mouse: la prospettiva segue; un tocco alza una folata e ravviva le luci
-  const mv=e=>{const r=el.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*-.07;ty=((e.clientY-r.top)/r.height-.5)*.045};
+  // se la pagina si ridisegna mentre il dito è premuto il riquadro può misurare 0: quel movimento non conta
+  const lim=v=>Math.max(-.5,Math.min(.5,v)),mv=e=>{const r=el.getBoundingClientRect();if(r.width<2||r.height<2)return;tx=lim((e.clientX-r.left)/r.width-.5)*-.07;ty=lim((e.clientY-r.top)/r.height-.5)*.045};
   el.addEventListener("pointermove",mv);["pointerleave","pointerup","pointercancel"].forEach(k=>el.addEventListener(k,e=>{if(k!=="pointerup"||e.pointerType!=="mouse")tx=ty=0}));
   el.addEventListener("click",e=>{e.stopPropagation();if(calm())return;const r=el.getBoundingClientRect();gx=(e.clientX-r.left<r.width/2?-1:1)*.55;gy=-.22;flash=1;Gv+=(e.clientX-r.left<r.width*.56?1:-1)*1.5;go()});
   cv.addEventListener("webglcontextlost",e=>{e.preventDefault();ready=0;cv.classList.remove("on")});cv.addEventListener("webglcontextrestored",()=>{try{Object.keys(TEX).forEach(k=>delete TEX[k]);setup();bind(key);ready=1;go()}catch(e){}});

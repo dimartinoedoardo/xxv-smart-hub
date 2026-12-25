@@ -381,7 +381,7 @@ function renderTodo(){const box=$("todo");if(!box)return;const L=[],pl=(k,a,b)=>
   if(fi)L.push(["fam","fam",pl(fi,"collegamento genitore da controllare","collegamenti genitore da controllare"),"Genitori e tutori"]);
   if(of)L.push(["ora","",pl(of,"orario da controllare","orari da controllare"),"Vedi «Orari delle classi» qui sotto"]);
   if(old)L.push(["ora","","Orari non controllati da più di 3 giorni","Il controllo automatico su GitHub potrebbe essere fermo"]);
-  if(ai)L.push(["ai","ai",`Arco ha usato ${Math.round(AIS.today/AIS.dayAll*100)}% dei messaggi di oggi`,"Assistente AI"]);
+  if(ai)L.push(["ai","ai",`Lem ha usato ${Math.round(AIS.today/AIS.dayAll*100)}% dei messaggi di oggi`,"Assistente AI"]);
   box.innerHTML=L.length?`<div class="ch"><h3>Da fare</h3><span>${pl(L.length,"cosa","cose")}</span></div><div class="tdl">${L.map(([i,go,t,sub])=>`<button type="button" class="tdi" data-go="${go}"${go?"":" disabled"}><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TODO_I[i]}</svg></i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span>${go?'<svg class="tdc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>':""}</button>`).join("")}</div>`
     :`<div class="tdok"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${TODO_I.ok}</svg></i><span><b>Tutto a posto</b><small>Nessuna richiesta, ticket o problema in sospeso.</small></span></div>`;
 }
@@ -390,12 +390,12 @@ $("todo").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(
 
 // --- Registro delle attività: chi ha accesso al pannello e cosa è stato fatto (180 giorni) ---
 let ALOG=null,logAll=false;
-const ALN={login:"Accesso al pannello",setpw:"Password del pannello cambiata",sessions:"Altre sessioni del pannello chiuse",access:"Accesso all'app",fam:"Impostazioni genitori e tutori",bcast:"Messaggio a tutto schermo inviato",bcdel:"Messaggio a tutto schermo ritirato",fbcfg:"Lunghezza dei ticket",tkdel:"Ticket eliminato",chat:"Chat con Arco",ailim:"Limiti di Arco",
-  "u:delete":"Account eliminato","u:fam":"Collegamento genitori","u:rename":"Nome corretto","u:ai":"Limiti di Arco dell'account","u:access":"Accesso dell'account","u:aichat":"Chat con Arco dell'account","u:aireset":"Messaggi di Arco azzerati","u:resync":"Sincronizzazione sbloccata","u:temppw":"Password temporanea creata"};
+const ALN={login:"Accesso al pannello",setpw:"Password del pannello cambiata",sessions:"Altre sessioni del pannello chiuse",access:"Accesso all'app",fam:"Impostazioni genitori e tutori",bcast:"Messaggio a tutto schermo inviato",bcdel:"Messaggio a tutto schermo ritirato",fbcfg:"Lunghezza dei ticket",tkdel:"Ticket eliminato",chat:"Chat con Lem",ailim:"Limiti di Lem",
+  "u:delete":"Account eliminato","u:fam":"Collegamento genitori","u:rename":"Nome corretto","u:ai":"Limiti di Lem dell'account","u:access":"Accesso dell'account","u:aichat":"Chat con Lem dell'account","u:aireset":"Messaggi di Lem azzerati","u:resync":"Sincronizzazione sbloccata","u:temppw":"Password temporanea creata"};
 const ALD=x=>{let d=x.d||"";if(x.a==="u:access")d=d.replace(/^ok$/,"approvato").replace(/^pending$/,"rimesso in attesa").replace(/^deny$/,"bloccato").replace(/^clear$/,"sbloccato").replace(/^ban/,"sospeso");
   if(x.a==="u:fam")d={relink:"ricalcolato",role:"ruolo cambiato",unlink:"scollegato",delayoff:"voti con calma spento",unshare:"condivisione spenta",release:"voti consegnati"}[d]||d;
   if(x.a==="u:ai")d={std:"standard",unl:"illimitato",custom:"personalizzato",off:"spento"}[d]||d;
-  if(x.a==="fam")d=d.replace(/\btrue\b/g,"sì").replace(/\bfalse\b/g,"no").replace("parents","registrazioni").replace("delay","voti con calma").replace("maxDays","ritardo massimo").replace("cap","tetto giorni").replace("autoAcc","accesso automatico").replace("maxPar","genitori per studente").replace("arco","Arco").replace("share","condivisione");return d};
+  if(x.a==="fam")d=d.replace(/\btrue\b/g,"sì").replace(/\bfalse\b/g,"no").replace("parents","registrazioni").replace("delay","voti con calma").replace("maxDays","ritardo massimo").replace("cap","tetto giorni").replace("autoAcc","accesso automatico").replace("maxPar","genitori per studente").replace("arco","Lem").replace("share","condivisione");return d};
 async function loadLog(){try{const r=await fetch(B+"/admin/log",{headers:tokH(),cache:"no-store"});if(!r.ok)throw 0;ALOG=await r.json()}catch(e){ALOG=ALOG||{err:1,log:[]}}renderLog()}
 function renderLog(){const box=$("logBox");if(!box)return;if(!ALOG){box.innerHTML='<p class="note">Caricamento…</p>';return}
   const L=ALOG.log||[],n=ALOG.sessions||1,show=logAll?L:L.slice(0,6),un=h=>{const u=USERS.find(x=>x.id===h);return u?u.name||u.cvUid:"account non più presente"};
@@ -495,8 +495,8 @@ function aiDrawerHTML(u){
   if(a.owner)return `<div class="dsec"><p>Assistente AI</p>${kv}<p class="note">Account admin: sempre senza limiti.</p></div>`;
   return `<div class="dsec"><p>Assistente AI</p>
     <div class="chatsw usw${a.off?" off":""}" id="aiUSw"><span class="csic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9.8 8.3A9 9 0 0 1 7 19l-4 1.3L4.3 16A8.4 8.4 0 1 1 21 11.5Z"/></svg></span>
-      <span class="cstx"><b>Chat con Arco</b><span id="aiUSwTx">${a.off?"Spenta per questo account: la scheda Chat non compare.":"Attiva per questo account."}</span></span>
-      <input type="checkbox" class="swi" id="aiUChat" aria-label="Chat con Arco attiva per questo account"${a.off?"":" checked"}></div>
+      <span class="cstx"><b>Chat con Lem</b><span id="aiUSwTx">${a.off?"Spenta per questo account: la scheda Chat non compare.":"Attiva per questo account."}</span></span>
+      <input type="checkbox" class="swi" id="aiUChat" aria-label="Chat con Lem attiva per questo account"${a.off?"":" checked"}></div>
     ${kv}
     <div class="aimodes" id="aiModes" style="margin-top:10px">${Object.entries(AIMODE).map(([k,v])=>`<button class="chip" type="button" data-m="${k}" aria-pressed="${a.mode===k}">${v}</button>`).join("")}</div>
     <div class="aiset" id="aiCus" style="margin-top:10px"${a.mode==="custom"?"":" hidden"}>

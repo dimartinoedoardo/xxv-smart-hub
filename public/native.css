@@ -280,3 +280,7 @@ html.nat .svd{transition:background-color .35s}
 html.anim .hnseg i:is(.hnp,.hnt){animation:segin .5s cubic-bezier(.2,.8,.2,1) both;transform-origin:0 50%}@keyframes segin{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){details[open]>*,.svd,.xsnow,.xcap,.hnseg i{animation:none!important}}
 html.nat .hnat.calx{padding:0 0 14px;margin:10px 0 14px;border-radius:20px;background:var(--fill)}html.nat .hnat.calx .xslot{margin:0 0 4px;height:190px}html.nat .hnat.calx .hnh{padding:0 14px}
+/* la scena non fa partire selezione o anteprima quando tieni premuto */
+.xs,.xs *,.xslot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* barra in alto: piena fin sotto il logo, poi sfuma; il titolo che scorre non passa più dietro a «XXV Hub» */
+html.nat .top::before{background:linear-gradient(var(--bg) calc(100% - 16px),color-mix(in srgb,var(--bg) 0%,transparent))}
