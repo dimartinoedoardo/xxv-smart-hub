@@ -1,6 +1,6 @@
 // Aspetto dell'app: regole in /native.css, comportamenti in /js/native.js.
 document.documentElement.classList.add("nat");try{localStorage.removeItem("ssh-stile")}catch(e){}
-// Apertura: tema giusto dal primo istante e schermata con gli archi finché l'app è pronta (mai più di qualche istante).
+// Apertura: tema giusto dal primo istante e schermata con gli archi finché l'app è pronta (al massimo 12 secondi).
 (function(){var r=document.documentElement;try{var t=localStorage.getItem("ssh-theme");if(t==="light"||t==="dark")r.dataset.theme=t}catch(e){}
   r.classList.add("sp");
   document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("splash");if(!s){r.classList.remove("sp");return}
@@ -8,7 +8,9 @@ document.documentElement.classList.add("nat");try{localStorage.removeItem("ssh-s
       if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var o={duration:560,easing:"cubic-bezier(.2,.8,.2,1)"},v=document.querySelector(".view.on"),n=document.querySelector("nav");
       try{v&&v.animate([{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],o);n&&n.animate([{opacity:0,translate:"0 30px"},{opacity:1,translate:"0 0"}],o)}catch(e){}};
     var l=s.querySelector(".sl path:last-child"),a=l&&l.getAnimations?l.getAnimations()[0]:null;
-    if(a&&a.finished)a.finished.then(end,end);else end();setTimeout(end,1600)})})();
+    var drawn=new Promise(function(k){if(a&&a.finished)a.finished.then(k,k);else k();setTimeout(k,1600)}),hold=window.hubHold||null;
+    // gli archi continuano a scorrere finché ci sono i dati da mostrare (hubHold): mai una seconda schermata di attesa
+    drawn.then(function(){if(!hold)return end();setTimeout(end,12000);hold.then(end,end)})})})();
 // Niente zoom (pinch) su iPad/iPhone: Safari ignora user-scalable=no, quindi lo blocchiamo qui.
 // Il ritaglio della foto profilo (#avStage) gestisce il pinch da solo.
 (function(){

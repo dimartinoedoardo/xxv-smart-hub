@@ -36,7 +36,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <main>
 <header><img src="/icon-192.png" alt=""><b>XXV Hub</b></header>
 <h1>Informativa privacy e cookie</h1>
-<p class="sub">Ultimo aggiornamento: 23 dicembre 2026 · versione 0.9.52 (Beta)</p>
+<p class="sub">Ultimo aggiornamento: 26 dicembre 2026 · versione 0.9.53 (Beta)</p>
 
 <div class="box">
 <p><b>In breve.</b> XXV Hub non contiene pubblicità e non vende né cede dati. Usiamo i tuoi dati solo per farti funzionare l'app: account, collegamento a ClasseViva, agenda e compiti. Le statistiche facoltative (Google Analytics e conteggio delle sezioni aperte) partono solo se accetti i cookie statistici. Puoi cancellare tutto in qualsiasi momento da Profilo → Account e sicurezza → Elimina account.</p>
@@ -61,6 +61,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tr><td>Statistiche facoltative</td><td>Quante volte apri ogni sezione (solo numeri) e, con Google Analytics, pagine viste, tipo di dispositivo e zona approssimativa, collegati a un codice casuale e mai al tuo nome.</td><td>Solo se accetti i cookie statistici.</td></tr>
 <tr><td>Chat con l'assistente</td><td>Le domande che fai e il contesto necessario (voti, agenda) vengono inviati al modello di intelligenza artificiale per generare la risposta. La cronologia delle chat resta solo sul tuo dispositivo; sul server contiamo solo quanti messaggi invii, per applicare i limiti d'uso.</td><td>Da te.</td></tr>
 <tr><td>Ticket di assistenza (facoltativi)</td><td>Il testo che scrivi e la conversazione con le risposte, i messaggi che elimini (spariscono per te ma l'amministratore può ancora leggerli finché non elimina il ticket), le foto che alleghi (cifrate, cancellate da sole dopo 30 giorni o 7 giorni dopo che il ticket è risolto), il tipo (problema, idea, privacy, altro), l'email per la risposta se la indichi, il tuo nome e la tua email se hai fatto l'accesso, versione dell'app, pagina da cui scrivi, tipo di dispositivo e Paese. Salvati cifrati.</td><td>Da te, quando invii un messaggio.</td></tr>
+<tr><td>Notifiche (facoltative)</td><td>Solo se le attivi: l'indirizzo di consegna che il servizio di notifiche del tuo dispositivo assegna all'app, che cosa vuoi ricevere, l'ora del promemoria, il tipo di dispositivo e quali voti e circolari ti sono già stati segnalati. Tutto salvato cifrato. Il voto non viene scritto nella notifica, a meno che tu non attivi «Mostra il voto».</td><td>Dal tuo dispositivo, quando tocchi «Attiva notifiche».</td></tr>
 <tr><td>Google Classroom (facoltativo)</td><td>Corsi e compiti, letti solo dal tuo browser e mai inviati ai nostri server.</td><td>Da Google, se colleghi Classroom.</td></tr>
 </table></div>
 <p>Non trattiamo dati particolari (salute, religione, ecc.) e ti chiediamo di non inserirli nelle note.</p>
@@ -68,7 +69,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <h2 id="finalita">3. Perché e su quale base</h2>
 <div class="wrapt"><table>
 <tr><th>Finalità</th><th>Base giuridica (GDPR)</th></tr>
-<tr><td>Creare e gestire il tuo account, sincronizzare ClasseViva, salvare agenda e compiti, farti usare l'assistente</td><td>Esecuzione del servizio che hai richiesto (art. 6.1.b)</td></tr>
+<tr><td>Creare e gestire il tuo account, sincronizzare ClasseViva, salvare agenda e compiti, farti usare l'assistente, mandarti le notifiche se le attivi</td><td>Esecuzione del servizio che hai richiesto (art. 6.1.b)</td></tr>
 <tr><td>Sicurezza: limitare i tentativi di accesso, prevenire abusi, registrare accessi e dispositivi</td><td>Legittimo interesse a proteggere il servizio e gli utenti (art. 6.1.f)</td></tr>
 <tr><td>Statistiche di utilizzo (Google Analytics, conteggio delle sezioni)</td><td>Consenso, revocabile in ogni momento (art. 6.1.a e art. 122 Codice privacy)</td></tr>
 <tr><td>Rispondere alle tue richieste e adempiere a obblighi di legge</td><td>Obbligo legale (art. 6.1.c)</td></tr>
@@ -84,6 +85,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <li><b>Registri tecnici del server (Cloudflare):</b> pochi giorni.</li>
 <li><b>Registro delle azioni dell'amministratore:</b> 180 giorni.</li>
 <li><b>Sessioni di accesso:</b> 60 giorni senza uso, al massimo 180.</li>
+<li><b>Notifiche:</b> finché non le disattivi, esci da quel dispositivo, elimini l'account o il dispositivo resta 60 giorni senza aprire l'app: poi l'indirizzo di consegna viene cancellato.</li>
 <li><b>Google Analytics:</b> secondo le impostazioni della proprietà (massimo 14 mesi).</li>
 <li><b>Dati salvati sul dispositivo:</b> finché non esci, non cancelli i dati o non elimini l'account.</li>
 </ul>
@@ -93,12 +95,13 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <li><b>Cloudflare, Inc.</b>: hosting del sito e dei server (Workers, KV) dove i dati sono salvati cifrati.</li>
 <li><b>Google</b>: accesso con Google, Google Analytics (solo con consenso), Google Classroom (solo se lo colleghi).</li>
 <li><b>Cloudflare Workers AI</b>: modello di intelligenza artificiale che genera le risposte della chat.</li>
+<li><b>Apple, Google, Mozilla o Microsoft</b> (dipende dal dispositivo o dal browser): consegnano le notifiche, solo se le attivi. Il testo viaggia cifrato fino al tuo dispositivo e loro non possono leggerlo; sanno solo che è arrivata una notifica di XXV Hub.</li>
 <li><b>Spaggiari (ClasseViva)</b>: usiamo le tue credenziali solo per leggere i tuoi dati dal registro, come faresti tu dall'app ufficiale.</li>
 </ul>
 <p>I dati non vengono venduti, ceduti o usati per pubblicità.</p>
 
 <h2 id="estero">6. Trasferimenti fuori dall'Unione europea</h2>
-<p>Cloudflare e Google possono trattare dati negli Stati Uniti. Questi trasferimenti avvengono sulla base dell'EU-U.S. Data Privacy Framework e/o delle clausole contrattuali standard approvate dalla Commissione europea.</p>
+<p>Cloudflare, Google e, se attivi le notifiche, Apple, Mozilla e Microsoft possono trattare dati negli Stati Uniti. Questi trasferimenti avvengono sulla base dell'EU-U.S. Data Privacy Framework e/o delle clausole contrattuali standard approvate dalla Commissione europea.</p>
 
 <h2 id="admin">7. Cosa vede l'amministratore</h2>
 <p>Dal pannello di amministrazione si vedono: nome, cognome, email, classe, nome utente ClasseViva, immagine del profilo, date e numero degli accessi, metodo di accesso, dispositivi e browser, Paese, versione dell'app, quanti elementi sono stati sincronizzati, quanti messaggi hai inviato all'assistente (solo il numero), lo storico dei nomi dell'account, i ticket di assistenza che apri (e può risponderti lì), se sei online in questo momento (e, con il consenso "Uso delle sezioni", quale sezione stai usando) e, se hai accettato i cookie statistici, quante volte hai aperto ogni sezione.</p>
@@ -121,7 +124,7 @@ footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:v
 <tr><td><code>ssh-classe</code>, <code>ssh-orario</code>, <code>ssh-classlater</code></td><td>Classe scelta e copia del suo orario</td><td>Fino all'uscita</td></tr>
 <tr><td><code>ssh-consent</code>, <code>ssh-consent-cat</code>, <code>ssh-consent-v</code>, <code>ssh-consent-at</code></td><td>Ricordare la tua scelta sui cookie, categoria per categoria, e quando l'hai fatta</td><td>12 mesi o fino a quando la cambi</td></tr>
 <tr><td><code>xxvhub-app-*</code> (Cache Storage)</td><td>Copia dei file dell'app (pagina, font, icone, orari) per aprirla anche senza rete. Non contiene dati personali</td><td>Fino alla versione successiva o alla cancellazione dei dati del sito</td></tr>
-<tr><td><code>ssh-fs</code>, <code>ssh-avgmode</code>, <code>ssh-avgbrief</code>, <code>ssh-notified</code>, <code>ssh-ses*</code>, <code>ssh-pinglast</code>, <code>ssh-a2hs-*</code>, <code>ssh-nprefs</code>, <code>ssh-holwarn</code>, <code>ssh-seen*</code>, <code>ssh-aiq</code>, <code>ssh-chaton</code>, <code>ssh-fbcfg</code>, <code>ssh-feste</code></td><td>Filtri, preferenze di visualizzazione e di notifica, limiti di chat e ticket, promemoria già mostrati, numero di aperture e ultimo invio delle statistiche tecniche</td><td>Fino alla cancellazione</td></tr>
+<tr><td><code>ssh-fs</code>, <code>ssh-avgmode</code>, <code>ssh-avgbrief</code>, <code>ssh-notified</code>, <code>ssh-ses*</code>, <code>ssh-pinglast</code>, <code>ssh-a2hs-*</code>, <code>ssh-nprefs</code>, <code>ssh-push*</code>, <code>ssh-holwarn</code>, <code>ssh-seen*</code>, <code>ssh-aiq</code>, <code>ssh-chaton</code>, <code>ssh-fbcfg</code>, <code>ssh-feste</code></td><td>Filtri, preferenze di visualizzazione e di notifica, limiti di chat e ticket, promemoria già mostrati, numero di aperture e ultimo invio delle statistiche tecniche</td><td>Fino alla cancellazione</td></tr>
 <tr><td><code>ssh-gnonce</code>, <code>xxv-adm*</code></td><td>Sicurezza dell'accesso con Google e del pannello admin</td><td>Pochi minuti / sessione</td></tr>
 </table></div>
 <h3>Cookie statistici (solo con il tuo consenso)</h3>

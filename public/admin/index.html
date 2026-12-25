@@ -11,20 +11,20 @@
 <meta name="theme-color" content="#f2f0ea" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#121015" media="(prefers-color-scheme:dark)">
 <link rel="manifest" href="/admin/manifest.json">
-<link rel="apple-touch-icon" href="/admin/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/admin/apple-touch-icon.png?v=2">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <title>XXV Hub · Amministrazione</title>
-<link rel="icon" href="/admin/favicon-64.png">
+<link rel="icon" href="/admin/favicon-64.png?v=2">
 <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link href="/fonts/archivo.css" rel="stylesheet">
 <style>
 /* apertura: i tre archi del logo si disegnano mentre l'app si prepara (js/boot.js la toglie) */
-#splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:light-dark(#f2f0ea,#121015);color:light-dark(#201c16,#f3efe6);animation:spbye .3s 8s forwards}
+#splash{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:light-dark(#f2f0ea,#121015);color:light-dark(#201c16,#f3efe6);animation:spbye .3s 16s forwards}
 #splash svg{width:116px;overflow:visible}#splash path{fill:none;stroke:currentColor;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}#splash .sf path{opacity:.1}
-#splash .sl path{stroke-dasharray:1 2;stroke-dashoffset:1.12;animation:spdraw .62s cubic-bezier(.55,0,.15,1) .04s forwards,spwait 1.5s ease-in-out 1.3s infinite}#splash .sl path:nth-child(2){animation-delay:.16s,1.45s}#splash .sl path:nth-child(3){animation-delay:.28s,1.6s}
-@keyframes spdraw{to{stroke-dashoffset:0}}@keyframes spwait{50%{opacity:.35}}@keyframes spbye{to{opacity:0;visibility:hidden}}
-#splash.out{opacity:0;pointer-events:none;transition:opacity .34s .1s}#splash.out svg{transform:scale(1.55);opacity:0;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .3s}
+#splash .sl path{stroke-dasharray:1 2;stroke-dashoffset:1.12;animation:spdraw .62s cubic-bezier(.55,0,.15,1) .04s forwards,spflow 1.9s cubic-bezier(.6,0,.25,1) 1.25s infinite}#splash .sl path:nth-child(2){animation-delay:.16s,1.37s}#splash .sl path:nth-child(3){animation-delay:.28s,1.49s}
+@keyframes spdraw{to{stroke-dashoffset:0}}@keyframes spflow{0%{stroke-dashoffset:0}42%{stroke-dashoffset:-1.12;animation-timing-function:step-end}43%{stroke-dashoffset:1.12;animation-timing-function:cubic-bezier(.45,0,.15,1)}88%,100%{stroke-dashoffset:0}}@keyframes spbye{to{opacity:0;visibility:hidden}}
+#splash.out .sf path{opacity:1;transition:opacity .16s}#splash.out{opacity:0;pointer-events:none;transition:opacity .34s .1s}#splash.out svg{transform:scale(1.55);opacity:0;transition:transform .5s cubic-bezier(.4,0,.2,1),opacity .3s}
 html.sp dialog,html.sp dialog::backdrop{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#splash .sl path{animation:none;stroke-dashoffset:0}#splash.out svg{transform:none}}
 :root{color-scheme:light dark;--bg:light-dark(#faf9f6,#17151c);--ink:light-dark(#201c16,#f3efe6);--mute:light-dark(#868074,#a6a095);--line:light-dark(#e9e6df,#2d2a26);--chip:light-dark(#f1efe9,#211e22);--card:light-dark(#ffffff,#1f1c22);
@@ -552,6 +552,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 .sess{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--chip)}.sess>div{flex:1;min-width:0}.sess b{display:block;font-size:14.5px}.sess span{display:block;font-size:12.5px;color:var(--mute)}.sess .btn{flex:none}
 .logl{margin-top:6px}.logi{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}.logi:last-child{border-bottom:0}
 .logi time{font-size:12.5px;color:var(--mute);padding-top:2px;font-variant-numeric:tabular-nums}.logi b{display:block;font-size:14px}.logi span{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}.logi a{color:var(--ink);font-weight:600;text-decoration:none}
+.noserv{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}.noserv[hidden]{display:none}.noserv svg{width:44px;height:44px;color:var(--mute);margin-bottom:8px}.noserv h2{margin:0}.noserv .go{width:auto;margin-top:16px;padding-inline:26px}
 #logBox .link{margin:4px 0 0}
 @media (max-width:640px){.card>.ch{flex-wrap:wrap;gap:0 12px}}
 </style>
@@ -560,7 +561,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 <body>
 <div id="splash" aria-hidden="true"><svg viewBox="80 90 352 322"><g class="sf"><path d="M100 392V262a32 32 0 0 1 64 0V392"/><path d="M224 392V202a32 32 0 0 1 64 0V392"/><path d="M348 392V142a32 32 0 0 1 64 0V392"/></g><g class="sl"><path d="M100 392V262a32 32 0 0 1 64 0V392" pathLength="1"/><path d="M224 392V202a32 32 0 0 1 64 0V392" pathLength="1"/><path d="M348 392V142a32 32 0 0 1 64 0V392" pathLength="1"/></g></svg></div>
 <div class="bar" id="bar">
-  <button class="brand" type="button" id="home"><img src="/admin/icon-192.png" alt=""><b>XXV Hub</b><span>Admin</span></button>
+  <button class="brand" type="button" id="home"><img src="/admin/icon-192.png?v=2" alt=""><b>XXV Hub</b><span>Admin</span></button>
   <div class="tabs" id="tabs" hidden>
     <i class="thumb" id="thumb"></i>
     <button type="button" data-t="dash" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-7M10 20V6M15 20v-9M20 20V9"/></svg><span>Panoramica</span></button>
@@ -578,10 +579,10 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
 </div>
 
 <div class="wrap">
-  <section id="vLoad"><p class="sub" id="loadTxt">Caricamento…</p></section>
+  <section id="vLoad"><div class="noserv" id="noServ" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-3.3-2.2M2 9.3a15 15 0 0 1 4.6-2.9M22 9.3A15 15 0 0 0 11 5.1M12 20h.01"/></svg><h2>Il server non risponde</h2><p class="sub">Controlla la connessione e riprova.</p><button class="go" type="button" id="noServGo">Riprova</button></div></section>
 
   <section id="vLogin" class="login fade" hidden>
-    <img src="/admin/icon-192.png" alt="">
+    <img src="/admin/icon-192.png?v=2" alt="">
     <h1>Amministrazione</h1>
     <p class="sub">Area riservata di XXV Hub.</p>
     <div class="card">
@@ -596,7 +597,7 @@ button,a,[role=button],input,select,label,.chip{touch-action:manipulation}
   </section>
 
   <section id="vSet" class="login fade" hidden>
-    <img src="/admin/icon-192.png" alt="">
+    <img src="/admin/icon-192.png?v=2" alt="">
     <h1 id="setTitle">Nuova password</h1>
     <p class="sub" id="setSub">Prima conferma la tua identità con Google.</p>
     <div class="card">

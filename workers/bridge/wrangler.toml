@@ -43,3 +43,8 @@ new_sqlite_classes = ["Presence"]
 # Workers AI: modello della chat con Arco (Gemma 4 26B), chiamato direttamente dal ponte.
 [ai]
 binding = "AI"
+
+# Promemoria delle notifiche push: ogni 3 minuti nel pomeriggio e la sera (ora UTC). Il worker serve pochi utenti
+# a ogni giro, solo quelli che hanno scelto quell'ora.
+[triggers]
+crons = ["*/3 12-20 * * *"]

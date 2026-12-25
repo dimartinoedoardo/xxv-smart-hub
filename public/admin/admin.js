@@ -22,9 +22,11 @@ const VIEWN={oggi:"Oggi",agenda:"Agenda",voti:"Voti",reg:"Registro",chat:"Chat",
 
 const views=["vLoad","vLogin","vSet","vDash","vUsers","vVer","vAi","vMsgs"];
 let tab="dash",USERS=[],AT=0,filt="all",sel=null,AIS=null,ACCCFG=null,FAMCFG=null;
-function show(v){views.forEach(x=>$(x).hidden=x!==v);const inApp=v==="vDash"||v==="vUsers"||v==="vVer"||v==="vAi"||v==="vMsgs";$("tabs").hidden=$("acts").hidden=!inApp;if(inApp)requestAnimationFrame(moveThumb)}
+function show(v){if(v!=="vLoad"){$("noServ").hidden=true;holdOk()}views.forEach(x=>$(x).hidden=x!==v);const inApp=v==="vDash"||v==="vUsers"||v==="vVer"||v==="vAi"||v==="vMsgs";$("tabs").hidden=$("acts").hidden=!inApp;if(inApp)requestAnimationFrame(moveThumb)}
 const msg=(id,t,ok)=>{const m=$(id);m.textContent=t||"";m.className="msg"+(t?(ok?" ok":" err"):"")};
-const offline=()=>{show("vLoad");$("loadTxt").textContent="Non riesco a raggiungere il server. Riprova tra poco."};
+// l'animazione d'apertura (boot.js) resta finché c'è qualcosa da mostrare: dati, accesso o errore
+let holdOk;window.hubHold=new Promise(r=>holdOk=r);
+const offline=()=>{show("vLoad");$("noServ").hidden=false;holdOk()};
 const post=(p,body,h)=>fetch(B+p,{method:"POST",headers:Object.assign({"content-type":"application/json"},h||{}),body:JSON.stringify(body||{})});
 const tokH=()=>({"x-hub-key":"adm:"+ss.get("xxv-adm")});
 
@@ -668,7 +670,7 @@ $("lGo").onclick=async()=>{
     if(r.status===429)return msg("lMsg","Troppi tentativi. Riprova dopo le "+hm(d.until)+".");
     if(r.status===409){setMode("set");show("vSet");return}
     if(!r.ok||!d.token)return msg("lMsg","Email o password non corrette.");
-    ss.set("xxv-adm",d.token);$("lPass").value="";load();
+    ss.set("xxv-adm",d.token);$("lPass").value="";await load();
   }catch(e){msg("lMsg","Non riesco a raggiungere il server.")}
   finally{$("lGo").disabled=false}
 };
@@ -691,6 +693,7 @@ $("sGo").onclick=async()=>{
   finally{$("sGo").disabled=false}
 };
 $("toSet").onclick=()=>{$("setTitle").textContent="Reimposta la password";setMode("set");show("vSet")};
+$("noServGo").onclick=async()=>{$("noServGo").disabled=true;try{await load()}finally{$("noServGo").disabled=false}};
 $("toLogin").onclick=()=>{idToken=null;start()};
 $("refresh").onclick=load;
 $("logout").onclick=async()=>{const t=ss.get("xxv-adm");ss.set("xxv-adm",null);closeUser();if(pws){pws.onclose=null;pws.close();pws=null}ONLINE={};try{await post("/admin/logout",{},{"x-hub-key":"adm:"+t})}catch(e){}start()};

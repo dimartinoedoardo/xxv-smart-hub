@@ -48,12 +48,13 @@ function vt(dir,fn){if(calm()||wide()||!document.startViewTransition||document.h
   root.dataset.vt=dir;const t=document.startViewTransition(fn);t.finished.finally(()=>{delete root.dataset.vt})}
 function open(k,quick){if(!pages[k]||cur===k)return;if(k==="aiuto"&&window.helpHubCheck)helpHubCheck();if(!cur)y0=scrollY;const f=()=>{paint(k);scrollTo(0,0);bar()};quick?f():vt("push",f)}
 function close(quick){if(!cur||wide())return;const f=()=>{paint(null);scrollTo(0,y0);bar()};quick?f():vt("pop",f)}
+window.natOpen=k=>open(k,true);
 backB.addEventListener("click",()=>close());
 rootL.addEventListener("click",e=>{const r=e.target.closest(".nrow");if(!r)return;r.dataset.go?$(r.dataset.go).click():open(r.dataset.p)});
 heads[1].addEventListener("click",e=>{if(e.target.closest("button,input"))return;open("account")});
 const sync=()=>{const em=k=>rootL.querySelector(`.nrow[data-p="${k}"] em`),put=(k,v,b)=>{const e=em(k);v=v||"";if(e.textContent!==v)e.textContent=v;e.classList.toggle("bdg",!!b);e.hidden=!v};
   put("classe",get("ssh-classe"));put("aspetto",{light:"Chiaro",dark:"Scuro"}[get("ssh-theme")]||"Auto");
-  const n=$("notifOn").textContent;put("notif",/attive$/.test(n)&&!/^Attiva/.test(n)?"Attive":/bloccate/.test(n)?"Bloccate":"");
+  const n=$("notifOn").textContent;put("notif",/^Disattiva/.test(n)?"Attive":/bloccate/.test(n)?"Bloccate":"");
   const m=/alle (\d+\.\d+)/.exec($("accinfo").textContent);put("conn",m?"ore "+m[1]:"");
   const b=$("myTkBadge"),nb=!b.hidden&&b.textContent?b.textContent:"";put("aiuto",nb,1);const mt=document.querySelector('#helpHub [data-h="mine"] em');if(mt&&mt.textContent!==nb){mt.textContent=nb;mt.classList.add("bdg")}if(mt)mt.hidden=!nb;
   const v=/Versione ([\d.]+)/.exec(P.querySelector(".verbadge").textContent);put("info",v?v[1]:"");

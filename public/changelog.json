@@ -1,7 +1,22 @@
 {
- "current": "0.9.52",
+ "current": "0.9.53",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.53",
+   "d": "2026-12-26",
+   "t": "Nuovo Arco e notifiche vere",
+   "items": [
+    "Notifiche anche con l'app chiusa: voti e circolari appena ClasseViva si aggiorna, senza più avvisi vecchi all'apertura",
+    "Un solo promemoria per domani, con verifiche, compiti e vacanze, all'ora che scegli in Profilo → Notifiche",
+    "Il voto non compare sullo schermo bloccato, a meno che tu non attivi «Mostra il voto»; «Invia una prova» controlla che tutto funzioni",
+    "Arco è nuovo: un arco 3D come quelli del logo, che ti guarda, pensa e sorride quando risponde",
+    "Pagina Chat rifatta: saluto, domande con icona, risposte a tutta larghezza che compaiono parola per parola, pulsante per copiare, «Riprova» se manca la rete",
+    "Cronologia delle chat divisa per data; la barra di scrittura non cambia più altezza passando da una chat all'altra",
+    "All'apertura gli archi del logo continuano a disegnarsi finché l'app è pronta, senza la seconda schermata di caricamento",
+    "Pannello admin: stessa apertura animata e logo chiaro"
+   ]
+  },
   {
    "v": "0.9.52",
    "d": "2026-12-24",

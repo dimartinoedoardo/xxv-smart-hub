@@ -103,8 +103,10 @@ function sizeChatArea(fitting){
   const kb=!!(vv&&vv.height<window.innerHeight-120&&document.activeElement===$("c_in"));
   // con la tastiera aperta il riquadro finisce al bordo della tastiera (parte visibile dello schermo)
   if(!kb&&window.scrollY)window.scrollTo(0,0);
-  const top=el.getBoundingClientRect().top;
-  const bottom=kb?vv.offsetTop+vv.height-(desk?16:8):nav&&!desk?nav.getBoundingClientRect().top-14:window.innerHeight-24;
+  // posizioni "a riposo": durante l'animazione d'entrata le coordinate a schermo sarebbero spostate
+  let top=-(kb?0:window.scrollY);for(let n=el;n;n=n.offsetParent)top+=n.offsetTop;
+  if(kb)top=el.getBoundingClientRect().top;
+  const bottom=kb?vv.offsetTop+vv.height-(desk?16:8):nav&&!desk?nav.offsetTop-12:window.innerHeight-24;
   el.style.height=Math.max(kb?160:240,bottom-top)+"px";
   // iPad: anche la cronologia accanto si accorcia fino alla tastiera, così la pagina non scorre
   const side=document.querySelector("#v-chat .chatside");if(side)side.style.height=kb&&desk?Math.max(160,bottom-side.getBoundingClientRect().top)+"px":"";
@@ -337,6 +339,7 @@ if(!activeChatId||!CHATS.find(c=>c.id===activeChatId)){
   CHATS=[nc0,...CHATS];activeChatId=nc0.id;
 }
 function curChat(){return CHATS.find(c=>c.id===activeChatId)||CHATS[0]}
+CHATS.forEach(c=>{c.msgs=(c.msgs||[]).filter(m=>!m.pending)}); // app chiusa mentre Arco pensava: niente attese infinite
 let CHAT=curChat().msgs;
 function saveChats(){
   const c=curChat();
@@ -757,13 +760,7 @@ function renderProfilo(){
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
   $("accinfo").textContent=accinfo.join(" · ");
   if(window.FAM_READY){famRender();famLoad(false)}
-  const ns=$("notifStatus");
-  renderNPrefs();
-  if(ns&&typeof Notification==="undefined"){ns.textContent="Questo browser non supporta le notifiche. Su iPhone aggiungi XXV Hub alla Home per usarle.";$("notifOn").disabled=true}
-  if(ns&&typeof Notification!=="undefined"){
-    if(Notification.permission==="granted"){ns.textContent="Notifiche attive. Scegli qui sotto cosa ricevere: arrivano mentre l'app è aperta o in uso.";$("notifOn").textContent="Notifiche attive";$("notifOn").disabled=true}
-    else if(Notification.permission==="denied"){ns.textContent="Notifiche bloccate: le hai rifiutate. Vedi sotto come riattivarle.";$("notifOn").textContent="Notifiche bloccate";$("notifOn").disabled=true}
-  }
+  renderNotif();
 }
 function renderNotes(){
   const box=$("note");if(!box)return;
@@ -806,43 +803,82 @@ function exportICS(withHol){
   setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 
-// --- promemoria locali (solo ad app aperta: niente server push) ---
-// Cosa notificare (scelto nel Profilo).
-const NPREF_LIST=[["test","Verifiche e interrogazioni","il giorno prima"],["hw","Compiti","il giorno prima della consegna"],["grade","Nuovi voti","appena arrivano da ClasseViva"],["notice","Nuove circolari","appena pubblicate"],["hol","Vacanze e festività","il giorno prima"]];
-function nPrefs(){let o={};try{o=JSON.parse(ls("ssh-nprefs")||"{}")||{}}catch(e){}return{test:true,hw:false,grade:true,notice:false,hol:true,...o}}
+// --- notifiche ---
+// Le manda il server (workers/bridge, "Notifiche push"), quindi arrivano anche con l'app chiusa: voti e circolari appena
+// ClasseViva si aggiorna, il promemoria di domani all'ora scelta. Solo dove le push non sono disponibili restano i
+// promemoria locali, ad app aperta. ssh-push: "1" attive su questo dispositivo, "0" no.
+const NPREF_LIST=[["test","Verifiche e interrogazioni","il giorno prima"],["hw","Compiti","il giorno prima della consegna"],["grade","Nuovi voti","appena arrivano da ClasseViva"],["notice","Nuove circolari","appena pubblicate"],["hol","Vacanze e festività","il giorno prima"],["tk","Risposte ai ticket","quando l'assistenza ti scrive"],["full","Mostra il voto","si legge anche a schermo bloccato"]];
+function nPrefs(){let o={};try{o=JSON.parse(ls("ssh-nprefs")||"{}")||{}}catch(e){}return{test:true,hw:false,grade:true,notice:false,hol:true,tk:true,full:false,...o}}
+const PUSH_CAN="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const N_OK=()=>"Notification" in window&&Notification.permission==="granted";
+// chi le aveva già accese con il vecchio sistema resta acceso; su un accesso nuovo si riparte da spente
+if(ls("ssh-push")==null&&CV_USER_ID)ls("ssh-push",N_OK()&&ls("ssh-seengr")?"1":"0");
+const nOn=()=>N_OK()&&ls("ssh-push")==="1";
+let pushLive=ls("ssh-pushok")==="1",pushBusy=false; // pushLive: il server ha confermato questo dispositivo
+const pushCall=b=>fetch(CV_ACCT.replace(/\/account$/,"/push"),{method:"POST",headers:{"content-type":"application/json","x-hub-key":HK()},body:JSON.stringify(b)});
+const pushDev=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?"iPhone":/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"iPad":/Android/.test(u)?"Android":"Computer"};
+const pushKeyU8=k=>{k=k.replace(/-/g,"+").replace(/_/g,"/");k+="===".slice((k.length+3)%4);return Uint8Array.from(atob(k),c=>c.charCodeAt(0))};
+// iscrive (o aggiorna) questo dispositivo sul server; silenzioso, si riprova a ogni apertura
+async function pushSync(at){
+  if(!PUSH_CAN||!nOn()||!CV_USER_ID||!String(HK()).startsWith("s1."))return false;
+  try{
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub){const k=await fetch(CV_ACCT.replace(/\/account$/,"/push"),{headers:{"x-hub-key":HK()},cache:"no-store"});if(!k.ok)throw 0;
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyU8((await k.json()).key)})}
+    const off=SCHOOL_CAL.off.filter(([a,b])=>b>=todayIso&&(a!==b||new Date(a+"T12:00").getDay()!==0)).map(([a,,n])=>[a,"",n]);
+    const r=await pushCall({sub:sub.toJSON(),prefs:nPrefs(),off,dev:pushDev(),...(at?{at}:{})});if(!r.ok)throw 0;
+    const j=await r.json();if(j.at)ls("ssh-pushat",String(j.at));pushLive=true;
+  }catch(e){pushLive=false}
+  ls("ssh-pushok",pushLive?"1":null);renderNotif();return pushLive}
+window.pushSync=pushSync;
+async function pushOff(){try{const reg=await navigator.serviceWorker.getRegistration("/"),sub=reg&&await reg.pushManager.getSubscription();
+  if(sub){await pushCall({sub:sub.toJSON(),act:"del"}).catch(()=>{});await sub.unsubscribe()}}catch(e){}pushLive=false;ls("ssh-pushok",null)}
+function renderNotif(){
+  const ns=$("notifStatus"),b=$("notifOn");if(!ns||!b)return;renderNPrefs();
+  const no="Notification" in window,den=no&&Notification.permission==="denied",on=nOn(),ios=pushDev()==="iPhone"||pushDev()==="iPad";
+  b.hidden=!no;b.disabled=den||pushBusy;b.classList.toggle("go",!on&&!den);b.classList.toggle("ghost",on||den);
+  b.textContent=den?"Notifiche bloccate":pushBusy?"Un attimo…":on?"Disattiva su questo dispositivo":"Attiva notifiche";
+  ns.textContent=!no?(ios?"Su iPhone e iPad aggiungi prima XXV Hub alla schermata Home e aprila da lì.":"Questo browser non supporta le notifiche."):den?"Le hai rifiutate: qui sotto trovi come riattivarle.":on?(pushLive?"Attive su questo dispositivo: arrivano anche con l'app chiusa.":PUSH_CAN?"Attive, ma non riesco a collegarmi al server: finché non torna la connessione arrivano solo ad app aperta.":"Attive, ma questo browser le mostra solo ad app aperta."):"Voti, circolari e il promemoria di domani, anche con l'app chiusa.";
+  $("notifMore").hidden=!(on&&pushLive);const at=ls("ssh-pushat")||"17";if($("notifAt").value!==at)$("notifAt").value=at}
 function renderNPrefs(){
-  const el=$("nPrefs");if(!el)return;const P=nPrefs(),on=typeof Notification!=="undefined"&&Notification.permission==="granted";
+  const el=$("nPrefs");if(!el)return;const P=nPrefs(),on=nOn();
   el.classList.toggle("off",!on);
-  el.innerHTML=NPREF_LIST.map(([k,t,d])=>`<label><span>${t}<small>${d}</small></span><input type="checkbox" data-np="${k}"${P[k]?" checked":""} aria-label="${t}"></label>`).join("");
+  const h=NPREF_LIST.map(([k,t,d])=>`<label><span>${t}<small>${d}</small></span><input type="checkbox" data-np="${k}"${P[k]?" checked":""}${on?"":" disabled"} aria-label="${t}"></label>`).join("");
+  if(el._h!==h){el._h=h;el.innerHTML=h}
 }
+// Promemoria locali: solo se le push non ci sono.
 function notify(id,title,body){
   if(NOTIFIED.has(id))return;NOTIFIED.add(id);ls("ssh-notified",JSON.stringify([...NOTIFIED].slice(-400)));
-  try{new Notification(title,{body:body||"",icon:"icon-192.png",tag:id})}catch(err){}
+  const o={body:body||"",icon:"/icon-192.png",tag:id};
+  if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration("/").then(r=>r?r.showNotification(title,o):new Notification(title,o)).catch(()=>{});else try{new Notification(title,o)}catch(err){}
 }
 function checkReminders(){
-  if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
-  const P=nPrefs(),days=d=>Math.round((new Date(d+"T12:00")-new Date(todayIso+"T12:00"))/864e5);
+  if(!nOn()||pushLive||pushBusy)return;
+  const P=nPrefs(),days=d=>Math.round((new Date(d+"T12:00")-new Date(todayIso+"T12:00"))/864e5),recent=d=>!d||days(String(d).slice(0,10))>=-3;
   upcoming().forEach(e=>{
     if(days(e.d)!==1)return;
-    if(isTest(e.k)&&P.test)notify(e.id,`Domani: ${(KN[e.k]||"").replace(" di "," ")}${e.m}`,e.n);
+    if(isTest(e.k)&&P.test)notify(e.id,`Domani: ${(KN[e.k]||"").toLowerCase()}${e.m}`,e.n);
     else if(e.k==="compito"&&P.hw)notify(e.id,`Domani si consegna: compito di ${e.m}`,e.n);
   });
   if(P.hol)SCHOOL_CAL.off.forEach(([a,b,n])=>{const k=days(a);if(k===1&&new Date(a+"T12:00").getDay()!==0)notify("hol:"+a,`Domani niente scuola: ${n}`,holRange(a,b))});
-  // Voti e circolari nuovi: al primo controllo si segnano come già visti, senza notificare.
+  // Voti e circolari nuovi: al primo controllo si segnano come già visti; quelli vecchi non si notificano.
   const seen=k=>{let o=null;try{o=JSON.parse(ls(k)||"null")}catch(e){}return o};
   const G=(CV.grades||[]).filter(g=>g.v!=null),gk=g=>"g:"+(g.id||[g.m,g.d,g.show||g.v].join("|"));
   const sg=seen("ssh-seengr");
   if(!sg)ls("ssh-seengr",JSON.stringify(G.map(gk)));
   else{const S=new Set(sg),fresh=G.filter(g=>!S.has(gk(g)));
-    if(P.grade)fresh.slice(-5).forEach(g=>notify(gk(g),`Nuovo voto in ${g.m}: ${g.show||g.v}`,g.tipo||""));
+    if(P.grade)fresh.filter(g=>recent(g.d)).slice(-5).forEach(g=>notify(gk(g),`Nuovo voto in ${g.m}`,P.full?[g.show||g.v,g.tipo].filter(Boolean).join(" · "):"Tocca per vederlo."));
     if(fresh.length)ls("ssh-seengr",JSON.stringify([...S,...fresh.map(gk)].slice(-600)))}
   const N=CV.notices||[],nk=c=>"c:"+(c.id||[c.d,c.t||c.title].join("|"));
   const sn=seen("ssh-seencirc");
   if(!sn)ls("ssh-seencirc",JSON.stringify(N.map(nk)));
   else{const S=new Set(sn),fresh=N.filter(c=>!S.has(nk(c)));
-    if(P.notice)fresh.slice(-3).forEach(c=>notify(nk(c),"Nuova circolare",c.t||c.title||""));
+    if(P.notice)fresh.filter(c=>recent(c.d)).slice(-3).forEach(c=>notify(nk(c),"Nuova circolare",c.t||c.title||""));
     if(fresh.length)ls("ssh-seencirc",JSON.stringify([...S,...fresh.map(nk)].slice(-400)))}
 }
+// numerino sull'icona: si azzera quando l'app è davanti agli occhi
+{const cl=()=>{if(!document.hidden&&navigator.clearAppBadge)navigator.clearAppBadge().catch(()=>{})};cl();document.addEventListener("visibilitychange",cl)}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if("push" in d)setTimeout(cvSync,400);if(typeof d.go==="string"&&d.go)location.hash=d.go});
 // Guida per riattivare le notifiche rifiutate.
 const NOTIF_HELP={
   ios:{s:["Apri l'app <b>Impostazioni</b> dell'iPhone.","Tocca <b>Notifiche</b>.","Scorri e tocca <b>XXV Hub</b>.","Attiva <b>Consenti notifiche</b>. Poi riapri XXV Hub."],
@@ -869,8 +905,9 @@ function renderAiq(){
   else if(w>q.words){h=`<b>${w}/${q.words}</b> parole · accorcia il messaggio`;warn=block=true}
   else if(!q.unl&&q.left<=0){h=`Messaggi finiti · di nuovo disponibili alle <b>${aiTime(q.reset)}</b>`;warn=block=true}
   else if(!q.unl&&w>q.words*.75)h=`<b>${w}/${q.words}</b> parole`;
-  else if(q.unl)h="Messaggi <b>illimitati</b>";
-  else h=`<b>${q.left}</b> di ${q.max} messaggi ogni ${q.hours} ore`+(q.reset&&q.left<q.max?` · si ricaricano alle ${aiTime(q.reset)}`:"");
+  else if(q.unl)h="Arco è un'AI e può sbagliare · messaggi illimitati";
+  else h="Arco è un'AI e può sbagliare · "+(q.reset&&q.left<q.max?`<b>${q.left}</b> messagg${q.left===1?"io":"i"} fino alle ${aiTime(q.reset)}`:`<b>${q.max}</b> messaggi ogni ${q.hours} ore`);
+  $("cf").classList.toggle("has",!!inp.value.trim()&&!block);
   if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle("warn",warn);if(btn)btn.disabled=block;
 }
 function syncAiq(){if(!CV_USER_ID)return;fetch(AI_URL+"/quota",{headers:{"x-hub-key":HK()},cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j){aiSave(j);renderAiq();if("chat" in j&&window.applyChatOn)applyChatOn(!!j.chat)}}).catch(()=>{})}
@@ -890,51 +927,84 @@ function chatSuggest(){
   const pool=[...new Set(data)].sort(()=>Math.random()-.5).slice(0,2).concat([...gen].sort(()=>Math.random()-.5));
   return suggCache=[...new Set(pool)].slice(0,4);
 }
-// Logo dell'assistente: sfera viola/azzurra con riflessi che ruotano e una stellina che "respira".
-// Arco: la mascotte dell'assistente (SVG, sfondo trasparente).
-const AI_ORB=(cls="")=>`<span class="aimas ${cls}" aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="61" rx="15" ry="2.4" fill="currentColor" opacity=".10"/><g class="ar-b"><path d="M13 57V31a19 19 0 0 1 38 0v26a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#d9623b"/><path d="M13 49h38v8a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3Z" fill="#b84a28"/><path d="M17 33a15 15 0 0 1 9-13.7" fill="none" stroke="#f08a5f" stroke-width="2.6" stroke-linecap="round"/><path d="M21 50V33.5a11 11 0 0 1 22 0V50Z" fill="#fff3e3"/><g class="ar-p"><g class="ar-e"><ellipse cx="27.6" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><ellipse cx="36.4" cy="38" rx="2.3" ry="3.2" fill="#2a1a12"/><circle cx="28.3" cy="36.8" r=".8" fill="#fff"/><circle cx="37.1" cy="36.8" r=".8" fill="#fff"/></g><circle cx="24.6" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><circle cx="39.4" cy="43.4" r="1.8" fill="#f0957a" opacity=".55"/><path d="M29.6 43.6q2.4 2.3 4.8 0" fill="none" stroke="#2a1a12" stroke-width="1.5" stroke-linecap="round"/></g><path d="M32 12v-3.2" stroke="#b84a28" stroke-width="2" stroke-linecap="round"/><path class="ar-s" d="M32 0.5c.5 2.6 1.6 3.7 4.2 4.2-2.6.5-3.7 1.6-4.2 4.2-.5-2.6-1.6-3.7-4.2-4.2 2.6-.5 3.7-1.6 4.2-4.2Z" fill="#f2b33d"/></g></svg></span>`;
+// Arco, l'assistente: un arco 3D come quelli del logo (rendering in /img/arco.webp) con gli occhi disegnati sopra,
+// così possono sbattere, guardare la barra di scrittura e sorridere quando arriva la risposta.
+const AI_ORB=(cls="")=>`<span class="aimas ${cls}" aria-hidden="true"><span class="ar-b"><img src="/img/arco${cls.includes("ar-lg")?"":"-s"}.webp" alt="" draggable="false"><svg viewBox="0 0 100 100"><defs><radialGradient id="arG"><stop offset="0" stop-color="#ffb072" stop-opacity=".62"/><stop offset="1" stop-color="#ff8240" stop-opacity="0"/></radialGradient></defs><g class="ar-f"><g class="ar-p"><ellipse class="ar-g" cx="50" cy="50" rx="19" ry="19" fill="url(#arG)"/><g class="ar-e" fill="#fff3e2"><rect x="38.4" y="42" width="7.4" height="16" rx="3.7"/><rect x="54.2" y="42" width="7.4" height="16" rx="3.7"/></g><g class="ar-h" fill="none" stroke="#fff3e2" stroke-width="4.6" stroke-linecap="round"><path d="M37.6 52.5q4.5-7.5 9 0M53.4 52.5q4.5-7.5 9 0"/></g></g></g></svg></span></span>`;
 const BOT_AV=AI_ORB("ar-sm");
 var chatSeen={id:null,n:0,pend:false};
+// Lo sguardo: segue il puntatore (computer) e scende verso la barra mentre scrivi.
+function arcoLook(x,y){const a=document.querySelector("#v-chat.on .chatEmpty .aimas");if(!a)return;
+  if(x==null){a.style.setProperty("--ex","0px");a.style.setProperty("--ey",y||"0px");return}
+  const r=a.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/260);
+  a.style.setProperty("--ex",(dx/d*5.5*k).toFixed(1)+"px");a.style.setProperty("--ey",(dy/d*5*k).toFixed(1)+"px")}
+if(matchMedia("(hover:hover) and (pointer:fine)").matches){let q=0;$("v-chat").addEventListener("pointermove",e=>{if(q)return;q=requestAnimationFrame(()=>{q=0;if(document.activeElement!==$("c_in")||!$("c_in").value)arcoLook(e.clientX,e.clientY)})});$("v-chat").addEventListener("pointerleave",()=>arcoLook())}
+$("c_in").addEventListener("focus",()=>arcoLook(null,"5px"));$("c_in").addEventListener("input",()=>arcoLook(null,"5px"));$("c_in").addEventListener("blur",()=>arcoLook());
 // Formattazione leggera delle risposte di Arco (stile Markdown): **grassetto**, *corsivo*,
 // `codice`, titoletti con #, elenchi puntati e numerati. Il testo viene prima "ripulito"
 // (niente HTML dall'esterno), poi si applicano solo questi stili.
 function mdLite(t){
   const inl=x=>x.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g,"<b>$1</b>").replace(/__(?=\S)([^_]*?\S)__/g,"<b>$1</b>")
     .replace(/(^|[^*\w])\*(?=\S)([^*\n]*?\S)\*(?!\w)/g,"$1<i>$2</i>").replace(/`([^`\n]+)`/g,"<code>$1</code>");
-  const out=[];let list=null;
-  const flush=()=>{if(list){out.push(`<${list.t} class="mdl">${list.items.map(x=>`<li>${x}</li>`).join("")}</${list.t}>`);list=null}};
+  const out=[];let list=null,par=[];
+  const flush=()=>{if(par.length){out.push(`<p>${par.join("<br>")}</p>`);par=[]}
+    if(list){out.push(`<${list.t} class="mdl"${list.t==="ol"&&list.s>1?` start="${list.s}"`:""}>${list.items.map(x=>`<li>${x}</li>`).join("")}</${list.t}>`);list=null}};
+  let gap=false;
   for(const raw of esc(String(t||"")).split("\n")){
     const ul=raw.match(/^\s*[-*•]\s+(.*)$/),ol=raw.match(/^\s*(\d+)[.)]\s+(.*)$/),h=raw.match(/^\s*#{1,4}\s+(.*)$/);
-    if(ul||ol){const tp=ul?"ul":"ol";if(!list||list.t!==tp){flush();list={t:tp,items:[]}}list.items.push(inl(ul?ul[1]:ol[2]));continue}
-    flush();
-    out.push(h?`<b class="mdh">${inl(h[1])}</b>`:inl(raw))}
+    if(!raw.trim()){if(par.length)flush();gap=true;continue} // riga vuota: chiude il paragrafo, non l'elenco
+    if(ul||ol){const tp=ul?"ul":"ol";if(!list||list.t!==tp){flush();list={t:tp,s:ol?+ol[1]:1,items:[]}}list.items.push(inl(ul?ul[1]:ol[2]));gap=false;continue}
+    if(list&&!gap&&/^\s{2,}/.test(raw)){list.items[list.items.length-1]+="<br>"+inl(raw.trim());continue} // continua il punto
+    if(list||h)flush();gap=false;
+    if(h)out.push(`<b class="mdh">${inl(h[1])}</b>`);else par.push(inl(raw.trim()))}
   flush();
-  return out.join("\n").replace(/\n(?=<(ul|ol) class="mdl">)|(<\/(ul|ol)>)\n/g,"$2")}
-const mdPlain=t=>String(t||"").replace(/\*\*|__|`/g,"").replace(/^\s*#{1,4}\s+/gm,"");
+  return out.join("")}
+const mdPlain=t=>String(t||"").replace(/\*\*|__|`/g,"").replace(/^\s*#{1,4}\s+/gm,"").replace(/^(\s*)[*•]\s+/gm,"$1- ");
+const SGI={
+  voti:'<path d="M5 20v-6M12 20V5M19 20v-9"/>',
+  agenda:'<rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M4 10.5h16M8.5 3.5v3.5M15.5 3.5v3.5"/>',
+  studio:'<path d="M12 7.5c-1.8-1.6-4.3-2-8-2v12.5c3.7 0 6.2.4 8 2 1.8-1.6 4.3-2 8-2V5.5c-3.7 0-6.2.4-8 2ZM12 7.5V20"/>',
+  idea:'<path d="M9 17.5h6M10 20.5h4M8.7 14.6A6 6 0 1 1 15.3 14.6c-.6.5-.9 1-.9 1.7v1.2H9.6v-1.2c0-.7-.3-1.2-.9-1.7Z"/>'};
+const sgKind=q=>/media|vado|prendere|bene in|migliorare|concentrarmi|vot/i.test(q)?"voti":/agenda|piano|compiti|settimana|dopo la scuola/i.test(q)?"agenda":/ripasso|spiegami|verifica di|interrogazione|schema|domande/i.test(q)?"studio":"idea";
+const svgI=(d,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function chatSub(){const el=$("chatSub");if(!el)return;const c=curChat(),t=!CHAT.length?"Il tuo assistente di studio":c&&c.title&&c.title!=="Nuova chat"?c.title:"Conversazione";
+  if(el.textContent!==t){el.textContent=t;el.classList.remove("subsw");void el.offsetWidth;el.classList.add("subsw")}}
+function chatBusy(){const p=!!(CHAT[CHAT.length-1]||{}).pending;$("cf").classList.toggle("busy",p);return p}
+// le parole della risposta appena arrivata compaiono una dopo l'altra (solo aspetto: il testo è già tutto lì)
+function wordsIn(el){let i=0;const W=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),T=[];while(W.nextNode())T.push(W.currentNode);
+  for(const n of T){if(i>150)break;const li=n.parentElement.closest("li");if(li&&!li.classList.contains("w")){li.classList.add("w");li.style.setProperty("--i",i)}const f=document.createDocumentFragment();
+    n.data.split(/(\s+)/).forEach(x=>{if(!x)return;if(!x.trim()||i>150){f.append(x);return}const k=document.createElement("span");k.className="w";k.style.setProperty("--i",i++);k.textContent=x;f.append(k)});n.replaceWith(f)}}
 function renderChat(){
-  renderChatHistList();renderAiq();
+  renderChatHistList();renderAiq();chatSub();chatBusy();
   const box=$("chatlog");if(!box)return;
   if(!CHAT.length){
-    const nm=(dispName()||"").split(" ")[0],SI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5c.4 3.2 2.3 5.1 5.5 5.5-3.2.4-5.1 2.3-5.5 5.5-.4-3.2-2.3-5.1-5.5-5.5 3.2-.4 5.1-2.3 5.5-5.5Z"/></svg>`;
-    box.innerHTML=`<div class="chatEmpty">${AI_ORB("ar-lg")}<h2>${nm?`Ciao ${esc(nm)}, sono Arco`:"Ciao, sono Arco"}</h2><p class="lbl">L'assistente di XXV Hub: conosco il tuo orario, i voti, l'agenda e il calendario. Prova con una di queste:</p><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}">${SI}<span>${esc(q)}</span></button>`).join("")}</div></div>`;
-    box.classList.add("isempty");requestAnimationFrame(()=>sizeChatArea());
+    const nm=(dispName()||"").split(" ")[0],h=new Date().getHours(),hi=h<5?"Ancora in piedi":h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera";
+    box.innerHTML=`<div class="chatEmpty in"><div class="ceH">${AI_ORB("ar-lg")}<h2>${hi}${nm&&nm!=="Studente"?", "+esc(nm):""}${h<5?"?":""}</h2><p>Conosco il tuo orario, i voti, l'agenda e il calendario. Da dove partiamo?</p></div><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}"><i>${svgI(SGI[sgKind(q)])}</i><span>${esc(q)}</span>${svgI('<path d="M7 17 17 7M8.5 7H17v8.5"/>',2.2)}</button>`).join("")}</div></div>`;
+    box.classList.add("isempty");chatSeen={id:activeChatId,n:0,pend:false};requestAnimationFrame(()=>sizeChatArea());chatEdge();
     return;
   }
-  // animati solo i messaggi appena aggiunti (e la risposta che prende il posto dei puntini)
+  // animati solo i messaggi appena aggiunti (e la risposta che prende il posto dell'attesa)
   const same=chatSeen.id===activeChatId,fr=(m,i)=>same&&(i>=chatSeen.n||(i===chatSeen.n-1&&chatSeen.pend&&!m.pending))?" fresh":"";
-  const anyNew=same&&CHAT.length>chatSeen.n;
+  const anyNew=same&&CHAT.length>chatSeen.n,landed=same&&chatSeen.pend&&!(CHAT[CHAT.length-1]||{}).pending;
+  const last=CHAT.length-1;
   box.innerHTML=CHAT.map((m,i)=>m.role==="user"
     ?`<div class="msg user${fr(m,i)}">${esc(m.text).replace(/\n/g,"<br>")}</div>`
-    :`<div class="msg bot${m.pending?" wait":""}${fr(m,i)}">${BOT_AV}<div class="bubble">${m.pending?'<span class="dots"><i></i><i></i><i></i></span>':mdLite(m.text)}</div></div>`
+    :m.pending?`<div class="msg bot wait${fr(m,i)}"><div class="mhd">${BOT_AV}<span role="status">Ci penso…</span></div></div>`
+    :`<div class="msg bot${m.err?" mfail":""}${landed&&i===last?" fresh":fr(m,i)}"><div class="mhd">${BOT_AV}<span>Arco</span></div><div class="bubble">${mdLite(m.text)}</div><div class="mact">${m.err?(m.retry&&i===last?`<button type="button" data-retry>${svgI('<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 3.5v5h-5"/>')}Riprova</button>`:""):`<button type="button" data-copy="${i}" aria-label="Copia la risposta">${svgI('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5.5a3 3 0 0 0 3 3h1.5"/>')}</button>`}</div></div>`
   ).join("");
-  chatSeen={id:activeChatId,n:CHAT.length,pend:!!(CHAT[CHAT.length-1]||{}).pending};
-  const smooth=anyNew&&!reduced()?"smooth":"auto";
+  chatSeen={id:activeChatId,n:CHAT.length,pend:!!(CHAT[last]||{}).pending};
   box.classList.remove("isempty");$("v-chat").classList.remove("tight");
-  box.scrollTo({top:box.scrollHeight,behavior:smooth});
+  const lm=box.lastElementChild;let top=box.scrollHeight;
+  if(landed&&lm){const u=lm.previousElementSibling;if(u)top=Math.min(top,u.offsetTop-box.offsetTop-16); // risposta lunga: si parte dall'inizio, non dalla fine
+    if(!reduced()&&!CHAT[last].err){wordsIn(lm.querySelector(".bubble"));const a=lm.querySelector(".aimas");a.classList.add("happy");setTimeout(()=>a.classList.remove("happy"),1900)}}
+  box.scrollTo({top,behavior:(anyNew||landed)&&!reduced()?"smooth":"auto"});chatEdge();
 }
+// freccia per tornare in fondo, quando si è scorso in su
+function chatEdge(){const b=$("chatlog"),d=$("chatDown");if(!b||!d)return;d.classList.toggle("on",!b.classList.contains("isempty")&&b.scrollHeight-b.scrollTop-b.clientHeight>120)}
+$("chatlog").addEventListener("scroll",chatEdge,{passive:true});
+$("chatDown").addEventListener("click",()=>$("chatlog").scrollTo({top:$("chatlog").scrollHeight,behavior:reduced()?"auto":"smooth"}));
 function chatHasHistory(){return CHATS.filter(c=>c.msgs.length||c.id===activeChatId).length>=2}
 function renderChatHistList(){
-  const b=$("chatHistList");if(b)b.innerHTML=chatHistHTML();
+  const b=$("chatHistList");if(b)b.innerHTML=chatSideHTML();
   const side=$("chatSideList");if(side)side.innerHTML=chatSideHTML();
   const has=chatHasHistory();
   $("v-chat").classList.toggle("hasHist",has);
@@ -948,9 +1018,11 @@ function chatWhen(iso){
   const diff=Math.round((sn-sd)/day);
   return diff===0?"Oggi, "+t:diff===1?"Ieri, "+t:diff<7?["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][d.getDay()]:d.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
 }
-function chatSideHTML(){
-  const trash=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
-  return [...CHATS].filter(c=>c.msgs.length||c.id===activeChatId).sort((a,b)=>b.updated.localeCompare(a.updated)).map(c=>`<div class="hrow${c.id===activeChatId?" on":""}" role="button" tabindex="0" data-open="${esc(c.id)}"><div class="htxt"><b>${esc(c.title&&c.title!=="Nuova chat"?c.title:(c.msgs.length?"Conversazione":"Nuova chat"))}</b><span>${chatWhen(c.updated)}</span></div><button class="hdel" type="button" data-delchat="${esc(c.id)}" aria-label="Elimina questa chat">${trash}</button></div>`).join("");
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+function chatSideHTML(){ // la stessa lista, divisa per data, nel pannello (computer) e nella finestra (telefono)
+  const now=new Date(),d0=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),grp=u=>{const k=Math.round((d0(now)-d0(new Date(u)))/864e5);return k<=0?"Oggi":k===1?"Ieri":k<7?"Questa settimana":k<30?"Ultimi 30 giorni":"Prima"};let g="";
+  return [...CHATS].filter(c=>c.msgs.length||c.id===activeChatId).sort((a,b)=>b.updated.localeCompare(a.updated)).map(c=>{const k=grp(c.updated),hd=k!==g?`<div class="chgrp">${g=k}</div>`:"";
+    return hd+`<div class="hrow${c.id===activeChatId?" on":""}" role="button" tabindex="0"${c.id===activeChatId?' aria-current="true"':""} data-open="${esc(c.id)}"><div class="htxt"><b>${esc(c.title&&c.title!=="Nuova chat"?c.title:(c.msgs.length?"Conversazione":"Nuova chat"))}</b><span>${chatWhen(c.updated)}</span></div>${c.msgs.length?`<button class="hdel" type="button" data-delchat="${esc(c.id)}" aria-label="Elimina questa chat">${TRASH}</button>`:""}</div>`}).join("");
 }
 // Titolo della chat generato dall'assistente in base al contenuto (una volta
 // per chat, dopo la prima risposta); finché non arriva resta l'inizio della domanda.
@@ -968,17 +1040,8 @@ function aiChatTitle(c){
       t=t.charAt(0).toUpperCase()+t.slice(1);
       const cc=CHATS.find(x=>x.id===c.id);if(!cc)return;
       cc.title=mdPlain(t);cc.aiTitle=true;
-      ls("ssh-chats",JSON.stringify(CHATS.slice(0,25)));renderChatHistList();
+      ls("ssh-chats",JSON.stringify(CHATS.slice(0,25)));renderChatHistList();chatSub();
     }).catch(()=>{}).finally(()=>aiTitling.delete(c.id));
-}
-function chatHistHTML(){
-  if(!CHATS.length)return `<p class="empty">Nessuna chat salvata.</p>`;
-  return [...CHATS].sort((a,b)=>b.updated.localeCompare(a.updated)).map(c=>{
-    const n=c.msgs.length,d=new Date(c.updated);
-    const when=d.toLocaleDateString("it-IT",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
-    const trash=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
-    return `<div class="ev chatRow" data-open="${esc(c.id)}"><i class="dot" style="background:var(--accent)"></i><div><strong>${esc(c.title||"Conversazione")}</strong><span>${n} messagg${n===1?"io":"i"} · ${when}</span></div>${c.id===activeChatId?'<span class="tag">Aperta ora</span>':`<button class="x" type="button" data-delchat="${esc(c.id)}" aria-label="Elimina questa chat">${trash}</button>`}</div>`;
-  }).join("");
 }
 // Tutto quello che l'app sa, in forma compatta, per l'assistente (il server ne legge al massimo 4000 caratteri).
 function chatContext(){
@@ -1004,7 +1067,7 @@ function chatContext(){
   const std=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,ua=navigator.userAgent;
   const dev=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"iPad":/Android/.test(ua)?"Android":/Mac/.test(ua)?"Mac":/Windows/.test(ua)?"Windows":"computer";
   const cvUpd=CV.updated?new Date(CV.updated):null;
-  parts.push(`App: XXV Hub versione ${APP_VER} (Beta) su ${dev}, ${std?"installata sulla Home":"aperta nel browser"}. ClasseViva: ${CV_USER_ID?(cvUpd?`ultimo aggiornamento ${cvUpd.toLocaleDateString("it-IT",{day:"numeric",month:"long"})} alle ${cvUpd.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}`:"collegato, non ancora aggiornato"):"non collegato"}. Google Classroom: ${tok()?"collegato":"non collegato"}. Notifiche: ${"Notification" in window&&Notification.permission==="granted"?"attive":"Notification" in window&&Notification.permission==="denied"?"bloccate nelle impostazioni":"non attive"}. Tema: ${ls("ssh-theme")||"automatico"}.`);
+  parts.push(`App: XXV Hub versione ${APP_VER} (Beta) su ${dev}, ${std?"installata sulla Home":"aperta nel browser"}. ClasseViva: ${CV_USER_ID?(cvUpd?`ultimo aggiornamento ${cvUpd.toLocaleDateString("it-IT",{day:"numeric",month:"long"})} alle ${cvUpd.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}`:"collegato, non ancora aggiornato"):"non collegato"}. Google Classroom: ${tok()?"collegato":"non collegato"}. Notifiche: ${nOn()?(pushLive?"attive, anche ad app chiusa":"attive solo ad app aperta"):"Notification" in window&&Notification.permission==="denied"?"bloccate nelle impostazioni":"non attive"}. Tema: ${ls("ssh-theme")||"automatico"}.`);
   try{const T=(typeof TICKETS!=="undefined"?TICKETS:[]).slice(0,4);
     parts.push(T.length?"Ticket di assistenza dello studente: "+T.map(t=>{const f=(t.thread[0]||{}).t||"",l=t.thread[t.thread.length-1]||{};return `"${String(f).replace(/\s+/g," ").slice(0,70)}" – ${({open:"aperto",progress:"in lavorazione",done:"risolto"})[t.status]||"aperto"}${l.by==="admin"?", ultima risposta dell'assistenza: "+String(l.t).replace(/\s+/g," ").slice(0,80):""}`}).join("; ")+".":"Ticket di assistenza: nessuno aperto.")}catch(e){}
   return parts.join("\n").slice(0,6900);
@@ -1012,26 +1075,28 @@ function chatContext(){
 async function askBot(msg){
   // Storico della conversazione corrente (senza i messaggi ancora in sospeso),
   // inviato al server così l'assistente ricorda cosa è stato già detto.
-  const history=CHAT.filter(m=>!m.pending).slice(-16).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}));
-  CHAT.push({role:"user",text:msg});
-  CHAT.push({role:"bot",text:"",pending:true});
+  const C=CHAT; // la conversazione da cui parte la domanda, anche se nel frattempo se ne apre un'altra
+  if((C[C.length-1]||{}).pending)return;
+  const history=C.filter((m,i)=>!m.pending&&!m.err&&!(m.role==="user"&&(C[i+1]||{}).err)).slice(-16).map(m=>({role:m.role==="user"?"user":"assistant",content:m.text}));
+  C.push({role:"user",text:msg});
+  C.push({role:"bot",text:"",pending:true});
   saveChat();renderChat();
   try{
-    if(!CV_USER_ID){CHAT.pop();CHAT.push({role:"bot",text:"Accedi al tuo account XXV Hub per usare l'assistente."});saveChat();renderChat();return}
+    if(!CV_USER_ID){C.pop();C.push({role:"bot",err:true,text:"Accedi al tuo account XXV Hub per usare l'assistente."});saveChat();renderChat();return}
     let r=await fetch(AI_URL+"/chat",{method:"POST",headers:{"content-type":"application/json","x-hub-key":HK()},body:JSON.stringify({message:msg,context:chatContext(),history})});
     const j=await r.json().catch(()=>({}));
-    CHAT.pop();
+    C.pop();
     aiSave(j);
-    if(j.error==="quota"){CHAT.push({role:"bot",text:`Hai usato tutti i ${j.max||AI_MAX} messaggi disponibili. Potrai scrivere di nuovo alle ${aiTime(j.reset)}.`})}
-    else if(j.error==="busy"){CHAT.push({role:"bot",text:"Oggi l'assistente ha raggiunto il limite per tutta l'app. Torna domani: medie e commenti sui voti continuano a funzionare."})}
-    else if(j.error==="too_long"){CHAT.push({role:"bot",text:`Il messaggio è troppo lungo: scrivi al massimo ${j.words||AI_WORDS} parole.`})}
-    else if(j.error==="off"){CHAT.push({role:"bot",text:"L'assistente non è attivo per il tuo account."})}
-    else if(j.reply)CHAT.push({role:"bot",text:j.reply});
-    else if(j.error==="missing_binding")CHAT.push({role:"bot",text:"L'assistente non è ancora attivo: manca il collegamento a Workers AI sul server (si attiva una volta sola nelle impostazioni del Worker su Cloudflare)."});
-    else CHAT.push({role:"bot",text:"Non sono riuscito a rispondere, riprova tra poco."});
+    if(j.error==="quota"){C.push({role:"bot",err:true,text:`Hai usato tutti i ${j.max||AI_MAX} messaggi disponibili. Potrai scrivere di nuovo alle ${aiTime(j.reset)}.`})}
+    else if(j.error==="busy"){C.push({role:"bot",err:true,text:"Oggi l'assistente ha raggiunto il limite per tutta l'app. Torna domani: medie e commenti sui voti continuano a funzionare."})}
+    else if(j.error==="too_long"){C.push({role:"bot",err:true,text:`Il messaggio è troppo lungo: scrivi al massimo ${j.words||AI_WORDS} parole.`})}
+    else if(j.error==="off"){C.push({role:"bot",err:true,text:"L'assistente non è attivo per il tuo account."})}
+    else if(j.reply)C.push({role:"bot",text:j.reply});
+    else if(j.error==="missing_binding")C.push({role:"bot",err:true,text:"L'assistente non è ancora attivo: manca il collegamento a Workers AI sul server (si attiva una volta sola nelle impostazioni del Worker su Cloudflare)."});
+    else C.push({role:"bot",err:true,retry:true,text:"Non sono riuscito a rispondere, riprova tra poco."});
   }catch(e){
-    CHAT.pop();
-    CHAT.push({role:"bot",text:"Connessione non riuscita: controlla la rete e riprova."});
+    C.pop();
+    C.push({role:"bot",err:true,retry:true,text:"Connessione non riuscita: controlla la rete e riprova."});
   }
   saveChat();renderChat();
 }
@@ -1193,10 +1258,10 @@ const HELP=[
   ["Agenda: elenco e calendario","<p>In alto scegli tra <b>Elenco</b> (i prossimi impegni, con <b>Filtra</b> per materia e tipo) e <b>Calendario</b> (il mese intero: tocca un giorno per vedere impegni e lezioni).</p><p>Per aggiungere una verifica, un'interrogazione o un compito tocca <b>+</b> accanto a Filtra (sul computer c'è <b>Aggiungi</b> a destra): scegli tipo, materia e giorno. Tocca la stellina per tenere un impegno in evidenza.</p>"],
   ["Voti: andamento, consigli e pagella","<p><b>Andamento</b>: medie per materia e voti uno per uno; scegli il periodo (trimestre o pentamestre). Tocca un cerchio per l'animazione e i dettagli.</p><p><b>Consigli</b>: analisi automatica di voti e agenda, calcolata sul telefono.</p><p><b>Pagella</b>: una simulazione con le medie arrotondate.</p>"],
   ["Registro: assenze, lezioni, note e compiti","<p>Tutto quello che c'è su ClasseViva: assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti. In <b>Compiti</b>, con <b>+</b>, aggiungi anche quelli dati a voce.</p>"],
-  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
+  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. È un'intelligenza artificiale e può sbagliare: controlla le cose importanti. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
   ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Classe e orario</b>, con <b>Avviso vacanze in Oggi</b>, scegli quanto prima vederle annunciate.</p>"]]],
  ["Impostazioni utili",[
-  ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere: verifiche e compiti, voti, avvisi, vacanze.</li></ol><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
+  ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere (verifiche, compiti, voti, circolari, vacanze, risposte ai ticket) e a che ora vuoi il promemoria di domani.</li></ol><p>Arrivano anche con l'app chiusa: voti e circolari appena ClasseViva si aggiorna, circa ogni mezz'ora dalla mattina alla sera.</p><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
   ["Collegare Google Classroom","<p>Vai in <b>Profilo → Connessioni</b>, tocca <b>Collega Google Classroom</b> e accedi con l'account della scuola: compiti e scadenze di Classroom compaiono in Agenda. Classroom viene letto solo dal tuo telefono. Lo aggiorni e lo scolleghi dallo stesso posto. Google chiede di rifare l'accesso dopo un'ora: se i dati sono fermi da più di un giorno in alto compare <b>Aggiorna Classroom</b>.</p>"],
   ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
   ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro; con <b>Atmosfera delle feste</b> accendi o spegni scene 3D e decorazioni.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
@@ -1204,7 +1269,7 @@ const HELP=[
   ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → Connessioni</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
   ["Sono senza connessione","<p>L'app si apre lo stesso e mostra gli ultimi dati scaricati: orario, voti, agenda e registro. Serve invece la rete per aggiornare ClasseViva, per la chat con Arco e per i ticket.</p>"],
-  ["Le notifiche non arrivano","<p>Controlla che siano attive in <b>Profilo → Notifiche</b> e nelle impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
+  ["Le notifiche non arrivano","<p>In <b>Profilo → Notifiche</b> tocca <b>Invia una prova</b> e chiudi l'app: deve arrivare dopo pochi secondi. Se non arriva, disattivale e riattivale da lì e controlla le impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub, e che non sia attiva una Full immersion). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
   ["L'orario è sbagliato o manca","<p>Controlla di aver scelto la classe giusta in <b>Profilo → Classe e orario</b>. Se la scuola ha appena cambiato l'orario, l'app lo aggiorna entro un giorno. Se è ancora sbagliato, apri un ticket.</p>"],
   ["Mi segna assente ma sono a scuola","<p>ClasseViva segna assente chiunque finché non passa il badge all'ingresso (entro le 8:10). Per questo l'app <b>mostra l'assenza di oggi solo dalle 9:30</b>, e mai se oggi risulta già un ritardo o un'uscita anticipata: se passi il badge diventa un ritardo o sparisce, se manchi davvero compare alle 9:30.</p><p>Se dopo le 9:30 risulti ancora assente ma eri a scuola, parlane con la segreteria: l'app mostra quello che c'è su ClasseViva.</p>"],
   ["Ho dimenticato la password","<p>Nella schermata di accesso tocca <b>Password dimenticata?</b>. Se non riesci, apri un ticket indicando l'email dell'account.</p>"],
@@ -1398,7 +1463,7 @@ $("note").addEventListener("click",e=>{const b=e.target.closest("[data-delnote]"
   HW=HW.filter(n=>n.id!==b.dataset.delnote);saveHW();renderNotes()});
 $("note").addEventListener("change",e=>{const b=e.target.closest("[data-donehw]");if(!b)return;
   const it=HW.find(n=>n.id===b.dataset.donehw);if(it){it.done=b.checked;saveHW();renderNotes()}});
-$("cf").addEventListener("submit",e=>{e.preventDefault();const t=$("c_in").value.trim();if(!t)return;{const q=aiQuota();if(q.off||aiWords(t)>q.words||(!q.unl&&q.left<=0)){renderAiq();return}}$("c_in").value="";$("c_in").style.height="";askBot(t)});
+$("cf").addEventListener("submit",e=>{e.preventDefault();const t=$("c_in").value.trim();if(!t||chatBusy())return;{const q=aiQuota();if(q.off||aiWords(t)>q.words||(!q.unl&&q.left<=0)){renderAiq();return}}$("c_in").value="";$("c_in").style.height="";askBot(t)});
 // Altezza della casella di scrittura: misurata su una copia nascosta, così la casella vera non
 // si "schiaccia" a ogni lettera (su iPad faceva saltare giù la barra mentre scrivevi).
 // La pagina si ricalcola solo quando l'altezza cambia davvero (a capo in più o in meno).
@@ -1420,8 +1485,9 @@ $("chatHistClose").addEventListener("click",()=>$("chatHistDlg").close());
 function chatHistClick(e){
   const del=e.target.closest("[data-delchat]");
   if(del){
-    if(CHATS.length<=1){hubSay("Non puoi eliminare l'unica chat.");return}
+    if((CHAT[CHAT.length-1]||{}).pending&&activeChatId===del.dataset.delchat)return;
     CHATS=CHATS.filter(c=>c.id!==del.dataset.delchat);
+    if(!CHATS.length){newChat();return}
     if(activeChatId===del.dataset.delchat){activeChatId=CHATS[0].id;CHAT=curChat().msgs;renderChat()}
     saveChats();renderChatHistList();return;
   }
@@ -1433,6 +1499,8 @@ $("chatSideList").addEventListener("click",chatHistClick);
 
 $("chatlog").addEventListener("click",e=>{
   const q=e.target.closest("[data-q]");if(q){askBot(q.dataset.q);return}
+  const cp=e.target.closest("[data-copy]");if(cp){const m=CHAT[+cp.dataset.copy];if(m&&navigator.clipboard)navigator.clipboard.writeText(mdPlain(m.text)).then(()=>{const o=cp.innerHTML;cp.innerHTML=svgI('<path d="m5 12.5 4.5 4.5L19 7.5"/>',2.4)+"Copiata";setTimeout(()=>{if(cp.isConnected)cp.innerHTML=o},1500)}).catch(()=>{});return}
+  if(e.target.closest("[data-retry]")){const u=CHAT[CHAT.length-2];if(!u||u.role!=="user")return;CHAT.splice(-2);chatSeen.n=CHAT.length;askBot(u.text)}
 });
 $("settBtn").addEventListener("click",()=>{
   document.querySelectorAll("nav button[data-v]").forEach(x=>x.setAttribute("aria-current","false"));
@@ -1807,13 +1875,20 @@ $("reg-ass").addEventListener("keydown",e=>{
 $("oggiAbsBtn").addEventListener("click",()=>{document.querySelector('nav button[data-v="reg"]').click()});
 // Classroom si aggiorna solo se è già stato collegato: altrimenti il pulsante porterebbe alla pagina di accesso di Google
 $("syncAll").addEventListener("click",()=>{if(!isParent()&&gcid()&&(GC.updated||tok()))gcSync(true);cvSync();hubToast("Aggiornamento avviato")});
-$("nPrefs").addEventListener("change",e=>{const i=e.target.closest("[data-np]");if(!i)return;const P=nPrefs();P[i.dataset.np]=i.checked;ls("ssh-nprefs",JSON.stringify(P))});
+let npT=0;$("nPrefs").addEventListener("change",e=>{const i=e.target.closest("[data-np]");if(!i)return;const P=nPrefs();P[i.dataset.np]=i.checked;ls("ssh-nprefs",JSON.stringify(P));clearTimeout(npT);npT=setTimeout(()=>pushSync(),500)});
+$("notifAt").addEventListener("change",()=>{ls("ssh-pushat",$("notifAt").value);pushSync(+$("notifAt").value)});
+$("notifTest").addEventListener("click",async()=>{const b=$("notifTest");b.disabled=true;
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription(),r=await pushCall({sub:sub.toJSON(),act:"test"});
+    if(r.status===429)hubToast("Hai già fatto diverse prove: riprova tra un'ora",b);else if(!r.ok)throw 0;else{let n=8;const t0=b.textContent,k=setInterval(()=>{b.textContent=n>0?`Chiudi l'app: arriva tra ${n--}…`:"Inviata";if(n<0){clearInterval(k);setTimeout(()=>{b.textContent=t0;b.disabled=false},2500)}},1000);b.textContent="Chiudi l'app: arriva tra 8…";n=7;return}
+  }catch(e){hubToast("Non riesco a inviarla: riprova",b)}b.disabled=false});
 $("notifHelp").addEventListener("click",()=>{const ua=navigator.userAgent;notifHelpRender(/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(ua)?"android":"pc");try{$("notifDlg").showModal()}catch(e){$("notifDlg").setAttribute("open","")}});
 $("notifSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)notifHelpRender(b.dataset.p)});
 $("notifClose").addEventListener("click",()=>$("notifDlg").close());
 $("notifOn").addEventListener("click",async()=>{
-  if(typeof Notification==="undefined"){$("notifStatus").textContent="Le notifiche non sono supportate da questo browser.";return}
-  const p=await Notification.requestPermission();renderProfilo();if(p==="granted")checkReminders();});
+  if(!("Notification" in window)||pushBusy)return;
+  if(nOn()){pushBusy=true;renderNotif();ls("ssh-push","0");await pushOff();pushBusy=false;renderNotif();return}
+  const p=await Notification.requestPermission();if(p!=="granted"){renderNotif();return}
+  ls("ssh-push","1");pushBusy=true;renderNotif();const ok=await pushSync();pushBusy=false;renderNotif();if(!ok)checkReminders()});
 // Tocco su un cerchio della media (Voti, pagina materia): animazione di ridisegno e conteggio.
 document.addEventListener("click",e=>{
   const w=e.target.closest&&e.target.closest(".ring-wrap");if(!w)return;
@@ -1917,6 +1992,7 @@ const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-cons
 function wipeUserData(){try{Object.keys(localStorage).filter(k=>k.startsWith("ssh-")&&!DEVICE_KEYS.has(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.clear()}catch(e){}}
 function signOutLocal(serverToo,msg){
   if(serverToo&&CV_TOK)fetch(CV_ACCT+"/logout",{method:"POST",keepalive:true,headers:{"x-hub-key":CV_TOK}}).catch(()=>{});
+  if(typeof pushOff==="function"&&PUSH_CAN)navigator.serviceWorker.getRegistration("/").then(r=>r&&r.pushManager.getSubscription()).then(s=>s&&s.unsubscribe()).catch(()=>{});
   CV_TOK="";CV_USER_ID="";wipeUserData();
   try{if(msg)sessionStorage.setItem("xh-msg",msg)}catch(e){}
   setTimeout(()=>location.reload(),serverToo?150:0);
@@ -2364,7 +2440,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.52";
+var APP_VER="0.9.53";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -2396,6 +2472,8 @@ setTimeout(statPing,4000);
 // --- Pannello amministratore -------------------------------------------------
 if(gcFromHash()&&tok())setTimeout(()=>gcSync(false),0);
 paintSync();sync(false);render();renderChat();
+// Primo accesso su questo dispositivo: l'animazione d'apertura continua finché arrivano i dati (boot.js, al massimo 12 secondi).
+if(CV_USER_ID&&!CV.updated&&navigator.onLine!==false)window.hubHold=new Promise(ok=>{const t0=Date.now(),t=setInterval(()=>{if(CV.updated||(Date.now()-t0>700&&!cvSyncing)){clearInterval(t);ok()}},60)});
 
 // Desktop: "Settimana" e lo stato di Classroom vanno in fondo alla barra laterale.
 (function(){
@@ -3459,10 +3537,10 @@ document.addEventListener("touchstart",()=>{},{passive:true});
   all();
 })();
 // Scorciatoie dell'icona (tieni premuto sull'icona, su Android): aprono direttamente una sezione.
-(function(){const go=()=>{const h=location.hash.slice(1);if(!/^(agenda|voti|reg|chat|prof|sett)$/.test(h))return;history.replaceState(null,"",location.pathname);
-  setTimeout(()=>{const b=h==="sett"?$("settBtn"):document.querySelector(`nav button[data-v="${h}"]`);if(b&&!b.hidden)b.click()},60)};go();addEventListener("hashchange",go)})();
+(function(){const $=i=>document.getElementById(i),go=()=>{const h=location.hash.slice(1);if(!/^(agenda|voti|reg|chat|prof|sett|ticket)$/.test(h))return;history.replaceState(null,"",location.pathname);
+  setTimeout(()=>{const b=h==="sett"?$("settBtn"):document.querySelector(`nav button[data-v="${h==="ticket"?"prof":h}"]`);if(b&&!b.hidden)b.click();if(h==="ticket")setTimeout(()=>{window.natOpen&&natOpen("aiuto");if(!$("myTk").hidden)$("myTk").click()},500)},60)};go();addEventListener("hashchange",go)})();
 // Copia dei file dell'app sul dispositivo: si apre anche senza rete (vedi /sw.js). Nessun dato personale.
-if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").catch(()=>{})});
+if("serviceWorker" in navigator)addEventListener("load",()=>{navigator.serviceWorker.register("/sw.js").then(()=>setTimeout(()=>window.pushSync&&pushSync(),1500)).catch(()=>{})});
 // Senza rete: un avviso discreto, i dati già scaricati restano consultabili.
 (function(){const p=document.createElement("div");p.className="offpill";p.setAttribute("role","status");p.hidden=true;p.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-3.3-2.2M2 9.3a15 15 0 0 1 4.6-2.9M22 9.3A15 15 0 0 0 11 5.1M12 20h.01"/></svg><span>Sei offline: vedi gli ultimi dati salvati</span>';document.body.appendChild(p);
   const up=()=>{p.hidden=navigator.onLine!==false};addEventListener("online",()=>{up();if(typeof cvWake==="function"){cvWokenAt=0;cvWake()}});addEventListener("offline",up);up()})();
