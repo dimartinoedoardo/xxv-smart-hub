@@ -88,9 +88,10 @@ let ONLINE={},pws=null,pRetry=0,pTimer=0,pPing=0,pPaint=0;
 const PWS=B.replace(/^https:/,"wss:")+"/presence";
 function paintOnline(){clearTimeout(pPaint);pPaint=setTimeout(()=>{
   const live=!!(pws&&pws.readyState===1&&pws._ok),list=Object.values(ONLINE).sort((a,b)=>a.since-b.since);
-  const box=$("onl");
-  if(box)box.innerHTML=`<div class="onlhd"><span class="onln">${list.length}</span><h2>${list.length===1?"persona online ora":"persone online ora"}</h2><span class="live${live?" on":""}"><i></i>${live?"In tempo reale":"Connessione…"}</span></div>`+
-    (list.length?`<div class="onll">${list.map(o=>{const u=USERS.find(x=>x.id===o.h)||{name:"Account",id:o.h};return `<button class="onlu" type="button" data-u="${esc(o.h)}">${avHTML(u)}<span><b>${esc(u.name||u.cvUid||"Account")}</b> <small>${o.page?"in "+esc(VIEWN[o.page]||o.page)+" · ":""}${esc(o.dev||"")} · da ${esc(ago(o.since).replace(" fa",""))}</small></span></button>`}).join("")}</div>`:`<p class="onl-empty">Nessuno sta usando l'app in questo momento.</p>`);
+  const box=$("onl"),was=paintOnline.seen,n0=paintOnline.n;document.documentElement.style.setProperty("--pd",-Math.round(performance.now()%2800)+"ms");
+  if(box)box.innerHTML=`<div class="onlhd"><span class="onln${n0!=null&&n0!==list.length?" chg":""}">${list.length}</span><h2>${list.length===1?"persona online ora":"persone online ora"}</h2><span class="live${live?" on":""}"><i${live?' class="ondot"':""}></i>${live?"In tempo reale":"Connessione…"}</span></div>`+
+    (list.length?`<div class="onll">${list.map(o=>{const u=USERS.find(x=>x.id===o.h)||{name:"Account",id:o.h};return `<button class="onlu${was&&!was.has(o.h)?" new":""}" type="button" data-u="${esc(o.h)}">${avHTML(u)}<span><b>${esc(u.name||u.cvUid||"Account")}</b> <small>${o.page?"in "+esc(VIEWN[o.page]||o.page)+" · ":""}${esc(o.dev||"")} · da ${esc(ago(o.since).replace(" fa",""))}</small></span></button>`}).join("")}</div>`:`<p class="onl-empty">Nessuno sta usando l'app in questo momento.</p>`);
+  paintOnline.seen=new Set(list.map(o=>o.h));paintOnline.n=list.length;
   if(!$("vUsers").hidden)renderTable();
   if(sel){const u=USERS.find(x=>x.id===sel);if(u)openUser(u.id,true)}
 },120)}

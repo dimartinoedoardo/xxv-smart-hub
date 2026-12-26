@@ -286,13 +286,22 @@ dialog.imgv img{display:block;max-width:96vw;max-height:90dvh;border-radius:16px
 .onlhd{display:flex;align-items:center;gap:10px}.onlhd h2{margin:0;font-size:17px}
 .onln{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
 .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--mute)}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--line)}.live.on i{background:var(--green);animation:livep 1.6s ease-in-out infinite}
-@keyframes livep{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.62);opacity:.5}}
+.live i:not(.ondot){width:8px;height:8px;margin:5px;border-radius:50%;background:var(--mute);opacity:.5;animation:lvw 1.1s ease-in-out infinite alternate}@keyframes lvw{to{opacity:.18}}
+.onlu.new{animation:onlin .5s cubic-bezier(.2,1.1,.3,1) both}@keyframes onlin{from{opacity:0;transform:translateY(6px) scale(.92)}}
+.onln.chg{animation:onlnu .45s cubic-bezier(.2,.9,.3,1)}@keyframes onlnu{from{opacity:0;transform:translateY(.35em)}}
 .onll{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .onlu{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:var(--chip);border:0;cursor:pointer;font:inherit;color:var(--ink)}
 .onlu .av{width:28px;height:28px;font-size:11px}.onlu b{font-size:13.5px}.onlu small{color:var(--mute);font-size:12px}
 .onl-empty{color:var(--mute);font-size:14px;margin:10px 0 0}
-.ondot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+/* online: punto con un'onda che si allarga e svanisce, come un segnale. L'onda resta dentro i 18px, quindi non viene mai tagliata.
+   --pd tiene il ritmo quando la lista si ridisegna (admin.js) */
+.ondot{position:relative;display:inline-block;flex:none;width:18px;height:18px;margin:-5px 3px -5px 0;vertical-align:middle;top:-1px}
+.ondot::before,.ondot::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--green)}
+.ondot::before{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--green) 72%,#fff),var(--green) 62%);animation:onbr 2.8s ease-in-out var(--pd,0s) infinite}
+.ondot::after{animation:onwv 2.8s cubic-bezier(.16,.7,.3,1) var(--pd,0s) infinite}
+@keyframes onwv{0%{transform:scale(1);opacity:0}8%{opacity:.5}70%,100%{transform:scale(2.2);opacity:0}}
+@keyframes onbr{0%,100%{transform:scale(1)}10%{transform:scale(1.12)}34%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.ondot::before{animation:none}.ondot::after{animation:none;transform:scale(1.7);opacity:.22}.live i,.onlu.new,.onln.chg{animation:none!important}}
 .onltxt{color:var(--green);font-weight:700}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--line)}
 .dot.g{background:var(--green)}.dot.o{background:var(--orange)}.dot.r{background:var(--red)}
