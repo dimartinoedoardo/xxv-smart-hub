@@ -339,7 +339,7 @@ if(!activeChatId||!CHATS.find(c=>c.id===activeChatId)){
   CHATS=[nc0,...CHATS];activeChatId=nc0.id;
 }
 function curChat(){return CHATS.find(c=>c.id===activeChatId)||CHATS[0]}
-CHATS.forEach(c=>{c.msgs=(c.msgs||[]).filter(m=>!m.pending)}); // app chiusa mentre Lem pensava: niente attese infinite
+CHATS.forEach(c=>{c.msgs=(c.msgs||[]).filter(m=>!m.pending)}); // app chiusa mentre Arco pensava: niente attese infinite
 let CHAT=curChat().msgs;
 function saveChats(){
   const c=curChat();
@@ -905,8 +905,8 @@ function renderAiq(){
   else if(w>q.words){h=`<b>${w}/${q.words}</b> parole · accorcia il messaggio`;warn=block=true}
   else if(!q.unl&&q.left<=0){h=`Messaggi finiti · di nuovo disponibili alle <b>${aiTime(q.reset)}</b>`;warn=block=true}
   else if(!q.unl&&w>q.words*.75)h=`<b>${w}/${q.words}</b> parole`;
-  else if(q.unl)h="Lem è un'AI e può sbagliare · messaggi illimitati";
-  else h="Lem è un'AI e può sbagliare · "+(q.reset&&q.left<q.max?`<b>${q.left}</b> messagg${q.left===1?"io":"i"} fino alle ${aiTime(q.reset)}`:`<b>${q.max}</b> messaggi ogni ${q.hours} ore`);
+  else if(q.unl)h="Arco è un'AI e può sbagliare · messaggi illimitati";
+  else h="Arco è un'AI e può sbagliare · "+(q.reset&&q.left<q.max?`<b>${q.left}</b> messagg${q.left===1?"io":"i"} fino alle ${aiTime(q.reset)}`:`<b>${q.max}</b> messaggi ogni ${q.hours} ore`);
   $("cf").classList.toggle("has",!!inp.value.trim()&&!block);
   if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle("warn",warn);if(btn)btn.disabled=block;
 }
@@ -927,20 +927,21 @@ function chatSuggest(){
   const pool=[...new Set(data)].sort(()=>Math.random()-.5).slice(0,2).concat([...gen].sort(()=>Math.random()-.5));
   return suggCache=[...new Set(pool)].slice(0,4);
 }
-// Lem, l'assistente: una gru di carta (js/gru.js la disegna in 3D). Qui le immagini di riserva: senza WebGL,
-// con «Riduci movimento» e nei messaggi già arrivati restano quelle.
-const AI_ORB=(cls="")=>`<span class="aimas ${cls}" aria-hidden="true"><img src="/img/lem${cls.includes("ar-lg")?"":"-s"}.webp" alt="" draggable="false"></span>`;
+// Arco, l'assistente: un portico con braccia e gambe, disegnato e animato da js/arco.js. Lo studente ne sceglie l'aspetto
+// (ssh-arco, salvato anche nei dati dell'account): colore, scarpe, trama e accessorio. Nelle feste indossa quello della festa.
+const AI_ORB=(cls="")=>`<span class="aimas ${cls}" data-arco aria-hidden="true"></span>`;
 const BOT_AV=AI_ORB("ar-sm");
 var chatSeen={id:null,n:0,pend:false};
-let gruBig=null,gruFly=null;
-// la gru grande segue il puntatore (o il dito), abbassa il becco verso la barra mentre scrivi e, se la tocchi, fa una capriola
-function gruLook(x,y){if(!gruBig)return;if(x==null){gruBig.look(0,0);return}const r=gruBig.el.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v));gruBig.look(c((x-r.left-r.width/2)/320),c((y-r.top-r.height/2)/320))}
-{let q=0;$("v-chat").addEventListener("pointermove",e=>{if(q||!gruBig)return;q=requestAnimationFrame(()=>{q=0;gruLook(e.clientX,e.clientY)})});
- for(const t of["pointerleave","pointerup","pointercancel"])$("v-chat").addEventListener(t,e=>{if(t==="pointerleave"||e.pointerType!=="mouse")gruLook()});
- $("chatlog").addEventListener("click",e=>{if(gruBig&&e.target.closest(".ar-lg"))gruBig.tap()});
- $("c_in").addEventListener("focus",()=>gruBig&&gruBig.typing(true));$("c_in").addEventListener("blur",()=>gruBig&&gruBig.typing(false));
- $("c_in").addEventListener("input",()=>{if(gruBig){gruBig.typing(true);gruBig.gust(.25)}})}
-// Formattazione leggera delle risposte di Lem (stile Markdown): **grassetto**, *corsivo*,
+let arcoBig=null,arcoFly=null;
+Arco.ambiente(()=>{const h=document.documentElement;return h.classList.contains("festa")?h.dataset.festa||"":""},()=>theme==="dark"||(theme!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches));
+{let o=null;try{o=JSON.parse(ls("ssh-arco")||"null")}catch(e){}Arco.setLook(o)}
+// segue il puntatore o il dito, legge quello che scrivi e, se lo tocchi, fa una capriola
+function arcoLook(x,y){if(!arcoBig)return;if(x==null)return;const r=arcoBig.el.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v));arcoBig.look(c((x-r.left-r.width/2)/260),c((y-r.top-r.height*.42)/260))}
+{let q=0;$("v-chat").addEventListener("pointermove",e=>{if(q||!arcoBig)return;q=requestAnimationFrame(()=>{q=0;arcoLook(e.clientX,e.clientY)})});
+ $("chatlog").addEventListener("click",e=>{if(e.target.closest("[data-arcoed]")){arcoDlg();return}if(arcoBig&&e.target.closest(".ar-lg"))arcoBig.tap()});
+ const ty=()=>arcoBig&&arcoBig.typing(document.activeElement===$("c_in"));for(const t of["focus","blur"])$("c_in").addEventListener(t,()=>setTimeout(ty,0));
+ $("c_in").addEventListener("input",()=>{if(arcoBig)arcoBig.typing(true)})}
+// Formattazione leggera delle risposte di Arco (stile Markdown): **grassetto**, *corsivo*,
 // `codice`, titoletti con #, elenchi puntati e numerati. Il testo viene prima "ripulito"
 // (niente HTML dall'esterno), poi si applicano solo questi stili.
 function mdLite(t){
@@ -979,39 +980,65 @@ function renderChat(){
   const box=$("chatlog");if(!box)return;
   if(!CHAT.length){
     const nm=(dispName()||"").split(" ")[0],h=new Date().getHours(),hi=h<5?"Ancora in piedi":h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera";
-    box.innerHTML=`<div class="chatEmpty in"><div class="ceH">${AI_ORB("ar-lg")}<h2>${hi}${nm&&nm!=="Studente"?", "+esc(nm):""}${h<5?"?":""}</h2><p>Conosco il tuo orario, i voti, l'agenda e il calendario. Da dove partiamo?</p></div><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}"><i>${svgI(SGI[sgKind(q)])}</i><span>${esc(q)}</span>${svgI('<path d="M7 17 17 7M8.5 7H17v8.5"/>',2.2)}</button>`).join("")}</div></div>`;
+    box.innerHTML=`<div class="chatEmpty in"><div class="ceH"><div class="arBox">${AI_ORB("ar-lg")}<button type="button" class="arEd" data-arcoed aria-label="Personalizza Arco">${svgI('<path d="M4 20c2.5 0 4-1 4-3a2.3 2.3 0 0 0-4.6 0c0 1.2-.4 2.2-1.4 3Z"/><path d="M8.5 14.5 18.2 4.3a1.7 1.7 0 0 1 2.5 2.4L10.5 16.5"/>')}</button></div><h2>${hi}${nm&&nm!=="Studente"?", "+esc(nm):""}${h<5?"?":""}</h2><p>Conosco il tuo orario, i voti, l'agenda e il calendario. Da dove partiamo?</p></div><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}"><i>${svgI(SGI[sgKind(q)])}</i><span>${esc(q)}</span>${svgI('<path d="M7 17 17 7M8.5 7H17v8.5"/>',2.2)}</button>`).join("")}</div></div>`;
     box.classList.add("isempty");chatSeen={id:activeChatId,n:0,pend:false};requestAnimationFrame(()=>sizeChatArea());chatEdge();
-    gruBig=null;gruShow();
+    arcoBig=null;arcoShow();
     return;
   }
   // animati solo i messaggi appena aggiunti (e la risposta che prende il posto dell'attesa)
   const same=chatSeen.id===activeChatId,fr=(m,i)=>same&&(i>=chatSeen.n||(i===chatSeen.n-1&&chatSeen.pend&&!m.pending))?" fresh":"";
   const anyNew=same&&CHAT.length>chatSeen.n,landed=same&&chatSeen.pend&&!(CHAT[CHAT.length-1]||{}).pending;
   const last=CHAT.length-1;
-  // dalla schermata iniziale la gru vola fino al posto della risposta
-  const from=gruBig&&gruBig.el.isConnected&&gruBig.el.offsetParent?gruBig.el.getBoundingClientRect():null;gruBig=null;
+  // dalla schermata iniziale Arco corre fino al posto della risposta
+  const from=arcoBig&&arcoBig.el.isConnected&&arcoBig.el.offsetParent?arcoBig.el.getBoundingClientRect():null;arcoBig=null;
   box.innerHTML=CHAT.map((m,i)=>m.role==="user"
     ?`<div class="msg user${fr(m,i)}">${esc(m.text).replace(/\n/g,"<br>")}</div>`
     :m.pending?`<div class="msg bot wait${fr(m,i)}"><div class="mhd">${BOT_AV}<span role="status">Ci penso…</span></div></div>`
-    :`<div class="msg bot${m.err?" mfail":""}${landed&&i===last?" fresh":fr(m,i)}"><div class="mhd">${BOT_AV}<span>Lem</span></div><div class="bubble">${mdLite(m.text)}</div><div class="mact">${m.err?(m.retry&&i===last?`<button type="button" data-retry>${svgI('<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 3.5v5h-5"/>')}Riprova</button>`:""):`<button type="button" data-copy="${i}" aria-label="Copia la risposta">${svgI('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5.5a3 3 0 0 0 3 3h1.5"/>')}</button>`}</div></div>`
+    :`<div class="msg bot${m.err?" mfail":""}${landed&&i===last?" fresh":fr(m,i)}"><div class="mhd">${BOT_AV}<span>Arco</span></div><div class="bubble">${mdLite(m.text)}</div><div class="mact">${m.err?(m.retry&&i===last?`<button type="button" data-retry>${svgI('<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 3.5v5h-5"/>')}Riprova</button>`:""):`<button type="button" data-copy="${i}" aria-label="Copia la risposta">${svgI('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5.5a3 3 0 0 0 3 3h1.5"/>')}</button>`}</div></div>`
   ).join("");
   chatSeen={id:activeChatId,n:CHAT.length,pend:!!(CHAT[last]||{}).pending};
   box.classList.remove("isempty");$("v-chat").classList.remove("tight");
   const lm=box.lastElementChild;let top=box.scrollHeight;
   if(landed&&lm){const u=lm.previousElementSibling;if(u)top=Math.min(top,u.offsetTop-box.offsetTop-16); // risposta lunga: si parte dall'inizio, non dalla fine
-    if(!reduced()&&!CHAT[last].err){wordsIn(lm.querySelector(".bubble"));gruLand(lm.querySelector(".aimas"))}}
+    if(!reduced()&&!CHAT[last].err){wordsIn(lm.querySelector(".bubble"));arcoLand(lm.querySelector(".aimas"))}}
   box.scrollTo({top,behavior:(anyNew||landed)&&!reduced()?"smooth":"auto"});chatEdge();
-  if((CHAT[last]||{}).pending)gruWait(lm.querySelector(".aimas"),from);
+  const run=(CHAT[last]||{}).pending||(landed&&!reduced()&&!CHAT[last].err);box.querySelectorAll(".ar-sm").forEach((e,i,a)=>{if(!run||i<a.length-1)Arco.still(e)});
+  if((CHAT[last]||{}).pending)arcoWait(lm.querySelector(".aimas"),from);
 }
-// la gru grande parte solo quando la Chat è davvero a schermo
-function gruShow(){if(!window.Gru)return;Gru.wakeAll();const el=document.querySelector("#v-chat.on .chatEmpty .aimas");if(el&&el.offsetParent&&!(gruBig&&gruBig.el===el))gruBig=Gru.attach(el,true)}
-// mentre pensa la gru piccola vola; se arriva dalla schermata iniziale ci plana dentro
-function gruWait(el,from){if(!window.Gru||!el)return;gruFly=Gru.attach(el,false,{hi:from?3:1.4});
-  if(!from||reduced()||!gruFly)return;const to=el.getBoundingClientRect();if(!to.width)return;
-  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2,k=from.height/to.height*.9,cv=()=>el.querySelector("canvas");
-  el.classList.add("flyin");setTimeout(()=>el.classList.remove("flyin"),760);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=cv();if(c)c.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`},{transform:`translate(${dx*.72}px,${dy-70}px) scale(${k*.62})`,offset:.45,easing:"cubic-bezier(.35,0,.25,1)"},{transform:"none"}],{duration:820,easing:"cubic-bezier(.4,0,.6,1)"})}))}
-function gruLand(el){if(!window.Gru||!el)return;const g=Gru.attach(el,false);if(!g)return;g.rest();g.tap();setTimeout(()=>g.stop(),2600)}
+// quello grande parte solo quando la Chat è davvero a schermo
+function arcoShow(){Arco.wakeAll();const el=document.querySelector("#v-chat.on .chatEmpty .aimas");if(el&&el.offsetParent&&!(arcoBig&&arcoBig.el===el))arcoBig=Arco.attach(el,"big",{start:reduced()?"":"saluta"});document.querySelectorAll("#v-chat.on .ar-sm:not(.ar-fly)").forEach(e=>{if(!e._arco)Arco.still(e)})}
+// mentre pensa è intero e in piedi accanto a «Ci penso…»; dalla schermata iniziale ci arriva di corsa
+function arcoWait(el,from){if(!el)return;el.classList.add("ar-fly");arcoFly=Arco.attach(el,"fly",{start:"pensa"});arcoFly.rig.base="pensa";
+  if(!from||reduced())return;const to=el.querySelector("canvas").getBoundingClientRect();if(!to.width)return;
+  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.bottom-to.bottom,k=from.height/to.height,c=el.querySelector("canvas");
+  arcoFly.rig.dir=dx>0?-1:1;arcoFly.set("corre");arcoFly.hi=k;const a=c.animate([{transform:`translate(${dx}px,${dy}px) scale(${k})`},{transform:"none"}],{duration:900,easing:"cubic-bezier(.45,.05,.35,1)"});a.onfinish=()=>{arcoFly.hi=1;if(arcoFly.rig.st==="corre")arcoFly.set("pensa")}}
+// la risposta è arrivata: un salto di gioia, poi torna nel suo bollino
+function arcoLand(el){if(!el)return;el.classList.add("ar-fly");const g=Arco.attach(el,"fly",{start:"esulta"});setTimeout(()=>{g.stop();if(!el.isConnected)return;el.classList.remove("ar-fly");el.classList.add("ar-in");Arco.still(el)},2050)}
+// ---------- personalizzazione ----------
+const ARN={c:{verde:"Verde",blu:"Blu",azzurro:"Azzurro",giallo:"Giallo",corallo:"Corallo",mattone:"Mattone",rosa:"Rosa",ghiaccio:"Ghiaccio",notte:"Notte"},s:{bianche:"Bianche",nere:"Nere",rosse:"Rosse",gialle:"Gialle",blu:"Blu",verdi:"Verdi"},t:{puntini:"Puntini",mattoni:"Mattoni",righe:"Righe",liscio:"Liscio"},a:{niente:"Niente",occhiali:"Occhiali",cuffie:"Cuffie",cappellino:"Cappellino",sciarpa:"Sciarpa",papillon:"Papillon"}};
+let arcoPv=null;
+function arcoOpt(){const L=Arco.look,sw=(k,M)=>`<div class="arSw" role="group" aria-label="${k==="c"?"Colore":"Scarpe"}">${Object.keys(M).map(v=>`<button type="button" data-ar="${k}:${v}" style="--c:${M[v]}" aria-label="${ARN[k][v]}" aria-pressed="${L[k]===v}"></button>`).join("")}</div>`,ch=(k,A)=>`<div class="arCh" role="group" aria-label="${k==="t"?"Trama":"Accessorio"}">${A.map(v=>`<button type="button" data-ar="${k}:${v}" aria-pressed="${L[k]===v}">${ARN[k][v]}</button>`).join("")}</div>`;
+  $("arcoOpt").innerHTML=`<p class="lbl">Colore</p>${sw("c",Arco.COLORI)}<p class="lbl">Scarpe</p>${sw("s",Arco.SCARPE)}<p class="lbl">Trama</p>${ch("t",Arco.TRAME)}<p class="lbl">Accessorio</p>${ch("a",Arco.ACCESSORI)}`}
+function arcoSave(o){ls("ssh-arco",JSON.stringify(Arco.setLook(o)));udPush();const L=Arco.look;$("arcoOpt").querySelectorAll("[data-ar]").forEach(b=>{const[k,v]=b.dataset.ar.split(":");b.setAttribute("aria-pressed",L[k]===v)})}
+function arcoDlg(){arcoOpt();const f=document.documentElement.classList.contains("festa");$("arcoNote").hidden=!f;try{$("arcoDlg").showModal()}catch(e){$("arcoDlg").setAttribute("open","")}requestAnimationFrame(()=>{arcoPv=Arco.attach($("arcoPv"),"prova",{start:"saluta",draw:{festa:""}})})}
+$("arcoOpt").addEventListener("click",e=>{const b=e.target.closest("[data-ar]");if(!b)return;const[k,v]=b.dataset.ar.split(":");arcoSave({...Arco.look,[k]:v});if(arcoPv)arcoPv.set(k==="s"?"balla":k==="a"?"sbircia":"esulta")});
+$("arcoCaso").addEventListener("click",()=>{const p=a=>a[Math.floor(Math.random()*a.length)];arcoSave({c:p(Object.keys(Arco.COLORI)),s:p(Object.keys(Arco.SCARPE)),t:p(Arco.TRAME),a:p(Arco.ACCESSORI)});if(arcoPv)arcoPv.set("capriola")});
+$("arcoPv").addEventListener("click",()=>arcoPv&&arcoPv.tap());
+$("arcoFine").addEventListener("click",()=>$("arcoDlg").close());$("arcoDlg").addEventListener("close",()=>{if(arcoPv){arcoPv.stop();arcoPv=null}});
+$("arcoBtn").addEventListener("click",arcoDlg);
+// ---------- ogni tanto fa capolino nei consigli ----------
+// Appeso al bordo di sotto della scheda, dove non copre testo: legge, saluta e se ne va. Una volta all'apertura, poi non prima di 6 minuti.
+let arcoVis=0,arcoOspite=null;
+function arcoCapolino(){if(reduced()||isParent()||document.body.classList.contains("nochat")||arcoOspite||document.hidden||document.querySelector("dialog[open]")||document.getElementById("tour")||Date.now()-arcoVis<36e4)return;
+  const sheet=!$("subjSheet").hidden,T=sheet?["#subjBody .adv.info"]:["#v-voti.on #consigli .adv:last-child","#v-voti.on #voti .avg"];
+  const card=T.map(q=>document.querySelector(q)).find(e=>{if(!e||!e.offsetParent&&!sheet)return false;const r=e.getBoundingClientRect();return r.width>0&&r.bottom>90&&r.bottom<innerHeight-(sheet?84:150)});if(!card)return;
+  const host=sheet?$("subjSheet"):document.body,r=card.getBoundingClientRect(),h=sheet?host.getBoundingClientRect():{left:0,top:0},b=document.createElement("button");
+  b.type="button";b.className="arcoVis";b.setAttribute("aria-label","Chiedi ad Arco");b.innerHTML='<span></span>';b.style.left=(r.right-h.left+(sheet?host.scrollLeft:scrollX)-92)+"px";b.style.top=(r.bottom-h.top+(sheet?host.scrollTop:scrollY))+"px";
+  host.append(b);arcoVis=Date.now();const g=Arco.attach(b.firstChild,"ospite",{start:"affaccia",draw:{peek:1,zoom:1.95}});g.rig.base="affaccia";arcoOspite=b;
+  const via=()=>{if(!b.isConnected)return;b.classList.remove("on");setTimeout(()=>{g.stop();b.remove();arcoOspite=null},520)};requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add("on")));
+  const tm=setTimeout(via,5600);b.addEventListener("click",()=>{clearTimeout(tm);via();const c=document.querySelector('nav button[data-v="chat"]');if(c&&!c.hidden){if(sheet)$("subjSheet").hidden=true;c.click()}});
+  const io=setInterval(()=>{if(!b.isConnected)return clearInterval(io);if(!card.isConnected||!b.offsetParent&&!sheet||(sheet&&$("subjSheet").hidden)||(!sheet&&!$("v-voti").classList.contains("on"))){clearInterval(io);clearTimeout(tm);g.stop();b.remove();arcoOspite=null}},250)}
+setInterval(arcoCapolino,2200);
 // freccia per tornare in fondo, quando si è scorso in su
 function chatEdge(){const b=$("chatlog"),d=$("chatDown");if(!b||!d)return;d.classList.toggle("on",!b.classList.contains("isempty")&&b.scrollHeight-b.scrollTop-b.clientHeight>120)}
 $("chatlog").addEventListener("scroll",chatEdge,{passive:true});
@@ -1263,7 +1290,7 @@ $("fbSend").addEventListener("click",async()=>{
 const HELP=[
  ["Per iniziare",[
   ["Voglio vedere tutto quello che fa l'app","<p>Vai in <b>Profilo → Scopri XXV Hub</b>: trovi il <b>tour guidato</b> delle sezioni e l'elenco completo di tutte le funzioni, con una ricerca.</p>"],
-  ["Cos'è XXV Hub?","<p>È l'organizer scolastico del Liceo XXV Aprile: mette insieme <b>orario</b>, <b>agenda</b> (verifiche, interrogazioni, compiti), <b>voti</b>, <b>registro</b> (assenze, lezioni, note) e una <b>chat</b> con l'assistente Lem. I dati arrivano da ClasseViva e, se vuoi, da Google Classroom.</p>"],
+  ["Cos'è XXV Hub?","<p>È l'organizer scolastico del Liceo XXV Aprile: mette insieme <b>orario</b>, <b>agenda</b> (verifiche, interrogazioni, compiti), <b>voti</b>, <b>registro</b> (assenze, lezioni, note) e una <b>chat</b> con l'assistente Arco. I dati arrivano da ClasseViva e, se vuoi, da Google Classroom.</p>"],
   ["Come creo l'account e collego ClasseViva?","<ol><li>Accedi con Google oppure crea un account con email e password.</li><li>Inserisci nome utente e password di ClasseViva: servono solo per scaricare i tuoi dati dal registro e sono salvati cifrati.</li><li>Dopo qualche secondo trovi voti, agenda e registro già compilati.</li></ol><p>Puoi cambiarle quando vuoi da <b>Profilo → Connessioni</b>.</p>"],
   ["Come scelgo la mia classe e l'orario?","<p>Vai in <b>Profilo → Classe e orario → Scegli la tua classe</b>. L'orario di tutte le classi viene preso dal sito della scuola e si aggiorna da solo quando la scuola lo cambia. Lo vedi in <b>Settimana</b> (il pulsante in alto a destra).</p>"],
   ["Come la metto sulla schermata Home come un'app?","<p><b>iPhone</b>: apri il sito in Safari, tocca Condividi e poi <b>Aggiungi alla schermata Home</b>.</p><p><b>Android</b>: in Chrome apri il menu ⋮ e tocca <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p><p>Trovi la guida con le immagini in <b>Profilo → App sulla Home</b>.</p>"]]],
@@ -1272,7 +1299,7 @@ const HELP=[
   ["Agenda: elenco e calendario","<p>In alto scegli tra <b>Elenco</b> (i prossimi impegni, con <b>Filtra</b> per materia e tipo) e <b>Calendario</b> (il mese intero: tocca un giorno per vedere impegni e lezioni).</p><p>Per aggiungere una verifica, un'interrogazione o un compito tocca <b>+</b> accanto a Filtra (sul computer c'è <b>Aggiungi</b> a destra): scegli tipo, materia e giorno. Tocca la stellina per tenere un impegno in evidenza.</p>"],
   ["Voti: andamento, consigli e pagella","<p><b>Andamento</b>: medie per materia e voti uno per uno; scegli il periodo (trimestre o pentamestre). Tocca un cerchio per l'animazione e i dettagli.</p><p><b>Consigli</b>: analisi automatica di voti e agenda, calcolata sul telefono.</p><p><b>Pagella</b>: una simulazione con le medie arrotondate.</p>"],
   ["Registro: assenze, lezioni, note e compiti","<p>Tutto quello che c'è su ClasseViva: assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti. In <b>Compiti</b>, con <b>+</b>, aggiungi anche quelli dati a voce.</p>"],
-  ["Chat con Lem","<p>Lem è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. È un'intelligenza artificiale e può sbagliare: controlla le cose importanti. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
+  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. È un'intelligenza artificiale e può sbagliare: controlla le cose importanti.</p><p>Il suo aspetto lo scegli tu in <b>Profilo → Aspetto → Personalizza Arco</b>, o con il pennello accanto a lui nella Chat: colore, scarpe, trama e accessorio. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
   ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Classe e orario</b>, con <b>Avviso vacanze in Oggi</b>, scegli quanto prima vederle annunciate.</p>"]]],
  ["Impostazioni utili",[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere (verifiche, compiti, voti, circolari, vacanze, risposte ai ticket) e a che ora vuoi il promemoria di domani.</li></ol><p>Arrivano anche con l'app chiusa: voti e circolari appena ClasseViva si aggiorna, circa ogni mezz'ora dalla mattina alla sera.</p><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
@@ -1282,7 +1309,7 @@ const HELP=[
  ["Problemi comuni",[
   ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → Connessioni</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
-  ["Sono senza connessione","<p>L'app si apre lo stesso e mostra gli ultimi dati scaricati: orario, voti, agenda e registro. Serve invece la rete per aggiornare ClasseViva, per la chat con Lem e per i ticket.</p>"],
+  ["Sono senza connessione","<p>L'app si apre lo stesso e mostra gli ultimi dati scaricati: orario, voti, agenda e registro. Serve invece la rete per aggiornare ClasseViva, per la chat con Arco e per i ticket.</p>"],
   ["Le notifiche non arrivano","<p>In <b>Profilo → Notifiche</b> tocca <b>Invia una prova</b> e chiudi l'app: deve arrivare dopo pochi secondi. Se non arriva, disattivale e riattivale da lì e controlla le impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub, e che non sia attiva una Full immersion). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
   ["L'orario è sbagliato o manca","<p>Controlla di aver scelto la classe giusta in <b>Profilo → Classe e orario</b>. Se la scuola ha appena cambiato l'orario, l'app lo aggiorna entro un giorno. Se è ancora sbagliato, apri un ticket.</p>"],
   ["Mi segna assente ma sono a scuola","<p>ClasseViva segna assente chiunque finché non passa il badge all'ingresso (entro le 8:10). Per questo l'app <b>mostra l'assenza di oggi solo dalle 9:30</b>, e mai se oggi risulta già un ritardo o un'uscita anticipata: se passi il badge diventa un ritardo o sparisce, se manchi davvero compare alle 9:30.</p><p>Se dopo le 9:30 risulti ancora assente ma eri a scuola, parlane con la segreteria: l'app mostra quello che c'è su ClasseViva.</p>"],
@@ -1399,13 +1426,13 @@ function tkSendState(){$("tkSend").disabled=!$("tkReply").value.trim()&&!TK_IMGS
 $("tkReply").addEventListener("input",e=>{const t=e.target;t.style.height="40px";t.style.height=Math.min(140,t.scrollHeight)+"px";tkSendState()});
 $("tkReply").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!/iPhone|iPad|Android/.test(navigator.userAgent)){e.preventDefault();$("tkSend").click()}});
 
-// --- Chat con Lem accesa o spenta dal pannello admin, per tutti o per il singolo account:
+// --- Chat con Arco accesa o spenta dal pannello admin, per tutti o per il singolo account:
 // se è spenta sparisce dalla barra.
 // Consigli, commenti automatici sui voti e il resto continuano a funzionare.
 window.applyChatOn=applyChatOn;
 function applyChatOn(on){
-  if(isParent())on=false; // genitori e tutori: niente chat con Lem
-  ls("ssh-chaton",on?"1":"0");const nav=document.querySelector("nav"),b=nav.querySelector(':scope>button[data-v="chat"]');if(!b)return;
+  if(isParent())on=false; // genitori e tutori: niente chat con Arco
+  ls("ssh-chaton",on?"1":"0");document.body.classList.toggle("nochat",!on);const nav=document.querySelector("nav"),b=nav.querySelector(':scope>button[data-v="chat"]');if(!b)return;
   if(b.hidden===!on)return;b.hidden=!on;
   nav.style.setProperty("--nb",[...nav.querySelectorAll(":scope>button")].filter(x=>!x.hidden).length);
   if(!on&&$("v-chat").classList.contains("on"))nav.querySelector(':scope>button[data-v="oggi"]').click();
@@ -1461,7 +1488,7 @@ document.querySelector("nav").addEventListener("click",e=>{const b=e.target.clos
   document.querySelectorAll("nav button[data-v]").forEach(x=>x.setAttribute("aria-current",x===b));$("settBtn").removeAttribute("aria-current");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));viewAnim($("v-"+b.dataset.v));window.scrollTo(0,0);
   $("subjSheet").hidden=true;
-  if(b.dataset.v==="chat"){suggCache=null;if(!CHAT.length)renderChat();gruShow();sizeChatArea();syncAiq()}
+  if(b.dataset.v==="chat"){suggCache=null;if(!CHAT.length)renderChat();arcoShow();sizeChatArea();syncAiq()}
   if(b.dataset.v==="reg")renderReg();});
 
 ["sync","gcGo"].forEach(k=>$(k).addEventListener("click",()=>{gcid()?gcSync(true):openKey()}));
@@ -1999,7 +2026,7 @@ $("cvRegOff").addEventListener("click",async()=>{
 });
 // Esce da questo dispositivo: la sessione viene chiusa anche sul server (se c'è rete).
 // Uscendo, sul dispositivo non resta niente dell'utente: si cancella tutto ciò che è suo (dati di
-// ClasseViva e Classroom, chat con Lem, commenti AI, foto, note, classe e orario, preferenze personali)
+// ClasseViva e Classroom, chat con Arco, commenti AI, foto, note, classe e orario, preferenze personali)
 // e restano solo le scelte del dispositivo (tema, cookie, tour già visto). Poi si ricarica da zero,
 // così anche la memoria della pagina è pulita e dietro l'accesso non si vede niente di nessuno.
 const DEVICE_KEYS=new Set(["ssh-theme","ssh-consent","ssh-consent-cat","ssh-consent-v","ssh-consent-at","ssh-feste","ssh-tour","ssh-fbcfg"]);
@@ -2145,7 +2172,7 @@ async function saveFile(name,text,type){
   const blob=new Blob([text],{type:type||"application/json"});let file=null;try{file=new File([blob],name,{type:blob.type})}catch(e){}
   if(file&&/iPhone|iPad|iPod|Android/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return true}catch(e){if(e&&e.name==="AbortError")return false}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000);return true}
-$("expBtn").addEventListener("click",()=>saveFile(`xxv-hub-backup-${iso(new Date())}.json`,JSON.stringify({app:"XXV Hub",v:APP_VER,d:new Date().toISOString(),agenda:E,compiti:HW,profile:PROFILE,theme,star:STAR,evnote:EV_NOTE,subjov:SUBJ_OVERRIDE},null,1)));
+$("expBtn").addEventListener("click",()=>saveFile(`xxv-hub-backup-${iso(new Date())}.json`,JSON.stringify({app:"XXV Hub",v:APP_VER,d:new Date().toISOString(),arco:Arco.look,agenda:E,compiti:HW,profile:PROFILE,theme,star:STAR,evnote:EV_NOTE,subjov:SUBJ_OVERRIDE},null,1)));
 $("impBtn").addEventListener("click",()=>$("impFile").click());
 $("impFile").addEventListener("change",async()=>{
   const f=$("impFile").files[0];$("impFile").value="";if(!f)return;
@@ -2160,6 +2187,7 @@ $("impFile").addEventListener("change",async()=>{
   if(obj(d.evnote)){EV_NOTE=d.evnote;saveEvNote()}
   if(obj(d.subjov)){SUBJ_OVERRIDE=d.subjov;saveSubjOverride();reconcileSubj(GC);reconcileSubj(CV)}
   if(obj(d.profile)){const keep=isParent()?PROFILE.classe:null;PROFILE={...PROFILE,...d.profile};if(keep!=null)PROFILE.classe=keep;ls("ssh-profile",JSON.stringify(PROFILE));if(typeof classFromProfile==="function")classFromProfile()}
+  if(d.arco&&typeof d.arco==="object")ls("ssh-arco",JSON.stringify(Arco.setLook(d.arco)));
   if(["light","dark","auto"].includes(d.theme)){theme=d.theme;ls("ssh-theme",theme);applyTheme();document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===theme))}
   render();hubToast("Backup ripristinato")});
 // Copia completa dei dati conservati sul server (diritto di accesso e portabilità).
@@ -2353,7 +2381,7 @@ function udPush(now){
   clearTimeout(udTimer);
   udTimer=setTimeout(()=>{
     const ts=Date.now();
-    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null,subjov:SUBJ_OVERRIDE,evnote:EV_NOTE,star:STAR,pnotes:window.FAM_READY?PN:undefined,famsp:window.FAM_READY?FAMSP:undefined});
+    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null,subjov:SUBJ_OVERRIDE,evnote:EV_NOTE,star:STAR,arco:Arco.look,pnotes:window.FAM_READY?PN:undefined,famsp:window.FAM_READY?FAMSP:undefined});
     fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{method:"PUT",keepalive:true,headers:{"x-hub-key":HK(),"content-type":"application/json"},body})
       .then(r=>{if(r.ok)ls("ssh-udts",String(ts))}).catch(()=>{});
   },now?0:1500);
@@ -2375,6 +2403,7 @@ async function udPull(isLogin){
     if(d.subjov&&typeof d.subjov==="object"){SUBJ_OVERRIDE={...SUBJ_OVERRIDE,...d.subjov};ls("ssh-subjov",JSON.stringify(SUBJ_OVERRIDE));reconcileSubj(GC);if(GC.updated)ls("ssh-gc",JSON.stringify(GC));reconcileSubj(CV);if(CV.updated)ls("ssh-cv",JSON.stringify(CV))}
     if(d.evnote&&typeof d.evnote==="object"){EV_NOTE={...EV_NOTE,...d.evnote};ls("ssh-evnote",JSON.stringify(EV_NOTE))}
     if(d.star&&typeof d.star==="object"){STAR=d.star;ls("ssh-star",JSON.stringify(STAR))}
+    if(d.arco&&typeof d.arco==="object")ls("ssh-arco",JSON.stringify(Arco.setLook(d.arco)));
     if(Array.isArray(d.pnotes)){ls("ssh-pnotes",JSON.stringify(d.pnotes));if(window.FAM_READY){PN=d.pnotes;pnRender()}}
     if(Array.isArray(d.famsp)){ls("ssh-famsp",JSON.stringify(d.famsp));if(window.FAM_READY)FAMSP=d.famsp}
     ls("ssh-udts",String(d.ts));
@@ -2454,7 +2483,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("nav button[data-
 // Sempre: tipo di dispositivo/browser, app installata, numero di aperture (per
 // sicurezza e funzionamento). Solo con il consenso ai cookie: quante volte apri
 // ogni sezione. Inviate al massimo ogni 6 ore (o al cambio di giorno).
-var APP_VER="0.9.54";
+var APP_VER="0.9.55";
 // Animazioni di comparsa attive solo all'apertura e subito dopo un'azione dell'utente.
 (function(){const h=document.documentElement;let t=0;const on=ms=>{h.classList.add("anim");clearTimeout(t);t=setTimeout(()=>h.classList.remove("anim"),ms)};
   on(2500);["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>on(1500),{capture:true,passive:true}))})();
@@ -3352,7 +3381,7 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 // chiusura della finestra (Annulla, Più tardi, Fatto…) così ogni finestra fa la sua pulizia.
 (function(){
   const NOBACK=new Set(["cvLoginDlg", "cookieDlg", "subjChoice", "accDlg", "bcDlg"]);
-  const CLOSER={"sessDlg": "sessClose", "a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "famDlg": "famClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
+  const CLOSER={"sessDlg": "sessClose", "a2hsDlg": "a2hsClose", "privDlg": "privClose", "fsDlg": "fsDone", "prDlg": "prClose", "icsDlg": "icsClose", "notifDlg": "notifClose", "classDlg": "classClose", "dayDlg": "dayClose", "secDlg": "secClose", "dlg": "kno", "subjPickDlg": "subjPickClose", "datePickDlg": "dpClose", "editNameDlg": "editNameCancel", "chatHistDlg": "chatHistClose", "arcoDlg": "arcoFine", "fbDlg": "fbClose", "helpDlg": "helpClose", "discDlg": "discClose", "famDlg": "famClose", "imgView": "imgViewX", "subjAskDlg": "subjAskLater"};
   let downOut=false;
   const outside=(d,e)=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();
     return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

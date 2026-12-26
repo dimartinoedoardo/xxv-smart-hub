@@ -17,7 +17,7 @@ const SETS={
   conn:["Connessioni",(()=>{const h=t=>mk(`<p class="lbl">${t}</p>`),g=()=>mk('<div class="btns"></div>'),a=g(),b=g(),c=g(),i=$("accinfo");i.hidden=true;a.append($("cvoff"));b.append($("gcGo"),$("gcoff"));c.append($("syncAll"));
     return [i,h("ClasseViva"),P.querySelector("details.cvupd"),a,$("acctCv"),h("Google Classroom"),b,$("gcSt"),c]})()],
   notif:["Notifiche",blk("notifOn")],
-  aspetto:["Aspetto",withLbl($("themeSeg"))],
+  aspetto:["Aspetto",[...withLbl($("themeSeg")),...withLbl($("arcoBtn"))]],
   account:["Account e sicurezza",[P.querySelector(".acctcard"),...blk("secPw")]],
   dati:["Privacy e dati",[...blk("ckManage"),...blk("expBtn"),...blk("wipeBtn")]],
   aiuto:["Assistenza",[mk('<div id="helpHub"></div>'),(()=>{const h=mk("<div hidden></div>");h.append($("tkBtns"));return h})()]],
@@ -186,14 +186,14 @@ if(/iPhone|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgen
  let run=0;
  async function check(){const me=++run,L=[],J=async(p,h)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(base+p,{cache:"no-store",signal:c.signal,headers:h||{}});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}};
   const put=()=>{$("svL").innerHTML=L.map(([n,v,s],i)=>`<div class="nrow svr${i===L.length-1?" last":""}"><i class="svd ${s}"></i><span>${n}</span><em>${v}</em></div>`).join("")};
-  if(!$("svL").children.length){[["Connessione"],["Server di XXV Hub"],["ClasseViva"],...(par()?[]:[["Lem, l'assistente"]])].forEach(x=>L.push([x[0],"…","no"]));put();L.length=0}
+  if(!$("svL").children.length){[["Connessione"],["Server di XXV Hub"],["ClasseViva"],...(par()?[]:[["Arco, l'assistente"]])].forEach(x=>L.push([x[0],"…","no"]));put();L.length=0}
   const net=navigator.onLine!==false;L.push(["Connessione",net?"Attiva":"Assente",net?"ok":"ko"]);
   $("svSt").className="svst run";$("svT").textContent="Controllo in corso…";$("svD").textContent="Verifico i servizi";$("svGo").disabled=true;
   const [srv,ai]=net?await Promise.all([J("/feedback/cfg"),par()||!window.hubAi?null:hubAi()]):[null,null];if(me!==run)return;
   L.push(["Server di XXV Hub",srv?"Funziona":net?"Non risponde":"Serve la rete",srv?"ok":net?"ko":"no"]);
   const {cv:cu,gc:gu}=stt(),co=cu&&Date.now()-new Date(cu)<36*36e5;L.push(["ClasseViva",cu?"Aggiornato "+ago(cu):"Non ancora aggiornato",co?"ok":"wa"]);
   if(!par()&&gu)L.push(["Google Classroom","Aggiornato "+ago(gu),Date.now()-new Date(gu)<864e5?"ok":"wa"]);
-  if(!par())L.push(["Lem, l'assistente",ai?(ai.chat?"Attivo":"In pausa"):net?"Non risponde":"Serve la rete",ai?(ai.chat?"ok":"wa"):net?"ko":"no"]);
+  if(!par())L.push(["Arco, l'assistente",ai?(ai.chat?"Attivo":"In pausa"):net?"Non risponde":"Serve la rete",ai?(ai.chat?"ok":"wa"):net?"ko":"no"]);
   put();const bad=L.filter(x=>x[2]==="ko"),wa=L.filter(x=>x[2]==="wa"),S=$("svSt");S.className="svst "+(!net||bad.length?"ko":wa.length?"wa":"ok");$("svGo").disabled=false;
   $("svT").textContent=!net?"Sei senza connessione":bad.length?bad[0][0]+": non risponde":wa.length?wa[0][0]+": da controllare":"Funziona tutto";
   $("svD").textContent=!net?"L'app mostra gli ultimi dati scaricati":bad.length?"Riprova tra qualche minuto: se continua, segnalalo qui sotto":wa.length&&wa[0][0]==="ClasseViva"?"Aggiorna o ricontrolla la password in Connessioni":wa.length?"Il resto funziona":"Controllato adesso"}

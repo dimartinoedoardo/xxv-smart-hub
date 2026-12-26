@@ -1,7 +1,20 @@
 {
- "current": "0.9.54",
+ "current": "0.9.55",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.55",
+   "d": "2026-12-26",
+   "t": "Arco è tornato",
+   "items": [
+    "L'assistente si chiama di nuovo Arco ed è tutto nuovo: un portico di Portogruaro con braccia e gambe, disegnato a fumetto",
+    "È vivo: ti segue con gli occhi, legge mentre scrivi, corre al suo posto quando mandi la domanda, pensa, salta di gioia, fa capriole e si addormenta se lo lasci solo",
+    "Personalizzalo in Profilo → Aspetto o con il pennello nella Chat: colore, scarpe, trama e accessorio, uguali su tutti i dispositivi",
+    "Nelle feste si veste a tema da solo: cappello di Natale, maschera di Carnevale, orecchie da coniglio, coccarda tricolore e altri",
+    "Ogni tanto fa capolino nei consigli di Voti e delle materie, saluta e se ne va",
+    "Pannello admin: il pallino «Online» non è più tagliato e pulsa con un'onda morbida; chi entra compare con un'animazione"
+   ]
+  },
   {
    "v": "0.9.54",
    "d": "2026-12-26",
@@ -12,8 +25,7 @@
     "Quando mandi la prima domanda vola fino al posto della risposta, e resta in volo finché pensa",
     "Pannello admin: l'icona sulla Home ha un bollino con lo scudo, per distinguerla da quella dell'app",
     "Corretto: tenendo premuto e muovendo il dito sulla scena 3D di Oggi, in certi casi diventava tutta nera",
-    "Scorrendo, il titolo della pagina non passa più dietro a «XXV Hub» nella barra in alto",
-    "Pannello admin: il pallino «Online» non è più tagliato e pulsa con un'onda morbida; chi entra compare con un'animazione"
+    "Scorrendo, il titolo della pagina non passa più dietro a «XXV Hub» nella barra in alto"
    ]
   },
   {
