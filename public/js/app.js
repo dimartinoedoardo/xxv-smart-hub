@@ -412,8 +412,9 @@ async function cvSync(){
     if(data&&(data.updated||data.events||data.grades)&&data.updated!==CV.updated){
       CV={events:(data.events||[]).map(e=>({...e,src:"cv"})),grades:data.grades||[],absences:data.absences||[],periods:data.periods||[],notes:data.notes||[],notices:data.notices||[],lessons:Array.isArray(data.lessons)?data.lessons:undefined,updated:data.updated||new Date().toISOString()};
       reconcileSubj(CV);ls("ssh-cv",JSON.stringify(CV));
-      render();
+      render();connPaint();return 2;
     }
+    return 1;
   }catch(e){/* offline o ponte non raggiungibile: nessun problema, si riprova dopo */}
   finally{cvSyncing=false;}
 }
@@ -464,7 +465,7 @@ async function gcSync(interactive){
     GC={events:ev,grades:gr,updated:new Date().toISOString(),corsi:courses.length};ls("ssh-gc",JSON.stringify(GC));if(window.FAM_READY)setTimeout(famShareCheck,0);syncState="ok";
   }catch(e){
     if(e.auth){if(interactive)return gcAuth();syncState=GC.updated?"ok":"off"}
-    else{syncState="err";syncMsg=e.message}
+    else{syncState="err";syncMsg=e instanceof TypeError?"Non riesco a raggiungere Google. Controlla la rete e riprova.":e.message}
   }
   gcBusy=false;paintSync();render();
 }
@@ -482,7 +483,28 @@ function paintSync(){const go=$("gcoff");if(go)go.hidden=syncState==="off"&&!GC.
   const g=$("gcGo");if(g){g.hidden=isParent();g.disabled=syncState==="load";g.textContent=syncState==="load"?"Aggiorno Classroom…":u||tok()?"Aggiorna Classroom":"Collega Google Classroom"}
   const gs=$("gcSt");if(gs){gs.hidden=isParent();const day=u&&iso(u)===iso(new Date())?"oggi":u?"il "+u.getDate()+" "+MESI[u.getMonth()]:"";
     gs.textContent=syncState==="err"?"Classroom non risponde. "+syncMsg:u?`Classroom collegato · ${GC.corsi?GC.corsi+(GC.corsi===1?" corso":" corsi")+" · ":""}aggiornato ${day} alle ${hm}`:"Classroom non è collegato. Serve l'account della scuola: compiti e scadenze arrivano in Agenda da soli."}
-  const ce=$("cverr");ce.hidden=syncState!=="err";if(syncState==="err")ce.innerHTML=`<b>Classroom non risponde.</b> ${esc(syncMsg)}`}
+  const ce=$("cverr");ce.hidden=syncState!=="err";if(syncState==="err")ce.innerHTML=`<b>Classroom non risponde.</b> ${esc(syncMsg)}`;connPaint()}
+// ---------- Profilo → Connessioni ----------
+// Stato vero dei collegamenti: quando sono arrivati i dati, quanti sono, cosa manca. ClasseViva fermo = più di 36 ore, come in Assistenza.
+let connBusy=false;
+function fa(d){const t=new Date(d),m=Math.round((Date.now()-t)/6e4),h=`${t.getHours()}.${String(t.getMinutes()).padStart(2,"0")}`,g=iso(t);
+  if(m<2)return "adesso";if(m<60)return m+" minuti fa";if(g===iso(new Date()))return "oggi alle "+h;const y=new Date();y.setDate(y.getDate()-1);return g===iso(y)?"ieri alle "+h:`il ${t.getDate()} ${MESI[t.getMonth()]} alle ${h}`}
+function connPaint(){
+  if(!$("connPage"))return;const par=isParent(),net=navigator.onLine!==false,cu=CV.updated,gu=GC.updated,co=cu&&Date.now()-new Date(cu)<36*36e5,gl=syncState==="load",ge=syncState==="err",go=gu||tok(),old=gu&&!tok()&&Date.now()-new Date(gu)>864e5;
+  const put=(id,v)=>{const e=$(id);if(e.innerHTML!==v)e.innerHTML=v},cls=(id,v)=>{const e=$(id);if(e.getAttribute("class")!==v)e.setAttribute("class",v)},num=a=>a.map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join("");
+  const L1=connBusy?"load":!cu?"off":co?"on":"old",L2=gl?"load":ge?"err":!go?"off":old?"old":"on";
+  $("cnArt").setAttribute("viewBox",par?"-65 0 340 172":"0 0 340 172");cls("cnArt","cnArt"+(connBusy||gl?" load":""));cls("cnL1","lk "+L1);cls("cnL2","lk "+L2);cls("cnN1",L1==="off"?"off":"");cls("cnN2",L2==="off"?"off":"");
+  const [t,d]=connBusy||gl?["Aggiorno…","Chiedo le ultime novità."]:!net?["Sei senza rete",cu?`Vedi i dati scaricati ${fa(cu)}.`:"I dati arrivano appena torna la connessione."]:!cu?["In attesa di ClasseViva","Il primo aggiornamento può richiedere qualche minuto."]:!co?["ClasseViva è fermo",`Ultimi dati ${fa(cu)}. Se hai cambiato la password, aggiornala qui sotto.`]:ge&&!par?["Classroom non risponde",esc(syncMsg)||"Riprova tra poco."]:["Tutto aggiornato","ClasseViva si aggiorna da solo, circa ogni mezz'ora."];
+  put("cnT",t);put("cnD",d);const b=$("syncAll");b.disabled=connBusy||gl;b.classList.toggle("load",connBusy||gl);
+  cls("cnS1","cnS "+(!cu?"":co?"ok":"old"));put("cnS1",cu?"Aggiornato "+fa(cu):"Non ancora aggiornato");
+  const oggi=iso(new Date());put("cnN",cu?num([[(CV.grades||[]).length,"Voti"],[(CV.events||[]).filter(e=>e.d>=oggi).length,"In agenda"],[(CV.absences||[]).length,"Assenze"]]):"");
+  const u=ls("ssh-cvuname")||"";$("cnU").hidden=!u;put("cnUv",esc(u));
+  if(par)return;
+  cls("cnS2","cnS "+(ge?"err":!go?"":old?"old":"ok"));put("cnS2",ge?"Non risponde":gu?"Aggiornato "+fa(gu):go?"Collegato":"Non collegato");
+  put("cnP2",ge?esc(syncMsg):!go?"Compiti e scadenze di Classroom arrivano in Agenda da soli. Serve l'account della scuola.":!tok()?"Google chiede di rientrare dopo un'ora: tocca «Aggiorna Classroom» quando vuoi le novità.":"");
+  put("cnN3",gu?num([[GC.corsi||0,"Corsi"],[(GC.events||[]).filter(e=>e.d>=oggi&&!e.done).length,"Da fare"],[(GC.grades||[]).length,"Voti"]]):"");$("gcGo").classList.toggle("pri",!go)}
+setInterval(()=>{if(!document.hidden&&$("connPage")&&$("connPage").offsetParent)connPaint()},3e4);
+for(const k of["online","offline"])addEventListener(k,()=>connPaint());
 function openKey(){$("gcid").value=gcid();try{$("dlg").showModal()}catch(e){$("dlg").setAttribute("open","")}}
 
 let wd,cur,def,todayIso,sel,lastDef;
@@ -758,7 +780,7 @@ function renderProfilo(){
   const accinfo=[];
   if(!isParent())accinfo.push(GC.updated||tok()?"Classroom collegato":"Classroom non collegato");
   accinfo.push(CV.updated?`ClasseViva aggiornato alle ${new Date(CV.updated).getHours()}.${String(new Date(CV.updated).getMinutes()).padStart(2,"0")}`:"ClasseViva non ancora sincronizzato");
-  $("accinfo").textContent=accinfo.join(" · ");
+  $("accinfo").textContent=accinfo.join(" · ");connPaint();
   if(window.FAM_READY){famRender();famLoad(false)}
   renderNotif();
 }
@@ -1322,7 +1344,7 @@ const HELP=[
   ["Esportare l'agenda nel calendario del telefono","<p>In <b>Agenda → Calendario</b> tocca <b>Esporta (.ics)</b> e apri il file: verifiche, interrogazioni e compiti finiscono nel Calendario di iPhone, Android o Google. <b>Come importarlo</b> ti mostra i passaggi.</p>"],
   ["Tema, stile, backup, account","<p>In <b>Profilo → Aspetto</b> scegli il tema chiaro o scuro; con <b>Atmosfera delle feste</b> accendi o spegni scene 3D e decorazioni.</p><p>In <b>Profilo → Privacy e dati</b> esporti o importi un backup (è un file) e scarichi una copia completa con <b>Scarica i miei dati</b>.</p><p>In <b>Profilo → Account e sicurezza</b> cambi password, vedi i <b>Dispositivi collegati</b> o elimini l'account (cancella tutto in modo definitivo).</p>"]]],
  ["Problemi comuni",[
-  ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto ora</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → Connessioni</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
+  ["I voti o l'agenda non si aggiornano","<ol><li>Tocca <b>Profilo → Connessioni → Aggiorna tutto</b>.</li><li>Controlla che le credenziali di ClasseViva siano giuste in <b>Profilo → Connessioni</b> (se hai cambiato la password su ClasseViva va aggiornata anche qui).</li><li>Se ClasseViva è in manutenzione i dati arrivano appena torna attivo.</li></ol>"],
   ["Non vedo le ultime novità dell'app","<p>Chiudi l'app del tutto (scorri via dal multitasking) e riaprila: si aggiorna da sola. La versione è scritta in <b>Profilo → Informazioni</b>.</p>"],
   ["Sono senza connessione","<p>L'app si apre lo stesso e mostra gli ultimi dati scaricati: orario, voti, agenda e registro. Serve invece la rete per aggiornare ClasseViva, per la chat con Arco e per i ticket.</p>"],
   ["Le notifiche non arrivano","<p>In <b>Profilo → Notifiche</b> tocca <b>Invia una prova</b> e chiudi l'app: deve arrivare dopo pochi secondi. Se non arriva, disattivale e riattivale da lì e controlla le impostazioni del telefono (iPhone: Impostazioni → Notifiche → XXV Hub, e che non sia attiva una Full immersion). Su iPhone funzionano solo con l'app aggiunta alla Home.</p>"],
@@ -1930,7 +1952,10 @@ $("reg-ass").addEventListener("keydown",e=>{
 });
 $("oggiAbsBtn").addEventListener("click",()=>{document.querySelector('nav button[data-v="reg"]').click()});
 // Classroom si aggiorna solo se è già stato collegato: altrimenti il pulsante porterebbe alla pagina di accesso di Google
-$("syncAll").addEventListener("click",()=>{if(!isParent()&&gcid()&&(GC.updated||tok()))gcSync(true);cvSync();hubToast("Aggiornamento avviato")});
+$("syncAll").addEventListener("click",async()=>{if(connBusy)return;if(navigator.onLine===false){hubToast("Sei senza rete");return}
+  connBusy=true;connPaint();const t=Date.now(),gc=!isParent()&&gcid()&&tok();let r=0;try{[r]=await Promise.all([cvSync(),gc?gcSync(false):0])}catch(e){}
+  await new Promise(k=>setTimeout(k,Math.max(0,900-(Date.now()-t))));connBusy=false;connPaint();
+  hubToast(r===2?"Novità scaricate":r===1?"Hai già gli ultimi dati":"Il server non risponde, riprova tra poco")});
 let npT=0;$("nPrefs").addEventListener("change",e=>{const i=e.target.closest("[data-np]");if(!i)return;const P=nPrefs();P[i.dataset.np]=i.checked;ls("ssh-nprefs",JSON.stringify(P));clearTimeout(npT);npT=setTimeout(()=>pushSync(),500)});
 $("notifAt").addEventListener("change",()=>{ls("ssh-pushat",$("notifAt").value);pushSync(+$("notifAt").value)});
 $("notifTest").addEventListener("click",async()=>{const b=$("notifTest");b.disabled=true;
@@ -2016,7 +2041,7 @@ $("themeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if
   theme=b.dataset.t;ls("ssh-theme",theme);applyTheme();udPush();
   document.querySelectorAll("#themeSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 $("gcoff").addEventListener("click",async()=>{if(!await hubAsk({t:"Disconnettere Classroom?",b:"Corsi e compiti di Google Classroom spariscono da questo dispositivo. Puoi ricollegarlo quando vuoi.",ok:"Disconnetti"}))return;
-  ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render()});
+  ls("ssh-gctok",null);GC={events:[],grades:[],updated:null};ls("ssh-gc",null);syncState="off";paintSync();render();connPaint()});
 $("cvoff").addEventListener("click",async()=>{if(!await hubAsk({t:"Dimenticare i dati ClasseViva?",b:"Voti, assenze e agenda scaricati su questo dispositivo vengono cancellati e riscaricati alla prossima sincronizzazione.",ok:"Dimentica"}))return;
   CV={events:[],grades:[],absences:[],periods:[],notes:[],notices:[],updated:null};ls("ssh-cv",null);render()});
 $("cvRegGo").addEventListener("click",async()=>{
@@ -2885,10 +2910,6 @@ document.addEventListener("click",e=>{
 // --- Icone sui pulsanti di Profilo / impostazioni ---------------------------
 (function(){
   const I={
-    gcGo:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="9" r="1.8"/><path d="M8.8 14c.5-1.7 1.7-2.4 3.2-2.4s2.7.7 3.2 2.4"/>',
-    gcoff:'<path d="M9 15l6-6"/><path d="M11 6.5l1.4-1.4a4.5 4.5 0 0 1 6.4 6.4L17.5 13M13 17.5l-1.4 1.4a4.5 4.5 0 0 1-6.4-6.4L6.5 11"/><path d="M3 3l18 18"/>',
-    cvoff:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
-    syncAll:'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>',
     cvRegGo:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     secPw:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/>',
     secReveal:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
@@ -2902,7 +2923,6 @@ document.addEventListener("click",e=>{
     impBtn:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
     exCopy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     classBtn:'<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5M21.5 9.5V15"/>',
-    a2hsHow:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
     privOpen:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/>',
     fbOpen:'<path d="M3.5 8.5V7a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 5.5v2M14.5 11v2M14.5 16.5v2"/>',
     icsCal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/>',
@@ -2973,7 +2993,7 @@ document.addEventListener("click",e=>{
        <div class="hoL"><p class="lbl">Cosa cambia</p><div class="hoB">${voce(RI.full,"Tutto schermo","Senza la barra del browser, si apre con un tocco.")}${voce(RI.bell,"Notifiche",isIOS?"Su iPhone arrivano solo dall'app sulla Home.":"Verifiche, compiti e voti, anche ad app chiusa.")}${voce(RI.off,"Anche senza rete","Orario, agenda e voti già scaricati restano leggibili.")}</div></div>`)}
   // Arco si anima solo quando la pagina è aperta
   if(window.ResizeObserver)new ResizeObserver(()=>{const e=$("a2hsPage").querySelector(".hoArc");if(!e||!e.clientWidth)return;if(arc&&arc.el===e)Arco.wakeAll();else arc=Arco.attach(e,"prova",{start:"saluta"})}).observe($("a2hsPage"));
-  $("a2hsPage").addEventListener("click",async e=>{if(e.target.closest(".hoArc")){if(arc)arc.tap();return}const q=e.target.closest("[data-p]"),x=e.target.closest("[data-ho]");
+  $("a2hsPage").addEventListener("click",async e=>{if(e.target.closest(".hoArc")){if(arc)arc.tap();return}const q=e.target.closest("button[data-p]"),x=e.target.closest("[data-ho]");
     if(q){plat=q.dataset.p;const n=$("a2hsPage").querySelector(".a2hssteps");$("a2hsPage").querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",b===q));n.innerHTML=STEPS[plat].map(t=>`<li><span>${t}</span></li>`).join("");n.nextElementSibling.textContent=NOTE[plat];pk=[false,plat,!!(deferred&&!isIOS)].join();return}
     if(!x)return;const v=x.dataset.ho;if(v==="notif")natOpen("notif");else if(v==="how")open();else if(v==="inst")$("a2hsInstall").click();
     else if(v==="share"){const d={title:"XXV Hub",text:"XXV Hub, l'organizer del Liceo XXV Aprile",url:"https://xxvhub.pages.dev"};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);hubToast("Link copiato")}}catch(er){}}});

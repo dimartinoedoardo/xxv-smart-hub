@@ -918,7 +918,6 @@ body:not(.gcpill) .brand .settbtn{margin-left:auto;width:auto;height:40px;paddin
 body:not(.gcpill) .brand .settbtn svg{width:19px;height:19px}
 body:not(.gcpill) .brand .settbtn .dlabel{display:inline}
 .top .brand{min-height:40px}.sync.old i{background:#f5a623}
-body.parent #cvoff{grid-column:1/-1}
 #classBtn.locked{opacity:1;cursor:default;color:var(--ink)}
 #classBtn.locked::after{content:"";display:inline-block;width:14px;height:14px;margin-left:8px;vertical-align:-2px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center/contain no-repeat}
 /* versione genitori: niente da aggiungere o modificare, solo annotazioni personali */
@@ -1558,6 +1557,24 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 .hoB b{display:block;font-size:16px;font-weight:600;letter-spacing:-.005em}.hoB small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--mute)}.hoB .nchev{display:block!important}
 @media(prefers-reduced-motion:reduce){.hoG img{animation:none!important}}
 @media(max-width:359px){.hoArc{left:0}}
+/* pagina «Connessioni»: due archi portano i dati a XXV Hub. I punti scorrono solo se il collegamento è vivo */
+#connPage{margin-top:16px}.cnArt{display:block;width:100%;height:206px;padding:16px 0 12px;border-radius:var(--r,28px);background:var(--chip);box-sizing:border-box}
+.cnArt text{font:600 13px Archivo,system-ui,sans-serif;fill:var(--mute);text-anchor:middle}.cnArt .tr{fill:none;stroke:color-mix(in srgb,var(--ink) 13%,transparent);stroke-width:3;stroke-linecap:round}
+.cnArt .fl{fill:none;stroke:var(--c);stroke-width:5.5;stroke-linecap:round;stroke-dasharray:.01 13;animation:cnFl 1.1s linear infinite;transition:opacity .4s}@keyframes cnFl{to{stroke-dashoffset:-13.01}}
+.cnArt .lk.old .fl{stroke:var(--orange);animation-duration:3.6s}.cnArt .lk.err .fl{stroke:var(--red);animation-play-state:paused}.cnArt .lk.off .fl{opacity:0}.cnArt .lk.off .tr{stroke-dasharray:1 9}.cnArt .lk.load .fl{animation-duration:.42s}
+.cnArt g[id^=cnN]{transition:opacity .4s}.cnArt g.off{opacity:.42}#cnHub rect{fill:var(--ink)}#cnHub g{stroke:var(--bg)}#cnHub{transform-box:fill-box;transform-origin:50% 60%}#cnArt.load #cnHub{animation:cnHb 1s ease-in-out infinite}@keyframes cnHb{50%{transform:scale(1.045)}}
+.cnT{min-height:74px}#syncAll{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:16px}#syncAll svg{width:20px;height:20px}#syncAll.load svg{animation:cnGi .9s linear infinite}@keyframes cnGi{to{transform:rotate(360deg)}}#syncAll:disabled{opacity:.75}
+.cnC{margin-top:22px;border-radius:var(--r,26px);background:var(--chip);overflow:hidden}.cnC .hoB{border-radius:0;background:none;position:relative}.cnC .hoB::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.cnH{display:flex;align-items:center;gap:14px;padding:16px 16px 14px}.cnH>i{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--c);color:#fff}.cnH>i svg{width:25px;height:25px}.cnH b{display:block;font-size:18.5px;font-weight:750;letter-spacing:-.015em}
+.cnS{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:14px;color:var(--mute)}.cnS::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--ink) 30%,transparent)}.cnS.ok::before{background:var(--green)}.cnS.old::before{background:var(--orange)}.cnS.err::before{background:var(--red)}
+.cnN{display:grid;grid-template-columns:repeat(3,1fr);padding:2px 0 16px}.cnN:empty,.cnP:empty{display:none}.cnN>div{padding:0 8px 0 16px}.cnN>div+div{border-left:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.cnN b{display:block;font-size:27px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}.cnN span{font-size:13.5px;color:var(--mute)}
+.cnP{margin:0;padding:0 16px 14px;font-size:15px;line-height:1.42;color:var(--mute)}.cnGo{padding:0 14px 14px}.cnGo:has(>[hidden]){display:none}.cnGo button{width:100%;min-height:48px;border:0;border-radius:24px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:650 16px Archivo,system-ui,sans-serif;cursor:pointer}.cnGo button.pri{background:var(--ink);color:var(--bg)}.cnGo button:disabled{opacity:.6}
+.hoB em{font-style:normal;font-size:15px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;max-width:46vw}.hoB>[hidden]{display:none}
+#cnCred{display:block;padding:0;min-height:0}html.nat .npage #cnCred details.cvupd{margin:0;padding:0;border-radius:0;background:none}html.nat .npage #cnCred details.cvupd summary{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;min-height:60px;padding:11px 16px 11px 14px;box-sizing:border-box;font-size:16px;transition:background-color .2s}html.nat .npage #cnCred summary:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+html.nat .npage #cnCred details.cvupd[open]{padding-bottom:14px}#cnCred details>:not(summary){margin-inline:16px!important;width:auto!important}html.nat .npage #cnCred .ghost{width:calc(100% - 32px)!important;margin:10px 16px 0!important}
+body.npsub #sync{display:none!important}
+body.parent #cnGc,body.parent #cnL2,body.parent #cnN2,body.parent #cnNg{display:none}
+@media(prefers-reduced-motion:reduce){.cnArt .fl,#cnHub,#syncAll svg{animation:none!important}}
 .a2hssteps{list-style:none;counter-reset:st;padding:0;margin:14px 0 4px;display:grid;gap:8px}
 .a2hssteps li{counter-increment:st;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--chip);font-size:14.5px;line-height:1.4}
 .a2hssteps li::before{content:counter(st);width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
@@ -2107,13 +2124,33 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
 
     </div>
     <div class="pblk"><p class="lbl" style="margin-top:18px">Connessioni</p>
-    <div class="btns">
-      <button class="ghost" type="button" id="gcGo" style="grid-column:1/-1">Collega Google Classroom</button>
-      <button class="ghost" type="button" id="gcoff">Disconnetti Classroom</button>
-      <button class="ghost" type="button" id="cvoff">Dimentica dati ClasseViva</button>
+    <div id="connPage">
+      <svg class="cnArt" id="cnArt" viewBox="0 0 340 172" aria-hidden="true">
+        <g class="lk" id="cnL1" style="--c:light-dark(#3a6ea5,#6ea3dc)"><path class="tr" d="M58 84V69a47 47 0 0 1 94 0v7"/><path class="fl" d="M58 84V69a47 47 0 0 1 94 0v7"/></g>
+        <g class="lk" id="cnL2" style="--c:light-dark(#1f8a4c,#5cc489)"><path class="tr" d="M282 84V69a47 47 0 0 0-94 0v7"/><path class="fl" d="M282 84V69a47 47 0 0 0-94 0v7"/></g>
+        <g id="cnN1"><rect x="31" y="84" width="54" height="54" rx="17" fill="#3a6ea5"/><svg x="44" y="97" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h10.5A1.5 1.5 0 0 1 18 5v14a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h5M9.5 12h5"/></svg><text x="58" y="159">ClasseViva</text></g>
+        <g id="cnN2"><rect x="255" y="84" width="54" height="54" rx="17" fill="#1f8a4c"/><svg x="268" y="97" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7"/><circle cx="12" cy="9" r="1.7"/><path d="M8.9 13.7c.5-1.6 1.7-2.3 3.1-2.3s2.6.7 3.1 2.3"/></svg><text x="282" y="159">Classroom</text></g>
+        <g id="cnHub"><rect x="134" y="76" width="72" height="72" rx="21"/><g transform="translate(134 76) scale(.140625)" fill="none" stroke-width="36" stroke-linecap="round"><path d="M100 392V262a32 32 0 0 1 64 0v130M224 392V202a32 32 0 0 1 64 0v190M348 392V142a32 32 0 0 1 64 0v250"/></g></g>
+      </svg>
+      <div class="hoT cnT"><h3 id="cnT"></h3><p id="cnD"></p></div>
+      <button class="go" type="button" id="syncAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/></svg><span>Aggiorna tutto</span></button>
+      <section class="cnC" id="cnCv">
+        <div class="cnH"><i style="--c:#3a6ea5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h10.5A1.5 1.5 0 0 1 18 5v14a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h5M9.5 12h5"/></svg></i><div><b>ClasseViva</b><span class="cnS" id="cnS1"></span></div></div>
+        <div class="cnN" id="cnN"></div>
+        <div class="hoB"><div id="cnU"><i style="--c:#6b7280"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-3.9 3.3-6.2 7.5-6.2s7.5 2.3 7.5 6.2"/></svg></i><span><b>Utente</b></span><em id="cnUv"></em></div>
+        <div id="cnCred"></div>
+        <button type="button" id="cvoff"><i style="--c:#c9474b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></i><span><b>Cancella i dati da qui</b><small>Solo su questo dispositivo: si riscaricano da soli.</small></span></button></div>
+      </section>
+      <section class="cnC" id="cnGc">
+        <div class="cnH"><i style="--c:#1f8a4c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7"/><circle cx="12" cy="9" r="1.7"/><path d="M8.9 13.7c.5-1.6 1.7-2.3 3.1-2.3s2.6.7 3.1 2.3"/></svg></i><div><b>Google Classroom</b><span class="cnS" id="cnS2"></span></div></div>
+        <p class="cnP" id="cnP2"></p>
+        <div class="cnN" id="cnN3"></div>
+        <div class="cnGo"><button type="button" id="gcGo">Collega Google Classroom</button></div>
+        <div class="hoB"><button type="button" id="gcoff"><i style="--c:#c9474b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15l6-6M11 6.5l1.4-1.4a4.5 4.5 0 0 1 6.4 6.4L17.5 13M13 17.5l-1.4 1.4a4.5 4.5 0 0 1-6.4-6.4L6.5 11M3 3l18 18"/></svg></i><span><b>Disconnetti Classroom</b><small>Corsi e compiti spariscono da questo dispositivo.</small></span></button></div>
+      </section>
+      <p class="note">Le credenziali di ClasseViva sono cifrate.<span id="cnNg"> Classroom viene letto direttamente da questo dispositivo, in sola lettura.</span></p>
     </div>
-    <button class="ghost" type="button" id="syncAll" style="width:100%;margin-top:8px">Aggiorna tutto ora</button>
-    <p class="note" id="gcSt"></p>
+    <p class="note" id="gcSt" hidden></p>
 
 
     </div>
@@ -2124,13 +2161,13 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
     <p class="lbl" style="margin-top:18px">ClasseViva collegato</p>
     <p class="note" id="acctCv" style="margin-top:0"></p>
     <details class="cvupd">
-      <summary>Aggiorna credenziali ClasseViva</summary>
+      <summary><i style="--c:#d18a12"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></svg></i><span><b>Cambia credenziali</b><small>Se hai cambiato la password di ClasseViva.</small></span></summary>
       <div class="row">
         <label>Nome utente<input type="text" id="cvRegUid" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
         <label>Password<input type="text" class="cvmask" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" id="cvRegPass"></label>
       </div>
       <button class="ghost" type="button" id="cvRegGo" style="width:100%;margin-top:8px">Salva credenziali</button>
-      <p class="note">Usalo se hai cambiato la password di ClasseViva: altrimenti la sincronizzazione si ferma.</p>
+      <p class="note">Senza la password giusta gli aggiornamenti si fermano.</p>
     </details>
     </div><div class="pblk">
     <p class="lbl" style="margin-top:18px">Sicurezza</p>

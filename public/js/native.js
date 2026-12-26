@@ -14,8 +14,7 @@ const withLbl=el=>{const o=[];const a=el.previousElementSibling;if(a&&a.classLis
 const blk=id=>{const b=$(id).closest(".pblk");return [...b.children].filter(c=>!c.classList.contains("sect"))};
 const SETS={
   classe:["Classe e orario",[...withLbl($("classBtn")),...withLbl($("holWarnSeg")),...blk("termInfo"),...blk("icsBtn")]],
-  conn:["Connessioni",(()=>{const h=t=>mk(`<p class="lbl">${t}</p>`),g=()=>mk('<div class="btns"></div>'),a=g(),b=g(),c=g(),i=$("accinfo");i.hidden=true;a.append($("cvoff"));b.append($("gcGo"),$("gcoff"));c.append($("syncAll"));
-    return [i,h("ClasseViva"),P.querySelector("details.cvupd"),a,$("acctCv"),h("Google Classroom"),b,$("gcSt"),c]})()],
+  conn:["Connessioni",(()=>{$("accinfo").hidden=true;$("cnCred").append(P.querySelector("details.cvupd"));return [$("accinfo"),$("connPage")]})()],
   notif:["Notifiche",blk("notifOn")],
   aspetto:["Aspetto",[...withLbl($("themeSeg")),...withLbl($("arcoBtn")),...withLbl($("arcoVisSeg"))]],
   account:["Account e sicurezza",[P.querySelector(".acctcard"),...blk("secPw")]],
