@@ -431,12 +431,15 @@ html .nprefs select{appearance:none;-webkit-appearance:none;width:auto;min-heigh
 .arRow:active{transform:scale(.985)}#arcoMini{width:50px;height:50px;border-radius:50%;overflow:hidden;background:light-dark(#efece4,#efe9dd)}
 .arRow .nchev{display:block!important}.arRt{flex:1;min-width:0;display:grid;gap:2px}.arRt b{font-size:16px;font-weight:650;letter-spacing:-.01em}.arRt small{font-size:13.5px;color:var(--mute);line-height:1.3}
 body.nochat .arcoRow{display:none!important}
-#arcoPv{display:block;position:relative;width:100%;height:178px;border-radius:26px;background:light-dark(#efece4,#17141a);cursor:pointer;touch-action:manipulation}#arcoPv canvas{position:absolute;inset:0;width:100%;height:100%}
+#arcoPv{display:block;position:relative;width:100%;height:172px;border-radius:26px;background:light-dark(#efece4,#17141a);cursor:pointer;touch-action:manipulation}#arcoPv canvas{position:absolute;inset:0;width:100%;height:100%}
 #arcoDlg .lbl{margin:11px 2px 5px}#arcoDlg h3{margin-bottom:10px}#arcoDlg .btns{margin-top:16px}
-.arSw{display:flex;flex-wrap:wrap;gap:4px;margin:0 -6px}.arSw button{width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center;padding:0;cursor:pointer}
-.arSw button::before{content:"";width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.14),rgba(255,255,255,.18));transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
-.arSw button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink)}.arSw button:active::before{transform:scale(.86)}
-.arCh{display:flex;flex-wrap:wrap;gap:8px}.arCh button{min-height:40px;padding:0 15px;border:0;border-radius:20px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;transition:background .2s,color .2s,transform .15s}.arCh button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.arCh button:active{transform:scale(.96)}
+.arSw{display:grid;grid-template-columns:repeat(9,1fr);margin:0 -5px;justify-items:center}.arSw button{width:38px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center;padding:0;cursor:pointer}
+.arSw button::before{content:"";width:29px;height:29px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.14),rgba(255,255,255,.18));transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
+.arSw button[aria-pressed=true]::before{box-shadow:0 0 0 2.5px var(--glassbg,transparent),0 0 0 4.5px var(--ink);transform:scale(.86)}.arSw button:active::before{transform:scale(.86)}
+.arSw .uno::before{background:linear-gradient(135deg,var(--arc) 50%,color-mix(in srgb,var(--arc) 58%,#000) 50%)}
+.arFo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.arFo button{display:grid;justify-items:center;gap:1px;padding:7px 4px 8px;border:0;border-radius:20px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;transition:background .2s,box-shadow .2s,transform .15s}.arFo button:active{transform:scale(.97)}
+.arFo button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--ink);background:none}.arFo i{position:relative;display:block;width:74px;height:62px;overflow:hidden}.arFo canvas{position:absolute;left:-6px;top:-22px;width:86px;height:86px}
+.arCh{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}.arCh button{grid-column:span 4}.arCh.q button{grid-column:span 3}.arCh button{min-height:40px;padding:0 4px;border:0;border-radius:20px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;transition:background .2s,color .2s,transform .15s}.arCh button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.arCh button:active{transform:scale(.96)}
 
 .chatHead{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .chatHead>div:first-child{flex:1;min-width:0}
@@ -2068,7 +2071,7 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
       <button type="button" data-t="dark" aria-pressed="false">Scuro</button>
     </div>
     <p class="lbl arcoRow" style="margin-top:18px">Arco</p>
-    <button class="arRow arcoRow" type="button" id="arcoBtn"><span class="aimas" id="arcoMini" data-arco aria-hidden="true"></span><span class="arRt"><b>Personalizza Arco</b><small>Colore, scarpe, trama e accessorio</small></span><b class="nchev"></b></button>
+    <button class="arRow arcoRow" type="button" id="arcoBtn"><span class="aimas" id="arcoMini" data-arco aria-hidden="true"></span><span class="arRt"><b>Personalizza Arco</b><small>Forma, colore, trama e accessorio</small></span><b class="nchev"></b></button>
     <p class="lbl arcoRow" style="margin-top:18px">Arco nei consigli</p>
     <div class="seg arcoRow" id="arcoVisSeg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Arco nei consigli"><button type="button" data-av="1" aria-pressed="true">Acceso</button><button type="button" data-av="0" aria-pressed="false">Spento</button></div>
     <p class="note arcoRow">Ogni tanto si affaccia per qualche secondo dalle schede con i consigli, in Voti e nelle materie.</p>
@@ -2188,13 +2191,13 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
     </div>
     <div class="pblk monly">
     <p class="lbl" style="margin-top:18px">Informazioni</p>
-    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.55</em></div></div>
+    <div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.56</em></div></div>
     <p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p>
     <p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p>
 
     </div>
     </div></div>
-    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.55</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p></div></div></div>
+    <div class="donly pinfo"><p class="lbl">Informazioni</p><div class="pinfogrid"><div><div class="about"><img src="icon-192.png" alt=""><div><b>XXV Hub</b><span>L'organizer scolastico del Liceo XXV Aprile</span><em class="verbadge"><i>Beta</i>Versione 0.9.56</em></div></div><p class="note">Progettato e sviluppato da Edoardo Di Martino. Test e debug: Teo Dall'Ava. Da studenti, per studenti.</p></div><div><p class="note">Privacy: nessuna pubblicità, nessun dato venduto. Nome, email e credenziali ClasseViva sono cifrati sul server e servono solo a farti usare l'app; l'amministratore non vede mai password, voti o contenuti. Tutti i dettagli nella <button type="button" class="linkbtn privlink">informativa completa</button>.</p></div></div></div>
   </section>
 </div>
 

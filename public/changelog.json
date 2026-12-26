@@ -1,7 +1,18 @@
 {
- "current": "0.9.55",
+ "current": "0.9.56",
  "channel": "Beta",
  "versions": [
+  {
+   "v": "0.9.56",
+   "d": "2026-12-26",
+   "t": "Arco, più essenziale",
+   "items": [
+    "Arco ridisegnato: forme piatte, due toni e nessun contorno. Gli occhi sono finestre che si chiudono con la serranda",
+    "Tre forme tra cui scegliere: Pilastri (predefinita), Portico e Tratto, in Profilo → Aspetto → «Personalizza Arco»",
+    "Nuove trame da muratore: mattoni, righe e conci. La base può essere in pietra o a colori",
+    "Movimenti più misurati e tutti gli accessori rifatti nello stesso stile, con i tre archi di XXV Hub"
+   ]
+  },
   {
    "v": "0.9.55",
    "d": "2026-12-26",

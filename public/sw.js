@@ -3,7 +3,7 @@
 // quindi gli aggiornamenti arrivano subito. Non salva MAI dati personali: solo file pubblici di questo sito.
 // Riceve anche le notifiche push (voti, circolari, promemoria): arrivano pure con l'app chiusa.
 // Il pannello /admin e le richieste al server (altro indirizzo) non passano di qui.
-const CACHE = "xxvhub-app-6";
+const CACHE = "xxvhub-app-7";
 const CORE = ["/", "/js/boot.js", "/js/ask.js", "/js/arco.js", "/js/app.js", "/js/discover.js", "/js/native.js", "/js/feste.js", "/native.css", "/fonts/archivo.css", "/fonts/archivo-latin.woff2", "/orari.json", "/changelog.json", "/privacy.html", "/lib/liquid-glass.js", "/icon-192.png", "/favicon-64.png"];
 self.addEventListener("install", (e) => {
   self.skipWaiting();
