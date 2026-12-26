@@ -50,9 +50,13 @@ function disegna(g,W,P,O){const T=O.dark,A=O.look,main=COLORI[A.c],sc=SCARPE[A.s
   const tr=(p,x)=>{const q=new Path2D();q.addPath(p,new DOMMatrix([ca,0,0,1,cx+(x||0),0]));return q},side=-t*.135;
   if(A.a==="sciarpa"&&!F)coda(L,P,"#ef4b43",w);
   const slab=[];for(let i=1;i<=5;i++)slab.push(f(tr(BODY,side*i/5),shade(main,-.34)));if(at>.03)add(slab,w,1);
+  // cuffie: la fascia segue l'arco a metà dello spessore del muro, quindi sta dietro alla faccia; i padiglioni sono fissati ai due fianchi
+  const cuf=A.a==="cuffie"&&!F,cufX=cx+side*.5,cufC=A.c==="corallo"?"#3767f0":"#ff5a4e",pad=s=>{const near=s!==farS,x=cufX+s*(.522*ca+(near?-.03*at:.012*at)),r=.074+(near?.030:-.012)*at;add([f(door(x,1.02,r,.29,.066),cufC)],w,1);add([d(door(x-r*.36,1.085,.015,.13,.013),shade(cufC,.5))],0,1)};
+  if(cuf){add([f(poly(p=>{p.ellipse(cufX,1.18,.538*ca,.538,0,0,PI);p.lineTo(cufX-.538*ca,1.10);p.lineTo(cufX-.446*ca,1.10);p.lineTo(cufX-.446*ca,1.18);p.ellipse(cufX,1.18,.446*ca,.446,0,PI,0,true);p.lineTo(cufX+.446*ca,1.10);p.lineTo(cufX+.538*ca,1.10);p.closePath()}),PAPER)],w,1);pad(farS)}
   add([f(tr(BODY),main)],w,1);const fr=tr(BODY),mv=q=>({...q,p:tr(q.p),clip:q.clip?fr:undefined});
   add([...trama(A.t,main).map(mv),d(tr(poly(p=>{p.moveTo(-.360,.90);p.bezierCurveTo(-.365,1.24,-.30,1.43,-.11,1.535);p.lineTo(-.145,1.468);p.bezierCurveTo(-.285,1.37,-.318,1.19,-.318,.90);p.closePath()})),shade(main,A.c==="ghiaccio"?.8:.45)),
     d(door(cx+t*.15,.38,.088*(1-.18*at),.285,.001),ink,{clip:fr})],0,1);
+  if(cuf)pad(-farS);
   // ---- viso
   const fx=cx+(P.ex*.045+t*.215),fy=1.215+P.ey*.035+P.hy,big=F==="estate";
   const E=[];for(const s of[-1,1]){const far=Math.max(0,s*t),ws=1-.34*far,wd=1+P.wide*(s>0?.16:.05),ew=.122*ws*wd,eh=.27*wd,ex=fx+s*(.140-.012*at)*(1-.12*far),bt=fy-eh*.5,hk=P.hk,op=P.open*(1-sm(.15,.5,hk));
@@ -69,7 +73,6 @@ function disegna(g,W,P,O){const T=O.dark,A=O.look,main=COLORI[A.c],sc=SCARPE[A.s
   const top=(x,y)=>[cx+x*ca,y];
   if(!F){
     if(A.a==="occhiali"){const G=[];for(const s of[-1,1]){const far=Math.max(0,s*t);G.push(o(el(fx+s*.150*(1-.12*far),fy+.005,.158*(1-.30*far),.172),ink,.034))}G.push(o(line([fx-.018,fy+.055],[fx,fy+.075],[fx+.018,fy+.055]),ink,.030));add(G,0,1)}
-    if(A.a==="cuffie"){const hx=t*-.05,c=A.c==="corallo"?"#3767f0":"#ff5a4e";add([f(limb(top(-.455+hx,1.16+Math.max(0,-t)*.36),top(hx-t*.10,2.18-at*.10),top(.455+hx,1.16+Math.max(0,t)*.36),.034,.034),PAPER)],w,1);for(const s of[-1,1]){if(s===farS&&at>.55)continue;const x=cx+s*.47*ca+t*(s<0?.10:-.03);add([f(door(x,1.03,.078,.27,.07),c)],w,1);add([d(door(x-.022,1.08,.016,.13,.014),shade(c,.5))],0,1)}}
     if(A.a==="cappellino"){const c=A.c==="corallo"||A.c==="mattone"?"#3767f0":"#ef4b43",v=t*.30;add([f(tr(poly(p=>{p.moveTo(-.415,1.385);p.bezierCurveTo(-.40,1.60,-.22,1.735,P.lag*.4,1.735);p.bezierCurveTo(.22,1.735,.40,1.60,.415,1.385);p.quadraticCurveTo(0,1.47,-.415,1.385);p.closePath()})),c)],w,1);add([o(tr(line([t*.12,1.735],[t*.20,1.58],[t*.14,1.43])),shade(c,-.25),.020),d(el(cx+P.lag*.4,1.74,.036,.026),shade(c,-.25))],0,1);
       add([f(poly(p=>{const a=cx-.33+v,b=cx+.33+v*1.25;p.moveTo(a,1.425);p.bezierCurveTo(a+.10,1.36,b-.10,1.36,b,1.425);p.bezierCurveTo(b+.05+Math.max(0,t)*.20,1.37,b+.02+Math.max(0,t)*.20,1.325,b-.08+t*.12,1.335);p.bezierCurveTo(b-.20,1.30,a+.20,1.30,a+.08+t*.12,1.335);p.bezierCurveTo(a-.02+Math.min(0,t)*.20,1.325,a-.05+Math.min(0,t)*.20,1.37,a,1.425);p.closePath()}),shade(c,-.12))],w,1)}
     if(A.a==="papillon"){const x=cx+t*.17,y=.845,c=A.c==="corallo"?"#ffc21f":"#ef4b43";add([f(poly(p=>{p.moveTo(x,y);p.bezierCurveTo(x-.05,y+.09,x-.16,y+.10,x-.155,y+.02);p.bezierCurveTo(x-.15,y-.02,x-.15,y-.03,x-.155,y-.05);p.bezierCurveTo(x-.16,y-.11,x-.05,y-.08,x,y);p.bezierCurveTo(x+.05,y+.09,x+.16,y+.10,x+.155,y+.02);p.bezierCurveTo(x+.15,y-.02,x+.15,y-.03,x+.155,y-.05);p.bezierCurveTo(x+.16,y-.11,x+.05,y-.08,x,y);p.closePath()}),c),f(el(x,y,.040,.048),shade(c,-.18))],w*.85,1)}

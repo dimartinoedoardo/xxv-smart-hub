@@ -72,7 +72,7 @@ const FEAT=[
   ["Compiti a voce","Accanto ai compiti di ClasseViva e Classroom aggiungi quelli dati a voce, con materia e scadenza facoltative."]]],
  ["chat","Chat con Arco","#c96442",[
   ["Arco, disegnato a fumetto","Un piccolo portico di Portogruaro con braccia e gambe. Ti segue con gli occhi, legge mentre scrivi, corre al suo posto quando mandi la domanda, pensa e salta di gioia quando ha la risposta. Se lo tocchi fa una capriola; se lo lasci solo si addormenta."],
-  ["Arco come vuoi tu","In Profilo → Aspetto → «Personalizza Arco», o con il pennello accanto a lui: nove colori, scarpe, trama (puntini, mattoni, righe, liscio) e accessori come occhiali, cuffie e cappellino. Ti segue su tutti i dispositivi. Nelle feste si veste a tema da solo."],
+  ["Arco come vuoi tu","In Profilo → Aspetto → «Personalizza Arco», o tenendolo premuto nella Chat: nove colori, scarpe, trama (puntini, mattoni, righe, liscio) e accessori come occhiali, cuffie e cappellino. Ti segue su tutti i dispositivi. Nelle feste si veste a tema da solo."],
   ["Ogni tanto fa capolino","In Voti, nei consigli e nella pagina di una materia, Arco si affaccia qualche secondo dal bordo della scheda, saluta e se ne va. Se lo tocchi apre la Chat. Con «Riduci movimento» attivo non compare."],
   ["Sa tutto di te e dell'app","Conosce orario, agenda, voti e medie, assenze, calendario e vacanze, la versione dell'app e lo stato dei tuoi ticket; ti guida passo passo se qualcosa non va."],
   ["Risposte formattate","Grassetto, corsivo, elenchi e titoletti veri al posto degli asterischi, le parole compaiono una dopo l'altra; il pulsante sotto la risposta copia il testo e, se manca la rete, «Riprova» rimanda la domanda."],

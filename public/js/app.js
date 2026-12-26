@@ -938,7 +938,14 @@ Arco.ambiente(()=>{const h=document.documentElement;return h.classList.contains(
 // segue il puntatore o il dito, legge quello che scrivi e, se lo tocchi, fa una capriola
 function arcoLook(x,y){if(!arcoBig)return;if(x==null)return;const r=arcoBig.el.getBoundingClientRect(),c=v=>Math.max(-1,Math.min(1,v));arcoBig.look(c((x-r.left-r.width/2)/260),c((y-r.top-r.height*.42)/260))}
 {let q=0;$("v-chat").addEventListener("pointermove",e=>{if(q||!arcoBig)return;q=requestAnimationFrame(()=>{q=0;arcoLook(e.clientX,e.clientY)})});
- $("chatlog").addEventListener("click",e=>{if(e.target.closest("[data-arcoed]")){arcoDlg();return}if(arcoBig&&e.target.closest(".ar-lg"))arcoBig.tap()});
+ const L=$("chatlog");L.addEventListener("click",e=>{if(arcoBig&&e.target.closest(".ar-lg"))arcoBig.tap()});
+ // tenendolo premuto si apre la personalizzazione; il clic che segue al rilascio non conta
+ let ht=0,hx=0,hy=0,he=null,held=false;const via=()=>{clearTimeout(ht);ht=0;if(he)he.classList.remove("hold");he=null};
+ L.addEventListener("pointerdown",e=>{held=false;const a=e.target.closest(".ar-lg");if(!a||e.button)return;via();he=a;hx=e.clientX;hy=e.clientY;a.classList.add("hold");ht=setTimeout(()=>{held=true;via();try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}arcoDlg()},480)});
+ addEventListener("pointermove",e=>{if(he&&Math.hypot(e.clientX-hx,e.clientY-hy)>12)via()},{passive:true});
+ for(const t of["pointerup","pointercancel"])addEventListener(t,()=>{via();if(held)setTimeout(()=>held=false,350)});
+ addEventListener("click",e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
+ L.addEventListener("contextmenu",e=>{if(e.target.closest(".ar-lg"))e.preventDefault()});
  const ty=()=>arcoBig&&arcoBig.typing(document.activeElement===$("c_in"));for(const t of["focus","blur"])$("c_in").addEventListener(t,()=>setTimeout(ty,0));
  $("c_in").addEventListener("input",()=>{if(arcoBig)arcoBig.typing(true)})}
 // Formattazione leggera delle risposte di Arco (stile Markdown): **grassetto**, *corsivo*,
@@ -980,9 +987,11 @@ function renderChat(){
   const box=$("chatlog");if(!box)return;
   if(!CHAT.length){
     const nm=(dispName()||"").split(" ")[0],h=new Date().getHours(),hi=h<5?"Ancora in piedi":h<13?"Buongiorno":h<18?"Buon pomeriggio":"Buonasera";
-    box.innerHTML=`<div class="chatEmpty in"><div class="ceH"><div class="arBox">${AI_ORB("ar-lg")}<button type="button" class="arEd" data-arcoed aria-label="Personalizza Arco">${svgI('<path d="M4 20c2.5 0 4-1 4-3a2.3 2.3 0 0 0-4.6 0c0 1.2-.4 2.2-1.4 3Z"/><path d="M8.5 14.5 18.2 4.3a1.7 1.7 0 0 1 2.5 2.4L10.5 16.5"/>')}</button></div><h2>${hi}${nm&&nm!=="Studente"?", "+esc(nm):""}${h<5?"?":""}</h2><p>Conosco il tuo orario, i voti, l'agenda e il calendario. Da dove partiamo?</p></div><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}"><i>${svgI(SGI[sgKind(q)])}</i><span>${esc(q)}</span>${svgI('<path d="M7 17 17 7M8.5 7H17v8.5"/>',2.2)}</button>`).join("")}</div></div>`;
+    box.innerHTML=`<div class="chatEmpty${document.documentElement.classList.contains("anim")?" in":""}"><div class="ceH"><div class="arBox">${AI_ORB("ar-lg")}</div><h2>${hi}${nm&&nm!=="Studente"?", "+esc(nm):""}${h<5?"?":""}</h2><p>Conosco il tuo orario, i voti, l'agenda e il calendario. Da dove partiamo?</p></div><div class="sugg">${chatSuggest().map(q=>`<button type="button" data-q="${esc(q)}"><i>${svgI(SGI[sgKind(q)])}</i><span>${esc(q)}</span>${svgI('<path d="M7 17 17 7M8.5 7H17v8.5"/>',2.2)}</button>`).join("")}</div></div>`;
     box.classList.add("isempty");chatSeen={id:activeChatId,n:0,pend:false};requestAnimationFrame(()=>sizeChatArea());chatEdge();
     arcoBig=null;arcoShow();
+    // l'entrata si vede una volta sola: senza togliere «in» ripartirebbe a ogni tocco
+    {const e=box.firstElementChild;setTimeout(()=>e.classList.remove("in"),950)}
     return;
   }
   // animati solo i messaggi appena aggiunti (e la risposta che prende il posto dell'attesa)
@@ -1299,7 +1308,7 @@ const HELP=[
   ["Agenda: elenco e calendario","<p>In alto scegli tra <b>Elenco</b> (i prossimi impegni, con <b>Filtra</b> per materia e tipo) e <b>Calendario</b> (il mese intero: tocca un giorno per vedere impegni e lezioni).</p><p>Per aggiungere una verifica, un'interrogazione o un compito tocca <b>+</b> accanto a Filtra (sul computer c'è <b>Aggiungi</b> a destra): scegli tipo, materia e giorno. Tocca la stellina per tenere un impegno in evidenza.</p>"],
   ["Voti: andamento, consigli e pagella","<p><b>Andamento</b>: medie per materia e voti uno per uno; scegli il periodo (trimestre o pentamestre). Tocca un cerchio per l'animazione e i dettagli.</p><p><b>Consigli</b>: analisi automatica di voti e agenda, calcolata sul telefono.</p><p><b>Pagella</b>: una simulazione con le medie arrotondate.</p>"],
   ["Registro: assenze, lezioni, note e compiti","<p>Tutto quello che c'è su ClasseViva: assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti. In <b>Compiti</b>, con <b>+</b>, aggiungi anche quelli dati a voce.</p>"],
-  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. È un'intelligenza artificiale e può sbagliare: controlla le cose importanti.</p><p>Il suo aspetto lo scegli tu in <b>Profilo → Aspetto → Personalizza Arco</b>, o con il pennello accanto a lui nella Chat: colore, scarpe, trama e accessorio. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
+  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. È un'intelligenza artificiale e può sbagliare: controlla le cose importanti.</p><p>Il suo aspetto lo scegli tu in <b>Profilo → Aspetto → Personalizza Arco</b>, o tenendolo premuto nella Chat: colore, scarpe, trama e accessorio. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
   ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Classe e orario</b>, con <b>Avviso vacanze in Oggi</b>, scegli quanto prima vederle annunciate.</p>"]]],
  ["Impostazioni utili",[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere (verifiche, compiti, voti, circolari, vacanze, risposte ai ticket) e a che ora vuoi il promemoria di domani.</li></ol><p>Arrivano anche con l'app chiusa: voti e circolari appena ClasseViva si aggiorna, circa ogni mezz'ora dalla mattina alla sera.</p><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],

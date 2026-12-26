@@ -421,8 +421,7 @@ html .nprefs select{appearance:none;-webkit-appearance:none;width:auto;min-heigh
 .aimas.ar-fly{overflow:visible;background:none}.aimas.ar-fly canvas{left:-19px;top:auto;bottom:-8px;width:72px;height:72px;inset-inline-end:auto;transform-origin:50% 100%}
 .aimas.ar-in{animation:arIn .45s cubic-bezier(.2,1.1,.3,1)}@keyframes arIn{from{transform:scale(.6);opacity:.3}}
 .msg.wait,.msg.fresh.bot{margin-top:30px}
-.arBox{position:relative}.arEd{position:absolute;right:-4px;bottom:6px;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--ink);cursor:pointer;transition:transform .3s cubic-bezier(.2,1.2,.4,1)}
-.arEd::before{content:"";position:absolute;inset:-4px}.arEd svg{width:18px;height:18px}.arEd:active{transform:scale(.9)}
+.arBox{position:relative}.aimas.ar-lg canvas{transform-origin:50% 86%;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}.aimas.ar-lg.hold canvas{transform:scale(1.05,.9);transition:transform .48s cubic-bezier(.3,0,.4,1)}
 /* capolino nei consigli: appeso a testa in giù al bordo di sotto della scheda */
 .arcoVis{position:absolute;z-index:4;width:84px;height:64px;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;transform:rotate(180deg);-webkit-tap-highlight-color:transparent;animation:none!important}
 .arcoVis span{position:absolute;inset:0;display:block;transform:translateY(104%);transition:transform .5s cubic-bezier(.5,0,.75,0)}.arcoVis.on span{transform:none;transition:transform .62s cubic-bezier(.2,1.25,.35,1)}
@@ -454,12 +453,12 @@ body.nochat .arcoRow{display:none!important}
 .sugg button>svg{width:15px;height:15px;color:var(--mute);opacity:.7;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sugg button:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 @media (hover:hover){.sugg button:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.sugg button:hover>svg{transform:translate(2px,-2px)}}
-html.anim .chatEmpty.in :is(h2,.ceH p,.sugg){animation:ceUp .55s cubic-bezier(.2,.8,.2,1) both .1s}
-html.anim .chatEmpty.in .ceH p{animation-delay:.15s}html.anim .chatEmpty.in .sugg{animation-delay:.2s}
+.chatEmpty.in :is(h2,.ceH p,.sugg){animation:ceUp .55s cubic-bezier(.2,.8,.2,1) both .1s}
+.chatEmpty.in .ceH p{animation-delay:.15s}.chatEmpty.in .sugg{animation-delay:.2s}
 @keyframes ceUp{from{opacity:0;transform:translateY(16px)}}
 .chatEmpty.fe1 .aimas{width:190px;height:190px;margin:-44px 0 -14px}.nat .chatEmpty.fe1 h2{margin-top:12px;font-size:25px}.chatEmpty.fe1 .sugg{margin-top:18px}
 .chatEmpty.fe2 .aimas{width:160px;height:160px;margin:-38px 0 -12px}.chatEmpty.fe2 .ceH p{display:none}
-.chatEmpty.fe3 .aimas{width:118px;height:118px;margin:-28px 0 -8px}.chatEmpty.fe3 .arEd{right:-30px;bottom:4px}.nat .chatEmpty.fe3 h2{margin-top:8px;font-size:21px}.chatEmpty.fe3 .sugg{margin-top:12px}.chatEmpty.fe3 .sugg button{min-height:46px;padding-block:5px;font-size:14px}.chatEmpty.fe3 .sugg i{width:30px;height:30px;border-radius:10px;justify-self:center}
+.chatEmpty.fe3 .aimas{width:118px;height:118px;margin:-28px 0 -8px}.nat .chatEmpty.fe3 h2{margin-top:8px;font-size:21px}.chatEmpty.fe3 .sugg{margin-top:12px}.chatEmpty.fe3 .sugg button{min-height:46px;padding-block:5px;font-size:14px}.chatEmpty.fe3 .sugg i{width:30px;height:30px;border-radius:10px;justify-self:center}
 .chatEmpty.fe4 .arBox{display:none}.nat .chatEmpty.fe4 h2{margin-top:0}
 .chatEmpty.fe5 .sugg button:nth-child(n+3){display:none}
 #v-chat.tight .chatHead .lbl{display:none}
@@ -511,7 +510,7 @@ html.anim .chatEmpty.in .ceH p{animation-delay:.15s}html.anim .chatEmpty.in .sug
 @media (min-width:700px){.nat .chatEmpty h2{font-size:34px}.chatEmpty .ceH p{font-size:16.5px;max-width:none}
   .sugg{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:none;border-radius:0;overflow:visible;max-width:720px;margin-top:32px}
   .sugg button{background:var(--chip);border-radius:22px;min-height:66px;padding:12px 18px 12px 14px}.sugg button+button::before{content:none}
-  .aimas.ar-lg{width:280px;height:280px;margin:-62px 0 -20px}.arEd{right:28px;bottom:14px}}
+  .aimas.ar-lg{width:280px;height:280px;margin:-62px 0 -20px}}
 @media (prefers-reduced-motion:reduce){.aimas::before,.aimas::after,.msg.wait .mhd span:last-child,.bubble .w,.chatEmpty *{animation:none!important}.msg.wait .mhd span:last-child{color:var(--mute);background:none}}
 .dots{display:inline-flex;gap:4px;padding:6px 0}
 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
