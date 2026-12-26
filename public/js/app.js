@@ -1035,10 +1035,14 @@ $("arcoCaso").addEventListener("click",()=>{const p=a=>a[Math.floor(Math.random(
 $("arcoPv").addEventListener("click",()=>arcoPv&&arcoPv.tap());
 $("arcoFine").addEventListener("click",()=>$("arcoDlg").close());$("arcoDlg").addEventListener("close",()=>{if(arcoPv){arcoPv.stop();arcoPv=null}});
 $("arcoBtn").addEventListener("click",arcoDlg);
+// il ritratto nella riga di Profilo si disegna quando la pagina si apre
+if(window.ResizeObserver)new ResizeObserver(()=>{if($("arcoMini").clientWidth)Arco.still($("arcoMini"))}).observe($("arcoMini"));
+const arcoVisOn=()=>ls("ssh-arcovis")!=="0",arcoVisP=()=>$("arcoVisSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.av==="1")===arcoVisOn()));
+$("arcoVisSeg").addEventListener("click",e=>{const b=e.target.closest("[data-av]");if(!b)return;ls("ssh-arcovis",b.dataset.av);arcoVisP();udPush()});arcoVisP();
 // ---------- ogni tanto fa capolino nei consigli ----------
 // Appeso al bordo di sotto della scheda, dove non copre testo: legge, saluta e se ne va. Una volta all'apertura, poi non prima di 6 minuti.
 let arcoVis=0,arcoOspite=null;
-function arcoCapolino(){if(reduced()||isParent()||document.body.classList.contains("nochat")||arcoOspite||document.hidden||document.querySelector("dialog[open]")||document.getElementById("tour")||Date.now()-arcoVis<36e4)return;
+function arcoCapolino(){if(!arcoVisOn()||reduced()||isParent()||document.body.classList.contains("nochat")||arcoOspite||document.hidden||document.querySelector("dialog[open]")||document.getElementById("tour")||Date.now()-arcoVis<36e4)return;
   const sheet=!$("subjSheet").hidden,T=sheet?["#subjBody .adv.info"]:["#v-voti.on #consigli .adv:last-child","#v-voti.on #voti .avg"];
   const card=T.map(q=>document.querySelector(q)).find(e=>{if(!e||!e.offsetParent&&!sheet)return false;const r=e.getBoundingClientRect();return r.width>0&&r.bottom>90&&r.bottom<innerHeight-(sheet?84:150)});if(!card)return;
   const host=sheet?$("subjSheet"):document.body,r=card.getBoundingClientRect(),h=sheet?host.getBoundingClientRect():{left:0,top:0},b=document.createElement("button");
@@ -1308,7 +1312,7 @@ const HELP=[
   ["Agenda: elenco e calendario","<p>In alto scegli tra <b>Elenco</b> (i prossimi impegni, con <b>Filtra</b> per materia e tipo) e <b>Calendario</b> (il mese intero: tocca un giorno per vedere impegni e lezioni).</p><p>Per aggiungere una verifica, un'interrogazione o un compito tocca <b>+</b> accanto a Filtra (sul computer c'è <b>Aggiungi</b> a destra): scegli tipo, materia e giorno. Tocca la stellina per tenere un impegno in evidenza.</p>"],
   ["Voti: andamento, consigli e pagella","<p><b>Andamento</b>: medie per materia e voti uno per uno; scegli il periodo (trimestre o pentamestre). Tocca un cerchio per l'animazione e i dettagli.</p><p><b>Consigli</b>: analisi automatica di voti e agenda, calcolata sul telefono.</p><p><b>Pagella</b>: una simulazione con le medie arrotondate.</p>"],
   ["Registro: assenze, lezioni, note e compiti","<p>Tutto quello che c'è su ClasseViva: assenze e ritardi con la frequenza, gli argomenti delle lezioni, le note e i compiti. In <b>Compiti</b>, con <b>+</b>, aggiungi anche quelli dati a voce.</p>"],
-  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. È un'intelligenza artificiale e può sbagliare: controlla le cose importanti.</p><p>Il suo aspetto lo scegli tu in <b>Profilo → Aspetto → Personalizza Arco</b>, o tenendolo premuto nella Chat: colore, scarpe, trama e accessorio. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
+  ["Chat con Arco","<p>Arco è l'assistente: conosce il tuo orario, l'agenda e le medie e ti aiuta a organizzarti e a ripassare. È un'intelligenza artificiale e può sbagliare: controlla le cose importanti.</p><p>Il suo aspetto lo scegli tu in <b>Profilo → Aspetto → Personalizza Arco</b>, o tenendolo premuto nella Chat: colore, scarpe, trama e accessorio. Nella stessa pagina puoi spegnere <b>Arco nei consigli</b>, cioè le sue brevi visite nelle schede di Voti e delle materie. C'è un numero massimo di messaggi ogni qualche ora e una lunghezza massima per messaggio: li vedi sotto la chat.</p>"],
   ["Vacanze e calendario scolastico","<p>Le date di inizio e fine scuola e le vacanze arrivano dal sito del liceo. Le trovi in <b>Agenda → Calendario</b>, in fondo. In <b>Profilo → Classe e orario</b>, con <b>Avviso vacanze in Oggi</b>, scegli quanto prima vederle annunciate.</p>"]]],
  ["Impostazioni utili",[
   ["Come attivo le notifiche?","<ol><li>Su iPhone aggiungi prima l'app alla schermata Home e aprila da lì (Safari non manda notifiche ai siti normali).</li><li>Vai in <b>Profilo → Notifiche → Attiva notifiche</b> e consenti.</li><li>Scegli cosa ricevere (verifiche, compiti, voti, circolari, vacanze, risposte ai ticket) e a che ora vuoi il promemoria di domani.</li></ol><p>Arrivano anche con l'app chiusa: voti e circolari appena ClasseViva si aggiorna, circa ogni mezz'ora dalla mattina alla sera.</p><p>Se le avevi rifiutate, tocca <b>Come riattivarle</b> lì sotto.</p>"],
@@ -2390,7 +2394,7 @@ function udPush(now){
   clearTimeout(udTimer);
   udTimer=setTimeout(()=>{
     const ts=Date.now();
-    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null,subjov:SUBJ_OVERRIDE,evnote:EV_NOTE,star:STAR,arco:Arco.look,pnotes:window.FAM_READY?PN:undefined,famsp:window.FAM_READY?FAMSP:undefined});
+    const body=JSON.stringify({v:1,ts,agenda:E,compiti:HW,profile:PROFILE,theme,avatar:typeof AVATAR==="object"&&AVATAR?AVATAR:null,subjov:SUBJ_OVERRIDE,evnote:EV_NOTE,star:STAR,arco:Arco.look,arcov:arcoVisOn(),pnotes:window.FAM_READY?PN:undefined,famsp:window.FAM_READY?FAMSP:undefined});
     fetch(CV_UD+"?user="+encodeURIComponent(CV_USER_ID),{method:"PUT",keepalive:true,headers:{"x-hub-key":HK(),"content-type":"application/json"},body})
       .then(r=>{if(r.ok)ls("ssh-udts",String(ts))}).catch(()=>{});
   },now?0:1500);
@@ -2413,6 +2417,7 @@ async function udPull(isLogin){
     if(d.evnote&&typeof d.evnote==="object"){EV_NOTE={...EV_NOTE,...d.evnote};ls("ssh-evnote",JSON.stringify(EV_NOTE))}
     if(d.star&&typeof d.star==="object"){STAR=d.star;ls("ssh-star",JSON.stringify(STAR))}
     if(d.arco&&typeof d.arco==="object")ls("ssh-arco",JSON.stringify(Arco.setLook(d.arco)));
+    if(typeof d.arcov==="boolean"){ls("ssh-arcovis",d.arcov?"1":"0");arcoVisP()}
     if(Array.isArray(d.pnotes)){ls("ssh-pnotes",JSON.stringify(d.pnotes));if(window.FAM_READY){PN=d.pnotes;pnRender()}}
     if(Array.isArray(d.famsp)){ls("ssh-famsp",JSON.stringify(d.famsp));if(window.FAM_READY)FAMSP=d.famsp}
     ls("ssh-udts",String(d.ts));

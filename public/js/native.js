@@ -17,7 +17,7 @@ const SETS={
   conn:["Connessioni",(()=>{const h=t=>mk(`<p class="lbl">${t}</p>`),g=()=>mk('<div class="btns"></div>'),a=g(),b=g(),c=g(),i=$("accinfo");i.hidden=true;a.append($("cvoff"));b.append($("gcGo"),$("gcoff"));c.append($("syncAll"));
     return [i,h("ClasseViva"),P.querySelector("details.cvupd"),a,$("acctCv"),h("Google Classroom"),b,$("gcSt"),c]})()],
   notif:["Notifiche",blk("notifOn")],
-  aspetto:["Aspetto",[...withLbl($("themeSeg")),...withLbl($("arcoBtn"))]],
+  aspetto:["Aspetto",[...withLbl($("themeSeg")),...withLbl($("arcoBtn")),...withLbl($("arcoVisSeg"))]],
   account:["Account e sicurezza",[P.querySelector(".acctcard"),...blk("secPw")]],
   dati:["Privacy e dati",[...blk("ckManage"),...blk("expBtn"),...blk("wipeBtn")]],
   aiuto:["Assistenza",[mk('<div id="helpHub"></div>'),(()=>{const h=mk("<div hidden></div>");h.append($("tkBtns"));return h})()]],
