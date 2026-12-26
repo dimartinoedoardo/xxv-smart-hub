@@ -21,7 +21,7 @@ const SETS={
   account:["Account e sicurezza",[P.querySelector(".acctcard"),...blk("secPw")]],
   dati:["Privacy e dati",[...blk("ckManage"),...blk("expBtn"),...blk("wipeBtn")]],
   aiuto:["Assistenza",[mk('<div id="helpHub"></div>'),(()=>{const h=mk("<div hidden></div>");h.append($("tkBtns"));return h})()]],
-  home:["App sulla Home",[$("a2hsState"),$("a2hsHow")]],
+  home:["App sulla Home",[$("a2hsPage")]],
   info:["Informazioni",[...P.querySelector(".pblk.monly").children]]
 };
 const I={classe:["#3a6ea5",'<path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12v4.5c2.8 2 7.2 2 10 0V12"/>'],conn:["#1f8a4c",'<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6L20.5 8.5"/><path d="M20.5 3.5v5h-5"/>'],notif:["#e5484d",'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/>'],aspetto:["#5d5863",'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'],

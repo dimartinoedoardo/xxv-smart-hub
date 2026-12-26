@@ -458,6 +458,7 @@ body.nochat .arcoRow{display:none!important}
 .sugg i svg{width:18px;height:18px}
 .sugg button>svg{width:15px;height:15px;color:var(--mute);opacity:.7;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .sugg button:active{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+@media(max-width:699px){.sugg button:active{transform:none!important}}
 @media (hover:hover){.sugg button:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.sugg button:hover>svg{transform:translate(2px,-2px)}}
 .chatEmpty.in :is(h2,.ceH p,.sugg){animation:ceUp .55s cubic-bezier(.2,.8,.2,1) both .1s}
 .chatEmpty.in .ceH p{animation-delay:.15s}.chatEmpty.in .sugg{animation-delay:.2s}
@@ -1537,9 +1538,26 @@ input,textarea,select,[contenteditable],[contenteditable] *,.evorig p,.msg,.msg 
 .a2hsic svg{width:22px;height:22px}
 .a2hsgo{flex:none;height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);font:600 14px Archivo,system-ui,sans-serif;cursor:pointer}
 .a2hsx{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer}
-.a2hsstate{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--chip);font-size:14.5px;font-weight:600}
-.a2hsstate i{width:10px;height:10px;border-radius:50%;flex:none}
-.a2hsstate small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+/* pagina «App sulla Home»: telefono disegnato, Arco accanto, poi i passi o lo stato */
+#a2hsPage{margin-top:16px}#a2hsPage .a2hssteps .k{vertical-align:-3px}.hoArt{position:relative;height:226px;border-radius:var(--r,28px);background:var(--chip);overflow:hidden}
+.hoTel{position:absolute;left:50%;top:26px;width:196px;height:300px;margin-left:-98px;border-radius:38px;padding:9px;background:light-dark(#201c16,#3b3740);transition:transform .6s cubic-bezier(.2,.9,.25,1)}
+.hoSch{height:100%;border-radius:30px;background:light-dark(#f1efe9,#151318);padding:36px 15px 0;position:relative}.hoSch::before{content:"";position:absolute;left:50%;top:9px;width:54px;height:15px;margin-left:-27px;border-radius:8px;background:light-dark(#201c16,#3b3740)}
+.hoG{display:grid;grid-template-columns:repeat(4,1fr);gap:13px 11px}.hoG i{display:block;aspect-ratio:1;border-radius:10px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.hoG .io{background:none;position:relative}.hoG .io img{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);border-radius:12px;box-shadow:0 4px 12px rgb(0 0 0/.20);animation:hoPop .7s cubic-bezier(.2,1.35,.35,1) both .35s}.hoG .vuoto{background:none;box-shadow:inset 0 0 0 1.6px color-mix(in srgb,var(--ink) 34%,transparent)}
+.hoG .vuoto img{animation:hoVa 4.6s cubic-bezier(.3,.9,.3,1) infinite}
+@keyframes hoPop{from{transform:scale(0)}}@keyframes hoVa{0%,18%{transform:translateY(120px) scale(.9);opacity:0}38%,86%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+.hoArc{position:absolute;left:calc(50% - 176px);bottom:-9px;width:132px;height:132px;cursor:pointer;-webkit-tap-highlight-color:transparent}.hoArc canvas{position:absolute;inset:0;width:100%;height:100%}body.nochat .hoArc{display:none}
+.hoT{margin:20px 4px 0}.hoT h3{margin:0;font-size:23px;line-height:1.15;letter-spacing:-.022em;font-weight:800;text-wrap:balance}.hoT p{margin:7px 0 0;font-size:15.5px;line-height:1.42;color:var(--mute)}
+.hoT .ok{display:inline-flex;align-items:center;gap:7px;margin-bottom:9px;font-size:14px;font-weight:650;color:light-dark(#1f7a43,#6fce93)}.hoT .ok svg{width:17px;height:17px}
+#a2hsPage .seg{margin:20px 0 10px}#a2hsPage .a2hssteps{margin:0;gap:0;border-radius:var(--r,26px);background:var(--chip);overflow:hidden}
+#a2hsPage .a2hssteps li{border-radius:0;background:none;padding:13px 16px;grid-template-columns:28px minmax(0,1fr);gap:14px;font-size:15.5px;position:relative;align-items:start}#a2hsPage .a2hssteps li::before{width:28px;height:28px;font-size:13.5px;margin-top:-2px}
+#a2hsPage .a2hssteps li+li::after{content:"";position:absolute;left:58px;right:0;top:0;height:1px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hoL{margin-top:26px}.hoL .lbl{margin:0 16px 8px}.hoB{border-radius:var(--r,26px);background:var(--chip);overflow:hidden}
+.hoB>*{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:60px;padding:11px 16px 11px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}.hoB>button{cursor:pointer;transition:background-color .2s}.hoB>button:active{background:color-mix(in srgb,var(--ink) 8%,transparent);transform:none}
+.hoB>*+*::before{content:"";position:absolute;left:60px;right:0;top:0;height:1px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.hoB i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--c);color:#fff}.hoB i svg{width:19px;height:19px}
+.hoB b{display:block;font-size:16px;font-weight:600;letter-spacing:-.005em}.hoB small{display:block;margin-top:2px;font-size:13.5px;line-height:1.35;color:var(--mute)}.hoB .nchev{display:block!important}
+@media(prefers-reduced-motion:reduce){.hoG img{animation:none!important}}
+@media(max-width:359px){.hoArc{left:0}}
 .a2hssteps{list-style:none;counter-reset:st;padding:0;margin:14px 0 4px;display:grid;gap:8px}
 .a2hssteps li{counter-increment:st;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--chip);font-size:14.5px;line-height:1.4}
 .a2hssteps li::before{content:counter(st);width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
@@ -2156,9 +2174,7 @@ html .holrow.next .holwhen{color:light-dark(#b45309,#f5b942)}
     <div class="pgrp g5">
     <div class="pblk"><div class="sect donly"><h2>Strumenti</h2></div>
     <div id="a2hsSect" hidden>
-    <p class="lbl" style="margin-top:18px">App sulla Home</p>
-    <div class="a2hsstate" id="a2hsState"></div>
-    <button class="ghost" type="button" id="a2hsHow" style="width:100%;margin-top:8px">Come aggiungerla alla Home</button>
+    <div id="a2hsPage"></div>
     </div>
     </div>
     <div class="pblk"><p class="lbl" style="margin-top:18px">Periodo scolastico</p>

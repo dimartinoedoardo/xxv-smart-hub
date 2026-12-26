@@ -135,6 +135,8 @@ html.nat #v-prof.natp>:is(.pcols,.pinfo){display:none!important}
 html.nat .nlist{list-style:none;margin:22px 0 0;padding:0;border-radius:var(--r);overflow:hidden;background:var(--chip)}
 html.nat .nrow{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:54px;padding:8px 16px 8px 14px;box-sizing:border-box;border:0;background:none;color:var(--ink);font:inherit;font-size:16.5px;text-align:left;cursor:pointer;transition:background-color .25s}
 html.nat .nrow:active,html.nat .nrow.on{background-color:var(--fill)}
+/* la riga premuta si colora per intero: rimpicciolendosi lascerebbe scoperti i bordi della scheda */
+html.nat .nrow:active{transform:none!important}
 html.nat .nrow:not(.last)::after{content:"";position:absolute;left:59px;right:0;bottom:0;height:1px;transform:scaleY(.6);transform-origin:bottom;background:var(--hl)}
 html.nat .nrow[hidden]{display:none}
 html.nat .nrow i{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--c)}html.nat .nrow i svg{width:19px;height:19px}

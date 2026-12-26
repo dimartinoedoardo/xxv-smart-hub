@@ -2954,16 +2954,37 @@ document.addEventListener("click",e=>{
     $("a2hsSteps").innerHTML=STEPS[p].map(t=>`<li><span>${t}</span></li>`).join("");$("a2hsNote").textContent=NOTE[p];
     $("a2hsInstall").hidden=!(deferred&&p!=="ios"&&!isIOS)}
   function open(){show(plat);try{$("a2hsDlg").showModal()}catch(e){$("a2hsDlg").setAttribute("open","")}}
+  // Pagina in Profilo: dal browser mostra subito i passi giusti per il telefono; dall'app installata lo stato e cosa ci puoi fare
+  const IC=(c,d)=>`<i style="--c:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg></i>`;
+  const RI={full:IC("#3a6ea5",'<path d="M9 4H5.5a1.5 1.5 0 0 0-1.5 1.5V9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15M15 20h3.5a1.5 1.5 0 0 0 1.5-1.5V15"/>'),bell:IC("#d9464a",'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'),off:IC("#1f8a4c",'<path d="M7 18a4 4 0 0 1-.6-7.95A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z"/><path d="m9.5 13.5 2 2 3.5-3.800"/>'),share:IC("#c9622f",'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>'),how:IC("#6b7280",'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>')};
+  let pk="",arc=null;
+  function page(st){
+    const P=$("a2hsPage"),inst=!!(deferred&&!isIOS),k=[st,plat,inst].join();if(k===pk)return;pk=k;if(arc){arc.stop();arc=null}
+    const voce=(ic,t,d,x)=>`${x?`<button type="button" data-ho="${x}">`:"<div>"}${ic}<span><b>${t}</b><small>${d}</small></span>${x?'<b class="nchev"></b></button>':"</div>"}`;
+    const tiles=Array.from({length:12},(_,i)=>i===5?`<i class="io${st?"":" vuoto"}"><img src="/icon.svg" alt=""></i>`:"<i></i>").join("");
+    P.innerHTML=`<div class="hoArt" aria-hidden="true"><div class="hoTel"><div class="hoSch"><div class="hoG">${tiles}</div></div></div><span class="hoArc"></span></div>`+(st?
+      `<div class="hoT"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Installata</span><h3>XXV Hub è sulla tua Home</h3><p>La stai usando a tutto schermo, come un'app. Gli aggiornamenti arrivano da soli.</p></div>
+       <div class="hoL"><p class="lbl">Qui puoi anche</p><div class="hoB">${voce(RI.bell,"Ricevere le notifiche","Verifiche, compiti e voti, anche ad app chiusa.","notif")}${voce(RI.off,"Usarla senza rete","Orario, agenda e voti già scaricati restano leggibili.")}</div></div>
+       <div class="hoL"><p class="lbl">Altri dispositivi</p><div class="hoB">${voce(RI.how,"Installarla su un altro telefono","I passi per iPhone, Android e Samsung.","how")}${voce(RI.share,"Mandare il link a un compagno","xxvhub.pages.dev","share")}</div></div>`:
+      `<div class="hoT"><h3>Mettila sulla Home</h3><p>Ora la stai usando nel browser. Con l'icona sulla Home diventa un'app vera, in pochi tocchi.</p></div>
+       ${inst?`<button class="go" type="button" data-ho="inst" style="width:100%;margin-top:18px">Installa adesso</button>`:""}
+       <div class="seg seg3" role="group" aria-label="Dispositivo">${[["ios","iPhone"],["android","Android"],["samsung","Samsung"]].map(([v,t])=>`<button type="button" data-p="${v}" aria-pressed="${plat===v}">${t}</button>`).join("")}</div>
+       <ol class="a2hssteps">${STEPS[plat].map(t=>`<li><span>${t}</span></li>`).join("")}</ol><p class="note">${NOTE[plat]}</p>
+       <div class="hoL"><p class="lbl">Cosa cambia</p><div class="hoB">${voce(RI.full,"Tutto schermo","Senza la barra del browser, si apre con un tocco.")}${voce(RI.bell,"Notifiche",isIOS?"Su iPhone arrivano solo dall'app sulla Home.":"Verifiche, compiti e voti, anche ad app chiusa.")}${voce(RI.off,"Anche senza rete","Orario, agenda e voti già scaricati restano leggibili.")}</div></div>`)}
+  // Arco si anima solo quando la pagina è aperta
+  if(window.ResizeObserver)new ResizeObserver(()=>{const e=$("a2hsPage").querySelector(".hoArc");if(!e||!e.clientWidth)return;if(arc&&arc.el===e)Arco.wakeAll();else arc=Arco.attach(e,"prova",{start:"saluta"})}).observe($("a2hsPage"));
+  $("a2hsPage").addEventListener("click",async e=>{if(e.target.closest(".hoArc")){if(arc)arc.tap();return}const q=e.target.closest("[data-p]"),x=e.target.closest("[data-ho]");
+    if(q){plat=q.dataset.p;const n=$("a2hsPage").querySelector(".a2hssteps");$("a2hsPage").querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",b===q));n.innerHTML=STEPS[plat].map(t=>`<li><span>${t}</span></li>`).join("");n.nextElementSibling.textContent=NOTE[plat];pk=[false,plat,!!(deferred&&!isIOS)].join();return}
+    if(!x)return;const v=x.dataset.ho;if(v==="notif")natOpen("notif");else if(v==="how")open();else if(v==="inst")$("a2hsInstall").click();
+    else if(v==="share"){const d={title:"XXV Hub",text:"XXV Hub, l'organizer del Liceo XXV Aprile",url:"https://xxvhub.pages.dev"};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.url);hubToast("Link copiato")}}catch(er){}}});
   function paint(){
     const st=standalone();
     $("a2hsSect").hidden=!mobile;
-    $("a2hsState").innerHTML=st?`<i style="background:var(--green)"></i><div>Stai usando l'app dalla Home<small>Tutto a posto: XXV Hub è installata su questo dispositivo.</small></div>`
-      :`<i style="background:var(--orange)"></i><div>Stai usando il sito nel browser<small>Aggiungila alla Home per aprirla a tutto schermo, come un'app.</small></div>`;
-    $("a2hsHow").hidden=st;
+    page(st);
     const later=+ls("ssh-a2hs-later")||0;
     $("a2hsBanner").hidden=!(mobile&&!st&&Date.now()-later>3*864e5);
   }
-  $("a2hsOpen").addEventListener("click",open);$("a2hsHow").addEventListener("click",open);
+  $("a2hsOpen").addEventListener("click",open);
   $("a2hsLater").addEventListener("click",()=>{ls("ssh-a2hs-later",String(Date.now()));paint()});
   $("a2hsSeg").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)show(b.dataset.p)});
   $("a2hsClose").addEventListener("click",()=>$("a2hsDlg").close());
