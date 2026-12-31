@@ -124,6 +124,27 @@ document.addEventListener("touchend",endG);document.addEventListener("touchcance
 // tastiera: il foglio sale sopra
 if(window.visualViewport){const kb=()=>{const k=Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop),a=document.activeElement,t=a&&a.matches&&a.matches("input,textarea");root.style.setProperty("--kb",(t&&k>80&&document.querySelector("dialog[open]")?k:0)+"px")};visualViewport.addEventListener("resize",kb);visualViewport.addEventListener("scroll",kb);document.addEventListener("focusout",()=>setTimeout(kb,60))}
 
+// iPhone, app sulla Home: quando la tastiera si chiude iOS può lasciare lo schermo utile accorciato quanto la barra di stato
+// (la barra in basso resta sollevata). Succede se la pagina non può scorrere, come in Chat. In ordine: un pixel di scorrimento,
+// che fa rifare i conti a iOS; poi il viewport riscritto; se non basta, --vgap riporta giù barra e Chat della misura mancante.
+(()=>{
+  if(Math.min(screen.width,screen.height)>=600||!(navigator.standalone===true||matchMedia("(display-mode:standalone)").matches))return;
+  const full={},wait=n=>new Promise(r=>setTimeout(r,n)),meta=document.querySelector('meta[name="viewport"]');let busy=false,timers=[];
+  const typing=()=>{const a=document.activeElement;return !!(a&&a.matches&&a.matches('input,textarea,select,[contenteditable="true"]'))};
+  const gap=()=>{const g=(full[innerWidth]||0)-innerHeight;return g>=20&&g<=130?g:0},put=g=>{const v=g+"px";if(root.style.getPropertyValue("--vgap")!==v&&(g||root.style.getPropertyValue("--vgap"))){root.style.setProperty("--vgap",v);dispatchEvent(new Event("resize"))}};
+  const note=()=>{full[innerWidth]=Math.max(full[innerWidth]||0,innerHeight);if(!gap())put(0)};
+  async function fix(){
+    if(busy||typing()||document.hidden||!gap())return;busy=true;
+    try{
+      const y=scrollY;root.classList.add("vfix");scrollTo(0,y+1);await wait(40);scrollTo(0,y);root.classList.remove("vfix");await wait(60);
+      if(gap()&&!typing()&&meta){const c=meta.content;meta.content=c.replace("viewport-fit=cover","viewport-fit=auto");await wait(40);meta.content=c;await wait(160)}
+      if(!typing())put(gap())
+    }finally{root.classList.remove("vfix");busy=false}}
+  const plan=()=>{timers.forEach(clearTimeout);timers=[120,450,1000].map(n=>setTimeout(fix,n))};
+  note();addEventListener("resize",()=>{note();if(gap()&&!typing())plan()});addEventListener("pageshow",()=>{note();plan()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)plan()});
+  document.addEventListener("focusout",plan);if(window.visualViewport)visualViewport.addEventListener("resize",()=>{note();if(!typing())plan()});
+})();
+
 // --- finestre: escono come sono entrate ---
 // close() resta immediato (il resto dell'app conta su quello): a uscire è una copia, che sparisce a fine animazione.
 {const D=HTMLDialogElement.prototype,shut=D.close,NO=".accdlg,.bcdlg,.imgview,.tfx,#cvLoginDlg,.natdrag";

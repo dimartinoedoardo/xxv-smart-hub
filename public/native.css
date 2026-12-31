@@ -184,7 +184,7 @@ html.nat .npage .about{margin-top:18px}
 
 /* ---------- fogli dal basso (telefono) ---------- */
 @media (max-width:699px){
-  html.nat dialog:modal:not(.hask,.accdlg,.bcdlg,.tfx,.imgview,#cvLoginDlg){top:auto;bottom:calc(8px + var(--kb,0px));left:8px;right:8px;margin:0;width:auto;max-width:none;box-sizing:border-box;border-radius:36px;
+  html.nat dialog:modal:not(.hask,.accdlg,.bcdlg,.tfx,.imgview,#cvLoginDlg){top:auto;bottom:calc(8px + var(--kb,0px) - var(--vgap,0px));left:8px;right:8px;margin:0;width:auto;max-width:none;box-sizing:border-box;border-radius:36px;
     max-height:calc(100dvh - env(safe-area-inset-top,0px) - 24px - var(--kb,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px)*.6)}
   html.nat dialog[open]:modal:not(.hask,.accdlg,.bcdlg,.tfx,.imgview,#cvLoginDlg){animation:natsheet .5s var(--spring) both}
   @keyframes natsheet{from{transform:translateY(calc(100% + 24px))}}
@@ -256,7 +256,7 @@ html.nat .nfaq .ha{padding:0 16px 14px;font-size:15px;line-height:1.5;color:var(
 /* ---------- atmosfera delle feste (js/feste.js) ---------- */
 /* il colore di fondo resta su <html>, così la neve sta tra lo sfondo e le schede */
 html.nat.festa body{background:none}
-.xsnow{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.xsnow{position:fixed;inset:0;width:100%;height:calc(100% + var(--vgap,0px));z-index:-1;pointer-events:none}
 .xslot{position:relative;height:210px;overflow:hidden}
 .xs{position:absolute;inset:0;background-size:cover;background-position:50% 52%;touch-action:pan-y;cursor:pointer}
 .xs canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.xs canvas.on{opacity:1}
