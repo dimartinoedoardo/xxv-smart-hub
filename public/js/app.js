@@ -627,7 +627,7 @@ function render(){
 function gscale(v){
   if(v==null)return{c:"#d6d6dc",fg:"#16171b"};
   if(v<5)return{c:"#e5484d",fg:"#fff"};
-  if(v<6)return{c:"#f5a623",fg:"#16171b"};
+  if(v<6)return{c:"#ee7410",fg:"#16171b"};
   if(v<8)return{c:"#7fda93",fg:"#16171b"};
   return{c:"#1f8a4c",fg:"#fff"};
 }

@@ -96,6 +96,8 @@ html.nat .lensrim{box-shadow:inset 0 0 0 .75px light-dark(rgb(255 255 255/.8),rg
 
 /* ---------- numeri dei voti in scuro: verdi vivi, non grigi ---------- */
 html.nat .gtx{color:light-dark(color-mix(in oklab,var(--gc) 64%,#0d1a10),oklch(from var(--gc) max(l,.77) max(c,.13) h))}
+/* arancione 5-6: sul chiaro la miscela comune lo renderebbe marrone */
+html.nat .gtx[style*="#ee7410"]{color:light-dark(#b84f00,#ff9a4d)}
 /* anello: traccia dello stesso colore, tacca sulla sufficienza */
 html.nat .ring-wrap circle{stroke-width:11}html.nat .ring-bg{stroke:var(--fill)}html.nat .ring6{opacity:1}
 html.nat .sr .bar{position:relative}html.nat .sr .bar::after{content:"";position:absolute;left:60%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--chip)}
